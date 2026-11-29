@@ -1,0 +1,112 @@
+{
+  "distribution": "source-only",
+  "base": "8c7865927b69f12a15fbf3f65fb96da74e7ed47d",
+  "evidence": [
+    {
+      "sha256": "020fcbb3eae23a34dbfdb3f9074935716236ba22ddb17e4406743e4153621331",
+      "path": "build.log"
+    },
+    {
+      "sha256": "cb600e3a41aa5d5f3abbd5985168baf8002321682939a1b6619927879689ea7f",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "b00f3d7813ac23658988bef6d620febba773f716dca6acfc86c18640386d529c",
+      "path": "pixel/entry.log"
+    },
+    {
+      "sha256": "9833d3d07df610d075fc98269129f408d00dc787cb62bfc20cef0914904f7d0a",
+      "path": "pixel/flow-01-locked.png"
+    },
+    {
+      "sha256": "72e60f5d317c29390685f0032ec4c7c576d6407f233bd31ad0490ef90e4c637d",
+      "path": "pixel/flow-02-complete.png"
+    },
+    {
+      "sha256": "f6ab2e36e6302950d2f86fe31138700a249e00c560ff44623ee476b872e29756",
+      "path": "pixel/flow-03-unlocked.png"
+    },
+    {
+      "sha256": "299396f829d753529173a8270f6c91f79c7837701c207c4dd670827ccc021c90",
+      "path": "pixel/flow-04-initial.png"
+    },
+    {
+      "sha256": "2ef32035c219970e31f8ca9074b903098960489072eca592eb076f4547ffb89e",
+      "path": "pixel/flow-05-saved.png"
+    },
+    {
+      "sha256": "e3f945125e22496993e6bf440a7499cf22ac528d21e3914516d4a6a80f065764",
+      "path": "pixel/flow-06-resume.png"
+    },
+    {
+      "sha256": "96fb5697588dbd9c545b46074bedd20ccbce7d39fdeb11876512d2682120213b",
+      "path": "pixel/flow-07-recreated.png"
+    },
+    {
+      "sha256": "e3f945125e22496993e6bf440a7499cf22ac528d21e3914516d4a6a80f065764",
+      "path": "pixel/flow-08-returned.png"
+    },
+    {
+      "sha256": "bef6be7d8c2e59ec2252f76218b1ed2af9766ecd15fd72f283a70444fcbe969d",
+      "path": "pixel/flow-metadata.json"
+    },
+    {
+      "sha256": "5777209e071620883e46ca5d928db42a0095488bfbeb032a9e3cdfb9f595735f",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongGameHostTest.xml"
+    }
+  ],
+  "feature_branch": "codex/lanzhou-mahjong-table-sound",
+  "test": {
+    "apks": {
+      "app-debug.apk": "599bfb584d3d40a880d6e49167bcf73073e05f151d2206f8681bae60f9df0438",
+      "app-debug-androidTest.apk": "a562779fbde1c417c861107a42d9ef2f454bd2b51db6af9e5b1155ef23aafdef"
+    },
+    "instrumented_tests": 1,
+    "lint_errors": 0,
+    "model": "Pixel_7_Pro",
+    "font": "1.0",
+    "lint_warnings": 25,
+    "unit_tests": 32
+  },
+  "integration_base": "087ffe59bd172255c763b51937ea426f1e2e23d4",
+  "evidence_root": ".build/lz-sound-release1",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongDecisionHistory.kt",
+      "sha256": "f9c931762fa2b16e0cfbccc1f4405401acecb8b4931999f175c64cf4ee0bf2ac"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongGameHost.kt",
+      "sha256": "487bc53832906a298eb711ef54ee7373973210deb71603ba38444397a988749b"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongGameRoute.kt",
+      "sha256": "2bb4d1e7629c35d237e45b3a8c72e421ca6ee9f05fd19a5d948e30f6a50fb2ac"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongGameViewModel.kt",
+      "sha256": "ddbf64131a80bd0d29889809cee66b05b0ed16c28bda357df1dcaad280a78f3a"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongTableSound.kt",
+      "sha256": "233e3c9bf61b8c8bd2a56f219d702844d353cfae79feb331fdb9b9585b86114f"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/LanzhouMahjongNavigationRoutes.kt",
+      "sha256": "e3ed13762658e2a2be417ee9321577240f426ecaa89dd97ce815976a05a88ca8"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/MasterOfChessStrategyApp.kt",
+      "sha256": "df47661fa56e6f4f682ea1967d2e2050d9118ceab1f47a1406a40ff0770be8a3"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongGameHostTest.kt",
+      "sha256": "d2731c5df1a46cc4495b42ef192cc778f8469b30e7926273100469cc2eef9afc"
+    }
+  ],
+  "tag": "v0.1.0-lanzhou-mahjong-table-sound.1"
+}

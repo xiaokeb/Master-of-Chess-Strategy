@@ -1,6 +1,7 @@
 package com.masterofchessstrategy.games.lanzhou_mahjong
 
 import com.masterofchessstrategy.engine.*
+import com.masterofchessstrategy.game.ChineseChessSoundCue
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.*
 import java.io.IOException
 import java.nio.ByteBuffer
@@ -77,6 +78,44 @@ class LanzhouMahjongGameHostTest {
         assertEquals(1, f.store.saved!!.record.assistance.hintUsed)
         assertEquals(7L, f.store.saved!!.record.nextChoiceSeed)
         host.closeAndJoin()
+    }
+
+    @Test fun soundWaitsForAcknowledgementAndRetryEmitsOnlyOnce() = runTest {
+        val f = HostFixture(StandardTestDispatcher(testScheduler))
+        val host = f.host()
+        val observed = mutableListOf<ChineseChessSoundCue>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            host.sounds.collect(observed::add)
+        }
+        host.open()
+        host.apply(LanzhouMahjongAction(LanzhouMahjongActionKind.DISCARD, 5))
+        assertTrue(observed.isEmpty())
+        f.store.failSave = true
+        host.apply(HostFakeSession.action)
+        assertTrue(observed.isEmpty())
+        f.store.failSave = false
+        host.retrySave()
+        host.retrySave()
+        host.undoDecision()
+        host.requestHint()
+        assertEquals(listOf(ChineseChessSoundCue.MOVE), observed)
+        host.closeAndJoin()
+    }
+
+    @Test fun soundDistinguishesAcceptedClaimsAndRoundOutcomes() {
+        val view = HostFakeSession(LanzhouMahjongLaunchConfig(Difficulty.EASY, 7)).snapshot()
+        assertEquals(ChineseChessSoundCue.CAPTURE, lanzhouMahjongActionSound(LanzhouMahjongActionKind.PUNG))
+        assertEquals(ChineseChessSoundCue.CAPTURE, lanzhouMahjongActionSound(LanzhouMahjongActionKind.ADDED_KONG))
+        assertEquals(ChineseChessSoundCue.MOVE, lanzhouMahjongActionSound(LanzhouMahjongActionKind.READY_DISCARD))
+        assertNull(lanzhouMahjongActionSound(LanzhouMahjongActionKind.DRAW))
+        assertNull(lanzhouMahjongActionSound(LanzhouMahjongActionKind.PASS))
+        val won = view.copy(phase = LanzhouMahjongPhase.WON, outcome = view.outcome.copy(winnerSeat = 0))
+        assertEquals(ChineseChessSoundCue.VICTORY, lanzhouMahjongResultSound(won, 0))
+        assertEquals(ChineseChessSoundCue.DEFEAT, lanzhouMahjongResultSound(won, 1))
+        assertEquals(ChineseChessSoundCue.DEFEAT, lanzhouMahjongResultSound(
+            won.copy(outcome = won.outcome.copy(falseWin = true)), 0))
+        assertEquals(ChineseChessSoundCue.DRAW, lanzhouMahjongResultSound(
+            view.copy(phase = LanzhouMahjongPhase.EXHAUSTIVE_DRAW), 0))
     }
 
     @Test fun botExceptionPersistsOnlyActualPrefixAndAdvancesSeedBeforeContinue() = runTest {

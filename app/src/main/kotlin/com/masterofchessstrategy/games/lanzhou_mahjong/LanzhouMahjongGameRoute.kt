@@ -18,6 +18,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
+import com.masterofchessstrategy.ui.ChineseChessSoundEffect
 import kotlinx.coroutines.launch
 
 @Composable
@@ -25,11 +29,15 @@ internal fun LanzhouMahjongGameRoute(
     viewModel: LanzhouMahjongGameViewModel,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    soundEnabled: Boolean = true,
 ) {
     val state by viewModel.state.collectAsState()
     val table = state.table
     val scope = rememberCoroutineScope()
     var exitPending by remember { mutableStateOf(false) }
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    ChineseChessSoundEffect(viewModel.sounds, soundEnabled && !exitPending && !state.leaving &&
+        !state.retired && lifecycleState.isAtLeast(Lifecycle.State.STARTED))
     val leave: () -> Unit = {
         if (!exitPending) {
             exitPending = true

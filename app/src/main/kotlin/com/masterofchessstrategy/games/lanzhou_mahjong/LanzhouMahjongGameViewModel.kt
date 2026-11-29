@@ -48,6 +48,7 @@ internal class LanzhouMahjongGameViewModel(
 ) : ViewModel(), LocalDataWriterRetirement {
     private val host = LanzhouMahjongGameHost(storage, launchConfig, sessionFactory, dispatcher, now, newSeed, openMode)
     val state: StateFlow<LanzhouMahjongGameUiState> = host.state
+    val sounds = host.sounds
     val failures: List<Throwable> get() = host.failures
     private var actionJob: Job? = null
     override val retirementCompletion: Deferred<Unit> get() = host.retirementCompletion

@@ -76,6 +76,7 @@ internal fun LanzhouMahjongLearningNavigationRoute(
 internal fun LanzhouMahjongPlayNavigationRoute(
     database: MocsDatabase, owner: ViewModelStoreOwner, writers: LocalDataWriterRegistry,
     mode: String?, onBack: () -> Unit,
+    soundEnabled: Boolean = true,
 ) {
     val difficulty = when (mode) {
         "new", "resume" -> Difficulty.EASY
@@ -99,5 +100,5 @@ internal fun LanzhouMahjongPlayNavigationRoute(
     } }
     val model: LanzhouMahjongGameViewModel = viewModel(owner, key = "lanzhou-mahjong-play:$epoch:$mode", factory = factory)
     SideEffect { writers.register(model) }
-    LanzhouMahjongGameRoute(model, onBack)
+    LanzhouMahjongGameRoute(model, onBack, soundEnabled = soundEnabled)
 }

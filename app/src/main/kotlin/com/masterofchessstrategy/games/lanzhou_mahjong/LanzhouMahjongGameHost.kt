@@ -1,6 +1,7 @@
 package com.masterofchessstrategy.games.lanzhou_mahjong
 
 import com.masterofchessstrategy.engine.*
+import com.masterofchessstrategy.game.ChineseChessSoundCue
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongAdmittedSessionStore
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongStorageEpochGate
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongStoredSession
@@ -11,6 +12,9 @@ import com.masterofchessstrategy.settings.LocalDataWriterFailure
 import java.io.IOException
 import java.util.WeakHashMap
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -66,6 +70,9 @@ internal class LanzhouMahjongGameHost(
     override val retirementCompletion: Deferred<Unit> = completion
     private val mutableState = MutableStateFlow(LanzhouMahjongGameUiState())
     val state: StateFlow<LanzhouMahjongGameUiState> = mutableState.asStateFlow()
+    private val mutableSounds = MutableSharedFlow<ChineseChessSoundCue>(extraBufferCapacity = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    val sounds = mutableSounds.asSharedFlow()
     @Volatile private var retiring = false
     @Volatile private var leaving = false
     private var cleanupStarted = false
@@ -88,6 +95,7 @@ internal class LanzhouMahjongGameHost(
     val failures: List<Throwable> get() = synchronized(diagnosticLock) { diagnosticFailures.toList() }
     private var hint: LanzhouMahjongHint? = null
     private var pendingHint: LanzhouMahjongHint? = null
+    private var pendingSound: ChineseChessSoundCue? = null
     private var feedback: String? = null
     private val epochWatcher = cleanupScope.launch {
         storage.gate.epoch.collect { if (it != storage.epoch) beginRetirement() }
@@ -168,6 +176,7 @@ internal class LanzhouMahjongGameHost(
         when (engine.apply(action)) {
             ActionResult.Accepted -> {
                 manager.accepted(decision)
+                pendingSound = lanzhouMahjongActionSound(action.kind)
                 hint = null
                 pendingHint = null
                 advanceAndSave()
@@ -241,6 +250,7 @@ internal class LanzhouMahjongGameHost(
             choiceSeed = { nextChoiceSeed }, restoreChoiceSeed = { nextChoiceSeed = it })
         hint = null
         pendingHint = null
+        pendingSound = null
         session = sessionFactory(config)
         saveNewGameThenAdvance()
     }
@@ -265,6 +275,7 @@ internal class LanzhouMahjongGameHost(
         val previous = acknowledged
         if (!pendingCreation && previous != null && LanzhouMahjongSessionRecordCodec.encode(previous.record)
                 .contentEquals(LanzhouMahjongSessionRecordCodec.encode(record))) {
+            pendingSound = null
             feedback = if (needsAdvance) "对手操作暂停，已保存进度，可继续对局" else null
             return
         }
@@ -276,17 +287,22 @@ internal class LanzhouMahjongGameHost(
         val request = pending ?: return
         try {
             checkCurrentOwner()
+            var cue = pendingSound
             if (pendingCreation) {
                 storage.store.createFormal(request, acknowledged)
             } else {
-                val phase = checkNotNull(session).snapshot().phase
-                storage.store.saveCheckpoint(request, acknowledged,
-                    terminal = phase == LanzhouMahjongPhase.WON || phase == LanzhouMahjongPhase.EXHAUSTIVE_DRAW)
+                val engine = checkNotNull(session)
+                val view = engine.snapshot()
+                val terminal = view.phase == LanzhouMahjongPhase.WON || view.phase == LanzhouMahjongPhase.EXHAUSTIVE_DRAW
+                if (terminal) cue = lanzhouMahjongResultSound(view, engine.viewerSeat)
+                storage.store.saveCheckpoint(request, acknowledged, terminal = terminal)
             }
             acknowledged = request
             pending = null
             pendingCreation = false
             pendingHint?.let { hint = it; pendingHint = null }
+            pendingSound = null
+            if (cue != null && !retiring && !leaving) mutableSounds.tryEmit(cue)
             feedback = if (needsAdvance) "对手操作暂停，已保存进度，可继续对局" else null
         } catch (cancelled: CancellationException) {
             recordFailure(cancelled)
@@ -326,6 +342,12 @@ internal class LanzhouMahjongGameHost(
                 (result != null && result.steps != delta)) throw IOException("对手操作历史不一致")
             nextChoiceSeed = (nextChoiceSeed + delta) and Long.MAX_VALUE
             needsAdvance = result?.stop !in listOf(LanzhouMahjongBotStop.VIEWER_ACTION, LanzhouMahjongBotStop.TERMINAL)
+            // Only inspect the already validated Native suffix; no tile values leave the host.
+            for (index in count until afterCount) {
+                val kind = LanzhouMahjongNativeHistory.actionKind(after, index) ?: continue
+                val cue = lanzhouMahjongActionSound(kind) ?: continue
+                if (pendingSound != ChineseChessSoundCue.CAPTURE) pendingSound = cue
+            }
             checkpoint()
             checkpointFinished = true
             interruption?.let { throw it }
@@ -343,6 +365,7 @@ internal class LanzhouMahjongGameHost(
     private fun blockUnmeasuredProgress() {
         blocked = true
         needsAdvance = false
+        pendingSound = null
         feedback = "对手操作无法确认，原存档已保留，请返回后重新打开"
     }
 

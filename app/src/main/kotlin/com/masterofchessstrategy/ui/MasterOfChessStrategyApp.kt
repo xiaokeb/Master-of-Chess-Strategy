@@ -477,8 +477,12 @@ internal fun MasterOfChessStrategyApp(database: MocsDatabase, goStorageOverride:
             composable(AppDestination.LANZHOU_MAHJONG_GAME, arguments = listOf(
                 navArgument(AppDestination.LANZHOU_MAHJONG_OPEN_ARGUMENT) { type = NavType.StringType },
             )) { entry ->
-                LanzhouMahjongPlayNavigationRoute(database, entry, gameWriters,
-                    entry.arguments?.getString(AppDestination.LANZHOU_MAHJONG_OPEN_ARGUMENT), navController::popBackStack)
+                LanzhouMahjongPlayNavigationRoute(
+                    database, entry, gameWriters,
+                    entry.arguments?.getString(AppDestination.LANZHOU_MAHJONG_OPEN_ARGUMENT),
+                    onBack = navController::popBackStack,
+                    soundEnabled = settingsViewModel.uiState.settings.soundEnabled,
+                )
             }
             composable(AppDestination.GO_MODES) {
                 GoProductionModesNavigationRoute(

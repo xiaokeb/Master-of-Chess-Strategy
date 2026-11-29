@@ -85,6 +85,12 @@ internal class LanzhouMahjongAssistanceManager(
 
 /** Structural prefix checks; session.restore still verifies every native action and its wall. */
 internal object LanzhouMahjongNativeHistory {
+    /** Used with a checked action count and prefix. The event kind is the first byte of each triplet. */
+    fun actionKind(bytes: ByteArray, index: Int): LanzhouMahjongActionKind? {
+        val code = bytes[126 + index * 3].toInt() and 255
+        return LanzhouMahjongActionKind.entries.firstOrNull { it.code == code }
+    }
+
     fun actionCount(bytes: ByteArray): Int? {
         if (bytes.size !in 130..3130) return null
         val input = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
