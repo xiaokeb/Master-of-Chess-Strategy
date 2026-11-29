@@ -1,0 +1,64 @@
+{
+  "integration_base": "3bae0cc0ea903040a049545e162c7d7cb264a20b",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongTableScreen.kt",
+      "sha256": "c75aed2296d9eb1e483fb222467a6de05741a5e3ea603cc55f2a1975b82c1043"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongTableScreenTest.kt",
+      "sha256": "a2e01b80389863d6ebe053bf489a361109381e773bc3af041a664803f83f8cf8"
+    }
+  ],
+  "evidence_root": ".build/lanzhou-mahjong-settlement-ui3",
+  "test": {
+    "instrumented_tests": 3,
+    "unit_tests": 32,
+    "font": "1.0",
+    "lint_warnings": 25,
+    "lint_errors": 0,
+    "model": "Pixel_7_Pro",
+    "apks": {
+      "app-debug.apk": "512dfae91232e651364d5d7d25ae7ad949f1ad921176f8115c7c4c46e9f77729",
+      "app-debug-androidTest.apk": "04a8c8497689dc719c8a858fd06a9eec018f571549d93f6668a4a64743a343e0"
+    }
+  },
+  "tag": "v0.1.0-lanzhou-mahjong-settlement-summary.1",
+  "feature_branch": "codex/lanzhou-mahjong-settlement-summary",
+  "base": "3bae0cc0ea903040a049545e162c7d7cb264a20b",
+  "distribution": "source-only",
+  "evidence": [
+    {
+      "sha256": "0cc54042fba765100fec4950f90d14eae6ead2749ec5bc7be246fcdf311d5b96",
+      "path": "build.log"
+    },
+    {
+      "sha256": "4d537ebdf4dbae0df96103c74d79bd910a9ecf7b20009b971381a324dba97ac3",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "36869bf38e74925d6b3a37020fd3cf1f8ae4329f0874646b75a6d005f2aef875",
+      "path": "landscape/font-1.0/entry.log"
+    },
+    {
+      "sha256": "721aea23bd8640cbfafdd3a84e403f32ed24edc30c41f5039ddb4ebaa9e9c460",
+      "path": "landscape/font-1.0/lanzhou-mahjong-settlement-qa.png"
+    },
+    {
+      "sha256": "edb7ca0780c69eef498a1cda472324d7f072ecb4b09445eb3741fe43706cf74d",
+      "path": "landscape/font-1.5/entry.log"
+    },
+    {
+      "sha256": "b9d1a43ede78a56626a3c581a02d9e7b0754a53fbef14f6db92810dd9eb7cfb4",
+      "path": "landscape/font-1.5/lanzhou-mahjong-settlement-qa.png"
+    },
+    {
+      "sha256": "f7c2068f1401cd5d5aa613458590a71460fc8a1cbe2c46441840323abecfff7c",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongGameHostTest.xml"
+    }
+  ]
+}

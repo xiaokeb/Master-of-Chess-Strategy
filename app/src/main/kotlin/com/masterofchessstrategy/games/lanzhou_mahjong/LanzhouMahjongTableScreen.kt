@@ -42,6 +42,9 @@ import com.masterofchessstrategy.engine.LanzhouMahjongSeatView
 
 internal const val LANZHOU_MAHJONG_TABLE_TAG = "lanzhou_mahjong_table"
 
+private val LanzhouMahjongPublicView.isFinished: Boolean
+    get() = phase == LanzhouMahjongPhase.WON || phase == LanzhouMahjongPhase.EXHAUSTIVE_DRAW
+
 /** The local seat's concealed tiles are the only tiles supplied to a face-up hand. */
 @Composable
 internal fun LanzhouMahjongTableScreen(
@@ -85,7 +88,7 @@ internal fun LanzhouMahjongTableScreen(
         it.kind == LanzhouMahjongActionKind.READY_DISCARD && it.tile == selectedTile
     }
     val canAct = !isBusy && !needsSave && !needsAdvance && !blocked
-    val finished = view.phase == LanzhouMahjongPhase.WON || view.phase == LanzhouMahjongPhase.EXHAUSTIVE_DRAW
+    val finished = view.isFinished
     val canRestart = !isBusy && !needsSave && !blocked
     var confirmRestart by remember(view) { mutableStateOf(false) }
     val restartRound = {
@@ -109,7 +112,7 @@ internal fun LanzhouMahjongTableScreen(
                     Text(if (finished) "下一盘" else "重开")
                 }
             }
-            Text(phaseLabel(view, viewerSeat), style = MaterialTheme.typography.titleMedium)
+            if (!finished) Text(phaseLabel(view, viewerSeat), style = MaterialTheme.typography.titleMedium)
             if (isBusy) {
                 Text("正在处理对局…", modifier = Modifier.testTag("lanzhou_mahjong_busy"))
             }
@@ -137,6 +140,7 @@ internal fun LanzhouMahjongTableScreen(
                     }
                 }
             }
+            if (finished) RoundSettlement(view, viewerSeat)
             SeatPanel(opposite, viewerSeat, view, local = false)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SeatPanel(left, viewerSeat, view, local = false, modifier = Modifier.weight(1f))
@@ -181,19 +185,7 @@ internal fun LanzhouMahjongTableScreen(
                     }
                 }
             }
-            if (finished) {
-                val winner = view.outcome.winnerSeat
-                Text(
-                    when {
-                        view.outcome.falseWin -> "炸胡 · 本盘结束"
-                        winner != null -> "${seatName(winner, viewerSeat)} 胡牌" +
-                            if (view.outcome.sevenPairs) " · 七对" else ""
-                        else -> "黄庄 · 下局轮庄"
-                    },
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.testTag("lanzhou_mahjong_result"),
-                )
-            } else {
+            if (!finished) {
                 if (discardActions.isNotEmpty()) {
                     Text(selectedTile?.let { "已选 ${tileName(it)}" } ?: "点选手牌，再打牌或报听",
                         modifier = Modifier.testTag("lanzhou_mahjong_selection"))
@@ -245,6 +237,34 @@ internal fun LanzhouMahjongTableScreen(
 }
 
 @Composable
+private fun RoundSettlement(view: LanzhouMahjongPublicView, viewerSeat: Int) {
+    val outcome = view.outcome
+    val payer = outcome.payerSeat?.let { seatName(it, viewerSeat) }
+    val winner = outcome.winnerSeat?.let { seatName(it, viewerSeat) }
+    val title = when {
+        outcome.falseWin -> if (payer == null) "炸胡" else "$payer 炸胡"
+        winner == null -> "黄庄"
+        else -> "$winner 胡牌" + if (outcome.sevenPairs) " · 七对" else ""
+    }
+    Card(Modifier.fillMaxWidth().testTag("lanzhou_mahjong_settlement")) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.testTag("lanzhou_mahjong_result"))
+            if (winner != null) Text(if (payer == null) "自摸" else "$payer 点炮")
+            Text("下盘庄家 · ${seatName(outcome.nextDealer, viewerSeat)}")
+            view.netScores.chunked(2).forEachIndexed { row, scores ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    scores.forEachIndexed { column, score ->
+                        val seat = row * 2 + column
+                        Text("${seatName(seat, viewerSeat)} ${formatScore(score)}", Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun SeatPanel(
     seat: LanzhouMahjongSeatView,
     viewerSeat: Int,
@@ -258,7 +278,7 @@ private fun SeatPanel(
 ) {
     Card(modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            val turn = if (view.currentSeat == seat.seat) " · 行牌" else ""
+            val turn = if (!view.isFinished && view.currentSeat == seat.seat) " · 行牌" else ""
             Text("${seatName(seat.seat, viewerSeat)}$turn · ${formatScore(view.netScores[seat.seat])}",
                 style = MaterialTheme.typography.titleSmall)
             Text("手牌 ${seat.concealedCount} 张${if (seat.ready) " · 已报听" else ""}")

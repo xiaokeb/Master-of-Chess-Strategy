@@ -1,19 +1,30 @@
 package com.masterofchessstrategy.games.lanzhou_mahjong
 
+import android.graphics.Bitmap
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.masterofchessstrategy.engine.ActionResult
 import com.masterofchessstrategy.engine.LanzhouMahjongAction
 import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.engine.LanzhouMahjongActionKind
@@ -23,6 +34,8 @@ import com.masterofchessstrategy.engine.LanzhouMahjongOutcomeView
 import com.masterofchessstrategy.engine.LanzhouMahjongPhase
 import com.masterofchessstrategy.engine.LanzhouMahjongPublicView
 import com.masterofchessstrategy.engine.LanzhouMahjongSeatView
+import com.masterofchessstrategy.engine.NativeLanzhouMahjongSession
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Rule
@@ -146,6 +159,27 @@ class LanzhouMahjongTableScreenTest {
     }
 
     @Test
+    fun nativeFalseWinShowsAllFourDeltasAndNextDealerAtTheTop() {
+        val view = NativeLanzhouMahjongSession(5, 0, 1, 0).use { session ->
+            assertEquals(ActionResult.Accepted, session.apply(LanzhouMahjongAction(LanzhouMahjongActionKind.WIN)))
+            session.snapshot()
+        }
+        showTable(view = view)
+        val inside = hasAnyAncestor(hasTestTag("lanzhou_mahjong_settlement"))
+        composeRule.onNodeWithTag("lanzhou_mahjong_result").assertIsDisplayed().assertTextEquals("我 炸胡")
+        composeRule.onNode(inside and hasText("下盘庄家 · 我")).assertIsDisplayed()
+        listOf("我 -72", "2号位 +24", "3号位 +24", "4号位 +24").forEach { score ->
+            composeRule.onNode(inside and hasText(score)).assertIsDisplayed()
+        }
+        composeRule.onNodeWithTag("lanzhou_mahjong_restart").assertIsDisplayed().assertIsEnabled()
+        composeRule.onNodeWithText("行牌", substring = true).assertDoesNotExist()
+        val cache = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+        File(cache, "lanzhou-mahjong-settlement-qa.png").outputStream().use {
+            check(composeRule.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it))
+        }
+    }
+
+    @Test
     fun finishedRoundStartsNextHandOnlyAfterSave() {
         var saving by mutableStateOf(true)
         var restarts = 0
@@ -158,6 +192,7 @@ class LanzhouMahjongTableScreenTest {
                 )
             }
         }
+        composeRule.onNodeWithTag("lanzhou_mahjong_result").assertTextEquals("黄庄")
         composeRule.onNodeWithText("下一盘").assertIsNotEnabled()
         composeRule.runOnIdle { assertEquals(0, restarts); saving = false }
         composeRule.onNodeWithText("下一盘").assertIsEnabled().performClick()
