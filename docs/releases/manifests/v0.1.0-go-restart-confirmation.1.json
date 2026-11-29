@@ -1,0 +1,83 @@
+{
+  "test": {
+    "model": "Pixel_7_Pro",
+    "unit_tests": 22,
+    "instrumented_tests": 2,
+    "lint_errors": 0,
+    "font": "1.0",
+    "apks": {
+      "app-debug.apk": "1a32617028f39e1d0e1b19066e700134182f9d2a413b9949ea26dcb59614b5af",
+      "app-debug-androidTest.apk": "83aaaba80a9d0318137263c1f0daaf4e34f32a1cdc743d4231dd074df8504518"
+    },
+    "lint_warnings": 25
+  },
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoAiMatchScreen.kt",
+      "sha256": "ef1642d90c62cdcf49f23193faa2b4810ba2b133a9b1d7844f98d9712c93691e"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/go/GoAiMatchScreenInstrumentedTest.kt",
+      "sha256": "1f32b074878697d0dfc0dfa5241266de4036476d3d737d51917f89c47d540728"
+    }
+  ],
+  "evidence_root": ".build/go-restart-cancel1",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "0ce72fc67bb3bcd46adfc85734accfa679d60c41bae5dcb8ffea686880121db5"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "9dc76eabfa910cf1b112353a2551033afa82fc0ef9da37cd7aa2b93335c52565"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "b04fd81bfcd36410324c36a6a5a0e7bb506175b4b64639352473ab276ac3ef31"
+    },
+    {
+      "path": "pixel/font-1.0/restart-cancelled.png",
+      "sha256": "a79e588e0964ec1432d29ab0d95eefa1e5d0b41c5dbbb73260eb204a81ff3310"
+    },
+    {
+      "path": "pixel/font-1.0/restart-dialog.png",
+      "sha256": "8c06cd364aff59f30859cd7b50d005a50746920b413667ffd3782cd35b0bf447"
+    },
+    {
+      "path": "pixel/font-1.0/restart-fresh.png",
+      "sha256": "bb1e2c1af26da4331336ccf1f396dbe992a1da92b8d7f381cdb77767b2b72e61"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "44e6f5ffcc416794501ffb56e082d35de211ec6ebc4beed4515afed0fa3e2e6b"
+    },
+    {
+      "path": "pixel/font-1.5/restart-cancelled.png",
+      "sha256": "89b0bcc7ecdd820afaefcc2aea5490566cdec254b0524d3b0061326549121b51"
+    },
+    {
+      "path": "pixel/font-1.5/restart-dialog.png",
+      "sha256": "eb98db76dd46ba9a4bd28a316ab0c2e6a42980bfc21c8f3852ed5fcd8e026cb9"
+    },
+    {
+      "path": "pixel/font-1.5/restart-fresh.png",
+      "sha256": "0a8b597b5bd39f8f15f228a60ca4ec3a676fe5ecbcc45bec16d400e4a39d224c"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoAiAutoContinuationTest.xml",
+      "sha256": "9661adddf97b8cf85cd8fece707016ebd501068885b6e74e10edb0ec94267174"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoAiMatchRestartTest.xml",
+      "sha256": "d3e8969dbf5ff3f481b8825b58b18b6817f46e065869dd482c0ed392f00422e0"
+    }
+  ],
+  "feature_branch": "codex/go-restart-confirmation",
+  "base": "2bdf28d3b2b9dd8314871254aada8a6658af1cf4",
+  "distribution": "source-only",
+  "tag": "v0.1.0-go-restart-confirmation.1"
+}

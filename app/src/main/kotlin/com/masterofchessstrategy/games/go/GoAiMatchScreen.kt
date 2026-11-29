@@ -43,7 +43,7 @@ fun GoAiMatchScreen(
     onSpeedChangeFinished: () -> Unit = {},
     backgroundControls: (@Composable () -> Unit)? = null,
 ) {
-    var restartDialog by remember { mutableStateOf(false) }
+    var restartDialog by remember(page.match?.matchId) { mutableStateOf(false) }
     var resigning by remember { mutableStateOf<GoPlayer?>(null) }
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         BoxWithConstraints(Modifier.fillMaxSize().padding(12.dp)) {
@@ -240,8 +240,8 @@ fun GoAiMatchScreen(
                             (!match.savesTerminalImmediately || !match.completionStored),
                             modifier = Modifier.testTag("go_ai_undo")) { Text("悔棋") }
                         if (match.config.difficulty.undoLimit != Int.MAX_VALUE) Text("剩余悔棋：${(match.config.difficulty.undoLimit - match.undoUsed).coerceAtLeast(0)}次")
-                        OutlinedButton({ onPause(); restartDialog = true },
-                            enabled = page.canReplaceAiMatch() && (!match.config.seriesMode || match.seriesNextConfig != null),
+                        OutlinedButton({ restartDialog = true },
+                            enabled = page.canRestartAiMatch(),
                             modifier = Modifier.testTag("go_ai_restart")) {
                             Text(if (!match.config.seriesMode) "重新开始" else "开始下一局")
                         }
@@ -296,7 +296,7 @@ fun GoAiMatchScreen(
             else -> "当前未完成对局将被替换。规格、让子、执色和难度保持，悔棋与提示次数重新计数。"
         }) } },
         confirmButton = { TextButton({ restartDialog = false; onRestart() },
-            enabled = page.canReplaceAiMatch(),
+            enabled = page.canRestartAiMatch(),
             modifier = Modifier.testTag("go_ai_restart_confirm")) {
             Text(if (page.match?.config?.seriesMode == true) "确认下一局" else "确认重开")
         } },
@@ -327,6 +327,9 @@ private fun GoAiMatchPageState.canReplaceAiMatch(): Boolean = match?.let {
         (!it.savesTerminalImmediately || !it.completionReserved || it.completionStored) &&
         (it.game.phase != GoPhase.FINISHED || completedStorageReady)
 } == true
+
+private fun GoAiMatchPageState.canRestartAiMatch(): Boolean =
+    canReplaceAiMatch() && match?.let { !it.config.seriesMode || it.seriesNextConfig != null } == true
 
 internal fun goAiDifficultyLabel(difficulty: GoAiDifficulty) = when (difficulty) {
     GoAiDifficulty.SIMPLE -> "简单"

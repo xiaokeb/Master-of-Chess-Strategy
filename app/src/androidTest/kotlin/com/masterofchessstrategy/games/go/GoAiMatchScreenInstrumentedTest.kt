@@ -174,6 +174,7 @@ class GoAiMatchScreenInstrumentedTest {
             waitUntilRecord(repository) { it.eventHistory().size == 2 }
             waitPhase("轮到你行棋")
             val old = runBlocking { checkNotNull(repository.load()) }
+            composeRule.onNodeWithTag("go_ai_pause").assertTextEquals("暂停 AI")
             composeRule.onNodeWithTag("go_ai_restart").performScrollTo().performClick()
             composeRule.onNodeWithTag("go_ai_restart_dialog").assertExists()
             composeRule.waitForIdle()
@@ -186,7 +187,15 @@ class GoAiMatchScreenInstrumentedTest {
             composeRule.onNodeWithTag("go_ai_restart_cancel").performClick()
             assertEquals(old.matchId, runBlocking { checkNotNull(repository.load()).matchId })
             assertArrayEquals(old.copyBytes(), runBlocking { checkNotNull(repository.load()).copyBytes() })
+            composeRule.onNodeWithTag("go_ai_pause").assertTextEquals("暂停 AI")
             capture(pictures, "restart-cancelled")
+            composeRule.onNodeWithTag("go_intersection_8_8").performClick()
+            waitUntilRecord(repository) { it.eventHistory().size == 4 }
+            waitPhase("轮到你行棋")
+            composeRule.onNodeWithTag("go_ai_pause").performScrollTo().performClick()
+            composeRule.onNodeWithTag("go_ai_restart").performScrollTo().performClick()
+            composeRule.onNodeWithTag("go_ai_restart_cancel").performClick()
+            composeRule.onNodeWithTag("go_ai_pause").assertTextEquals("继续思考")
             composeRule.onNodeWithTag("go_ai_restart").performScrollTo().performClick()
             composeRule.onNodeWithTag("go_ai_restart_confirm").performClick()
             composeRule.waitUntil(15_000) { runBlocking { repository.load()?.matchId != old.matchId } }
