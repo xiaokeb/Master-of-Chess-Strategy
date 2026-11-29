@@ -47,6 +47,7 @@ internal class TigerGoatFormalViewModel(database: MocsDatabase) : ViewModel(), L
     fun resign() = operate { resign() }
     fun undo() = operate { undo() }
     fun restart() = operate { restart() }
+    fun startNextGame() = operate { restart(terminalOnly = true) }
     fun retrySave() = operate { retrySave() }
     fun retryLoad() = operate {
         qualified = try {

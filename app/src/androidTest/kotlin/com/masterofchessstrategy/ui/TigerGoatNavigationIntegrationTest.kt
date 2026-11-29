@@ -217,6 +217,8 @@ class TigerGoatNavigationIntegrationTest {
         awaitCheckpoint(0)
         val before = runBlocking { checkNotNull(database.activeGameDao().find(5)) }
 
+        val next = compose.onNodeWithTag("tiger_goat_next_game")
+        next.assertDoesNotExist()
         val resign = compose.onNodeWithTag("tiger_goat_resign")
         resign.performScrollTo().performClick()
         compose.onNodeWithText("确认后本局判对方获胜，终局不可悔棋。").assertIsDisplayed()
@@ -262,6 +264,31 @@ class TigerGoatNavigationIntegrationTest {
         compose.onNodeWithText("悔棋").performScrollTo().assertIsNotEnabled()
         assertEquals(ended, runBlocking { database.activeGameDao().find(5) })
         assertEquals(record.copy(isFavorite = true), runBlocking { database.gameRecordDao().find(ended.sessionId) })
+
+        val sql = database.openHelper.writableDatabase
+        sql.execSQL("CREATE TRIGGER reject_tiger_next BEFORE INSERT ON active_games WHEN NEW.gameTypeCode = 5 " +
+            "BEGIN SELECT RAISE(ABORT, 'injected next-game write failure'); END")
+        try {
+            next.performScrollTo().assertIsEnabled()
+            saveImage("formal-next-game-ready")
+            next.performClick()
+            compose.waitUntil(10_000) { compose.onAllNodesWithText("重试保存").fetchSemanticsNodes().isNotEmpty() }
+            assertEquals(ended, runBlocking { database.activeGameDao().find(5) })
+            assertEquals(record.copy(isFavorite = true), runBlocking { database.gameRecordDao().find(ended.sessionId) })
+        } finally {
+            sql.execSQL("DROP TRIGGER reject_tiger_next")
+        }
+        compose.onNodeWithText("重试保存").performClick()
+        awaitCheckpoint(0)
+        awaitFormalBoard()
+        val fresh = runBlocking { checkNotNull(database.activeGameDao().find(5)) }
+        assertNotEquals(ended.sessionId, fresh.sessionId)
+        assertEquals(before.difficultyCode, fresh.difficultyCode)
+        assertEquals(before.playerIndex, fresh.playerIndex)
+        assertArrayEquals(before.engineState, fresh.engineState)
+        assertEquals(record.copy(isFavorite = true), runBlocking { database.gameRecordDao().find(ended.sessionId) })
+        next.assertDoesNotExist()
+        saveImage("formal-next-game-started")
 
         compose.onNodeWithText("返回").performClick()
         compose.onNodeWithText("返回").performScrollTo().performClick()

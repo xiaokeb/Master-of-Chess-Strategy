@@ -282,10 +282,15 @@ class TigerGoatFormalGameOwnerTest {
         owner.retire()
     }
 
-    @Test fun undoCannotWriteOverAFormalResignation() = runBlocking {
+    @Test fun terminalCommandsPreserveAnOngoingMatchAndPermitANewMatchAfterResignation() = runBlocking {
         val fixture = Fixture(allowResign = true)
         fixture.owner.load()
         fixture.deliverAndAdvance()
+        val before = fixture.store.saved.last()
+        val ongoingWrites = fixture.store.attempts.size
+        fixture.owner.restart(terminalOnly = true)
+        assertEquals(ongoingWrites, fixture.store.attempts.size)
+        assertArrayEquals(before.copyBytes(), fixture.rules.serialize())
         fixture.owner.resign()
         val end = fixture.store.saved.last()
         val writes = fixture.store.attempts.size
@@ -294,6 +299,12 @@ class TigerGoatFormalGameOwnerTest {
         fixture.owner.undo()
         assertEquals(writes, fixture.store.attempts.size)
         assertArrayEquals(end.copyBytes(), fixture.rules.serialize())
+        fixture.owner.restart(terminalOnly = true)
+        val fresh = fixture.store.saved.last()
+        assertNotEquals(end.sessionId, fresh.sessionId)
+        assertEquals(end.config, fresh.config)
+        assertEquals(0, fresh.actionCount)
+        assertEquals(TigerGoatWinner.NONE, fixture.owner.uiState.value.game?.winner)
         fixture.owner.retire()
     }
 

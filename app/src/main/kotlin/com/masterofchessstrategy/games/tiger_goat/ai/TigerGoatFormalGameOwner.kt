@@ -148,10 +148,11 @@ internal class TigerGoatFormalGameOwner(
         } else armSearch()
     }
 
-    /** Host obtains explicit confirmation before replacing a recovery-blocked checkpoint. */
-    suspend fun restart() = operations.withLock {
+    /** Host obtains explicit confirmation before replacing an ongoing game or damaged checkpoint. */
+    suspend fun restart(terminalOnly: Boolean = false) = operations.withLock {
         control()
         if (!acceptsWork() || pendingSave != null || (!loaded && !uiState.value.canRestartRecovery)) return@withLock
+        if (terminalOnly && (!loaded || rules.snapshot().winner == TigerGoatWinner.NONE)) return@withLock
         if (!isQualified(config)) return@withLock qualificationError()
         clearHint()
         search.cancel()

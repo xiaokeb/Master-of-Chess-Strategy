@@ -90,10 +90,12 @@ fun TigerGoatGameScreen(
     hintStatus: String? = null,
     hintedPoints: Set<Int> = emptySet(),
     resignNotice: String? = null,
+    onNextGame: (() -> Unit)? = null,
 ) {
     require(state.pieces.size == spec.points.size)
     var confirmResign by remember { mutableStateOf(false) }
     var confirmRestart by remember { mutableStateOf(false) }
+    val nextGame = onNextGame?.takeIf { state.winner != TigerGoatWinner.NONE }
 
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.padding(12.dp)) {
@@ -115,6 +117,10 @@ fun TigerGoatGameScreen(
                 ) {
                     Text(state.message(), style = MaterialTheme.typography.titleMedium)
                     Text("已吃 ${state.captured} 只羊 · 待摆 ${state.reserve} 只")
+                    if (nextGame != null) {
+                        Button(onClick = nextGame, enabled = !state.busy,
+                            modifier = Modifier.testTag("tiger_goat_next_game")) { Text("下一局") }
+                    }
                     if (onTutorial != null) {
                         TextButton(onClick = onTutorial, enabled = !state.busy,
                             modifier = Modifier.testTag("tiger_goat_open_tutorial")) { Text("规则教程") }
@@ -138,8 +144,10 @@ fun TigerGoatGameScreen(
                     TextButton(onClick = onUndo, enabled = state.canUndo && !state.busy) {
                         Text("悔棋")
                     }
-                    TextButton(onClick = { confirmRestart = true }, enabled = !state.busy) {
-                        Text("重开")
+                    if (nextGame == null) {
+                        TextButton(onClick = { confirmRestart = true }, enabled = !state.busy) {
+                            Text("重开")
+                        }
                     }
                     TextButton(
                         onClick = { confirmResign = true },
