@@ -61,12 +61,38 @@ class GameRecordPayloadPolicyTest {
         assertFalse(GameRecordPayloadPolicy.accepts(GameType.GO, 3, overflow))
     }
 
-    @Test fun everyNonGoFamilyPreservesItsLegacyEnvelopeWithoutAcquiringGoCapacity() {
-        for (game in GameType.entries.filter { it != GameType.GO && it != GameType.LANZHOU_SQUARE_CHESS }) {
+    @Test fun genericFamiliesPreserveTheirLegacyEnvelopeWithoutAcquiringGoCapacity() {
+        val dedicated = setOf(GameType.GO, GameType.LANZHOU_SQUARE_CHESS, GameType.TIGER_AND_GOAT)
+        for (game in GameType.entries.filterNot(dedicated::contains)) {
             assertEquals(2, GameRecordPayloadPolicy.currentVersion(game))
             assertTrue(GameRecordPayloadPolicy.accepts(game, 2, byteArrayOf(1)))
             assertFalse(GameRecordPayloadPolicy.accepts(game, 3, byteArrayOf(1)))
             assertFalse(GameRecordPayloadPolicy.accepts(game, 2, frame(3, 16_386)))
+        }
+    }
+
+    @Test fun tigerGoatUsesTheNativeEnvelopeAndItsFullActionCapacity() {
+        val game = GameType.TIGER_AND_GOAT
+        for (version in 1..2) {
+            val maxActions = 65_535
+            val bytes = ByteArray(196_658)
+            "MOCT".toByteArray(Charsets.US_ASCII).copyInto(bytes)
+            bytes[4] = version.toByte()
+            bytes[5] = 1
+            bytes[47] = -1
+            bytes[48] = -1
+            val payloadSize = bytes.size - 4
+            var checksum = 0x811c9dc5.toInt()
+            for (index in 0 until payloadSize) checksum = (checksum xor (bytes[index].toInt() and 255)) * 16_777_619
+            repeat(4) { bytes[payloadSize + it] = (checksum ushr (it * 8)).toByte() }
+
+            assertEquals(bytes.size, GameRecordPayloadPolicy.maximumBytes(game))
+            assertTrue(GameRecordPayloadPolicy.accepts(game, version, bytes))
+            assertTrue(GameRecordPayloadPolicy.acceptsMoveCount(game, version, bytes, maxActions))
+            assertFalse(GameRecordPayloadPolicy.acceptsMoveCount(game, version, bytes, maxActions - 1))
+            assertFalse(GameRecordPayloadPolicy.accepts(game, 3 - version, bytes))
+            bytes[51] = 1
+            assertFalse(GameRecordPayloadPolicy.accepts(game, version, bytes))
         }
     }
 

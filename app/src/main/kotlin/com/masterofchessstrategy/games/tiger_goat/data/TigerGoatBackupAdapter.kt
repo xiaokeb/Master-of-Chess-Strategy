@@ -7,6 +7,7 @@ import com.masterofchessstrategy.data.BackupStorageTable
 import com.masterofchessstrategy.data.GameBackupAdapter
 import com.masterofchessstrategy.data.GameBackupDescriptor
 import com.masterofchessstrategy.data.GameBackupRecord
+import com.masterofchessstrategy.data.GameRecordEntity
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.data.PreparedGameBackup
 import com.masterofchessstrategy.data.StoredGameMode
@@ -15,6 +16,8 @@ import com.masterofchessstrategy.data.validateTigerGoatActiveArchive
 import com.masterofchessstrategy.engine.GameType
 import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatFormalCheckpoint
 import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatFormalConfig
+import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatBackupWire.decodeHex
+import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatBackupWire.toHex
 
 /** Keeps the existing MOCT wire envelope independent of Xiangqi and other game adapters. */
 internal class TigerGoatBackupAdapter(
@@ -57,6 +60,16 @@ internal class TigerGoatBackupAdapter(
 
     internal class PreparedTigerGoatBackup(private val row: ActiveGameEntity) : PreparedGameBackup {
         override val storageSlot = SLOT
+        val sessionId: String get() = row.sessionId
+
+        /** An active row and an archived row with this ID must describe the same terminal. */
+        fun matchesCompleted(record: GameRecordEntity): Boolean =
+            row.sessionId == record.recordId && row.modeCode == record.modeCode &&
+                row.difficultyCode == record.difficultyCode && row.playerIndex == record.playerIndex &&
+                row.updatedAtEpochMillis == record.completedAtEpochMillis &&
+                row.engineFormatVersion == record.engineFormatVersion &&
+                row.acceptedMoveCount == record.moveCount && row.engineState.contentEquals(record.engineState)
+
         override suspend fun write(database: MocsDatabase) = write(database.activeGameDao())
 
         /** No clear or nested transaction: the public restore owns atomic replacement. */
@@ -116,7 +129,21 @@ internal class TigerGoatBackupAdapter(
         archive.engineState.toHex(),
     )).also { require(it.encodedSizeBytes <= MAX_CANONICAL_RECORD_BYTES) }
 
-    private fun decodeHex(value: String, maximumBytes: Int): ByteArray {
+    private companion object {
+        const val KIND = "TIGER_GOAT_ACTIVE"
+        const val FORMAL_FORMAT = 2
+        const val MAX_ID_BYTES = 256 // Existing wire limit; Archive also requires <= 64 UTF-16 units.
+        // Includes the two formal fields and their separators.
+        const val MAX_CANONICAL_RECORD_BYTES = 17 + 9 + 3 + MAX_ID_BYTES * 2 + 5 + 19 + 19 + 1 +
+            TigerGoatActiveArchive.MAX_STATE_BYTES * 2
+        val SLOT = BackupStorageSlot(BackupStorageTable.ACTIVE_GAME, GameType.TIGER_AND_GOAT)
+    }
+}
+
+internal object TigerGoatBackupWire {
+    private const val HEX = "0123456789abcdef"
+
+    fun decodeHex(value: String, maximumBytes: Int): ByteArray {
         require(value.length % 2 == 0 && value.length / 2 in 1..maximumBytes)
         return ByteArray(value.length / 2) { index ->
             val high = value[index * 2].digitToIntOrNull(16)
@@ -127,21 +154,10 @@ internal class TigerGoatBackupAdapter(
         }
     }
 
-    private fun ByteArray.toHex(): String = buildString(size * 2) {
+    fun ByteArray.toHex(): String = buildString(size * 2) {
         for (byte in this@toHex) {
             append(HEX[(byte.toInt() ushr 4) and 15])
             append(HEX[byte.toInt() and 15])
         }
-    }
-
-    private companion object {
-        const val KIND = "TIGER_GOAT_ACTIVE"
-        const val FORMAL_FORMAT = 2
-        const val MAX_ID_BYTES = 256 // Existing wire limit; Archive also requires <= 64 UTF-16 units.
-        const val HEX = "0123456789abcdef"
-        // Includes the two formal fields and their separators.
-        const val MAX_CANONICAL_RECORD_BYTES = 17 + 9 + 3 + MAX_ID_BYTES * 2 + 5 + 19 + 19 + 1 +
-            TigerGoatActiveArchive.MAX_STATE_BYTES * 2
-        val SLOT = BackupStorageSlot(BackupStorageTable.ACTIVE_GAME, GameType.TIGER_AND_GOAT)
     }
 }

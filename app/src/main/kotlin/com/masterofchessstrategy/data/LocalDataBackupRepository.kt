@@ -89,9 +89,10 @@ internal class RoomLocalDataBackupRepository(
                     val result = gameRecordRepository.list(GameRecordCategory.ALL)
                 ) {
                     LoadGameRecordsResult.Incompatible -> error("Game records are incompatible")
-                    // Go payload/provenance is owned by its registered extension, not Xiangqi RECORD.
+                    // These records belong to their registered extensions.
                     is LoadGameRecordsResult.Loaded -> result.records.filter {
-                        it.gameType != GameType.GO && it.gameType != GameType.LANZHOU_SQUARE_CHESS
+                        it.gameType != GameType.GO && it.gameType != GameType.LANZHOU_SQUARE_CHESS &&
+                            it.gameType != GameType.TIGER_AND_GOAT
                     }
                 },
                 endgameProgress = when (val result = endgameRepository.load()) {

@@ -4,6 +4,7 @@ import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.engine.GameResult
 import com.masterofchessstrategy.engine.GameType
 import com.masterofchessstrategy.games.go.data.requireCompletedGoRecord
+import com.masterofchessstrategy.games.tiger_goat.data.requireCompletedTigerGoatRecord
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -96,8 +97,10 @@ internal class RoomGameRecordRepository(
     }
 
     private suspend fun admit(record: GameRecord) {
-        if (record.gameType == GameType.GO) {
-            withContext(Dispatchers.Default) { admitGoRecord(record.defensiveCopy()) }
+        when (record.gameType) {
+            GameType.GO -> withContext(Dispatchers.Default) { admitGoRecord(record.defensiveCopy()) }
+            GameType.TIGER_AND_GOAT -> withContext(Dispatchers.Default) { requireCompletedTigerGoatRecord(record) }
+            else -> Unit
         }
     }
 

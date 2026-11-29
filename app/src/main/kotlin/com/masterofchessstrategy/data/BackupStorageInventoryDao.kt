@@ -22,6 +22,10 @@ internal interface BackupStorageInventoryDao {
 
     @Query("SELECT gameTypeCode FROM game_records WHERE gameTypeCode = 4 ORDER BY recordId")
     suspend fun fangqiRecordGameTypeCodes(): List<Int>
+
+    @Query("SELECT DISTINCT gameTypeCode FROM game_records WHERE gameTypeCode = 5")
+    suspend fun tigerGoatRecordGameTypeCodes(): List<Int>
+
     @Query("SELECT gameTypeCode FROM fangqi_ranked_starts ORDER BY sessionId")
     suspend fun fangqiRankedStartGameTypeCodes(): List<Int>
 

@@ -21,6 +21,7 @@ internal object GameRecordPayloadPolicy {
     fun maximumBytes(gameType: GameType): Int = when (gameType) {
         GameType.GO -> GO_MAX_BYTES
         GameType.LANZHOU_SQUARE_CHESS -> FANGQI_MAX_BYTES
+        GameType.TIGER_AND_GOAT -> TigerGoatActiveArchive.MAX_STATE_BYTES
         else -> XIANGQI_MAX_BYTES
     }
 
@@ -32,15 +33,23 @@ internal object GameRecordPayloadPolicy {
             2 -> state.size in 1..XIANGQI_MAX_BYTES
             else -> false
         }
-        // Do not tighten other game families while introducing the Go-specific contract.
+        GameType.TIGER_AND_GOAT -> tigerActions(state, version) != null
         else -> version == 2 && state.size in 1..XIANGQI_MAX_BYTES
     }
 
     /** A full Fangqi record must keep every action and the exact native history count. */
     fun acceptsMoveCount(gameType: GameType, version: Int, state: ByteArray, moveCount: Int): Boolean =
-        if (gameType == GameType.LANZHOU_SQUARE_CHESS && version == 1) {
-            moveCount in 0..FangqiSessionAdmission.MAX_ACTIONS && fangqiActions(state) == moveCount
-        } else moveCount in 0..GameRecord.MAX_MOVE_COUNT
+        when {
+            gameType == GameType.LANZHOU_SQUARE_CHESS && version == 1 ->
+                moveCount in 0..FangqiSessionAdmission.MAX_ACTIONS && fangqiActions(state) == moveCount
+            gameType == GameType.TIGER_AND_GOAT ->
+                moveCount in 0..65_535 && state.size == 53 + moveCount * 3
+            else -> moveCount in 0..GameRecord.MAX_MOVE_COUNT
+        }
+
+    private fun tigerActions(state: ByteArray, version: Int): Int? = try {
+        TigerGoatActiveArchive.inspectHistory(state, version)
+    } catch (_: IllegalArgumentException) { null }
 
     private fun fangqiActions(state: ByteArray): Int? = try {
         FangqiSessionAdmission.inspectHistory(state)

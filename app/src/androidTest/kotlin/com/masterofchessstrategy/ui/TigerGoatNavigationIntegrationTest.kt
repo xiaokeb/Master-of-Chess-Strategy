@@ -8,6 +8,11 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.masterofchessstrategy.data.MocsDatabase
+import com.masterofchessstrategy.data.StoredGameMode
+import com.masterofchessstrategy.data.toGameRecord
+import com.masterofchessstrategy.engine.Difficulty
+import com.masterofchessstrategy.engine.GameResult
+import com.masterofchessstrategy.engine.GameType
 import com.masterofchessstrategy.engine.games.tiger_goat.NativeTigerGoatSession
 import com.masterofchessstrategy.engine.games.tiger_goat.TigerGoatAction
 import com.masterofchessstrategy.engine.games.tiger_goat.TigerGoatActionKind
@@ -15,6 +20,7 @@ import com.masterofchessstrategy.engine.games.tiger_goat.TigerGoatOutcome
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatBoardSpec
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatEdge
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatPoint
+import com.masterofchessstrategy.games.tiger_goat.TigerGoatRecordedRound
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatTutorialPractice
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatTutorialProgress
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatTutorialStep
@@ -171,6 +177,7 @@ class TigerGoatNavigationIntegrationTest {
         awaitFormalBoard()
         awaitCheckpoint(0)
         val before = runBlocking { checkNotNull(database.activeGameDao().find(5)) }
+        assertNull(runBlocking { database.gameRecordDao().find(before.sessionId) })
 
         compose.onNodeWithTag("tiger_goat_hint").performScrollTo().assertIsEnabled().performClick()
         val suggestedPoint = hasContentDescription("建议落点", substring = true)
@@ -215,12 +222,29 @@ class TigerGoatNavigationIntegrationTest {
         compose.onNodeWithText("确认后本局判对方获胜，终局不可悔棋。").assertIsDisplayed()
         compose.onNodeWithText("取消").performClick()
         assertEquals(before, runBlocking { database.activeGameDao().find(5) })
+        assertNull(runBlocking { database.gameRecordDao().find(before.sessionId) })
 
         resign.performClick()
         compose.onNodeWithTag("tiger_goat_resign_confirm").performClick()
         awaitCheckpoint(1)
         val ended = runBlocking { checkNotNull(database.activeGameDao().find(5)) }
         assertEquals(before.sessionId, ended.sessionId)
+        val record = runBlocking { checkNotNull(database.gameRecordDao().find(ended.sessionId)) }
+        assertEquals(GameType.TIGER_AND_GOAT.code, record.gameTypeCode)
+        assertEquals(StoredGameMode.HUMAN_VS_AI.code, record.modeCode)
+        assertEquals(Difficulty.EASY.code, record.difficultyCode)
+        assertEquals(0, record.playerIndex)
+        assertEquals(ended.acceptedMoveCount, record.moveCount)
+        assertEquals(ended.updatedAtEpochMillis, record.completedAtEpochMillis)
+        assertArrayEquals(ended.engineState, record.engineState)
+        runBlocking {
+            val decoded = checkNotNull(record.toGameRecord())
+            assertEquals(GameResult.SECOND_PLAYER_WIN, decoded.result)
+            val replay = TigerGoatRecordedRound.open(decoded)
+            assertEquals("老虎先从中央环移去一只羊", replay.frame(0).second.message())
+            assertEquals("羊获胜", replay.frame(1).second.message())
+            assertEquals(1, database.gameRecordDao().setFavorite(ended.sessionId, true))
+        }
         NativeTigerGoatSession().use { rules ->
             assertTrue(rules.restore(before.engineState))
             assertEquals(0, rules.apply(TigerGoatAction(TigerGoatActionKind.RESIGN)))
@@ -237,6 +261,24 @@ class TigerGoatNavigationIntegrationTest {
         compose.onNodeWithText("羊获胜").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("悔棋").performScrollTo().assertIsNotEnabled()
         assertEquals(ended, runBlocking { database.activeGameDao().find(5) })
+        assertEquals(record.copy(isFavorite = true), runBlocking { database.gameRecordDao().find(ended.sessionId) })
+
+        compose.onNodeWithText("返回").performClick()
+        compose.onNodeWithText("返回").performScrollTo().performClick()
+        compose.onNodeWithTag(HOME_RECORDS_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("record_game_5").performClick()
+        compose.onNodeWithText("回放").assertIsEnabled().performClick()
+        compose.onNodeWithTag("tiger_goat_record_detail").assertIsDisplayed()
+        compose.waitUntil(15_000) {
+            compose.onAllNodesWithText("老虎先从中央环移去一只羊").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("1 / 1 步").assertDoesNotExist()
+        compose.onNodeWithText("下一步").performScrollTo().performClick()
+        compose.waitUntil(15_000) { compose.onAllNodesWithText("羊获胜").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("1 / 1 步").assertIsDisplayed()
+        saveImage("formal-record-final")
+        compose.onNodeWithText("上一步").performScrollTo().performClick()
+        compose.waitUntil(15_000) { compose.onAllNodesWithText("0 / 1 步").fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test fun activityRecreationPreservesTheSameNativeHistoryAndDiskRow() {

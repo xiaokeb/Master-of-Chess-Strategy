@@ -87,7 +87,8 @@ internal fun GameRecordsScreen(
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for ((game, label) in listOf(null to "全部棋种", GameType.CHINESE_CHESS to "中国象棋",
-                    GameType.GO to "围棋", GameType.LANZHOU_SQUARE_CHESS to "兰州方棋")) {
+                    GameType.GO to "围棋", GameType.LANZHOU_SQUARE_CHESS to "兰州方棋",
+                    GameType.TIGER_AND_GOAT to "老虎吃羊棋")) {
                     FilterChip(selected = state.gameType == game, onClick = { onGameTypeSelected(game) },
                         label = { Text(label) }, modifier = Modifier.testTag("record_game_${game?.code ?: "all"}"))
                 }
@@ -147,7 +148,8 @@ private fun GameRecordCard(
                 )
             }
             Button(onClick = { onOpenRecord(record.recordId) },
-                enabled = record.gameType in setOf(GameType.CHINESE_CHESS, GameType.GO, GameType.LANZHOU_SQUARE_CHESS)) {
+                enabled = record.gameType in setOf(GameType.CHINESE_CHESS, GameType.GO,
+                    GameType.LANZHOU_SQUARE_CHESS, GameType.TIGER_AND_GOAT)) {
                 Text(stringResource(R.string.record_replay))
             }
         }
@@ -301,6 +303,11 @@ private fun replayStatus(state: ChineseChessReplayUiState): String =
 
 @Composable
 private fun recordTitle(record: GameRecord): String {
+    if (record.gameType == GameType.TIGER_AND_GOAT) {
+        val winner = if (record.result == GameResult.FIRST_PLAYER_WIN) "虎方获胜" else "羊方获胜"
+        val side = if (record.playerIndex == 0) "执虎" else "执羊"
+        return "$winner · $side"
+    }
     if (record.gameType == GameType.GO) return "围棋 · " + when (record.result) {
         GameResult.FIRST_PLAYER_WIN -> "黑方获胜"
         GameResult.SECOND_PLAYER_WIN -> "白方获胜"

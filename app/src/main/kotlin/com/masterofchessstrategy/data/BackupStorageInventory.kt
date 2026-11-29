@@ -25,6 +25,7 @@ internal object BackupStorageInventory {
         database.backupStorageInventoryDao().competitionAutoGameTypeCodes(),
         database.backupStorageInventoryDao().competitionChallengeGameTypeCodes(),
         database.backupStorageInventoryDao().lanzhouMahjongSettlementGameTypeCodes(),
+        database.backupStorageInventoryDao().tigerGoatRecordGameTypeCodes(),
     )
 
     fun fromCodes(
@@ -43,6 +44,7 @@ internal object BackupStorageInventory {
         competitionAutoCodes: List<Int> = emptyList(),
         competitionChallengeCodes: List<Int> = emptyList(),
         lanzhouMahjongSettlementCodes: List<Int> = emptyList(),
+        tigerGoatRecordCodes: List<Int> = emptyList(),
     ): Set<BackupStorageSlot> {
         require(activeCodes.distinct().size == activeCodes.size && competitionCodes.distinct().size == competitionCodes.size &&
             goLocalCodes.distinct().size == goLocalCodes.size &&
@@ -67,6 +69,7 @@ internal object BackupStorageInventory {
             competitionLearningCodes.map { BackupStorageSlot(BackupStorageTable.COMPETITION_LEARNING, gameType(it)) } +
             competitionAutoCodes.map { BackupStorageSlot(BackupStorageTable.COMPETITION_AUTO, gameType(it)) } +
             competitionChallengeCodes.map { BackupStorageSlot(BackupStorageTable.COMPETITION_CHALLENGE, gameType(it)) } +
-            lanzhouMahjongSettlementCodes.map { BackupStorageSlot(BackupStorageTable.LANZHOU_MAHJONG_SETTLEMENT, gameType(it)) }
+            lanzhouMahjongSettlementCodes.map { BackupStorageSlot(BackupStorageTable.LANZHOU_MAHJONG_SETTLEMENT, gameType(it)) } +
+            tigerGoatRecordCodes.map { BackupStorageSlot(BackupStorageTable.TIGER_GOAT_RECORD, gameType(it)) }
     }
 }

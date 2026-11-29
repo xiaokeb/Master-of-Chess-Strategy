@@ -21,7 +21,7 @@ class TigerGoatBackupAdapterTest {
         assertEquals(GameType.TIGER_AND_GOAT, descriptor.storageSlot.gameType)
         assertEquals(1, descriptor.maximumRecords)
         assertEquals(0, descriptor.canonicalOrder)
-        assertEquals(393_879, descriptor.maximumRecordBytes)
+        assertEquals(393_901, descriptor.maximumRecordBytes)
     }
 
     @Test fun normalizationPreservesLegacyNumericSpellingsAndUppercaseHex() {

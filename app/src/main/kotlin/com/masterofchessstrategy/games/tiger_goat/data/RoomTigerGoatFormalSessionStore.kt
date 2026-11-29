@@ -5,7 +5,6 @@ import com.masterofchessstrategy.data.ActiveGameEntity
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.data.StoredGameMode
 import com.masterofchessstrategy.data.TigerGoatActiveArchive
-import com.masterofchessstrategy.data.validateTigerGoatActiveArchive
 import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.engine.GameType
 import com.masterofchessstrategy.games.tiger_goat.ai.GatedTigerGoatFormalSessionStore
@@ -50,6 +49,7 @@ internal object TigerGoatFormalActiveRow {
 /** Compare against the last observed row so a second owner cannot silently replace a newer save. */
 private class RoomTigerGoatFormalSessionStore(private val database: MocsDatabase) : TigerGoatFormalSessionStore {
     private val dao = database.activeGameDao()
+    private val records = database.gameRecordDao()
     private var observed: ActiveGameEntity? = null
     private var loaded = false
     override val isCurrent = true
@@ -65,27 +65,40 @@ private class RoomTigerGoatFormalSessionStore(private val database: MocsDatabase
         catch (_: IllegalArgumentException) {
             return TigerGoatFormalLoadResult.Damaged(TigerGoatFormalConfig(row.playerIndex + 1))
         }
-        return if (admitted(checkpoint)) {
+        return try {
+            withContext(Dispatchers.Default) {
+                tigerGoatFormalOutcome(TigerGoatFormalActiveRow.archive(checkpoint))
+            }
             TigerGoatFormalLoadResult.Loaded(checkpoint)
-        } else TigerGoatFormalLoadResult.Damaged(checkpoint.config)
+        } catch (_: IllegalArgumentException) {
+            TigerGoatFormalLoadResult.Damaged(checkpoint.config)
+        }
     }
 
     override suspend fun save(checkpoint: TigerGoatFormalCheckpoint) {
         check(loaded) { "请先读取虎羊棋存档" }
         val row = TigerGoatFormalActiveRow.to(checkpoint)
-        require(admitted(checkpoint))
+        val archive = TigerGoatFormalActiveRow.archive(checkpoint)
+        val outcome = withContext(Dispatchers.Default) { tigerGoatFormalOutcome(archive) }
+        val record = completedTigerGoatRecord(archive, row.playerIndex, outcome)
         database.withTransaction {
             val current = dao.find(GameType.TIGER_AND_GOAT.code)
             check(current == observed || current == row) { "虎羊棋存档已更新，请重新打开" }
             check(current == null || current.modeCode == StoredGameMode.HUMAN_VS_AI.code) { "已有其他模式的虎羊棋局" }
             if (current != row) dao.upsert(row)
+            if (record != null) {
+                val previous = records.find(record.recordId)
+                if (previous == null) {
+                    check(records.insert(record) != -1L) { "虎羊棋棋谱保存失败" }
+                } else {
+                    // A retry must keep the same game and preserve any user favorite.
+                    check(previous.copy(isFavorite = false) == record) { "虎羊棋棋谱编号与已有棋谱冲突" }
+                }
+            }
         }
         observed = row
     }
 
-    private suspend fun admitted(checkpoint: TigerGoatFormalCheckpoint) = withContext(Dispatchers.Default) {
-        validateTigerGoatActiveArchive(TigerGoatFormalActiveRow.archive(checkpoint))
-    }
 }
 
 internal fun roomTigerGoatFormalStore(database: MocsDatabase): TigerGoatFormalSessionStore =

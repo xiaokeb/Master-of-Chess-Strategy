@@ -17,18 +17,7 @@ internal class TigerGoatActiveArchive(
     init {
         require(sessionId.isNotBlank() && sessionId.length <= 64)
         require(sessionId.toByteArray(Charsets.UTF_8).toString(Charsets.UTF_8) == sessionId)
-        require(updatedAtEpochMillis >= 0 && actionCount in 0..65_535)
-        require(ownedState.size == 53 + actionCount * 3)
-        require(ownedState.take(4) == listOf(77, 79, 67, 84).map(Int::toByte))
-        require(engineFormatVersion in 1..2 && ownedState[5] == 1.toByte())
-        require((ownedState[47].toInt() and 255) + ((ownedState[48].toInt() and 255) shl 8) == actionCount)
-        var checksum = 0x811c9dc5.toInt()
-        for (index in 0 until ownedState.size - 4) {
-            checksum = (checksum xor (ownedState[index].toInt() and 255)) * 16777619
-        }
-        var expected = 0
-        repeat(4) { expected = expected or ((ownedState[ownedState.size - 4 + it].toInt() and 255) shl (8 * it)) }
-        require(checksum == expected) { "Invalid MOCT checksum" }
+        require(updatedAtEpochMillis >= 0 && inspectHistory(ownedState, engineFormatVersion) == actionCount)
     }
 
     fun toEntity() = ActiveGameEntity(
@@ -53,6 +42,22 @@ internal class TigerGoatActiveArchive(
     companion object {
         const val FORMAT_VERSION = 1
         const val MAX_STATE_BYTES = 196_658
+
+        fun inspectHistory(state: ByteArray, version: Int): Int {
+            require(state.size in 53..MAX_STATE_BYTES && version in 1..2)
+            require(state[0] == 77.toByte() && state[1] == 79.toByte() && state[2] == 67.toByte() &&
+                state[3] == 84.toByte() && state[4] == version.toByte() && state[5] == 1.toByte())
+            val actionCount = (state[47].toInt() and 255) + ((state[48].toInt() and 255) shl 8)
+            require(state.size == 53 + actionCount * 3)
+            var checksum = 0x811c9dc5.toInt()
+            for (index in 0 until state.size - 4) {
+                checksum = (checksum xor (state[index].toInt() and 255)) * 16777619
+            }
+            var expected = 0
+            repeat(4) { expected = expected or ((state[state.size - 4 + it].toInt() and 255) shl (8 * it)) }
+            require(checksum == expected) { "Invalid MOCT checksum" }
+            return actionCount
+        }
 
         fun fromEntity(row: ActiveGameEntity): TigerGoatActiveArchive {
             require(row.gameTypeCode == GameType.TIGER_AND_GOAT.code && row.modeCode == 0 &&

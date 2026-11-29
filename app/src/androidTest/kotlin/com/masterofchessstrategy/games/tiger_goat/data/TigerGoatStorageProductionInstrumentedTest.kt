@@ -1,7 +1,10 @@
 package com.masterofchessstrategy.games.tiger_goat.data
 
+import com.masterofchessstrategy.data.toGameRecord
+import com.masterofchessstrategy.engine.GameResult
 import com.masterofchessstrategy.engine.GameType
 import com.masterofchessstrategy.engine.games.tiger_goat.NativeTigerGoatSession
+import com.masterofchessstrategy.engine.games.tiger_goat.TigerGoatAction
 import com.masterofchessstrategy.engine.games.tiger_goat.TigerGoatActionKind
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.withOwnedLanzhouDatabase
 import com.masterofchessstrategy.games.tiger_goat.RoomTigerGoatSessionStore
@@ -123,6 +126,70 @@ class TigerGoatStorageProductionInstrumentedTest {
         assertEquals(2, restored.actionCount)
         assertArrayEquals(checkpoint.copyBytes(), restored.copyBytes())
     }
+
+    @Test fun terminalArchiveRollsBackWithTheActiveRowAndRoundTripsThroughProductionBackup() =
+        withOwnedLanzhouDatabase { f ->
+            val dao = f.db.activeGameDao()
+            val records = f.db.gameRecordDao()
+            val store = roomTigerGoatFormalStore(f.db)
+            val initial = formal(1, 1)
+            assertEquals(TigerGoatFormalLoadResult.Missing, store.load())
+            store.save(initial)
+            val initialRow = dao.find(GameType.TIGER_AND_GOAT.code)
+            val ongoingBackup = f.repository().export(100)
+            val terminal = NativeTigerGoatSession().use { native ->
+                assertTrue(native.restore(initial.copyBytes()))
+                assertEquals(0, native.apply(TigerGoatAction(TigerGoatActionKind.RESIGN)))
+                val bytes = native.serialize()
+                // MOCT v1 already supported resignation. Rebuild its checksum after changing the version byte.
+                bytes[4] = 1
+                var checksum = 0x811c9dc5.toInt()
+                for (index in 0 until bytes.size - 4) {
+                    checksum = (checksum xor (bytes[index].toInt() and 255)) * 16777619
+                }
+                repeat(4) { bytes[bytes.size - 4 + it] = (checksum ushr (8 * it)).toByte() }
+                TigerGoatFormalCheckpoint(initial.sessionId, 2, initial.config, 2, 20, bytes)
+            }
+            f.db.openHelper.writableDatabase.execSQL("""
+                CREATE TRIGGER reject_tiger_record BEFORE INSERT ON game_records
+                WHEN NEW.gameTypeCode = 5 BEGIN SELECT RAISE(ABORT, 'owned archive failure'); END
+            """.trimIndent())
+            try {
+                assertTrue(runCatching { store.save(terminal) }.isFailure)
+                assertEquals(initialRow, dao.find(GameType.TIGER_AND_GOAT.code))
+                assertNull(records.find(initial.sessionId))
+            } finally {
+                f.db.openHelper.writableDatabase.execSQL("DROP TRIGGER reject_tiger_record")
+            }
+            store.save(terminal)
+            assertEquals(1, records.setFavorite(initial.sessionId, true))
+            store.save(terminal)
+            val archived = checkNotNull(records.find(initial.sessionId))
+            assertEquals(1, archived.engineFormatVersion)
+            assertEquals(1, archived.playerIndex)
+            assertTrue(archived.isFavorite)
+            assertArrayEquals(terminal.copyBytes(), archived.engineState)
+            val valid = checkNotNull(archived.toGameRecord())
+            requireCompletedTigerGoatRecord(valid)
+            assertTrue(runCatching {
+                requireCompletedTigerGoatRecord(valid.copy(result = GameResult.SECOND_PLAYER_WIN))
+            }.isFailure)
+            assertTrue(runCatching {
+                requireCompletedTigerGoatRecord(valid.copy(
+                    engineFormatVersion = 2, engineState = initial.copyBytes(), moveCount = initial.actionCount,
+                ))
+            }.isFailure)
+
+            val backup = f.repository().export(101)
+            assertEquals(0, f.repository().restore(ongoingBackup).gameRecordCount)
+            assertNull(records.find(initial.sessionId))
+            assertEquals(1, f.repository().restore(backup).gameRecordCount)
+            assertFalse(store.isCurrent)
+            f.reopen()
+            assertEquals(archived, f.db.gameRecordDao().find(initial.sessionId))
+            assertArrayEquals(terminal.copyBytes(),
+                f.db.activeGameDao().find(GameType.TIGER_AND_GOAT.code)?.engineState)
+        }
 
     @Test fun eachModeRejectsTheOtherModesActiveRow() = withOwnedLanzhouDatabase { f ->
         val dao = f.db.activeGameDao()

@@ -7,12 +7,13 @@ internal enum class BackupStorageTable {
     GO_AI_SESSION, GO_AI_ARCHIVE, GO_AI_PROJECTION, GO_RANKED_START, GO_RANKED_SETTLEMENT,
     FANGQI_LEARNING, LANZHOU_MAHJONG_LEARNING, FANGQI_RANKED_START, FANGQI_RANKED_SETTLEMENT, FANGQI_RECORD,
     COMPETITION_FORMAL, COMPETITION_LEARNING, COMPETITION_AUTO, COMPETITION_CHALLENGE,
-    LANZHOU_MAHJONG_SETTLEMENT,
+    LANZHOU_MAHJONG_SETTLEMENT, TIGER_GOAT_RECORD,
 }
 
 /** A schema-owned row slot; registration cannot introduce or conditionally remove tables. */
 internal data class BackupStorageSlot(val table: BackupStorageTable, val gameType: GameType) {
     init {
+        require(table != BackupStorageTable.TIGER_GOAT_RECORD || gameType == GameType.TIGER_AND_GOAT)
         require(table !in setOf(BackupStorageTable.FANGQI_RANKED_START, BackupStorageTable.FANGQI_RANKED_SETTLEMENT, BackupStorageTable.FANGQI_RECORD) ||
             gameType == GameType.LANZHOU_SQUARE_CHESS) { "Fangqi ranked storage belongs only to Fangqi" }
         require(table !in setOf(BackupStorageTable.LANZHOU_MAHJONG_LEARNING, BackupStorageTable.LANZHOU_MAHJONG_SETTLEMENT) ||

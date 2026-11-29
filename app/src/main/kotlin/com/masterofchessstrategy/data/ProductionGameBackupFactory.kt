@@ -20,6 +20,7 @@ import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiCoordinatedBack
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLocalStorage
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiStorageEpochGate
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatBackupAdapter
+import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatCompletedBackupAdapter
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatCoordinatedBackupRepository
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatStorageEpochGate
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongBackupAdapter
@@ -43,7 +44,8 @@ internal fun createProductionGameBackupRepository(
             goStorage.backupRepository { goAdapters ->
                 RoomLocalDataBackupRepository(
                     database, endgamePack, validateEngineState,
-                    GameBackupRegistry(listOf(TigerGoatBackupAdapter(), CompetitionMahjongBackupAdapter(),
+                    GameBackupRegistry(listOf(TigerGoatBackupAdapter(), TigerGoatCompletedBackupAdapter(),
+                        CompetitionMahjongBackupAdapter(),
                         FangqiBackupAdapter(), FangqiLearningBackupAdapter(), FangqiRankedStartBackupAdapter(),
                         FangqiRankedSettlementBackupAdapter(), FangqiRecordBackupAdapter(), LanzhouMahjongBackupAdapter(),
                         LanzhouMahjongLearningBackupAdapter(), LanzhouMahjongSettlementBackupAdapter(),

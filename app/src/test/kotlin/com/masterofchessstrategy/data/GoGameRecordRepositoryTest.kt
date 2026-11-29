@@ -21,17 +21,18 @@ class GoGameRecordRepositoryTest {
         assertEquals(2, admissions)
     }
 
-    @Test fun everyLegacyNonGoFamilyKeepsVersion2AndNeverCallsGoAdmission() = runBlocking {
+    @Test fun genericVersion2FamiliesNeverCallGoAdmission() = runBlocking {
         val dao = Rows()
         val repository = RoomGameRecordRepository(dao) { error("Non-Go row invoked Go admission") }
-        for (game in GameType.entries.filter { it != GameType.GO }) {
+        val legacy = GameType.entries.filter { it != GameType.GO && it != GameType.TIGER_AND_GOAT }
+        for (game in legacy) {
             val record = GameRecord("legacy-${game.code}", game, StoredGameMode.LOCAL_TWO_PLAYER,
                 null, GameResult.DRAW, byteArrayOf(1, 2, 3), 2, completedAtEpochMillis = 1,
                 engineFormatVersion = 2)
             assertTrue(repository.saveCompleted(record))
             assertEquals(2, requireNotNull(repository.load(record.recordId)).engineFormatVersion)
         }
-        assertEquals(5, (repository.list(GameRecordCategory.ALL) as LoadGameRecordsResult.Loaded).records.size)
+        assertEquals(legacy.size, (repository.list(GameRecordCategory.ALL) as LoadGameRecordsResult.Loaded).records.size)
     }
 
     @Test fun goMetadataConversionPreservesEachSupportedNativeVersionAndOriginalBytes() {
