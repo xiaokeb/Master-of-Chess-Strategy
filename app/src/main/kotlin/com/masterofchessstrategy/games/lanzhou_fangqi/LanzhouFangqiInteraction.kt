@@ -28,6 +28,7 @@ internal data class FangqiUiState(
     val aiThinking: Boolean = false,
     val savePending: Boolean = false,
     val saveFailed: Boolean = false,
+    val hint: FangqiAction? = null,
 )
 
 /** UI actions are routed through the native session; the board is never edited here. */
@@ -44,6 +45,7 @@ internal class LanzhouFangqiInteraction(
 ) {
     private var retired = false
     private var pendingCheckpoint: Pair<FangqiSnapshot, ByteArray>? = null
+    private var pendingHint: FangqiAction? = null
     private var checkpointAttempt = 0L
     private val mutableState = MutableStateFlow(FangqiUiState(session.snapshot()))
     val state = mutableState.asStateFlow()
@@ -101,6 +103,33 @@ internal class LanzhouFangqiInteraction(
 
     suspend fun playBlackAi(difficulty: Difficulty) = playAiTurn(difficulty, FangqiSide.BLACK)
 
+    suspend fun requestHint(difficulty: Difficulty, onAccepted: () -> Unit) {
+        val before = mutableState.value
+        if (retired || automatic || humanSide == null || before.hint != null ||
+            before.aiThinking || before.savePending || before.saveFailed ||
+            before.snapshot.currentPlayer != humanSide || before.snapshot.result != GameResult.ONGOING ||
+            onPositionChanged == null) return
+        mutableState.value = before.copy(aiThinking = true)
+        try {
+            val action = withContext(aiDispatcher) { session.chooseAction(difficulty) }
+            if (retired) return
+            if (action == null || action !in session.legalActions()) {
+                report(FangqiFeedback.ILLEGAL)
+                return
+            }
+            beginCheckpoint()
+            onAccepted()
+            pendingHint = action
+            notifyPositionChanged()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            if (!retired) report(FangqiFeedback.ILLEGAL)
+        } finally {
+            mutableState.value = mutableState.value.copy(aiThinking = false)
+        }
+    }
+
     /** The owner launches and joins this job; a retired page must not apply late search results. */
     suspend fun playAiTurn(difficulty: Difficulty, side: FangqiSide) {
         val before = mutableState.value
@@ -148,7 +177,7 @@ internal class LanzhouFangqiInteraction(
     /** Publish the write fence before exposing the next turn. */
     private fun beginCheckpoint() {
         // Main.immediate observers may run as soon as refresh publishes the new side.
-        if (onPositionChanged != null) mutableState.value = mutableState.value.copy(savePending = true, saveFailed = false)
+        mutableState.value = mutableState.value.copy(hint = null, savePending = onPositionChanged != null, saveFailed = false)
     }
 
     /** Synchronous export preserves every accepted capture state before another action can run. */
@@ -179,8 +208,12 @@ internal class LanzhouFangqiInteraction(
             onPositionChanged?.invoke(checkpoint.first, checkpoint.second.copyOf()) { saved ->
                 // Ignore callbacks for a checkpoint superseded by a newer accepted action.
                 if (!retired && pendingCheckpoint === checkpoint && checkpointAttempt == attempt) {
-                    if (saved) pendingCheckpoint = null
-                    mutableState.value = mutableState.value.copy(savePending = false, saveFailed = !saved)
+                    val hint = if (saved) pendingHint else null
+                    if (saved) {
+                        pendingCheckpoint = null
+                        pendingHint = null
+                    }
+                    mutableState.value = mutableState.value.copy(savePending = false, saveFailed = !saved, hint = hint)
                 }
             }
         } catch (failure: Exception) {
@@ -193,8 +226,9 @@ internal class LanzhouFangqiInteraction(
     fun seal() {
         if (retired) return
         retired = true
+        pendingHint = null
         checkpointAttempt++
-        mutableState.value = mutableState.value.copy(selected = null, legalPoints = emptySet())
+        mutableState.value = mutableState.value.copy(selected = null, legalPoints = emptySet(), hint = null)
     }
 
     private fun refresh(

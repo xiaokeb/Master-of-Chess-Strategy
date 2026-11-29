@@ -3,6 +3,7 @@ package com.masterofchessstrategy.ui
 import android.graphics.Bitmap
 import androidx.activity.compose.setContent
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.viewModelScope
@@ -10,6 +11,7 @@ import androidx.room.withTransaction
 import androidx.test.platform.app.InstrumentationRegistry
 import com.masterofchessstrategy.data.*
 import com.masterofchessstrategy.engine.*
+import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiAction
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSide
 import com.masterofchessstrategy.endgame.ChineseChessEndgamePackParser
 import com.masterofchessstrategy.games.go.data.GoLocalStorage
@@ -28,6 +30,39 @@ import org.junit.Test
 class FangqiAiProductionInstrumentedTest {
     @get:Rule val compose = createAndroidComposeRule<GoLocalDataCheckActivity>()
     private val pictureRun = UUID.randomUUID().toString()
+
+    @Test fun formalHintPersistsOnlyItsUsageAndHighlightsAPlayableMove() = withApp { f ->
+        val (_, initial) = runBlocking { FangqiRankedRoomFixtures.start(f.db, "formal-hint-ui") }
+        enterEntry()
+        compose.onNodeWithTag("fangqi_ai_resume").performScrollTo().performClick()
+        awaitGame(f)
+        val native = f.game().state.value.session!!
+        val before = compose.runOnIdle { native.snapshot() }
+        compose.onNodeWithTag("lanzhou_fangqi_hint").performScrollTo().assertIsEnabled().performClick()
+        compose.waitUntil(15_000) { f.game().state.value.interaction!!.state.value.hint != null }
+        val move = f.game().state.value.interaction!!.state.value.hint as FangqiAction.Move
+        compose.runOnIdle {
+            assertEquals(before, native.snapshot())
+            assertTrue(move in native.legalActions())
+        }
+        val saved = f.active()!!
+        assertEquals(1, saved.hintUseCount)
+        assertEquals(0, saved.acceptedMoveCount)
+        assertArrayEquals(initial.engineState, saved.engineState)
+        compose.onNodeWithTag("lanzhou_fangqi_hint_result").performScrollTo().assertIsDisplayed()
+        for (target in listOf(move.from, move.to)) {
+            compose.onNodeWithTag("lanzhou_fangqi_point_${target.x}_${target.y}")
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "提示位置"))
+        }
+        capture("formal-hint-saved-before-move")
+        point(move.from.x, move.from.y)
+        point(move.to.x, move.to.y)
+        awaitHumanTurn(f)
+        assertTrue(f.active()!!.acceptedMoveCount >= 2)
+        assertEquals(1, f.active()!!.hintUseCount)
+        compose.onNodeWithTag("lanzhou_fangqi_hint_result").assertDoesNotExist()
+        capture("formal-hint-manually-played")
+    }
 
     @Test fun realSixLessonGateCreatesFormalEasyAndKeepsActualAiTurnAcrossRecreationAndReentry() = withApp { f ->
         enterEntry()

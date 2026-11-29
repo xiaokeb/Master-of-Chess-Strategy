@@ -62,6 +62,39 @@ class FangqiGameViewModelTest {
         assertTrue(vm.leave())
     }
 
+    @Test fun formalHardHintPersistsAllowanceWithoutPlayingAndStaysSpentAfterReopening() = runTest(dispatcher) {
+        val original = FangqiOwnerTestSession.saved(FangqiStoredMode.HUMAN_VS_AI, Difficulty.HARD)
+        val store = FangqiOwnerTestStore().apply { saved = original }
+        val owner = FangqiLocalStorage(FangqiStorageEpochGate(), { store }, dispatcher, { _, _ -> store })
+        val native = FangqiOwnerTestSession()
+        fun open(engine: FangqiOwnerTestSession) = FangqiGameViewModel(
+            owner, sessionFactory = { engine }, worker = dispatcher,
+            expectedSessionId = original.sessionId, formal = true,
+        )
+        val vm = open(native)
+        runCurrent()
+        assertEquals(1, vm.state.value.hintRemaining)
+        vm.requestHint()
+        runCurrent()
+        assertNotNull(vm.state.value.interaction!!.state.value.hint)
+        assertEquals(0, vm.state.value.hintRemaining)
+        assertEquals(1, store.saved!!.hintUseCount)
+        assertArrayEquals(original.engineState, store.saved!!.engineState)
+        assertEquals(0, native.applyCalls)
+        assertTrue(vm.leave())
+
+        val restored = FangqiOwnerTestSession()
+        val reopened = open(restored)
+        runCurrent()
+        assertEquals(0, reopened.state.value.hintRemaining)
+        assertNull(reopened.state.value.interaction!!.state.value.hint)
+        reopened.requestHint()
+        runCurrent()
+        assertEquals(0, restored.chooseCalls)
+        assertEquals(1, store.attempts.size)
+        assertTrue(reopened.leave())
+    }
+
     @Test fun newCheckpointDoesNotMoveItsTimestampBackWhenTheWallClockChanges() = runTest(dispatcher) {
         val store = FangqiOwnerTestStore().apply { saved = FangqiOwnerTestSession.saved() }
         val native = FangqiOwnerTestSession()

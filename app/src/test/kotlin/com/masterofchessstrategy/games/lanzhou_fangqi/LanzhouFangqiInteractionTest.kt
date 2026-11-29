@@ -20,6 +20,40 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LanzhouFangqiInteractionTest {
+    @Test fun hintWaitsForDurableSaveAndRetryDoesNotChargeOrPlayAgain() = runTest {
+        val move = FangqiAction.Move(FangqiPoint(3, 3), FangqiPoint(3, 4))
+        val black = listOf(FangqiPoint(6, 6))
+        val opening = position(FangqiSide.RED, red = listOf(move.from), black = black)
+        val session = ScriptedSession(
+            listOf(opening, position(FangqiSide.BLACK, red = listOf(move.to), black = black)),
+            listOf(move),
+        )
+        val acknowledgements = mutableListOf<(Boolean) -> Unit>()
+        val bytes = mutableListOf<ByteArray>()
+        val interaction = LanzhouFangqiInteraction(
+            session, FangqiSide.RED, StandardTestDispatcher(testScheduler),
+            onPositionChanged = { _, saved, done -> bytes += saved; acknowledgements += done },
+        )
+        var charges = 0
+        interaction.requestHint(Difficulty.HARD) { charges++ }
+        assertEquals(opening, session.snapshot())
+        assertEquals(null, interaction.state.value.hint)
+        acknowledgements.single()(false)
+        interaction.requestHint(Difficulty.HARD) { charges++ }
+        assertTrue(interaction.state.value.saveFailed)
+        interaction.retrySave()
+        assertTrue(bytes.first().contentEquals(bytes.last()))
+        acknowledgements.last()(true)
+        assertEquals(move, interaction.state.value.hint)
+        interaction.requestHint(Difficulty.HARD) { charges++ }
+        assertEquals(1, charges)
+        assertEquals(1, session.aiChoices)
+        interaction.tap(move.from)
+        interaction.tap(move.to)
+        assertEquals(null, interaction.state.value.hint)
+        assertEquals(FangqiSide.BLACK, session.snapshot().currentPlayer)
+    }
+
     @Test fun failedCheckpointBlocksNewActionsAndRetriesIdenticalNativeBytes() {
         val session = FixtureSession()
         val writes = mutableListOf<ByteArray>()

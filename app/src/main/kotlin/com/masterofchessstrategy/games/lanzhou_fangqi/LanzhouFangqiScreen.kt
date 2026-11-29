@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.masterofchessstrategy.R
 import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.engine.GameResult
+import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiAction
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiPoint
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSession
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSide
@@ -58,6 +59,8 @@ internal fun LanzhouFangqiScreen(
     aiManagedExternally: Boolean = false,
     undoAllowed: Boolean = true,
     restartAllowed: Boolean = true,
+    requestHint: (() -> Unit)? = null,
+    hintRemaining: Int? = null,
 ) {
     val checkpointWriter by rememberUpdatedState(onPositionChanged)
     val interaction = interactionOverride ?: remember(session, aiDifficulty != null, onPositionChanged != null) {
@@ -124,6 +127,32 @@ internal fun LanzhouFangqiScreen(
                 Text("保存失败，请重试后继续", color = MaterialTheme.colorScheme.error)
                 Button(onClick = interaction::retrySave, modifier = Modifier.testTag("lanzhou_fangqi_retry_save")) { Text("重试保存") }
             }
+            if (requestHint != null) {
+                val difficulty = when (aiDifficulty) {
+                    Difficulty.EASY -> "简单"
+                    Difficulty.MEDIUM -> "中等"
+                    Difficulty.HARD -> "困难"
+                    Difficulty.MASTER -> "大师"
+                    null -> null
+                }
+                if (difficulty != null) Text("难度：$difficulty")
+                OutlinedButton(onClick = requestHint, enabled = hintRemaining != 0 && ui.hint == null &&
+                    !ui.aiThinking && !ui.savePending && !ui.saveFailed && snapshot.currentPlayer == FangqiSide.RED &&
+                    snapshot.result == GameResult.ONGOING, modifier = Modifier.testTag("lanzhou_fangqi_hint")) {
+                    Text(when {
+                        ui.aiThinking && snapshot.currentPlayer == FangqiSide.RED -> "正在计算提示"
+                        hintRemaining == null -> "提示（不限）"
+                        else -> "提示（剩余 $hintRemaining 次）"
+                    })
+                }
+                when (val hint = ui.hint) {
+                    is FangqiAction.Move -> Text("建议从${hint.from.hintLabel()}走到${hint.to.hintLabel()}",
+                        Modifier.testTag("lanzhou_fangqi_hint_result"))
+                    is FangqiAction.Capture -> Text("建议吃掉${hint.point.hintLabel()}的棋子",
+                        Modifier.testTag("lanzhou_fangqi_hint_result"))
+                    null -> Unit
+                }
+            }
             OutlinedButton(onClick = interaction::undo, enabled = undoAllowed && !ui.aiThinking && !ui.savePending && !ui.saveFailed && snapshot.canUndo,
                 modifier = Modifier.testTag("lanzhou_fangqi_undo")) {
                 Text(stringResource(R.string.lanzhou_fangqi_undo))
@@ -138,12 +167,19 @@ internal fun LanzhouFangqiScreen(
     }
 }
 
+private fun FangqiPoint.hintLabel() = "第${y + 1}行第${x + 1}列"
+
 @Composable
 internal fun FangqiBoard(
     ui: FangqiUiState,
     onPoint: ((FangqiPoint) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    val hintPoints = when (val hint = ui.hint) {
+        is FangqiAction.Move -> setOf(hint.from, hint.to)
+        is FangqiAction.Capture -> setOf(hint.point)
+        null -> emptySet()
+    }
     BoxWithConstraints(modifier.background(Color(0xFFE9C990)).testTag("lanzhou_fangqi_board")) {
         Canvas(Modifier.fillMaxSize()) {
             val geometry = fangqiBoardGeometry(size.width, size.height)
@@ -160,6 +196,9 @@ internal fun FangqiBoard(
                 val piece = ui.snapshot.board[point.index]
                 if (point in ui.legalPoints) {
                     drawCircle(Color(0xFF277845), geometry.spacing * 0.13f, center)
+                }
+                if (point in hintPoints) {
+                    drawCircle(Color(0xFF154C86), geometry.spacing * 0.43f, center, style = Stroke(width = 4f))
                 }
                 if (piece == 0) continue
                 val color = if (piece == FangqiSide.RED.pieceCode) Color(0xFFB33431) else Color(0xFF24262C)
@@ -188,9 +227,11 @@ internal fun FangqiBoard(
             val actionLabel = stringResource(if (ui.snapshot.pendingCaptures > 0) {
                 R.string.lanzhou_fangqi_capture_action
             } else R.string.lanzhou_fangqi_select_action)
-            val pointState = if (point in ui.legalPoints) {
-                stringResource(R.string.lanzhou_fangqi_legal_target)
-            } else ""
+            val pointState = when {
+                point in hintPoints -> "提示位置"
+                point in ui.legalPoints -> stringResource(R.string.lanzhou_fangqi_legal_target)
+                else -> ""
+            }
             Box(
                 Modifier.offset(originX + spacing * x - spacing / 2f, originY + spacing * y - spacing / 2f)
                     .size(spacing)

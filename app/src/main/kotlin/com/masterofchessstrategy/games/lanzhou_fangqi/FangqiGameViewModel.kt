@@ -34,6 +34,8 @@ internal data class FangqiGamePageState(
     val leaving: Boolean = false,
     val retired: Boolean = false,
     val undoAllowed: Boolean = true,
+    val showHint: Boolean = false,
+    val hintRemaining: Int? = null,
     val historyLimited: Boolean = false,
     val aiBlocked: Boolean = false,
     val restartAllowed: Boolean = true,
@@ -95,6 +97,29 @@ internal class FangqiGameViewModel(
         if (retired || leaving || !state.value.retryAi) return
         mutableState.value = state.value.copy(error = null, retryAi = false)
         startAiIfNeeded()
+    }
+
+    fun requestHint() {
+        val saved = metadata ?: return
+        val controller = interaction ?: return
+        if (retired || leaving || !formal || saved.mode != FangqiStoredMode.HUMAN_VS_AI ||
+            ai?.isActive == true || remainingHints() == 0) return
+        val difficulty = saved.difficulty ?: return
+        val hint = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            controller.requestHint(difficulty) {
+                if (hintUses < Int.MAX_VALUE) hintUses++
+            }
+        }
+        // Search and close share the same native lifecycle as an AI turn.
+        ai = hint
+        hint.start()
+    }
+
+    private fun remainingHints(): Int? = when (metadata?.difficulty) {
+        Difficulty.EASY -> null
+        Difficulty.MEDIUM -> (3 - hintUses).coerceAtLeast(0)
+        Difficulty.HARD -> (1 - hintUses).coerceAtLeast(0)
+        Difficulty.MASTER, null -> 0
     }
 
     private fun open() {
@@ -198,7 +223,9 @@ internal class FangqiGameViewModel(
         )
         interaction = controller
         mutableState.value = FangqiGamePageState(loading = false, session = engine, interaction = controller,
-            mode = saved.mode, difficulty = saved.difficulty, undoAllowed = canUndo(), restartAllowed = !formal)
+            mode = saved.mode, difficulty = saved.difficulty, undoAllowed = canUndo(),
+            showHint = formal && saved.mode == FangqiStoredMode.HUMAN_VS_AI,
+            hintRemaining = remainingHints(), restartAllowed = !formal)
         observer = viewModelScope.launch { controller.state.collect { startAiIfNeeded() } }
     }
 
@@ -269,7 +296,7 @@ internal class FangqiGameViewModel(
             request.done?.invoke(true)
             if (!leaving) {
                 mutableState.value = state.value.copy(loading = false, error = null, retrySave = false,
-                    historyLimited = false, aiBlocked = false, undoAllowed = canUndo())
+                    historyLimited = false, aiBlocked = false, undoAllowed = canUndo(), hintRemaining = remainingHints())
                 if (interaction == null) showReady()
             }
         } else {
