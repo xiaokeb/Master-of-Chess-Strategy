@@ -229,6 +229,13 @@ class FangqiRankedLedgerTest {
         rejected { ledger.qualifiedWins(listOf(creation().copy(origin = FangqiRankedStartOrigin.BACKUP_IMPORT)), listOf(original)) }
     }
 
+    @Test fun nativeBlackResignationCannotBecomeAHumanRankedWin() {
+        val start = creation()
+        val forged = start.initial.copy(history = history("m,1,35,28;r,2,0,0", "2"),
+            updatedAtEpochMillis = 20, acceptedActionCount = 2)
+        rejected { ledger.firstTerminal(start, forged, 30, null) }
+    }
+
     private fun eligibility(complete: Boolean): FangqiAiEligibility {
         val rows = if (complete) LanzhouFangqiLearningContent.lessons.map {
             FangqiLearningProgressEntity("lesson:${it.id}", 1, 0)

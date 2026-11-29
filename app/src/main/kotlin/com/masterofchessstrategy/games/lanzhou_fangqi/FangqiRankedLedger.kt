@@ -264,6 +264,8 @@ internal class FangqiRankedLedger(private val nativeReplay: FangqiRankedNativeRe
         compatible((if (actions.isEmpty()) 0 else actions.count { it == ';' } + 1) == count &&
             !actions.startsWith(';') && !actions.endsWith(';') && ";;" !in actions,
             "方棋历史动作段不一致")
+        // In ranked play only the human (Red) can resign. A restored AI resignation cannot award a win.
+        compatible(!actions.contains("r,2,"), "正式方棋只允许红方认输")
         val result = nativeReplay.replay(position.history)
         compatible(result.canonicalHistory == position.history && result.pendingCaptures in 0..14,
             "方棋真实重放未返回相同规范历史")

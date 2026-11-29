@@ -123,6 +123,13 @@ bool Game::repeated(const Position& candidate) const noexcept {
 ActionResult Game::preview(const Action& action, Position& next) const {
     if (current_.outcome != Outcome::ongoing) return {ActionError::game_over, {}};
     if (action.player != current_.to_play) return {ActionError::wrong_turn, {}};
+    if (action.kind == ActionKind::resign) {
+        if (action.from != 0 || action.to != 0) return {ActionError::wrong_source, {}};
+        next = current_;
+        next.captures_remaining = 0;
+        next.outcome = action.player == red ? Outcome::black_wins : Outcome::red_wins;
+        return {ActionError::none, {}};
+    }
     if (action.from < 0 || action.from >= static_cast<int>(point_count)
         || action.to < 0 || action.to >= static_cast<int>(point_count)) {
         return {ActionError::out_of_bounds, {}};
@@ -220,7 +227,7 @@ ActionResult Game::apply_impl(const Action& action, const bool reserve_complete_
     actions_.push_back(action);
     history_.push_back(current_);
     // Wait until every requested capture is selected before checking blocked enemy pieces.
-    adjudicate();
+    if (action.kind != ActionKind::resign) adjudicate();
     history_.back() = current_;
     rollback.commit();
     return result;
@@ -240,8 +247,16 @@ ActionResult Game::capture(std::uint8_t player, int x, int y) {
     return apply({ActionKind::capture, player, point, point});
 }
 
+ActionResult Game::resign(std::uint8_t player) {
+    return apply({ActionKind::resign, player, 0, 0});
+}
+
+bool Game::can_undo() const noexcept {
+    return !actions_.empty() && actions_.back().kind != ActionKind::resign;
+}
+
 bool Game::undo() {
-    if (actions_.empty()) return false;
+    if (!can_undo()) return false;
     std::size_t start = actions_.size() - 1;
     while (start > 0 && actions_[start].kind != ActionKind::move) --start;
     actions_.resize(start);
@@ -257,7 +272,11 @@ std::string Game::serialize() const {
     for (std::size_t i = 0; i < actions_.size(); ++i) {
         if (i != 0) result += ';';
         const auto& action = actions_[i];
-        result += action.kind == ActionKind::move ? 'm' : 'c';
+        switch (action.kind) {
+            case ActionKind::move: result += 'm'; break;
+            case ActionKind::capture: result += 'c'; break;
+            case ActionKind::resign: result += 'r'; break;
+        }
         result += ',' + std::to_string(action.player) + ',' + std::to_string(action.from)
             + ',' + std::to_string(action.to);
     }
@@ -305,8 +324,11 @@ std::optional<Game> Game::deserialize(std::string_view snapshot, RestoreError& e
         } else { encoded = snapshot; snapshot = {}; }
         std::string_view part;
         Action action;
-        if (!take_token(encoded, ',', part) || (part != "m" && part != "c")) return std::nullopt;
-        action.kind = part == "m" ? ActionKind::move : ActionKind::capture;
+        if (!take_token(encoded, ',', part)) return std::nullopt;
+        if (part == "m") action.kind = ActionKind::move;
+        else if (part == "c") action.kind = ActionKind::capture;
+        else if (part == "r") action.kind = ActionKind::resign;
+        else return std::nullopt;
         if (!take_token(encoded, ',', part) || !parse_integer(part, player)) return std::nullopt;
         if (player != red && player != black) { error = RestoreError::illegal_action; return std::nullopt; }
         action.player = static_cast<std::uint8_t>(player);

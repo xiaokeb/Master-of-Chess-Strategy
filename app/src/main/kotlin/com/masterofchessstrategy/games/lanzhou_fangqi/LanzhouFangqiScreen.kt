@@ -17,13 +17,18 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -61,6 +66,7 @@ internal fun LanzhouFangqiScreen(
     restartAllowed: Boolean = true,
     requestHint: (() -> Unit)? = null,
     hintRemaining: Int? = null,
+    requestResignation: (() -> Unit)? = null,
 ) {
     val checkpointWriter by rememberUpdatedState(onPositionChanged)
     val interaction = interactionOverride ?: remember(session, aiDifficulty != null, onPositionChanged != null) {
@@ -73,6 +79,19 @@ internal fun LanzhouFangqiScreen(
     }
     val ui by interaction.state.collectAsState()
     val snapshot = ui.snapshot
+    var confirmResignation by rememberSaveable { mutableStateOf(false) }
+    val canResign = requestResignation != null && !ui.aiThinking && !ui.savePending && !ui.saveFailed &&
+        snapshot.currentPlayer == FangqiSide.RED && snapshot.result == GameResult.ONGOING
+    if (confirmResignation && canResign) AlertDialog(
+        onDismissRequest = { confirmResignation = false },
+        title = { Text("确认认输？") },
+        text = { Text("红方判负并保存为本局正式结果。") },
+        confirmButton = { TextButton(onClick = {
+            confirmResignation = false
+            requestResignation?.invoke()
+        }, modifier = Modifier.testTag("lanzhou_fangqi_resign_confirm")) { Text("确认认输") } },
+        dismissButton = { TextButton(onClick = { confirmResignation = false }) { Text("继续对局") } },
+    )
 
     LaunchedEffect(
         interaction, aiDifficulty, snapshot.currentPlayer,
@@ -162,6 +181,10 @@ internal fun LanzhouFangqiScreen(
                 Text(stringResource(R.string.lanzhou_fangqi_restart))
             }
             if (!restartAllowed) Text("开始下一局请返回人机入口")
+            if (requestResignation != null) {
+                OutlinedButton(onClick = { confirmResignation = true }, enabled = canResign,
+                    modifier = Modifier.testTag("lanzhou_fangqi_resign")) { Text("认输") }
+            }
             Button(onClick = onBack, modifier = Modifier.testTag("lanzhou_fangqi_back")) { Text(stringResource(R.string.lanzhou_fangqi_back)) }
         }
     }

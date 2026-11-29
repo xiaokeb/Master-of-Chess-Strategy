@@ -269,6 +269,27 @@ void strict_restore_rejects_bad_data() {
         "excessive replay count is bounded");
 }
 
+void resignation_is_terminal_and_replays() {
+    fq::Game game;
+    const auto opening = game.serialize();
+    const auto board = game.position().board;
+    require(game.resign(fq::black).error == fq::ActionError::wrong_turn && game.serialize() == opening,
+        "wrong-turn resignation preserves opening");
+    require(game.apply({fq::ActionKind::resign, fq::red, 1, 0}).error == fq::ActionError::wrong_source,
+        "resignation rejects noncanonical coordinates");
+    require(game.resign(fq::red).accepted(), "current player can resign");
+    require(game.position().board == board && game.position().captures_remaining == 0
+        && game.position().outcome == fq::Outcome::black_wins, "resignation awards opponent without moving pieces");
+    require(game.legal_actions().empty() && !game.can_undo() && !game.undo(), "resignation closes play and undo");
+    require(game.resign(fq::red).error == fq::ActionError::game_over, "resignation cannot be repeated");
+    const auto transcript = game.serialize();
+    fq::RestoreError error;
+    const auto restored = fq::Game::deserialize(transcript, error);
+    require(restored && restored->serialize() == transcript
+        && restored->position().outcome == fq::Outcome::black_wins && !restored->can_undo(),
+        "resignation replays from canonical history");
+}
+
 void deterministic_playout_round_trips() {
     fq::Game game;
     std::uint32_t random = 0x01991001U;
@@ -300,6 +321,7 @@ int main() {
     first_repeat_and_undo_restore();
     terminal_conditions_and_undo();
     strict_restore_rejects_bad_data();
+    resignation_is_terminal_and_replays();
     deterministic_playout_round_trips();
     std::cout << "Lanzhou fangqi full-turn tests passed (" << checks << " checks).\n";
 }

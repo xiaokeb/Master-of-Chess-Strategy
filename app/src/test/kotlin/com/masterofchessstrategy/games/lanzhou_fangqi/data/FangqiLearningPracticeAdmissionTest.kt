@@ -58,6 +58,13 @@ class FangqiLearningPracticeAdmissionTest {
         }
     }
 
+    @Test fun resignationCannotCompleteAnAuthoredPractice() {
+        val id = LanzhouFangqiLearningContent.practices.first().id
+        val match = history(id).toString(Charsets.US_ASCII).substringBeforeLast(';') + ";r,2,0,0"
+        val admission = FangqiLearningPracticeAdmission { _, _ -> error("must reject before opening Native") }
+        rejected { admission.verify(id, match.toByteArray(Charsets.US_ASCII)) }
+    }
+
     @Test fun ongoingBlackWinAndPendingCapturesCannotCompletePractice() {
         val practice = LanzhouFangqiLearningContent.practices.first()
         val history = history(practice.id)

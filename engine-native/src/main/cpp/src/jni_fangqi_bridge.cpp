@@ -139,7 +139,7 @@ Java_com_masterofchessstrategy_engine_games_lanzhou_1fangqi_FangqiBindings_snaps
         fields.push_back(position.to_play - 1);
         fields.push_back(position.captures_remaining);
         fields.push_back(static_cast<jint>(position.outcome));
-        fields.push_back(game->actions().empty() ? 0 : 1);
+        fields.push_back(game->can_undo() ? 1 : 0);
         return int_array(env, fields);
     });
 }
@@ -154,6 +154,9 @@ Java_com_masterofchessstrategy_engine_games_lanzhou_1fangqi_FangqiBindings_apply
         if (kind == 0) return rejection(game->move(player, x, y, to_x, to_y).error);
         if (kind == 1 && to_x == 0 && to_y == 0) {
             return rejection(game->capture(player, x, y).error);
+        }
+        if (kind == 2 && x == 0 && y == 0 && to_x == 0 && to_y == 0) {
+            return rejection(game->resign(player).error);
         }
         return static_cast<jint>(9);
     });

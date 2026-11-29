@@ -272,7 +272,7 @@ struct RemovalResult {
 }
 
 enum class Outcome : std::uint8_t { ongoing, red_wins, black_wins };
-enum class ActionKind : std::uint8_t { move, capture };
+enum class ActionKind : std::uint8_t { move, capture, resign };
 enum class ActionError : std::uint8_t {
     none,
     game_over,
@@ -327,6 +327,8 @@ public:
     [[nodiscard]] std::vector<Action> legal_actions() const;
     ActionResult move(std::uint8_t player, int from_x, int from_y, int to_x, int to_y);
     ActionResult capture(std::uint8_t player, int x, int y);
+    ActionResult resign(std::uint8_t player);
+    [[nodiscard]] bool can_undo() const noexcept;
     ActionResult apply(const Action& action);
     // Undo the latest turn, including every selected capture or its pending remainder.
     bool undo();

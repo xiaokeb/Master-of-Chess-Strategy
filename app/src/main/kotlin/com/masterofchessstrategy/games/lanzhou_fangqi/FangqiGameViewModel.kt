@@ -34,7 +34,7 @@ internal data class FangqiGamePageState(
     val leaving: Boolean = false,
     val retired: Boolean = false,
     val undoAllowed: Boolean = true,
-    val showHint: Boolean = false,
+    val formalHumanGame: Boolean = false,
     val hintRemaining: Int? = null,
     val historyLimited: Boolean = false,
     val aiBlocked: Boolean = false,
@@ -220,11 +220,12 @@ internal class FangqiGameViewModel(
                 mutableState.value = state.value.copy(undoAllowed = canUndo(), historyLimited = false, aiBlocked = false, error = null)
             },
             restartAllowed = { !formal },
+            resignationAllowed = formal && saved.mode == FangqiStoredMode.HUMAN_VS_AI,
         )
         interaction = controller
         mutableState.value = FangqiGamePageState(loading = false, session = engine, interaction = controller,
             mode = saved.mode, difficulty = saved.difficulty, undoAllowed = canUndo(),
-            showHint = formal && saved.mode == FangqiStoredMode.HUMAN_VS_AI,
+            formalHumanGame = formal && saved.mode == FangqiStoredMode.HUMAN_VS_AI,
             hintRemaining = remainingHints(), restartAllowed = !formal)
         observer = viewModelScope.launch { controller.state.collect { startAiIfNeeded() } }
     }

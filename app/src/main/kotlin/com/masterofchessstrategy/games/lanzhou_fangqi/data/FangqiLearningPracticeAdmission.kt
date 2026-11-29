@@ -34,6 +34,7 @@ internal class FangqiLearningPracticeAdmission(
         if (parts.size != 6 || parts[0] != "MOCS-LFQ" || parts[1] != "1" || parts[2] != "1" ||
             parts[3] != seed || count == null || count !in 1..MAX_ACTIONS || count.toString() != parts[4]
         ) throw IOException("方棋练习历史与指定原始题目不匹配")
+        if (parts[5].contains("r,")) throw IOException("认输不能作为方棋练习的通关证据")
         createSession(seedBoard, FangqiSide.RED).use { session ->
             val expectedSeed = "MOCS-LFQ|1|1|$seed|0|".toByteArray(Charsets.US_ASCII)
             if (!session.serialize().contentEquals(expectedSeed) || !session.restore(bytes.copyOf()) ||

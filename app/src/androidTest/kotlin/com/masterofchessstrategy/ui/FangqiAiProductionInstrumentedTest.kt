@@ -31,6 +31,46 @@ class FangqiAiProductionInstrumentedTest {
     @get:Rule val compose = createAndroidComposeRule<GoLocalDataCheckActivity>()
     private val pictureRun = UUID.randomUUID().toString()
 
+    @Test fun formalResignationCancelsSafelyAndRetriesTheSameTerminalRecord() = withApp { f ->
+        val (_, initial) = runBlocking { FangqiRankedRoomFixtures.start(f.db, "formal-resign-ui") }
+        enterEntry()
+        compose.onNodeWithTag("fangqi_ai_resume").performScrollTo().performClick()
+        awaitGame(f)
+        val resign = compose.onNodeWithTag("lanzhou_fangqi_resign")
+        resign.performScrollTo().assertIsEnabled().performClick()
+        capture("formal-resign-confirmation", system = true)
+        compose.onNodeWithText("继续对局").performClick()
+        assertEquals(0, f.active()!!.acceptedMoveCount)
+        assertArrayEquals(initial.engineState, f.active()!!.engineState)
+
+        f.db.openHelper.writableDatabase.execSQL("CREATE TRIGGER qa_resign BEFORE INSERT ON fangqi_ranked_settlements BEGIN SELECT RAISE(ABORT, 'owned resignation failure'); END")
+        try {
+            resign.performScrollTo().performClick()
+            compose.onNodeWithTag("lanzhou_fangqi_resign_confirm").performClick()
+            compose.waitUntil(15_000) { f.game().state.value.interaction!!.state.value.saveFailed }
+            assertEquals(1, f.active()!!.acceptedMoveCount)
+            assertNull(runBlocking { f.db.matchOutcomeDao().find(initial.sessionId) })
+            assertNull(runBlocking { f.db.gameRecordDao().find(initial.sessionId) })
+        } finally { f.db.openHelper.writableDatabase.execSQL("DROP TRIGGER qa_resign") }
+        val committedBytes = f.active()!!.engineState
+        assertTrue(committedBytes.toString(Charsets.US_ASCII).endsWith("|1|r,1,0,0"))
+        compose.onNodeWithTag("lanzhou_fangqi_retry_save").performScrollTo().performClick()
+        compose.waitUntil(15_000) { runBlocking { f.db.fangqiRankedDao().findSettlement(initial.sessionId) } != null &&
+            !f.game().state.value.retrySave }
+        val result = runBlocking { f.db.matchOutcomeDao().find(initial.sessionId) }!!
+        val record = runBlocking { f.db.gameRecordDao().find(initial.sessionId) }!!
+        assertEquals(2, result.resultCode)
+        assertEquals(2, record.resultCode)
+        assertEquals(1, record.moveCount)
+        assertArrayEquals(committedBytes, record.engineState)
+        resign.performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag("lanzhou_fangqi_undo").performScrollTo().assertIsNotEnabled()
+        capture("formal-resign-saved")
+        backFromGame()
+        compose.waitUntil(15_000) { f.entry().state.value.facts?.settledActive == true }
+        assertEquals(0, f.entry().state.value.facts!!.eligibility.condition(Difficulty.MEDIUM).qualifyingWins)
+    }
+
     @Test fun formalHintPersistsOnlyItsUsageAndHighlightsAPlayableMove() = withApp { f ->
         val (_, initial) = runBlocking { FangqiRankedRoomFixtures.start(f.db, "formal-hint-ui") }
         enterEntry()
@@ -293,10 +333,11 @@ class FangqiAiProductionInstrumentedTest {
     }
     private fun point(x: Int, y: Int) = compose.onNodeWithTag("lanzhou_fangqi_point_${x}_$y").assertIsDisplayed().performClick()
     private fun backFromGame() = compose.onNodeWithTag("lanzhou_fangqi_back").performScrollTo().performClick()
-    private fun capture(label: String) {
+    private fun capture(label: String, system: Boolean = false) {
         val directory = File(compose.activity.getExternalFilesDir(null), "fangqi-ai-production-qa/$pictureRun")
             .apply { check(isDirectory || mkdirs()) }
-        val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+        val bitmap = if (system) checkNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
+            else compose.onRoot().captureToImage().asAndroidBitmap()
         try {
             assertTrue(bitmap.width > bitmap.height)
             File(directory, "$label.png").outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }

@@ -57,6 +57,8 @@ data class FangqiSnapshot(
 interface FangqiSession : AutoCloseable {
     fun snapshot(): FangqiSnapshot
     fun apply(action: FangqiAction): FangqiMoveResult
+    /** A terminal event separate from legal move enumeration and AI search. */
+    fun resign(): FangqiMoveResult = FangqiMoveResult(false, FangqiRejection.INVALID_ACTION)
     fun legalActions(): List<FangqiAction>
     /** Undo the entire latest turn, including any captures already selected. */
     fun undo(): Boolean

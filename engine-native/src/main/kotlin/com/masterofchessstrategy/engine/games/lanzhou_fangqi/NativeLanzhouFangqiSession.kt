@@ -50,9 +50,17 @@ class NativeLanzhouFangqiSession private constructor(
             )
             is FangqiAction.Capture -> bridge.apply(it, 1, action.point.x, action.point.y, 0, 0)
         }
-        val rejection = FangqiRejection.entries.firstOrNull { value -> value.code == code }
+        decodeResult(code)
+    }
+
+    override fun resign(): FangqiMoveResult = withHandle {
+        decodeResult(bridge.apply(it, 2, 0, 0, 0, 0))
+    }
+
+    private fun decodeResult(code: Int): FangqiMoveResult {
+        val rejection = FangqiRejection.entries.firstOrNull { it.code == code }
             ?: error("Native Fangqi returned an invalid rejection code: $code")
-        FangqiMoveResult(rejection == FangqiRejection.NONE, rejection)
+        return FangqiMoveResult(rejection == FangqiRejection.NONE, rejection)
     }
 
     override fun legalActions(): List<FangqiAction> = withHandle {

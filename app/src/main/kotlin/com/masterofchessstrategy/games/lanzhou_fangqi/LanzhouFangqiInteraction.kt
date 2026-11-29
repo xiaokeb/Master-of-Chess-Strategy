@@ -3,6 +3,7 @@ package com.masterofchessstrategy.games.lanzhou_fangqi
 import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.engine.GameResult
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiAction
+import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiMoveResult
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiPoint
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiRejection
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSession
@@ -42,6 +43,7 @@ internal class LanzhouFangqiInteraction(
     private val onUndoAccepted: (() -> Unit)? = null,
     private val onRestartAccepted: (() -> Unit)? = null,
     private val restartAllowed: () -> Boolean = { true },
+    private val resignationAllowed: Boolean = false,
 ) {
     private var retired = false
     private var pendingCheckpoint: Pair<FangqiSnapshot, ByteArray>? = null
@@ -99,6 +101,14 @@ internal class LanzhouFangqiInteraction(
         onRestartAccepted?.invoke()
         refresh()
         notifyPositionChanged()
+    }
+
+    fun resign() {
+        val current = mutableState.value
+        if (!resignationAllowed || retired || humanSide == null || current.aiThinking ||
+            current.savePending || current.saveFailed || current.snapshot.result != GameResult.ONGOING ||
+            current.snapshot.currentPlayer != humanSide) return
+        acceptHumanAction(session.resign())
     }
 
     suspend fun playBlackAi(difficulty: Difficulty) = playAiTurn(difficulty, FangqiSide.BLACK)
@@ -165,7 +175,10 @@ internal class LanzhouFangqiInteraction(
     }
 
     private fun apply(action: FangqiAction) {
-        val result = session.apply(action)
+        acceptHumanAction(session.apply(action))
+    }
+
+    private fun acceptHumanAction(result: FangqiMoveResult) {
         if (result.accepted) beginCheckpoint()
         refresh(
             selected = if (result.accepted) null else mutableState.value.selected,
