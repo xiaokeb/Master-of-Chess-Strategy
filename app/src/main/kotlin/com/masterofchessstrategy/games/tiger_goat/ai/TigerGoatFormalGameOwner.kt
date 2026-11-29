@@ -33,6 +33,7 @@ internal data class TigerGoatFormalPageState(
     val hintInProgress: Boolean = false,
     val hint: TigerGoatAction? = null,
     val hintUnavailable: Boolean = false,
+    val canRestartRecovery: Boolean = false,
 )
 
 /**
@@ -88,12 +89,13 @@ internal class TigerGoatFormalGameOwner(
                 TigerGoatFormalLoadResult.LocalGame ->
                     publish(error = "已有本地双人棋局，请从本地对局入口继续", recoveryBlocked = true)
                 TigerGoatFormalLoadResult.Incompatible -> recoveryError()
+                is TigerGoatFormalLoadResult.Damaged -> damagedCheckpoint(result.config)
                 is TigerGoatFormalLoadResult.Loaded -> {
                     if (!acceptsWork()) return@withLock
                     val saved = result.checkpoint
                     if (!isQualified(saved.config)) return@withLock qualificationError()
                     if (!rules.restore(saved.copyBytes()) || rules.actionCount != saved.actionCount) {
-                        recoveryError()
+                        damagedCheckpoint(saved.config)
                     } else {
                         config = saved.config
                         sessionId = saved.sessionId
@@ -149,7 +151,7 @@ internal class TigerGoatFormalGameOwner(
     /** Host obtains explicit confirmation before replacing a recovery-blocked checkpoint. */
     suspend fun restart() = operations.withLock {
         control()
-        if (!acceptsWork() || pendingSave != null) return@withLock
+        if (!acceptsWork() || pendingSave != null || (!loaded && !uiState.value.canRestartRecovery)) return@withLock
         if (!isQualified(config)) return@withLock qualificationError()
         clearHint()
         search.cancel()
@@ -337,7 +339,16 @@ internal class TigerGoatFormalGameOwner(
     }
 
     private fun qualificationError() = publish(error = "请先完成老虎吃羊棋教程", recoveryBlocked = true)
-    private fun recoveryError() = publish(error = "存档无法恢复，请重试或确认重开", recoveryBlocked = true)
+    private fun recoveryError() = publish(error = "存档无法恢复，请重试载入", recoveryBlocked = true)
+    private fun damagedCheckpoint(savedConfig: TigerGoatFormalConfig) {
+        val canRestart = isQualified(savedConfig)
+        config = savedConfig
+        publish(
+            error = if (canRestart) "正式存档已损坏，可重试载入或确认重开" else "请先完成老虎吃羊棋教程",
+            recoveryBlocked = true,
+            canRestartRecovery = canRestart,
+        )
+    }
     private fun aiError() {
         search.cancel()
         publish(error = "AI 暂不可用，请重试或悔棋", canRetryAi = true)
@@ -349,6 +360,7 @@ internal class TigerGoatFormalGameOwner(
         canRetrySave: Boolean = false,
         canRetryAi: Boolean = false,
         recoveryBlocked: Boolean = false,
+        canRestartRecovery: Boolean = false,
     ) {
         if (!acceptsWork()) return
         val thinking = loaded && pendingSave == null && error == null && isAiTurn()
@@ -360,6 +372,7 @@ internal class TigerGoatFormalGameOwner(
             hintInProgress = hintInProgress,
             hint = hint,
             hintUnavailable = hintUnavailable,
+            canRestartRecovery = canRestartRecovery,
         )
     }
 }

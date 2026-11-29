@@ -27,6 +27,7 @@ internal fun TigerGoatFormalRoute(model: TigerGoatFormalViewModel, onBack: () ->
     val scope = rememberCoroutineScope()
     var leaving by remember { mutableStateOf(false) }
     var confirmLeave by remember { mutableStateOf(false) }
+    var confirmRecoveryRestart by remember { mutableStateOf(false) }
     var exitError by remember { mutableStateOf<String?>(null) }
     val searching = page.thinking || page.hintInProgress
     LaunchedEffect(model, lifecycle, searching) {
@@ -80,7 +81,7 @@ internal fun TigerGoatFormalRoute(model: TigerGoatFormalViewModel, onBack: () ->
         }
     }
     val error = exitError ?: page.error ?: if (page.retired && !leaving) "请返回后重新打开虎羊棋" else null
-    if (error != null && !confirmLeave) {
+    if (error != null && !confirmLeave && !confirmRecoveryRestart) {
         AlertDialog(onDismissRequest = {}, title = { Text("正式人机暂未就绪") }, text = { Text(error) },
             confirmButton = { TextButton(onClick = ::leaveNow, enabled = !leaving) { Text("返回") } },
             dismissButton = {
@@ -90,10 +91,30 @@ internal fun TigerGoatFormalRoute(model: TigerGoatFormalViewModel, onBack: () ->
                         TextButton(onClick = model::retryAi) { Text("重试 AI") }
                         if (game?.canUndo == true) TextButton(onClick = model::undo) { Text("悔棋") }
                     }
-                    page.recoveryBlocked -> TextButton(onClick = model::retryLoad) { Text("重试载入") }
+                    page.recoveryBlocked -> Column {
+                        TextButton(onClick = model::retryLoad) { Text("重试载入") }
+                        if (page.canRestartRecovery) TextButton(
+                            onClick = { confirmRecoveryRestart = true },
+                            modifier = Modifier.testTag("tiger_goat_recovery_restart"),
+                        ) { Text("重开对局") }
+                    }
                     else -> Unit
                 }
             })
+    }
+    if (confirmRecoveryRestart && page.canRestartRecovery) {
+        AlertDialog(
+            onDismissRequest = { confirmRecoveryRestart = false },
+            title = { Text("覆盖损坏存档并重开？") },
+            text = { Text("确认后将以新的正式人机对局替换此存档。") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmRecoveryRestart = false
+                    model.restart()
+                }, modifier = Modifier.testTag("tiger_goat_recovery_confirm")) { Text("确认重开") }
+            },
+            dismissButton = { TextButton(onClick = { confirmRecoveryRestart = false }) { Text("取消") } },
+        )
     }
     if (confirmLeave) {
         AlertDialog(onDismissRequest = { confirmLeave = false }, title = { Text("对局正在保存") },

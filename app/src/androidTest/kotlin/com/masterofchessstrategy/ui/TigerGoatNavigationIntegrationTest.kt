@@ -125,6 +125,42 @@ class TigerGoatNavigationIntegrationTest {
         assertEquals(1, row.modeCode)
     }
 
+    @Test fun damagedFormalCheckpointIsReplacedOnlyAfterRecoveryConfirmation() {
+        runBlocking { for (step in 0..3) TigerGoatTutorialProgress(database).complete(step) }
+        compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("tiger_goat_start_formal_1").performScrollTo().performClick()
+        awaitFormalBoard()
+        awaitCheckpoint(0)
+        compose.onNodeWithText("返回").performClick()
+        val damaged = runBlocking {
+            val previous = checkNotNull(database.activeGameDao().find(5))
+            val corrupted = previous.engineState.copyOf().apply {
+                this[lastIndex] = (last().toInt() xor 1).toByte()
+            }
+            previous.copy(engineState = corrupted).also { database.activeGameDao().upsert(it) }
+        }
+        compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("tiger_goat_resume_formal").performScrollTo().performClick()
+        val restart = compose.onNodeWithTag("tiger_goat_recovery_restart")
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("tiger_goat_recovery_restart").fetchSemanticsNodes().isNotEmpty()
+        }
+        restart.performClick()
+        compose.onNodeWithText("覆盖损坏存档并重开？").assertIsDisplayed()
+        compose.onNodeWithText("取消").performClick()
+        assertEquals(damaged, runBlocking { database.activeGameDao().find(5) })
+        restart.performClick()
+        compose.onNodeWithTag("tiger_goat_recovery_confirm").performClick()
+        awaitFormalBoard()
+        val recovered = runBlocking { checkNotNull(database.activeGameDao().find(5)) }
+        assertNotEquals(damaged.sessionId, recovered.sessionId)
+        assertEquals(damaged.playerIndex, recovered.playerIndex)
+        assertEquals(0, recovered.acceptedMoveCount)
+        NativeTigerGoatSession().use { assertTrue(it.restore(recovered.engineState)) }
+        saveImage("formal-recovery-restarted")
+    }
+
     @Test fun formalHintHighlightsALegalOpeningRemovalWithoutChangingTheCheckpoint() {
         runBlocking { for (step in 0..3) TigerGoatTutorialProgress(database).complete(step) }
         compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()

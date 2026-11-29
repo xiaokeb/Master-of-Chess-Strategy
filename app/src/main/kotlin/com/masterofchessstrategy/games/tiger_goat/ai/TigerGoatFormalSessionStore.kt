@@ -7,6 +7,8 @@ internal sealed interface TigerGoatFormalLoadResult {
     /** Existing local MOCT belongs to the local entry; never reinterpret or overwrite it on load. */
     data object LocalGame : TigerGoatFormalLoadResult
     data object Incompatible : TigerGoatFormalLoadResult
+    /** Recognized formal format, but its metadata or native history failed validation. */
+    data class Damaged(val config: TigerGoatFormalConfig) : TigerGoatFormalLoadResult
     data class Loaded(val checkpoint: TigerGoatFormalCheckpoint) : TigerGoatFormalLoadResult
 }
 

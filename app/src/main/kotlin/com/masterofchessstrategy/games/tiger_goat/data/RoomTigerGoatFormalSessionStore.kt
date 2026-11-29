@@ -20,9 +20,15 @@ import kotlinx.coroutines.withContext
 internal object TigerGoatFormalActiveRow {
     private const val VARIANT = "tiger-goat-ai-v1:"
 
+    fun hasKnownFormat(row: ActiveGameEntity): Boolean =
+        row.modeCode == StoredGameMode.HUMAN_VS_AI.code && row.difficultyCode == Difficulty.EASY.code &&
+            row.sessionVariantId.startsWith(VARIANT) && row.envelopeVersion == 5 &&
+            row.engineFormatVersion in 1..2 && row.playerIndex in 0..1 &&
+            (row.engineState.getOrNull(4)?.toInt() ?: -1) in 1..2 &&
+            row.engineState.getOrNull(5) == 1.toByte()
+
     fun from(row: ActiveGameEntity): TigerGoatFormalCheckpoint {
-        require(row.modeCode == StoredGameMode.HUMAN_VS_AI.code && row.difficultyCode == Difficulty.EASY.code)
-        require(row.sessionVariantId.startsWith(VARIANT))
+        require(hasKnownFormat(row))
         val revision = row.sessionVariantId.removePrefix(VARIANT).toLong()
         require(row.sessionVariantId == "$VARIANT$revision")
         val config = TigerGoatFormalConfig(row.playerIndex + 1)
@@ -54,11 +60,14 @@ private class RoomTigerGoatFormalSessionStore(private val database: MocsDatabase
         loaded = true
         if (row == null) return TigerGoatFormalLoadResult.Missing
         if (row.modeCode == StoredGameMode.LOCAL_TWO_PLAYER.code) return TigerGoatFormalLoadResult.LocalGame
+        if (!TigerGoatFormalActiveRow.hasKnownFormat(row)) return TigerGoatFormalLoadResult.Incompatible
         val checkpoint = try { TigerGoatFormalActiveRow.from(row) }
-        catch (_: IllegalArgumentException) { return TigerGoatFormalLoadResult.Incompatible }
+        catch (_: IllegalArgumentException) {
+            return TigerGoatFormalLoadResult.Damaged(TigerGoatFormalConfig(row.playerIndex + 1))
+        }
         return if (admitted(checkpoint)) {
             TigerGoatFormalLoadResult.Loaded(checkpoint)
-        } else TigerGoatFormalLoadResult.Incompatible
+        } else TigerGoatFormalLoadResult.Damaged(checkpoint.config)
     }
 
     override suspend fun save(checkpoint: TigerGoatFormalCheckpoint) {

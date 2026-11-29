@@ -104,9 +104,41 @@ class TigerGoatFormalGameOwnerTest {
         local.store.loaded = TigerGoatFormalLoadResult.LocalGame
         local.owner.load()
         assertTrue(local.owner.uiState.value.recoveryBlocked)
+        assertFalse(local.owner.uiState.value.canRestartRecovery)
+        local.owner.restart()
         assertTrue(local.store.saved.isEmpty())
         assertTrue(local.search.startedAt.isEmpty())
         local.owner.retire()
+    }
+
+    @Test fun damagedCheckpointRestartsWithItsSideOnlyAfterExplicitRequest() = runBlocking {
+        val fixture = Fixture()
+        val savedSide = TigerGoatFormalConfig(1)
+        fixture.store.loaded = TigerGoatFormalLoadResult.Damaged(savedSide)
+        fixture.owner.load()
+        assertTrue(fixture.owner.uiState.value.canRestartRecovery)
+        assertTrue(fixture.store.attempts.isEmpty())
+        fixture.store.failNextSave = true
+        fixture.owner.restart()
+        val replacement = fixture.store.attempts.single()
+        assertEquals(savedSide, replacement.config)
+        assertEquals(0, replacement.actionCount)
+        assertTrue(fixture.owner.uiState.value.canRetrySave)
+        assertFalse(fixture.owner.uiState.value.canRestartRecovery)
+        fixture.owner.retrySave()
+        assertEquals(replacement.sessionId, fixture.store.saved.single().sessionId)
+        assertEquals(replacement.revision, fixture.store.saved.single().revision)
+        fixture.owner.retire()
+    }
+
+    @Test fun unsupportedCheckpointDisallowsReplacementFromRecoveryPage() = runBlocking {
+        val fixture = Fixture()
+        fixture.store.loaded = TigerGoatFormalLoadResult.Incompatible
+        fixture.owner.load()
+        assertFalse(fixture.owner.uiState.value.canRestartRecovery)
+        fixture.owner.restart()
+        assertTrue(fixture.store.attempts.isEmpty())
+        fixture.owner.retire()
     }
 
     @Test fun replacementRetiresTheWriterAndJoinsSearchBeforeNativeClose() = runBlocking {
