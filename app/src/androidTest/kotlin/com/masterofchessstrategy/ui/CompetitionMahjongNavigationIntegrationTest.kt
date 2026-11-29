@@ -19,6 +19,8 @@ import com.masterofchessstrategy.data.CompetitionMahjongMatchArchive
 import com.masterofchessstrategy.data.TutorialProgressEntity
 import com.masterofchessstrategy.engine.GameType
 import com.masterofchessstrategy.engine.NativeCompetitionMahjongSession
+import com.masterofchessstrategy.engine.RestoreResult
+import com.masterofchessstrategy.games.competition_mahjong.CompetitionMahjongActionKind
 import com.masterofchessstrategy.games.competition_mahjong.data.finishCompetitionMahjongTestHand
 import com.masterofchessstrategy.games.competition_mahjong.data.CompetitionMahjongFormalBackupAdapter
 import com.masterofchessstrategy.games.competition_mahjong.data.CompetitionMahjongNativeWinFixture
@@ -113,6 +115,13 @@ class CompetitionMahjongNavigationIntegrationTest {
 
         clickReady("competition_formal_play")
         waitForTag("competition_mahjong_action_bar")
+        val owner = LocalDataWriterRegistry.forDatabase(database).snapshot()
+            .filterIsInstance<CompetitionMahjongMatchPlayViewModel>().single()
+        compose.waitUntil(15_000) { owner.state.value.canOperate }
+        compose.onNodeWithText("设置").performScrollTo().performClick()
+        clickReady("competition_mahjong_match_pause")
+        compose.waitUntil(15_000) { owner.state.value.let { it.paused && it.canOperate } }
+        compose.onNodeWithText("返回牌桌").performClick()
         val start = checkNotNull(activeMatch())
         assertEquals(CompetitionMahjongBotStrategy.POSITION_SEEDED_WMO_KONGS, start.config.botStrategy)
         assertEquals(3, start.engineRecord[4].toInt())
@@ -130,14 +139,50 @@ class CompetitionMahjongNavigationIntegrationTest {
         capture("formal-table")
         compose.onNodeWithTag("competition_mahjong_action_bar").performScrollTo()
         capture("formal-actions")
-        compose.onAllNodes(discard).onFirst().performScrollTo().assertIsDisplayed().performTouchInput { click() }
-        compose.waitUntil(10_000) { activeMatch()?.engineRecord?.contentEquals(start.engineRecord) == false }
+        val table = checkNotNull(owner.state.value.table)
+        val chosen = checkNotNull(table.availableActions.first { it.kind == CompetitionMahjongActionKind.DISCARD }.tile)
+        val tileIndex = checkNotNull(table.seats[table.localSeat].visibleHand).indexOf(chosen)
+        assertTrue(tileIndex >= 0)
+        val selectedTile = compose.onNodeWithTag("competition_mahjong_hand_tile_$tileIndex")
+        val confirm = compose.onNodeWithTag("competition_mahjong_confirm_discard")
+        compose.onNodeWithTag("competition_mahjong_local_tiles").performScrollTo()
+        selectedTile.performScrollTo().performClick().assertIsSelected()
+        assertArrayEquals(start.engineRecord, activeMatch()?.engineRecord)
+        selectedTile.performClick()
+        confirm.assertDoesNotExist()
+        assertArrayEquals(start.engineRecord, activeMatch()?.engineRecord)
+        selectedTile.performClick()
+        confirm.performScrollTo().assertIsDisplayed()
+        capture("formal-hand-discard")
+
+        val sqlite = database.openHelper.writableDatabase
+        sqlite.execSQL("CREATE TRIGGER fail_hand_discard BEFORE UPDATE OF mctx ON competition_mahjong_formal " +
+            "WHEN NEW.viewerPlayerId = 0 BEGIN SELECT RAISE(ABORT, 'QA discard save'); END")
+        try {
+            confirm.performClick()
+            compose.waitUntil(15_000) { owner.state.value.let { !it.busy && it.series.needsSave } }
+            assertArrayEquals(start.engineRecord, activeMatch()?.engineRecord)
+            confirm.assertDoesNotExist()
+        } finally {
+            sqlite.execSQL("DROP TRIGGER fail_hand_discard")
+        }
+        clickReady("competition_mahjong_match_retry")
+        compose.waitUntil(15_000) { owner.state.value.canOperate }
+        val saved = checkNotNull(activeMatch())
+        assertFalse(saved.engineRecord.contentEquals(start.engineRecord))
+        val hand = saved.config.handConfig(saved.activeHandIndex)
+        NativeCompetitionMahjongSession(hand.seed, hand.dealerSeat, hand.roundWind, hand.viewerSeat, hand.scoring).use {
+            assertEquals(RestoreResult.Restored, it.restore(saved.engineRecord))
+            val frame = it.snapshot()
+            assertEquals(chosen, frame.pendingTile ?: frame.seats[table.localSeat].discards.lastOrNull())
+        }
         compose.onNodeWithText("返回").performScrollTo().performClick()
         waitForTag("competition_formal_summary")
         clickReady("competition_formal_play")
         waitForTag("competition_mahjong_table")
         assertEquals(start.config.matchId, activeMatch()?.config?.matchId)
         assertEquals(start.config.botStrategy, activeMatch()?.config?.botStrategy)
+        assertArrayEquals(saved.engineRecord, activeMatch()?.engineRecord)
         capture("formal-resumed")
         assertOtherGamesUntouched()
     }
