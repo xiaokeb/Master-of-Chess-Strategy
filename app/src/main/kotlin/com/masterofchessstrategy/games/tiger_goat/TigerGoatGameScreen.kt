@@ -85,6 +85,10 @@ fun TigerGoatGameScreen(
     modifier: Modifier = Modifier,
     onTutorial: (() -> Unit)? = null,
     title: String = "老虎吃羊棋",
+    onHint: (() -> Unit)? = null,
+    hintEnabled: Boolean = false,
+    hintStatus: String? = null,
+    hintedPoints: Set<Int> = emptySet(),
 ) {
     require(state.pieces.size == spec.points.size)
     var confirmResign by remember { mutableStateOf(false) }
@@ -102,6 +106,7 @@ fun TigerGoatGameScreen(
                     state = state,
                     onPointTap = onPointTap,
                     modifier = Modifier.weight(3f).fillMaxHeight(),
+                    hintedPoints = hintedPoints,
                 )
                 Column(
                     modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
@@ -114,6 +119,11 @@ fun TigerGoatGameScreen(
                             modifier = Modifier.testTag("tiger_goat_open_tutorial")) { Text("规则教程") }
                     }
                     state.feedback?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    if (onHint != null) {
+                        TextButton(onClick = onHint, enabled = hintEnabled && !state.busy,
+                            modifier = Modifier.testTag("tiger_goat_hint")) { Text("提示") }
+                        hintStatus?.let { Text(it, modifier = Modifier.testTag("tiger_goat_hint_status")) }
+                    }
                     if (state.phase == TigerGoatPhase.CAPTURE_CHAIN) {
                         Button(onClick = onEndChain, enabled = !state.busy) { Text("结束连跳") }
                     }
@@ -170,10 +180,12 @@ internal fun TigerGoatBoard(
     state: TigerGoatDisplayState,
     onPointTap: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    hintedPoints: Set<Int> = emptySet(),
 ) {
     val currentTap by rememberUpdatedState(onPointTap)
     val lineColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f)
     val selectedColor = MaterialTheme.colorScheme.primary
+    val hintColor = MaterialTheme.colorScheme.tertiary
     val goatColor = Color(0xfff0e2c4)
     val tigerColor = Color(0xffac552f)
     val borderColor = Color(0xff493322)
@@ -211,6 +223,9 @@ internal fun TigerGoatBoard(
                 if (point.id == state.selectedPoint || point.id in state.chainVisited) {
                     drawCircle(selectedColor, viewport.unit * 0.39f, at, style = Stroke(viewport.unit * 0.055f))
                 }
+                if (point.id in hintedPoints) {
+                    drawCircle(hintColor, viewport.unit * 0.46f, at, style = Stroke(viewport.unit * 0.06f))
+                }
             }
         }
         // Each point has its own focus target at the drawn position.
@@ -221,7 +236,8 @@ internal fun TigerGoatBoard(
                 else -> "空点"
             }
             Spacer(Modifier.semantics {
-                contentDescription = "$piece，落点 ${point.id}"
+                contentDescription = "$piece，落点 ${point.id}" +
+                    if (point.id in hintedPoints) "，建议落点" else ""
                 if (acceptsMoves) onClick { currentTap(point.id); true } else disabled()
             })
         }

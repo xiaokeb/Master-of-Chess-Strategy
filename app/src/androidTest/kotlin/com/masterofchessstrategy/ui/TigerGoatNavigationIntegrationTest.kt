@@ -3,11 +3,13 @@ package com.masterofchessstrategy.ui
 import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.engine.games.tiger_goat.NativeTigerGoatSession
+import com.masterofchessstrategy.engine.games.tiger_goat.TigerGoatActionKind
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatBoardSpec
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatEdge
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatPoint
@@ -121,6 +123,44 @@ class TigerGoatNavigationIntegrationTest {
         val row = runBlocking { database.activeGameDao().find(5)!! }
         assertEquals(1, row.playerIndex)
         assertEquals(1, row.modeCode)
+    }
+
+    @Test fun formalHintHighlightsALegalOpeningRemovalWithoutChangingTheCheckpoint() {
+        runBlocking { for (step in 0..3) TigerGoatTutorialProgress(database).complete(step) }
+        compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("tiger_goat_start_formal_1").performScrollTo().performClick()
+        awaitFormalBoard()
+        awaitCheckpoint(0)
+        val before = runBlocking { checkNotNull(database.activeGameDao().find(5)) }
+
+        compose.onNodeWithTag("tiger_goat_hint").performScrollTo().assertIsEnabled().performClick()
+        val suggestedPoint = hasContentDescription("建议落点", substring = true)
+        compose.waitUntil(15_000) { compose.onAllNodes(suggestedPoint).fetchSemanticsNodes().size == 1 }
+        val description = compose.onNode(suggestedPoint).fetchSemanticsNode()
+            .config[SemanticsProperties.ContentDescription].single()
+        val point = checkNotNull(Regex("""羊，落点 (\d+)，建议落点""").matchEntire(description)).groupValues[1].toInt()
+        compose.onNodeWithTag("tiger_goat_hint_status").performScrollTo()
+            .assertTextEquals("建议移除落点 $point 的羊")
+        assertEquals(before, runBlocking { database.activeGameDao().find(5) })
+        saveImage("formal-opening-hint")
+
+        tapPoint(point)
+        awaitCheckpoint(2)
+        compose.onNode(suggestedPoint).assertDoesNotExist()
+        val after = runBlocking { checkNotNull(database.activeGameDao().find(5)) }
+        assertEquals(before.sessionId, after.sessionId)
+        NativeTigerGoatSession().use { rules ->
+            assertTrue(rules.restore(before.engineState))
+            val removal = rules.legalActions().single { it.kind == TigerGoatActionKind.REMOVE_GOAT && it.from == point }
+            assertEquals(0, rules.apply(removal))
+            assertTrue(rules.legalActions().any { reply ->
+                assertEquals(0, rules.apply(reply))
+                val matches = rules.serialize().contentEquals(after.engineState)
+                assertTrue(rules.undo())
+                matches
+            })
+        }
     }
 
     @Test fun activityRecreationPreservesTheSameNativeHistoryAndDiskRow() {

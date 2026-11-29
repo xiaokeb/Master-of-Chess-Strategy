@@ -162,6 +162,50 @@ class TigerGoatFormalGameOwnerTest {
         assertArrayEquals(byteArrayOf(3), checkpoint.copyOwned().copyBytes())
     }
 
+    @Test fun hintSuggestsALegalHumanMoveWithoutApplyingOrSavingIt() = runBlocking {
+        val fixture = Fixture()
+        fixture.owner.load()
+        fixture.owner.requestHint()
+        assertFalse(fixture.owner.uiState.value.hintInProgress) // AI moves first.
+        fixture.deliverAndAdvance()
+        fixture.owner.requestHint()
+        assertTrue(fixture.owner.uiState.value.hintInProgress)
+        val move = fixture.rules.legalActions().single()
+        fixture.search.queue(move)
+        fixture.owner.advanceAi()
+        assertEquals(move, fixture.owner.uiState.value.hint)
+        assertFalse(fixture.owner.uiState.value.hintInProgress)
+        assertEquals(1, fixture.rules.stage)
+        assertEquals(listOf(0, 1), fixture.store.saved.map { it.actionCount })
+        fixture.owner.onPointTap(move.to)
+        assertNull(fixture.owner.uiState.value.hint)
+        assertTrue(fixture.owner.uiState.value.thinking)
+        assertEquals(2, fixture.store.saved.last().actionCount)
+        fixture.owner.retire()
+    }
+
+    @Test fun illegalHintRemainsOptionalAndPendingAdviceCannotPlayAnAiTurn() = runBlocking {
+        val fixture = Fixture()
+        fixture.owner.load()
+        fixture.deliverAndAdvance()
+        fixture.owner.requestHint()
+        fixture.search.queue(TigerGoatAction(TigerGoatActionKind.RESIGN))
+        fixture.owner.advanceAi()
+        assertTrue(fixture.owner.uiState.value.hintUnavailable)
+        assertTrue(fixture.owner.uiState.value.canRequestHint)
+        assertNull(fixture.owner.uiState.value.error)
+        fixture.owner.requestHint()
+        fixture.search.queue(fixture.rules.legalActions().single())
+        fixture.owner.onPointTap(3)
+        fixture.owner.advanceAi()
+        assertEquals(2, fixture.rules.stage)
+        assertEquals(listOf(0, 1, 2), fixture.store.saved.map { it.actionCount })
+        assertTrue(fixture.owner.uiState.value.thinking)
+        assertFalse(fixture.owner.uiState.value.hintInProgress)
+        assertNull(fixture.owner.uiState.value.hint)
+        fixture.owner.retire()
+    }
+
     @Test fun humanStepAndAiGoatReplyUndoToTheStartOfTheHumanTurn() = runBlocking {
         val events = mutableListOf<String>()
         val rules = HumanTigerRules(events, chain = false)

@@ -13,6 +13,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.masterofchessstrategy.games.tiger_goat.TigerGoatAction
+import com.masterofchessstrategy.games.tiger_goat.TigerGoatActionKind
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatGameScreen
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -26,8 +28,9 @@ internal fun TigerGoatFormalRoute(model: TigerGoatFormalViewModel, onBack: () ->
     var leaving by remember { mutableStateOf(false) }
     var confirmLeave by remember { mutableStateOf(false) }
     var exitError by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(model, lifecycle, page.thinking) {
-        if (page.thinking) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+    val searching = page.thinking || page.hintInProgress
+    LaunchedEffect(model, lifecycle, searching) {
+        if (searching) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 model.advance()
                 delay(50)
@@ -59,9 +62,17 @@ internal fun TigerGoatFormalRoute(model: TigerGoatFormalViewModel, onBack: () ->
     val game = page.game
     if (spec != null && game != null) {
         val side = if (page.config?.humanSide == 2) "执羊" else "执虎"
+        val hint = page.hint
+        val status = when {
+            page.hintInProgress -> "正在生成提示…"
+            page.hintUnavailable -> "暂时无法生成提示，可继续行棋或重试"
+            else -> hint?.describeHint()
+        }
         TigerGoatGameScreen(spec, game.copy(feedback = if (page.thinking) "AI 正在行棋…" else game.feedback),
             model::tap, model::endChain, model::undo, model::restart, model::resign, ::leave, model::passGoat,
-            modifier = Modifier.testTag("tiger_goat_formal_board"), title = "正式人机 · 简单 · $side")
+            modifier = Modifier.testTag("tiger_goat_formal_board"), title = "正式人机 · 简单 · $side",
+            onHint = model::requestHint, hintEnabled = page.canRequestHint, hintStatus = status,
+            hintedPoints = hint?.let { setOf(it.from, it.to).filter { point -> point >= 0 }.toSet() }.orEmpty())
     } else {
         Column(Modifier.padding(24.dp)) {
             Text("正在载入正式人机…")
@@ -90,4 +101,14 @@ internal fun TigerGoatFormalRoute(model: TigerGoatFormalViewModel, onBack: () ->
             confirmButton = { TextButton(onClick = { confirmLeave = false; leaveNow() }) { Text("仍然返回") } },
             dismissButton = { TextButton(onClick = { confirmLeave = false }) { Text("取消") } })
     }
+}
+
+private fun TigerGoatAction.describeHint(): String? = when (kind) {
+    TigerGoatActionKind.REMOVE_GOAT -> "建议移除落点 $from 的羊"
+    TigerGoatActionKind.PLACE_GOAT -> "建议在落点 $to 摆羊"
+    TigerGoatActionKind.STEP -> "建议从落点 $from 走到 $to"
+    TigerGoatActionKind.CAPTURE -> "建议从落点 $from 跳吃至 $to"
+    TigerGoatActionKind.END_CHAIN -> "建议结束连跳"
+    TigerGoatActionKind.PASS_GOAT -> "建议羊方停着"
+    TigerGoatActionKind.RESIGN -> null
 }

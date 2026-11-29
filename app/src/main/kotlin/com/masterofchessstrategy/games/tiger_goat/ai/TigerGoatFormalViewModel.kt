@@ -59,7 +59,10 @@ internal class TigerGoatFormalViewModel(database: MocsDatabase) : ViewModel(), L
         load()
     }
     fun retryAi() = operate { retryAi() }
-    fun advance() { if (uiState.value.thinking) operate { advanceAi() } }
+    fun requestHint() = operate { requestHint() }
+    fun advance() {
+        if (uiState.value.thinking || uiState.value.hintInProgress) operate { advanceAi() }
+    }
 
     private fun operate(action: suspend TigerGoatFormalGameOwner.() -> Unit) {
         if (leaving || operation?.isActive == true) return

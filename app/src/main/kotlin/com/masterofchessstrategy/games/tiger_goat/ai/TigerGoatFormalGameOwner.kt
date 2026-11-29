@@ -1,5 +1,7 @@
 package com.masterofchessstrategy.games.tiger_goat.ai
 
+import com.masterofchessstrategy.games.tiger_goat.TigerGoatAction
+import com.masterofchessstrategy.games.tiger_goat.TigerGoatActionKind
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatBoardSpec
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatDisplayState
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatGameController
@@ -27,6 +29,10 @@ internal data class TigerGoatFormalPageState(
     val canRetryAi: Boolean = false,
     val recoveryBlocked: Boolean = false,
     val retired: Boolean = false,
+    val canRequestHint: Boolean = false,
+    val hintInProgress: Boolean = false,
+    val hint: TigerGoatAction? = null,
+    val hintUnavailable: Boolean = false,
 )
 
 /**
@@ -52,6 +58,9 @@ internal class TigerGoatFormalGameOwner(
     private var sessionId = ""
     private var revision = 0L
     private var pendingSave: TigerGoatFormalCheckpoint? = null
+    private var hintInProgress = false
+    private var hint: TigerGoatAction? = null
+    private var hintUnavailable = false
     private var loaded = false
     private var retiring = false
     private var closed = false
@@ -113,13 +122,18 @@ internal class TigerGoatFormalGameOwner(
         if (!ready() || isAiTurn()) return@withLock
         val before = rules.serialize()
         action(controller)
-        if (before.contentEquals(rules.serialize())) publish() else checkpointAndSave()
+        if (before.contentEquals(rules.serialize())) publish() else {
+            search.cancel()
+            clearHint()
+            checkpointAndSave()
+        }
     }
 
     /** Rewind to the start of the human turn, including both sides' complete jump chains. */
     suspend fun undo() = operations.withLock {
         control()
         if (!ready(allowAiFailure = true)) return@withLock
+        clearHint()
         search.cancel()
         if (rules.undo()) {
             while (rules.actionCount > 0 && rules.snapshot().let {
@@ -137,6 +151,7 @@ internal class TigerGoatFormalGameOwner(
         control()
         if (!acceptsWork() || pendingSave != null) return@withLock
         if (!isQualified(config)) return@withLock qualificationError()
+        clearHint()
         search.cancel()
         rules.reset()
         controller = TigerGoatGameController(rules)
@@ -149,7 +164,9 @@ internal class TigerGoatFormalGameOwner(
     /** Host polls only while this page is active. Each accepted AI action is saved first. */
     suspend fun advanceAi() = operations.withLock {
         control()
-        if (!ready() || !isAiTurn()) return@withLock
+        if (!ready()) return@withLock
+        if (hintInProgress) return@withLock advanceHint()
+        if (!isAiTurn()) return@withLock
         try {
             if (search.failed) return@withLock aiError()
             val action = search.consume(checkpoint())
@@ -167,6 +184,51 @@ internal class TigerGoatFormalGameOwner(
         } catch (_: Exception) {
             aiError()
         }
+    }
+
+    suspend fun requestHint() = operations.withLock {
+        control()
+        if (!ready() || rules.snapshot().winner != TigerGoatWinner.NONE || isAiTurn() || hintInProgress || hint != null)
+            return@withLock
+        clearHint()
+        hintInProgress = true
+        try {
+            search.replace(checkpoint())
+            search.start() // A cancelled worker can still be draining; advanceHint retries on the next tick.
+            publish()
+        } catch (_: Exception) {
+            hintFailed()
+        }
+    }
+
+    private fun advanceHint() {
+        try {
+            if (search.failed) return hintFailed()
+            val suggested = search.consume(checkpoint())
+            if (suggested == null) {
+                search.start()
+                return
+            }
+            if (suggested.kind == TigerGoatActionKind.RESIGN || suggested !in rules.legalActions()) return hintFailed()
+            hintInProgress = false
+            hint = suggested
+            publish()
+        } catch (_: Exception) {
+            hintFailed()
+        }
+    }
+
+    private fun hintFailed() {
+        search.cancel()
+        clearHint()
+        hintUnavailable = true
+        publish()
+    }
+
+    private fun clearHint() {
+        hintInProgress = false
+        hint = null
+        hintUnavailable = false
     }
 
     suspend fun retryAi() = operations.withLock {
@@ -188,6 +250,7 @@ internal class TigerGoatFormalGameOwner(
         mutableState.value = mutableState.value.copy(
             busy = true, thinking = false, retired = true, canRetryAi = false,
             canRetrySave = false, game = mutableState.value.game?.copy(busy = true),
+            canRequestHint = false, hintInProgress = false, hint = null, hintUnavailable = false,
         )
     }
 
@@ -292,6 +355,11 @@ internal class TigerGoatFormalGameOwner(
         mutableState.value = TigerGoatFormalPageState(
             rules.spec, controller.uiState.value.copy(busy = busy || error != null || thinking),
             config, busy, thinking, error, canRetrySave, canRetryAi, recoveryBlocked,
+            canRequestHint = loaded && !busy && pendingSave == null && error == null &&
+                !thinking && !hintInProgress && hint == null && rules.snapshot().winner == TigerGoatWinner.NONE,
+            hintInProgress = hintInProgress,
+            hint = hint,
+            hintUnavailable = hintUnavailable,
         )
     }
 }
