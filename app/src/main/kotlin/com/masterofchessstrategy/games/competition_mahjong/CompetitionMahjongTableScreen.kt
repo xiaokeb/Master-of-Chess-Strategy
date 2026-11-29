@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,10 +23,15 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
@@ -53,6 +59,13 @@ internal fun CompetitionMahjongTableScreen(
     val left = state.seats[(state.localSeat + 1) % 4]
     val opposite = state.seats[(state.localSeat + 2) % 4]
     val right = state.seats[(state.localSeat + 3) % 4]
+    val discards = state.availableActions.filter { it.kind == CompetitionMahjongActionKind.DISCARD }
+        .associateBy { it.tile }
+    var selectedIndex by remember(local.visibleHand, state.wallRemaining, state.drawnTile, state.actionsEnabled) {
+        mutableStateOf<Int?>(null)
+    }
+    val selectedDiscard = selectedIndex?.let { discards[local.visibleHand?.getOrNull(it)] }
+        ?.takeIf { state.actionsEnabled }
     Surface(modifier = modifier.fillMaxSize().testTag(COMPETITION_MAHJONG_TABLE_TAG)) {
         BoxWithConstraints {
             val compact = maxWidth < 650.dp
@@ -93,7 +106,26 @@ internal fun CompetitionMahjongTableScreen(
                         modifier = Modifier.testTag("competition_mahjong_claim"),
                     )
                 }
-                SeatPanel(local, state.currentSeat == local.seat, true, compact)
+                SeatPanel(local, state.currentSeat == local.seat, true, compact, handTile = { index, tile ->
+                    if (state.actionsEnabled && tile in discards) {
+                        val selected = index == selectedIndex
+                        val shape = RoundedCornerShape(6.dp)
+                        Box(
+                            Modifier.size(48.dp)
+                                .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, shape)
+                                .selectable(selected = selected, role = Role.Button,
+                                    onClick = { selectedIndex = index.takeUnless { selected } })
+                                .testTag("competition_mahjong_hand_tile_$index"),
+                            contentAlignment = Alignment.Center,
+                        ) { MahjongTile(tile, true) }
+                    } else MahjongTile(tile, true)
+                })
+                selectedDiscard?.let { action ->
+                    Button(onClick = { selectedIndex = null; onAction(action.id) },
+                        modifier = Modifier.testTag("competition_mahjong_confirm_discard")) {
+                        Text("确认${action.label}")
+                    }
+                }
                 if (state.result != null) {
                     ResultPanel(state.result)
                 } else {
@@ -176,6 +208,7 @@ private fun SeatPanel(
     local: Boolean,
     compact: Boolean,
     modifier: Modifier = Modifier,
+    handTile: @Composable (Int, Int) -> Unit = { _, tile -> MahjongTile(tile, true) },
 ) {
     Card(modifier = modifier.fillMaxWidth()) {
         Column(
@@ -199,7 +232,7 @@ private fun SeatPanel(
             Row(modifier = handTag.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (local && seat.visibleHand != null) {
-                    seat.visibleHand.forEach { MahjongTile(it, true) }
+                    seat.visibleHand.forEachIndexed { index, tile -> handTile(index, tile) }
                 } else {
                     repeat(seat.concealedCount) { MahjongTile(null, false) }
                 }

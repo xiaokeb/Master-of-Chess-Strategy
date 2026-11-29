@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -51,14 +52,51 @@ class CompetitionMahjongMatchPlayContentTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test fun discardUpdatesThePrivateRecordThroughTheSeriesPage() = runBlocking {
+        compose.activityRule.scenario.onActivity {
+            it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        }
+        compose.waitUntil(15_000) {
+            compose.activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        }
         withGame { game, store, natives, _ ->
-            val original = store.load(0)!!.engineRecord
-            chooseDiscard(game)
+            // Hold the next AI claim so the exact discard remains visible in the Native frame.
+            compose.runOnUiThread { game.toggleBots() }
+            waitReady(game)
+            val original = store.load(0)!!
+            val table = checkNotNull(game.state.value.table)
+            val action = table.availableActions.first { it.kind == CompetitionMahjongActionKind.DISCARD }
+            val hand = checkNotNull(table.seats[table.localSeat].visibleHand)
+            val index = hand.indexOf(checkNotNull(action.tile))
+            assertTrue(index >= 0)
+            val tile = compose.onNodeWithTag("competition_mahjong_hand_tile_$index")
+            val confirm = compose.onNodeWithTag("competition_mahjong_confirm_discard")
+            tile.performScrollTo().performClick()
+            tile.assertIsSelected()
+            assertArrayEquals(original.engineRecord, natives.last().serialize())
+            assertArrayEquals(original.engineRecord, store.load(0)!!.engineRecord)
+            tile.performClick()
+            confirm.assertDoesNotExist()
+            tile.performClick()
+            confirm.performScrollTo().assertTextContains("确认${action.label}")
+            val images = File(compose.activity.getExternalFilesDir(null), "competition-hand-discard-qa/${UUID.randomUUID()}")
+            check(images.mkdirs())
+            val capture = compose.onRoot().captureToImage().asAndroidBitmap()
+            try {
+                assertTrue(capture.width > capture.height)
+                File(images, "confirm-hand-discard.png").outputStream().use {
+                    check(capture.compress(Bitmap.CompressFormat.PNG, 100, it))
+                }
+            } finally { capture.recycle() }
+            confirm.performClick()
             waitReady(game)
             val saved = store.load(0)!!
-            assertFalse(original.contentEquals(saved.engineRecord))
+            assertEquals(original.config.matchId, saved.config.matchId)
+            assertFalse(original.engineRecord.contentEquals(saved.engineRecord))
             assertArrayEquals(natives.last().serialize(), saved.engineRecord)
+            val frame = natives.last().snapshot()
+            assertEquals(action.tile, frame.pendingTile ?: frame.seats[table.localSeat].discards.lastOrNull())
             assertEquals(0, saved.activeHandIndex)
+            confirm.assertDoesNotExist()
             compose.onNodeWithTag("competition_mahjong_match_play").assertExists()
             compose.onNodeWithTag("competition_mahjong_match_progress").assertTextContains("已完成 0 / 16 盘")
         }

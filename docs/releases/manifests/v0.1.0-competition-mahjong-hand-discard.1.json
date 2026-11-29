@@ -1,0 +1,63 @@
+{
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/CompetitionMahjongTableScreen.kt",
+      "sha256": "940049dac0bbd03ab24d7d00fbb8b067d0dafca3ef7859eec07000c7af28de1c"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/competition_mahjong/match/play/CompetitionMahjongMatchPlayContentTest.kt",
+      "sha256": "23322d371b25dcfdffafb76e500912033bace6e28c41cb4f43e3056f07054941"
+    }
+  ],
+  "tag": "v0.1.0-competition-mahjong-hand-discard.1",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "cf598539999fee44051c12a8ec76ec69f31ef20b97e707d1f5e235127a38824d"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "e614fbf9966381b65a5dcb5c23efc8dd70e1361ff7b7c5471381d400d792ae6d"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/confirm-hand-discard.png",
+      "sha256": "0b9edea2586f909232bbef3c3ca72b66a92e6a1f1f5480dc753da523b7a22dd8"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "e3a014a22bd277659b72e3e5b8e6bc46a30f07c21319f01cc08123a3420164f8"
+    },
+    {
+      "path": "pixel/font-1.5/confirm-hand-discard.png",
+      "sha256": "e0e7fd40c098640d000d03e6ff74a2051b0615e2e99279d64f2db2b0f51c7d9c"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "aa1b0abe5c27fc1001a157420a6251998ef42b34b9402032651401f1ca817d24"
+    },
+    {
+      "path": "TEST-com.masterofchessst-25HNB3JS3TNQ0.games.competition_mahjong.match.play.CompetitionMahjongMatchPlayViewModelTest.xml",
+      "sha256": "3aa9c8f83eaad0d5239fcad756c608d8ab639fa14620adb00931bac1ba842c3d"
+    }
+  ],
+  "feature_branch": "codex/competition-mahjong-hand-discard",
+  "evidence_root": ".build/cm-hand-discard1",
+  "base": "10148f819367d9ae90871fcd02c3940dd408f8fc",
+  "distribution": "source-only",
+  "test": {
+    "model": "Pixel_7_Pro",
+    "font": "1.0",
+    "lint_warnings": 25,
+    "instrumented_tests": 2,
+    "apks": {
+      "app-debug.apk": "28f831e096399b7f6bbd8846832a0852f3092c0e52c0e7ab43f5d78519523ae7",
+      "app-debug-androidTest.apk": "ce54ee1c1b8408188dbbfe90bb15644e9ad490dbe1f2129b8daeb61f03571df8"
+    },
+    "lint_errors": 0,
+    "unit_tests": 53
+  }
+}
