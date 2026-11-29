@@ -1,0 +1,74 @@
+{
+  "baseline": "8c7865927b69f12a15fbf3f65fb96da74e7ed47d",
+  "device": {
+    "model": "25042PN24C",
+    "font_scale": "1.0",
+    "api": 37,
+    "abi": "arm64-v8a"
+  },
+  "navigation_qa_apks": {
+    "app": "364ea52b94d22470d68cca2fa4120b621fe4069990647ba557e4ffe590252276",
+    "test": "fd551b03020ad183ef99708d124c56ffe74c39ca6f5618ae24e1060bc626b3a6"
+  },
+  "tag": "v0.1.0-android-xiaomi-go-mahjong.1",
+  "distribution": "source-only",
+  "evidence": [
+    {
+      "path": "xiaomi-5ec7a6d57d284c0cb33cf9f87764e1c8/go-1.0.log",
+      "sha256": "0904ccfd553c040c3e2f900c6f7f29c2af55631f03af75990195f7fedf65d6eb"
+    },
+    {
+      "path": "xiaomi-5ec7a6d57d284c0cb33cf9f87764e1c8/nine-line-1.0.log",
+      "sha256": "4fbcf3e10cef9625cb33506cf2dda7d3a6ddcda9668703f6207a48dfd265a21f"
+    },
+    {
+      "path": "xiaomi-5ec7a6d57d284c0cb33cf9f87764e1c8/below-eight-1.0.log",
+      "sha256": "66cbfa489bf2524678fbb484f7130fb339ce7494067edc5a6d53d89a0fa7d387"
+    },
+    {
+      "path": "xiaomi-c793ea4e4a22474a92b7d2a8cd0a9de9/15/seed.log",
+      "sha256": "ba87c27ecdbcbf1e1f8a87532e72866116828a9c82ae283bdbabbf78783d3c5b"
+    },
+    {
+      "path": "xiaomi-c793ea4e4a22474a92b7d2a8cd0a9de9/15/before.log",
+      "sha256": "d0ea6f31183052a6a4ed78e7f636699530fcc2e2bfc14be503261fdb99a00052"
+    },
+    {
+      "path": "xiaomi-c793ea4e4a22474a92b7d2a8cd0a9de9/15/restored.log",
+      "sha256": "01e0ad840516b879f791fe0957f28af2f233b9bf635a13c8a469b7156357d97c"
+    },
+    {
+      "path": "xiaomi-5ec7a6d57d284c0cb33cf9f87764e1c8/receipt.json",
+      "sha256": "31f1e12c244282cad18fb5ca11af07c4db4069b3669a9df5651828c288ed3b1b"
+    },
+    {
+      "path": "xiaomi-5ec7a6d57d284c0cb33cf9f87764e1c8/restored-apk.sha256",
+      "sha256": "1ded6dcf2941c241f90236e982ad48b19a5fa6ae403abe7978fce5fcd2656c3d"
+    },
+    {
+      "path": "xiaomi-c793ea4e4a22474a92b7d2a8cd0a9de9/receipt.json",
+      "sha256": "56b87703b79d31c670908cdf10ac704264904ad4845ee4181524616709b108ca"
+    },
+    {
+      "path": "xiaomi-c793ea4e4a22474a92b7d2a8cd0a9de9/15/before.json",
+      "sha256": "6ac2812d16badfadb61ffd7607e2e56b68965c9eab87be8d1559804217ecee61"
+    },
+    {
+      "path": "xiaomi-c793ea4e4a22474a92b7d2a8cd0a9de9/15/restored.json",
+      "sha256": "07ad7070c6f184012e836f839aa3d2b5a4e2be018d5106fd3df89a43c592ff4c"
+    },
+    {
+      "path": "xiaomi-c793ea4e4a22474a92b7d2a8cd0a9de9/15/next.json",
+      "sha256": "50dd4df6c2cef9544b23117d555a016ecde063db322b92347883cb7e10f28cba"
+    },
+    {
+      "path": "physical-qa/AndroidManifest.xml",
+      "sha256": "44c7385e1bd95e52061c029fb3c1a3975aef42c34464506c0c70df1fd2de3194"
+    }
+  ],
+  "standard_apks": {
+    "app": "0fce7e7c3fcd83e82bcb333f85e3730a59bca216324af6a608c87f59c7ba6971",
+    "test": "fd551b03020ad183ef99708d124c56ffe74c39ca6f5618ae24e1060bc626b3a6"
+  },
+  "evidence_root": ".build/go-opening-9-branch1"
+}
