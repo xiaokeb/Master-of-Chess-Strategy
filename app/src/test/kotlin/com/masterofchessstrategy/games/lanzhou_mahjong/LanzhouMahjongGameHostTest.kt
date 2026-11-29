@@ -55,6 +55,43 @@ class LanzhouMahjongGameHostTest {
         host.closeAndJoin()
     }
 
+    @Test fun finishedHandsRejectAssistanceAndResumeWithoutAdvancingOrWriting() = runTest {
+        for (terminal in listOf(LanzhouMahjongPhase.WON, LanzhouMahjongPhase.EXHAUSTIVE_DRAW)) {
+            val f = HostFixture(StandardTestDispatcher(testScheduler))
+            f.phaseAfterAction = terminal
+            val host = f.host()
+            host.open()
+            assertEquals(LanzhouMahjongPhase.DISCARD, host.state.value.table!!.view.phase)
+            host.apply(HostFakeSession.action)
+            val settled = checkNotNull(f.store.saved)
+            val writes = f.store.attempts.size
+            assertTrue(settled.record.decisions.isNotEmpty())
+            assertEquals(terminal, host.state.value.table!!.view.phase)
+            assertFalse(host.state.value.table!!.canUndo)
+            assertTrue(host.state.value.table!!.actions.isEmpty())
+            host.undoDecision()
+            host.requestHint()
+            host.apply(HostFakeSession.action)
+            assertSame(settled, f.store.saved)
+            assertEquals(writes, f.store.attempts.size)
+            assertEquals(1, f.sessions.single().applied)
+            host.closeAndJoin()
+
+            val restored = f.host()
+            restored.open()
+            assertEquals(terminal, restored.state.value.table!!.view.phase)
+            assertFalse(restored.state.value.table!!.canUndo)
+            assertTrue(f.sessions.last().seeds.isEmpty())
+            restored.undoDecision()
+            assertSame(settled, f.store.saved)
+            assertEquals(writes, f.store.attempts.size)
+            restored.restart()
+            assertEquals(LanzhouMahjongPhase.DISCARD, restored.state.value.table!!.view.phase)
+            assertEquals(19L, f.store.saved!!.record.seed)
+            restored.closeAndJoin()
+        }
+    }
+
     @Test fun hintAndDecisionUsageWaitForExactAcknowledgement() = runTest {
         val f = HostFixture(StandardTestDispatcher(testScheduler), Difficulty.MEDIUM)
         val host = f.host()
@@ -604,6 +641,7 @@ internal class HostFixture(val dispatcher: CoroutineDispatcher, val difficulty: 
     var live = 0
     var maxLive = 0
     var rejectRestore = false
+    var phaseAfterAction: LanzhouMahjongPhase? = null
     var assertWorker: () -> Unit = {}
     fun storage() = LanzhouMahjongHostStorage(gate) { owner -> store.bind(owner) }
     fun host() = LanzhouMahjongGameHost(storage(), LanzhouMahjongLaunchConfig(difficulty, 7),
@@ -614,6 +652,7 @@ internal class HostFixture(val dispatcher: CoroutineDispatcher, val difficulty: 
             maxLive = maxOf(maxLive, live)
             HostFakeSession(config, assertWorker) { live-- }.also {
                 it.rejectRestore = rejectRestore
+                it.phaseAfterAction = phaseAfterAction
                 sessions += it
             }
         }, dispatcher = dispatcher, now = { clockCalls++; 1000L + clockCalls }, newSeed = { 19 },
@@ -680,6 +719,7 @@ internal class HostFakeSession(val config: LanzhouMahjongLaunchConfig,
     var restoreFailure: Throwable? = null
     var applyFailure: Throwable? = null
     var snapshotCalls = 0
+    var phaseAfterAction: LanzhouMahjongPhase? = null
     override fun advanceOtherSeats(difficulty: Difficulty, choiceSeed: Long, stepLimit: Int): LanzhouMahjongBotAdvance {
         checkWorker()
         seeds += choiceSeed
@@ -690,13 +730,15 @@ internal class HostFakeSession(val config: LanzhouMahjongLaunchConfig,
         onAdvance()
         if (plan.cancellation) throw CancellationException("private batch cancellation")
         if (plan.failure) throw IOException("injected Native batch failure")
-        return LanzhouMahjongBotAdvance(plan.stop,
+        val stop = if (actions.isNotEmpty() && phaseAfterAction != null) LanzhouMahjongBotStop.TERMINAL else plan.stop
+        return LanzhouMahjongBotAdvance(stop,
             plan.steps + if (plan.wrongCount) 1 else 0)
     }
     override fun snapshot(): LanzhouMahjongPublicView {
         checkWorker()
         snapshotCalls++
-        return LanzhouMahjongPublicView(LanzhouMahjongPhase.DISCARD, config.viewerSeat,
+        val phase = phaseAfterAction?.takeIf { actions.isNotEmpty() } ?: LanzhouMahjongPhase.DISCARD
+        return LanzhouMahjongPublicView(phase, config.viewerSeat,
             config.dealerSeat, 55, null, null,
             LanzhouMahjongOutcomeView(null, null, config.dealerSeat, false, false, false, false, false),
             (0..3).map { seat -> LanzhouMahjongSeatView(seat, if (seat == config.viewerSeat) 14 else 13,

@@ -28,6 +28,7 @@ class LanzhouMahjongProductionHostInstrumentedTest {
         val host = LanzhouMahjongGameHost(
             db.createLanzhouMahjongHostStorage(), LanzhouMahjongLaunchConfig(Difficulty.EASY, 1), now = { 42 },
         )
+        var restored: LanzhouMahjongGameHost? = null
         try {
             host.open()
             assertTrue(requireNotNull(host.state.value.table).needsSave)
@@ -61,9 +62,27 @@ class LanzhouMahjongProductionHostInstrumentedTest {
             assertEquals(terminal.netScores,
                 listOf(receipt.seat0Score, receipt.seat1Score, receipt.seat2Score, receipt.seat3Score))
             assertArrayEquals(fixture.row()?.engineState, receipt.terminalRecord)
+            assertFalse(requireNotNull(host.state.value.table).canUndo)
+            host.undoDecision()
+            assertFalse(requireNotNull(host.state.value.table).needsSave)
+            assertArrayEquals(receipt.terminalRecord, fixture.row()?.engineState)
             assertTrue(host.leave())
+
+            val next = LanzhouMahjongGameHost(db.createLanzhouMahjongHostStorage(),
+                LanzhouMahjongLaunchConfig(Difficulty.EASY, 1), now = { 100 }, newSeed = { 19 },
+                openMode = LanzhouMahjongOpenMode.RESUME)
+            restored = next
+            withTimeout(15_000) { next.open() }
+            assertEquals(terminal, requireNotNull(next.state.value.table).view)
+            assertFalse(requireNotNull(next.state.value.table).canUndo)
+            assertEquals(42L, fixture.row()?.updatedAtEpochMillis)
+            assertArrayEquals(receipt.terminalRecord, fixture.row()?.engineState)
+            withTimeout(15_000) { next.restart() }
+            assertEquals(terminal.outcome.nextDealer, requireNotNull(next.state.value.table).view.dealerSeat)
+            assertNotEquals(initial.sessionId, fixture.row()?.sessionId)
+            assertArrayEquals(receipt.terminalRecord, db.lanzhouMahjongSettlementDao().readReceipts().single().terminalRecord)
         } finally {
-            withTimeout(15_000) { host.closeAndJoin() }
+            withTimeout(15_000) { restored?.closeAndJoin(); host.closeAndJoin() }
         }
     }
 

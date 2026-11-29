@@ -189,12 +189,20 @@ class LanzhouMahjongTableScreenTest {
                 LanzhouMahjongTableScreen(
                     view = finished, viewerSeat = 0, actions = emptyList(), feedback = null,
                     onAction = {}, onBack = {}, onRestart = { restarts++ }, needsSave = saving,
+                    assistance = LanzhouMahjongAssistanceUsage(Difficulty.EASY), canUndo = true,
                 )
             }
         }
         composeRule.onNodeWithTag("lanzhou_mahjong_result").assertTextEquals("黄庄")
         composeRule.onNodeWithText("下一盘").assertIsNotEnabled()
         composeRule.runOnIdle { assertEquals(0, restarts); saving = false }
+        composeRule.onNodeWithTag("lanzhou_mahjong_undo").performScrollTo().assertIsNotEnabled()
+        composeRule.onNodeWithTag("lanzhou_mahjong_hint").performScrollTo().assertIsNotEnabled()
+        composeRule.onNodeWithText("下一盘").performScrollTo()
+        val cache = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+        File(cache, "lanzhou-mahjong-finality-qa.png").outputStream().use {
+            check(composeRule.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it))
+        }
         composeRule.onNodeWithText("下一盘").assertIsEnabled().performClick()
         composeRule.onNodeWithText("重开当前对局？").assertDoesNotExist()
         composeRule.runOnIdle { assertEquals(1, restarts) }

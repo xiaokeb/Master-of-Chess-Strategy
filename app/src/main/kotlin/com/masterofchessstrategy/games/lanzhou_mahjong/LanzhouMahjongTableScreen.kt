@@ -42,9 +42,6 @@ import com.masterofchessstrategy.engine.LanzhouMahjongSeatView
 
 internal const val LANZHOU_MAHJONG_TABLE_TAG = "lanzhou_mahjong_table"
 
-private val LanzhouMahjongPublicView.isFinished: Boolean
-    get() = phase == LanzhouMahjongPhase.WON || phase == LanzhouMahjongPhase.EXHAUSTIVE_DRAW
-
 /** The local seat's concealed tiles are the only tiles supplied to a face-up hand. */
 @Composable
 internal fun LanzhouMahjongTableScreen(
@@ -87,8 +84,8 @@ internal fun LanzhouMahjongTableScreen(
     val selectedReady = discardActions.firstOrNull {
         it.kind == LanzhouMahjongActionKind.READY_DISCARD && it.tile == selectedTile
     }
-    val canAct = !isBusy && !needsSave && !needsAdvance && !blocked
     val finished = view.isFinished
+    val canAct = !finished && !isBusy && !needsSave && !needsAdvance && !blocked
     val canRestart = !isBusy && !needsSave && !blocked
     var confirmRestart by remember(view) { mutableStateOf(false) }
     val restartRound = {

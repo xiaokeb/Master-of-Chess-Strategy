@@ -139,7 +139,7 @@ internal class LanzhouMahjongGameHost(
                 throw IOException("兰州麻将存档无法完整恢复，原数据已保留")
             }
             opened = true
-            if (resumed == null) saveNewGameThenAdvance() else advanceAndSave()
+            if (resumed == null) saveNewGameThenAdvance() else if (!engine.snapshot().isFinished) advanceAndSave()
         } catch (denied: LanzhouMahjongEntryDeniedException) {
             failOpen(denied, checkNotNull(denied.message))
         } catch (cancelled: CancellationException) {
@@ -169,6 +169,7 @@ internal class LanzhouMahjongGameHost(
     suspend fun apply(action: LanzhouMahjongAction) = operate {
         if (!playable()) return@operate
         val engine = checkNotNull(session)
+        if (engine.snapshot().isFinished) return@operate
         val actions = engine.legalActions()
         if (action !in actions) { feedback = "此时不能执行该操作"; return@operate }
         val manager = checkNotNull(assistance)
@@ -200,7 +201,9 @@ internal class LanzhouMahjongGameHost(
         if (!playable()) return@operate
         val engine = checkNotNull(session)
         val manager = checkNotNull(assistance)
-        val candidate = LanzhouMahjongHintPlanner.plan(engine.snapshot(), engine.viewerSeat,
+        val view = engine.snapshot()
+        if (view.isFinished) return@operate
+        val candidate = LanzhouMahjongHintPlanner.plan(view, engine.viewerSeat,
             config.difficulty, engine.legalActions()) ?: return@operate
         if (!manager.useHint()) { feedback = "本局提示次数已用完"; return@operate }
         pendingHint = candidate
@@ -211,6 +214,7 @@ internal class LanzhouMahjongGameHost(
     suspend fun undoDecision() = operate {
         if (!playable()) return@operate
         val engine = checkNotNull(session)
+        if (engine.snapshot().isFinished) return@operate
         val manager = checkNotNull(assistance)
         val plan = manager.undoPlan(engine.serialize()) ?: return@operate
         if (engine.restore(plan.nativeState) != RestoreResult.Restored ||
@@ -293,7 +297,7 @@ internal class LanzhouMahjongGameHost(
             } else {
                 val engine = checkNotNull(session)
                 val view = engine.snapshot()
-                val terminal = view.phase == LanzhouMahjongPhase.WON || view.phase == LanzhouMahjongPhase.EXHAUSTIVE_DRAW
+                val terminal = view.isFinished
                 if (terminal) cue = lanzhouMahjongResultSound(view, engine.viewerSeat)
                 storage.store.saveCheckpoint(request, acknowledged, terminal = terminal)
             }
@@ -422,10 +426,12 @@ internal class LanzhouMahjongGameHost(
         }
         val engine = checkNotNull(session)
         try {
-            val table = LanzhouMahjongTableState(engine.snapshot(), engine.viewerSeat,
-                    if (playable()) engine.legalActions() else emptyList(), feedback,
+            val view = engine.snapshot()
+            val canAct = playable() && !view.isFinished
+            val table = LanzhouMahjongTableState(view, engine.viewerSeat,
+                    if (canAct) engine.legalActions() else emptyList(), feedback,
                     needsSave = pending != null, needsAdvance = needsAdvance,
-                    assistance = assistance?.usage, canUndo = playable() && assistance?.canUndo == true,
+                    assistance = assistance?.usage, canUndo = canAct && assistance?.canUndo == true,
                     hint = hint, blocked = blocked)
             synchronized(this) {
                 if (!retiring && !leaving) mutableState.value = LanzhouMahjongGameUiState(isLoading = false, table = table)
