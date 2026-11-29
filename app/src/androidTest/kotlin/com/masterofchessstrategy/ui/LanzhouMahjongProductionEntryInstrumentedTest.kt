@@ -93,6 +93,19 @@ class LanzhouMahjongProductionEntryInstrumentedTest {
         assertSame(resumed, f.gameOwner())
         assertEquals(saved, io { f.db.activeGameDao().find(3) })
         capture("flow-07-recreated")
+        compose.onNodeWithTag("lanzhou_mahjong_restart").performScrollTo().performClick()
+        compose.onNodeWithText("重开当前对局？").assertIsDisplayed()
+        assertEquals(saved, io { f.db.activeGameDao().find(3) })
+        capture("restart-01-confirm", includeDialog = true)
+        compose.onNodeWithText("继续本局").performClick()
+        assertEquals(saved, io { f.db.activeGameDao().find(3) })
+        compose.onNodeWithTag("lanzhou_mahjong_restart").performClick()
+        compose.onNodeWithTag("lanzhou_mahjong_restart_confirm").performClick()
+        compose.waitUntil(20_000) { io {
+            f.db.activeGameDao().find(3)?.let { it.sessionId != saved.sessionId } == true
+        } }
+        awaitTable(f)
+        capture("restart-02-replaced")
         compose.onNodeWithText("返回").performScrollTo().performClick()
         awaitMenu()
         capture("flow-08-returned")
@@ -151,12 +164,13 @@ class LanzhouMahjongProductionEntryInstrumentedTest {
         return File(InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null),
             "mocs-visual/$token").apply { check(isDirectory || mkdirs()) }
     }
-    private fun capture(name: String) {
-        require(name.matches(Regex("(?:flow|invalid|restore)-0[1-8]-[a-z]+")))
+    private fun capture(name: String, includeDialog: Boolean = false) {
+        require(name.matches(Regex("(?:flow|invalid|restore|restart)-0[1-8]-[a-z]+")))
         compose.waitForIdle()
         val file = File(directory(), "$name.png")
         check(!file.exists())
-        val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+        val bitmap = if (includeDialog) checkNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
+            else compose.onRoot().captureToImage().asAndroidBitmap()
         try { file.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) } }
         finally { bitmap.recycle() }
     }

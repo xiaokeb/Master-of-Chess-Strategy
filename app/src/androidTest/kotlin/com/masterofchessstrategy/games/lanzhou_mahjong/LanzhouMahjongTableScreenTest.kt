@@ -146,6 +146,26 @@ class LanzhouMahjongTableScreenTest {
     }
 
     @Test
+    fun finishedRoundStartsNextHandOnlyAfterSave() {
+        var saving by mutableStateOf(true)
+        var restarts = 0
+        val finished = tableView().copy(phase = LanzhouMahjongPhase.EXHAUSTIVE_DRAW)
+        composeRule.setContent {
+            MaterialTheme {
+                LanzhouMahjongTableScreen(
+                    view = finished, viewerSeat = 0, actions = emptyList(), feedback = null,
+                    onAction = {}, onBack = {}, onRestart = { restarts++ }, needsSave = saving,
+                )
+            }
+        }
+        composeRule.onNodeWithText("下一盘").assertIsNotEnabled()
+        composeRule.runOnIdle { assertEquals(0, restarts); saving = false }
+        composeRule.onNodeWithText("下一盘").assertIsEnabled().performClick()
+        composeRule.onNodeWithText("重开当前对局？").assertDoesNotExist()
+        composeRule.runOnIdle { assertEquals(1, restarts) }
+    }
+
+    @Test
     fun processingRoundBlocksLeavingUntilCompleted() {
         var busy by mutableStateOf(true)
         var exits = 0

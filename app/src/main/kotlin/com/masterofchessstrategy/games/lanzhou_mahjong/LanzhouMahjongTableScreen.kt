@@ -15,12 +15,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -83,6 +85,13 @@ internal fun LanzhouMahjongTableScreen(
         it.kind == LanzhouMahjongActionKind.READY_DISCARD && it.tile == selectedTile
     }
     val canAct = !isBusy && !needsSave && !needsAdvance && !blocked
+    val finished = view.phase == LanzhouMahjongPhase.WON || view.phase == LanzhouMahjongPhase.EXHAUSTIVE_DRAW
+    val canRestart = !isBusy && !needsSave && !blocked
+    var confirmRestart by remember(view) { mutableStateOf(false) }
+    val restartRound = {
+        selectedIndex = null
+        onRestart()
+    }
     Surface(modifier.fillMaxSize().testTag(LANZHOU_MAHJONG_TABLE_TAG)) {
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
@@ -95,8 +104,10 @@ internal fun LanzhouMahjongTableScreen(
                     Text("兰州麻将", style = MaterialTheme.typography.titleLarge)
                     Text("庄家 ${seatName(view.dealerSeat, viewerSeat)} · 牌墙 ${view.wallRemaining} 张")
                 }
-                OutlinedButton(onClick = { selectedIndex = null; onRestart() },
-                    enabled = !isBusy && !needsSave && !blocked) { Text("重开") }
+                OutlinedButton(onClick = { if (finished) restartRound() else confirmRestart = true },
+                    enabled = canRestart, modifier = Modifier.testTag("lanzhou_mahjong_restart")) {
+                    Text(if (finished) "下一盘" else "重开")
+                }
             }
             Text(phaseLabel(view, viewerSeat), style = MaterialTheme.typography.titleMedium)
             if (isBusy) {
@@ -170,8 +181,7 @@ internal fun LanzhouMahjongTableScreen(
                     }
                 }
             }
-            if (view.phase == LanzhouMahjongPhase.WON ||
-                view.phase == LanzhouMahjongPhase.EXHAUSTIVE_DRAW) {
+            if (finished) {
                 val winner = view.outcome.winnerSeat
                 Text(
                     when {
@@ -219,6 +229,18 @@ internal fun LanzhouMahjongTableScreen(
                 }
             }
         }
+    }
+    if (confirmRestart) {
+        AlertDialog(
+            onDismissRequest = { confirmRestart = false },
+            title = { Text("重开当前对局？") },
+            text = { Text("确认后将以新一盘替换当前未结束的对局。") },
+            confirmButton = {
+                TextButton(onClick = { confirmRestart = false; restartRound() }, enabled = canRestart,
+                    modifier = Modifier.testTag("lanzhou_mahjong_restart_confirm")) { Text("确认重开") }
+            },
+            dismissButton = { TextButton(onClick = { confirmRestart = false }) { Text("继续本局") } },
+        )
     }
 }
 

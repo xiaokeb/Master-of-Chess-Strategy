@@ -1,0 +1,148 @@
+{
+  "base": "6c784c12b07fda4f1d7045bcffaa24e2ec949b50",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongTableScreen.kt",
+      "sha256": "3dbea6e25cd25de6263547ce81ab35fb10a1c81fc8c3d60edf99a1e02577a999"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/LanzhouMahjongProductionEntryInstrumentedTest.kt",
+      "sha256": "fdaee851b82e12734960c872d5c493beb5e3a7f096347f6e1564f2c91abebdbd"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongTableScreenTest.kt",
+      "sha256": "9f81e8869a5ff2bff230426f9b7cd34749123388f3a3afda66e4d0db14ce9c44"
+    }
+  ],
+  "integration_base": "6c784c12b07fda4f1d7045bcffaa24e2ec949b50",
+  "evidence": [
+    {
+      "sha256": "0c96d6dc20389e39b1cfb612dbe649ffab0d861d10d00d61cdb00e71dab54580",
+      "path": "build.log"
+    },
+    {
+      "sha256": "39d80f281a5958e96f64d18f5deec5c139d9a22dc883b17613fd7b2dcf157a85",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "0f8a5f53ced91be814d336013bffc124c387e68d25130544dc4579649745071f",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "9833d3d07df610d075fc98269129f408d00dc787cb62bfc20cef0914904f7d0a",
+      "path": "pixel/font-1.0/flow-01-locked.png"
+    },
+    {
+      "sha256": "73884beb823269ddfbb3dec9e57a476cb398ac735b18fd52bd3ec8a21536bcae",
+      "path": "pixel/font-1.0/flow-02-complete.png"
+    },
+    {
+      "sha256": "f6ab2e36e6302950d2f86fe31138700a249e00c560ff44623ee476b872e29756",
+      "path": "pixel/font-1.0/flow-03-unlocked.png"
+    },
+    {
+      "sha256": "299396f829d753529173a8270f6c91f79c7837701c207c4dd670827ccc021c90",
+      "path": "pixel/font-1.0/flow-04-initial.png"
+    },
+    {
+      "sha256": "885b1d6f8404f40f3b2a2b4a10502827fc88046cdc35a21362ac783bdfa0f054",
+      "path": "pixel/font-1.0/flow-05-saved.png"
+    },
+    {
+      "sha256": "e3f945125e22496993e6bf440a7499cf22ac528d21e3914516d4a6a80f065764",
+      "path": "pixel/font-1.0/flow-06-resume.png"
+    },
+    {
+      "sha256": "3c18f3796b7e4ca59aac611465cbbd42c0098d268e337510465e7d1431f904e1",
+      "path": "pixel/font-1.0/flow-07-recreated.png"
+    },
+    {
+      "sha256": "e3f945125e22496993e6bf440a7499cf22ac528d21e3914516d4a6a80f065764",
+      "path": "pixel/font-1.0/flow-08-returned.png"
+    },
+    {
+      "sha256": "bef6be7d8c2e59ec2252f76218b1ed2af9766ecd15fd72f283a70444fcbe969d",
+      "path": "pixel/font-1.0/flow-metadata.json"
+    },
+    {
+      "sha256": "59045e2747974176dda9654950819dcfe08aa7e826ce25c5a25720ed54b818f6",
+      "path": "pixel/font-1.0/restart-01-confirm.png"
+    },
+    {
+      "sha256": "c31885db5801914e24b1b04f571002bd021ead51ac91e44a20d465ebd663c455",
+      "path": "pixel/font-1.0/restart-02-replaced.png"
+    },
+    {
+      "sha256": "1a59eb918e49e9930f78950aa4e1402768a50922e5a54b3ca3e6a9e041b20831",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "2a794f1acc3d76a523331dd194b520ca20bcd8af6dfbb712a3dab64f647bdb80",
+      "path": "pixel/font-1.5/flow-01-locked.png"
+    },
+    {
+      "sha256": "83e7b37d968cde1b779382cccc707af79c45628f29fc3bd256f05ec24b63b865",
+      "path": "pixel/font-1.5/flow-02-complete.png"
+    },
+    {
+      "sha256": "cf3b68ce47d7de63bd10602eaed08748f185cbdec9b44d1356a64d79dca43738",
+      "path": "pixel/font-1.5/flow-03-unlocked.png"
+    },
+    {
+      "sha256": "c2adbab44f808c448fc1bcda179b26ebae5c076048cd5e29c4b749d7bfbc98ff",
+      "path": "pixel/font-1.5/flow-04-initial.png"
+    },
+    {
+      "sha256": "d7d17febc12c414e4a9068c504e73cd5ae26b56bfcd3fcce0d33929bb4510e15",
+      "path": "pixel/font-1.5/flow-05-saved.png"
+    },
+    {
+      "sha256": "17a50fefe3c5c88d012d1d68109e9cf2c265def519e785c4c062c30612d94293",
+      "path": "pixel/font-1.5/flow-06-resume.png"
+    },
+    {
+      "sha256": "da11b6a3e1328cb0166bf60a7e4ba859f25e277770074c0e56a65e0e6b35b609",
+      "path": "pixel/font-1.5/flow-07-recreated.png"
+    },
+    {
+      "sha256": "17a50fefe3c5c88d012d1d68109e9cf2c265def519e785c4c062c30612d94293",
+      "path": "pixel/font-1.5/flow-08-returned.png"
+    },
+    {
+      "sha256": "2a9eca257afc75f060b3934bce991bd75f98b2ee51d980938c50f993b44f8037",
+      "path": "pixel/font-1.5/flow-metadata.json"
+    },
+    {
+      "sha256": "1a6e5d8d019ae4639fc63f956c981f65f1b8ae7aed7f33bfef48ae1b8eccd317",
+      "path": "pixel/font-1.5/restart-01-confirm.png"
+    },
+    {
+      "sha256": "c3dd3c5bfe80ab91404df57db90923e97c8897e299de7926c29cba4d03af60ad",
+      "path": "pixel/font-1.5/restart-02-replaced.png"
+    },
+    {
+      "sha256": "bc02b95e4f0d97797a3024065c2964647c9645a51ab425f8b0c5cdc1d219370a",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongGameHostTest.xml"
+    }
+  ],
+  "evidence_root": ".build/lanzhou-mahjong-restart1",
+  "distribution": "source-only",
+  "tag": "v0.1.0-lanzhou-mahjong-restart-confirmation.1",
+  "feature_branch": "codex/lanzhou-mahjong-restart-confirmation",
+  "test": {
+    "lint_errors": 0,
+    "unit_tests": 32,
+    "apks": {
+      "app-debug.apk": "7f0fddc4c16b3ba67d753cd4d3eb9ceb323d20a6911e79f1f42e20ebd3fbe67f",
+      "app-debug-androidTest.apk": "e5088f0ef5fd2c83202c70ead54426f2b19cd51df5534f763be029e9bf4054ac"
+    },
+    "instrumented_tests": 3,
+    "lint_warnings": 25,
+    "model": "Pixel_7_Pro",
+    "font": "1.0"
+  }
+}
