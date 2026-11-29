@@ -1,0 +1,93 @@
+{
+  "evidence_root": ".build/go-restart-real1",
+  "distribution": "source-only",
+  "overlays": {
+    "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoAiProductionEntryInstrumentedTest.kt",
+    "sha256": "e56d386f63c6b07de3bb29a0aec6e9d779ce40ab5f5af40508bf0c4646668a1a"
+  },
+  "test": {
+    "model": "Pixel_7_Pro",
+    "lint_warnings": 25,
+    "apks": {
+      "app-debug.apk": "e12a486a28b56d64d6140f40e05ba391bd4089cd79833ef72d0e14bc66cbff0f",
+      "app-debug-androidTest.apk": "75c0b63df93d816256f0a4b3bd4cb0467fa17fc54571c7185237209c542ed9a4"
+    },
+    "lint_errors": 0,
+    "instrumented_tests": 2,
+    "unit_tests": 0,
+    "font": "1.0"
+  },
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "ce6fbf567b6821af72ec53c1a1a8a78487952e2788ca1c6f43771c7333a00314"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "e907dc8e6730f1bfa8afce806875fbc1c80f04f9153ecd81b15a678617305aa9"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/abandon-cancel-preserves-current.png",
+      "sha256": "f7e8e1709ecdef153b568e90caacd3223be827c1ee4dcc5472d585cfb59b26c7"
+    },
+    {
+      "path": "pixel/font-1.0/actual-nn-legal-reply.png",
+      "sha256": "3970ac2ba2f12c831f4a1f826d8ea05b240940ba68ea6302f015125412120359"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "f680214a2d2ce1ec9545844ab47722644d373340a4de73ac57d1de0fd14ae7d4"
+    },
+    {
+      "path": "pixel/font-1.0/restart-cancel-real-model-reply.png",
+      "sha256": "f22baff6c8420fc6b7aae56e6e30bc5a35c7c9be32e5bd76e4a728cd9f8516d1"
+    },
+    {
+      "path": "pixel/font-1.0/resume-original-nine-black.png",
+      "sha256": "3970ac2ba2f12c831f4a1f826d8ea05b240940ba68ea6302f015125412120359"
+    },
+    {
+      "path": "pixel/font-1.0/setup-after-owner-release.png",
+      "sha256": "405052cff13f52702a1b7ce87561a3d368bf26ea6a23e596e90c2d7611028c57"
+    },
+    {
+      "path": "pixel/font-1.0/setup-nine-ready.png",
+      "sha256": "725af106adbc18a24a86c4ed28eb2caac0a2e98b8994d01ac6c74271c6a7f4e3"
+    },
+    {
+      "path": "pixel/font-1.5/abandon-cancel-preserves-current.png",
+      "sha256": "df41292b4272380e2b4648111b9055d8f4a0a0cf80e6551e91060d10a09a502c"
+    },
+    {
+      "path": "pixel/font-1.5/actual-nn-legal-reply.png",
+      "sha256": "9be8a1421bc718a5a4cf6f182758b754435b6816b566ffb18bb6394e4a377fd0"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "650bc070da73fefe1595d81e1652529caeede924b215cd191707339cf6dd2334"
+    },
+    {
+      "path": "pixel/font-1.5/restart-cancel-real-model-reply.png",
+      "sha256": "d3b171f8ae9732b8720fd287be60e8074d808b5a60c655b46cf4e373c35bf36f"
+    },
+    {
+      "path": "pixel/font-1.5/resume-original-nine-black.png",
+      "sha256": "9be8a1421bc718a5a4cf6f182758b754435b6816b566ffb18bb6394e4a377fd0"
+    },
+    {
+      "path": "pixel/font-1.5/setup-after-owner-release.png",
+      "sha256": "97de2127fdf63c9b8354ba72fa06de71d75584f09878538364dc7b813d2bb544"
+    },
+    {
+      "path": "pixel/font-1.5/setup-nine-ready.png",
+      "sha256": "02838721e5553f8cc0080eed1d194cf758a4a992e0887765650d80362c432c04"
+    }
+  ],
+  "feature_branch": "codex/go-restart-confirmation-katago",
+  "base": "c5bf1cff2f1cb9a34602f55a2e90c32c93194660",
+  "tag": "v0.1.0-go-restart-confirmation-katago.1"
+}

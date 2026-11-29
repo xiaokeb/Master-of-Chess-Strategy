@@ -166,6 +166,34 @@ class GoAiProductionEntryInstrumentedTest {
             val resumedOwner = f.aiOwners().single()
             assertEquals(first.config, resumedOwner.state.value.match?.config)
             f.capture("resume-original-nine-black")
+            compose.onNodeWithTag("go_ai_restart").performScrollTo().performClick()
+            compose.onNodeWithTag("go_ai_restart_cancel").performClick()
+            assertEquals(first.matchId, f.active()?.matchId)
+            assertArrayEquals(resumed.copyBytes(), f.active()?.copyBytes())
+            compose.onNodeWithTag("go_ai_pause").performScrollTo().assertTextEquals("暂停 AI")
+            val nextPoint = NativeGoEngine(9).use { engine ->
+                assertEquals(RestoreResult.Restored, engine.restore(resumed.copyBytes()))
+                (80 downTo 0).map { index -> BoardPosition(index % 9, index / 9) }.first { point ->
+                    engine.stoneAt(point) == GoStone.EMPTY
+                }
+            }
+            compose.onNodeWithTag("go_intersection_${nextPoint.x}_${nextPoint.y}").performClick()
+            compose.waitUntil(60_000) {
+                f.active()?.let { saved ->
+                    NativeGoEngine(9).use { restored ->
+                        restored.restore(saved.copyBytes()) == RestoreResult.Restored &&
+                            restored.eventHistory().size == 4 && restored.currentPlayer == PlayerId(GoPlayer.BLACK.code)
+                    }
+                } == true
+            }
+            awaitHumanTurn()
+            val afterCancel = checkNotNull(f.active())
+            assertEquals(first.matchId, afterCancel.matchId)
+            NativeGoEngine(9).use {
+                assertEquals(RestoreResult.Restored, it.restore(afterCancel.copyBytes()))
+                assertEquals(GoAction.Place(nextPoint), it.eventHistory()[2])
+            }
+            f.capture("restart-cancel-real-model-reply")
             returnToSetup()
             assertReleased(resumedOwner)
             compose.waitUntil(15_000) { f.aiOwners().isEmpty() }
