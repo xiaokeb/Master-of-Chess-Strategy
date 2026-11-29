@@ -38,6 +38,7 @@ internal fun LanzhouFangqiAiEntryNavigationRoute(database: MocsDatabase, owner: 
 internal fun LanzhouFangqiSavedNavigationRoute(database: MocsDatabase, owner: ViewModelStoreOwner,
     writers: LocalDataWriterRegistry, storage: FangqiLocalStorage, encodedId: String?, formalCode: Int?,
     onBack: () -> Unit,
+    onNextGame: ((String) -> Unit)? = null,
 ) {
     val id = remember(encodedId) { decodeFangqiSavedRouteId(encodedId) }
     if (id == null || formalCode !in listOf(0, 1)) {
@@ -46,7 +47,7 @@ internal fun LanzhouFangqiSavedNavigationRoute(database: MocsDatabase, owner: Vi
             Button(onClick = onBack) { Text("返回") }
         }
     } else LanzhouFangqiRoute(database, owner, writers, storage, onBack,
-        expectedSessionId = id, formal = formalCode == 1)
+        expectedSessionId = id, formal = formalCode == 1, onNextGame = onNextGame)
 }
 
 /** Canonical UTF-8 hex keeps legacy IDs (including '/' and '|') inside one navigation segment. */

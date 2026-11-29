@@ -621,6 +621,12 @@ internal fun MasterOfChessStrategyApp(database: MocsDatabase, goStorageOverride:
                         statisticsViewModel.loadStatistics()
                         gameRecordsViewModel.reload()
                         navController.popBackStack()
+                    }, onNextGame = { id ->
+                        statisticsViewModel.loadStatistics()
+                        gameRecordsViewModel.reload()
+                        navController.navigate(AppDestination.lanzhouFangqiSavedGame(id, formal = true)) {
+                            popUpTo(entry.destination.id) { inclusive = true }
+                        }
                     })
             }
             composable(AppDestination.TIGER_GOAT_LOCAL_GAME) { entry ->

@@ -11,6 +11,7 @@ import com.masterofchessstrategy.engine.games.lanzhou_fangqi.NativeLanzhouFangqi
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLocalStorage
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiSessionAdmission
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiStorageLease
+import com.masterofchessstrategy.games.lanzhou_fangqi.data.toRankedPosition
 import com.masterofchessstrategy.settings.LocalDataWriterFailure
 import com.masterofchessstrategy.settings.LocalDataWriterRetirement
 import java.io.IOException
@@ -39,6 +40,9 @@ internal data class FangqiGamePageState(
     val historyLimited: Boolean = false,
     val aiBlocked: Boolean = false,
     val restartAllowed: Boolean = true,
+    val canStartNextGame: Boolean = false,
+    val startingNextGame: Boolean = false,
+    val nextGameId: String? = null,
 )
 
 /** Native and AI survive configuration changes; only real committed snapshots unlock play. */
@@ -51,6 +55,7 @@ internal class FangqiGameViewModel(
     private val newId: () -> String = { UUID.randomUUID().toString() },
     private val expectedSessionId: String? = null,
     private val formal: Boolean = false,
+    private val nextGameRepository: FangqiAiEntryRepository? = null,
 ) : ViewModel(), LocalDataWriterRetirement {
     init { require(!formal || expectedSessionId != null) }
     private val mutableState = MutableStateFlow(FangqiGamePageState())
@@ -66,6 +71,7 @@ internal class FangqiGameViewModel(
     private var observer: Job? = null
     private var ai: Job? = null
     private var checkpoint: Job? = null
+    private var nextGameJob: Job? = null
     private var epochWatcher: Job? = null
     private var leaveAttempt: Deferred<Boolean>? = null
     private var leaveRequestId: Int? = null
@@ -80,7 +86,9 @@ internal class FangqiGameViewModel(
     override val retirementCompletion: Deferred<Unit> = retirement
 
     private class Pending(val saved: FangqiStoredSession, val revision: Long, var done: ((Boolean) -> Unit)?)
+    private class NextGame(val creation: FangqiRankedCreation, val previous: FangqiStoredSession)
     private var pending: Pending? = null
+    private var nextGame: NextGame? = null
 
     init { open() }
 
@@ -98,6 +106,39 @@ internal class FangqiGameViewModel(
         mutableState.value = state.value.copy(error = null, retryAi = false)
         startAiIfNeeded()
     }
+
+    fun startNextGame() {
+        val repository = nextGameRepository ?: return
+        val page = state.value
+        val previous = metadata ?: return
+        val difficulty = previous.difficulty ?: return
+        if (retired || leaving || !page.canStartNextGame || page.startingNextGame || page.nextGameId != null) return
+        val request = nextGame ?: NextGame(newFangqiStandardGame(newId(), difficulty, now()), previous)
+            .also { nextGame = it }
+        mutableState.value = page.copy(startingNextGame = true, error = null)
+        nextGameJob = viewModelScope.launch {
+            try {
+                val saved = withContext(NonCancellable) { repository.create(request.creation, request.previous) }
+                if (saved.toRankedPosition() != request.creation.initial) throw IOException("正式新局确认与原请求不一致")
+                if (!retired) mutableState.value = state.value.copy(startingNextGame = false, nextGameId = saved.sessionId)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                showNextGameFailure()
+            } catch (_: LinkageError) {
+                showNextGameFailure()
+            }
+        }
+    }
+
+    private fun showNextGameFailure() {
+        if (!retired) mutableState.value = state.value.copy(startingNextGame = false,
+            error = "下一局创建失败，请重试")
+    }
+
+    private fun canStartNextGame(): Boolean =
+        formal && nextGameRepository != null && pending == null && metadata?.mode == FangqiStoredMode.HUMAN_VS_AI &&
+            interaction?.state?.value?.snapshot?.result?.let { it != GameResult.ONGOING } == true
 
     fun requestHint() {
         val saved = metadata ?: return
@@ -226,7 +267,7 @@ internal class FangqiGameViewModel(
         mutableState.value = FangqiGamePageState(loading = false, session = engine, interaction = controller,
             mode = saved.mode, difficulty = saved.difficulty, undoAllowed = canUndo(),
             formalHumanGame = formal && saved.mode == FangqiStoredMode.HUMAN_VS_AI,
-            hintRemaining = remainingHints(), restartAllowed = !formal)
+            hintRemaining = remainingHints(), restartAllowed = !formal, canStartNextGame = canStartNextGame())
         observer = viewModelScope.launch { controller.state.collect { startAiIfNeeded() } }
     }
 
@@ -297,7 +338,8 @@ internal class FangqiGameViewModel(
             request.done?.invoke(true)
             if (!leaving) {
                 mutableState.value = state.value.copy(loading = false, error = null, retrySave = false,
-                    historyLimited = false, aiBlocked = false, undoAllowed = canUndo(), hintRemaining = remainingHints())
+                    historyLimited = false, aiBlocked = false, undoAllowed = canUndo(), hintRemaining = remainingHints(),
+                    canStartNextGame = canStartNextGame())
                 if (interaction == null) showReady()
             }
         } else {
@@ -345,7 +387,7 @@ internal class FangqiGameViewModel(
     /** Owned by the VM, so cancelling a route waiter cannot orphan Native cleanup. */
     suspend fun leave(requestId: Int = 0): Boolean {
         if (explicitlyLeft) return true
-        if (retired) return false
+        if (retired || state.value.startingNextGame) return false
         if (leaveAttempt != null && (leaveAttempt!!.isActive || leaveRequestId == requestId)) return leaveAttempt!!.await()
         leaveRequestId = requestId
         leaving = true
@@ -408,7 +450,7 @@ internal class FangqiGameViewModel(
         leaving = true
         interaction?.seal()
         mutableState.value = state.value.copy(loading = false, leaving = true, retired = true)
-        val jobs = listOfNotNull(opening, observer, ai, checkpoint, epochWatcher, leaveAttempt)
+        val jobs = listOfNotNull(opening, observer, ai, checkpoint, nextGameJob, epochWatcher, leaveAttempt)
         jobs.forEach { it.cancel() }
         val cleanup = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         cleanup.launch(start = CoroutineStart.UNDISPATCHED) {

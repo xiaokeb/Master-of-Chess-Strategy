@@ -2,6 +2,7 @@ package com.masterofchessstrategy.games.lanzhou_fangqi
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.engine.GameType
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.toRankedPosition
 import com.masterofchessstrategy.settings.LocalDataWriterRetirement
@@ -101,10 +102,7 @@ internal class FangqiAiEntryViewModel(
                 mutableState.value = state.value.copy(error = "当前对局尚未结束，请先继续当前对局")
                 return
             }
-            val creation = FangqiRankedCreation(1, FangqiRankedStartOrigin.NEW_STANDARD_HUMAN_GAME,
-                FangqiRankedPosition(FangqiRankedIdentity(newSessionId(), GameType.LANZHOU_SQUARE_CHESS,
-                    FangqiStoredMode.HUMAN_VS_AI, selection.difficulty, 0, FangqiRankedLedger.RULES_VERSION, 1),
-                    FangqiRankedLedger.standardInitialHistory(), now(), 0, 0, 0))
+            val creation = newFangqiStandardGame(newSessionId(), selection.difficulty, now())
             Request(creation, facts.active).also { pending = it; startCreate() }
         }
         submit(request)
@@ -196,3 +194,9 @@ internal class FangqiAiEntryViewModel(
     private fun finishRetirement() { operations.cancel(); retirement.complete(Unit) }
     override fun onCleared() { beginRetirement(); super.onCleared() }
 }
+
+internal fun newFangqiStandardGame(id: String, difficulty: Difficulty, timestamp: Long) =
+    FangqiRankedCreation(1, FangqiRankedStartOrigin.NEW_STANDARD_HUMAN_GAME,
+        FangqiRankedPosition(FangqiRankedIdentity(id, GameType.LANZHOU_SQUARE_CHESS,
+            FangqiStoredMode.HUMAN_VS_AI, difficulty, 0, FangqiRankedLedger.RULES_VERSION, 1),
+            FangqiRankedLedger.standardInitialHistory(), timestamp, 0, 0, 0))

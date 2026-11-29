@@ -69,6 +69,38 @@ class FangqiAiProductionInstrumentedTest {
         backFromGame()
         compose.waitUntil(15_000) { f.entry().state.value.facts?.settledActive == true }
         assertEquals(0, f.entry().state.value.facts!!.eligibility.condition(Difficulty.MEDIUM).qualifyingWins)
+
+        compose.onNodeWithTag("fangqi_ai_resume").performScrollTo().performClick()
+        awaitGame(f)
+        val next = compose.onNodeWithTag("fangqi_next_game").assertIsDisplayed()
+        capture("formal-rematch-available")
+        f.db.openHelper.writableDatabase.execSQL("CREATE TRIGGER qa_next BEFORE INSERT ON fangqi_ranked_starts BEGIN SELECT RAISE(ABORT, 'owned next game failure'); END")
+        try {
+            next.assertIsEnabled().performClick()
+            compose.waitUntil(15_000) { f.game().state.value.error != null }
+            compose.onNodeWithText("下一局创建失败，请重试").assertIsDisplayed()
+            assertEquals(initial.sessionId, f.active()!!.sessionId)
+            assertArrayEquals(committedBytes, f.active()!!.engineState)
+        } finally { f.db.openHelper.writableDatabase.execSQL("DROP TRIGGER qa_next") }
+
+        val oldGame = f.game()
+        next.assertIsEnabled().performClick()
+        compose.waitUntil(15_000) { oldGame.retirementCompletion.isCompleted }
+        awaitGame(f)
+        val rematch = f.active()!!
+        assertNotEquals(initial.sessionId, rematch.sessionId)
+        assertEquals(initial.difficulty?.code, rematch.difficultyCode)
+        assertArrayEquals(initial.engineState, rematch.engineState)
+        assertEquals(0, rematch.acceptedMoveCount)
+        assertEquals(0, rematch.undoUseCount)
+        assertEquals(0, rematch.hintUseCount)
+        assertEquals(GameResult.ONGOING, f.game().state.value.interaction!!.state.value.snapshot.result)
+        assertArrayEquals(record.engineState, runBlocking { f.db.gameRecordDao().find(initial.sessionId) }!!.engineState)
+        assertEquals(result, runBlocking { f.db.matchOutcomeDao().find(initial.sessionId) })
+        compose.onNodeWithTag("fangqi_next_game").assertDoesNotExist()
+        capture("formal-rematch-started")
+        backFromGame()
+        compose.waitUntil(15_000) { f.entry().state.value.facts?.active?.sessionId == rematch.sessionId }
     }
 
     @Test fun formalHintPersistsOnlyItsUsageAndHighlightsAPlayableMove() = withApp { f ->

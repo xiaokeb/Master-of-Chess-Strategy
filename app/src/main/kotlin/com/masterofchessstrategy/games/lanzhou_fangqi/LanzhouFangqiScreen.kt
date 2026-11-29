@@ -180,7 +180,6 @@ internal fun LanzhouFangqiScreen(
                 modifier = Modifier.testTag("lanzhou_fangqi_restart")) {
                 Text(stringResource(R.string.lanzhou_fangqi_restart))
             }
-            if (!restartAllowed) Text("开始下一局请返回人机入口")
             if (requestResignation != null) {
                 OutlinedButton(onClick = { confirmResignation = true }, enabled = canResign,
                     modifier = Modifier.testTag("lanzhou_fangqi_resign")) { Text("认输") }

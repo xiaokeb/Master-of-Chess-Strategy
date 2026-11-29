@@ -25,23 +25,29 @@ import androidx.compose.ui.platform.testTag
 
 /** Root retains/registers the VM; this surface owns neither AI nor the application save queue. */
 @Composable
-internal fun FangqiGameRoute(model: FangqiGameViewModel, onBack: () -> Unit) {
+internal fun FangqiGameRoute(model: FangqiGameViewModel, onBack: () -> Unit, onNextGame: ((String) -> Unit)? = null) {
     val page by model.state.collectAsState()
     val currentBack by rememberUpdatedState(onBack)
+    val currentNextGame by rememberUpdatedState(onNextGame)
     var exitRequested by rememberSaveable(model) { mutableStateOf(false) }
     var retryNonce by rememberSaveable(model) { mutableStateOf(0) }
     var backDelivered by rememberSaveable(model) { mutableStateOf(false) }
     val leave: () -> Unit = {
-        if (!backDelivered && (!exitRequested || page.error != null)) {
+        if (!page.startingNextGame && !backDelivered && (!exitRequested || page.error != null)) {
             exitRequested = true
             retryNonce++
         }
+    }
+    LaunchedEffect(page.nextGameId) {
+        if (page.nextGameId != null && !exitRequested) leave()
     }
     // Rotation cancels only this waiter. The same saved intent reconnects to the VM-owned attempt.
     LaunchedEffect(model, exitRequested, retryNonce) {
         if (exitRequested && !backDelivered && model.leave(retryNonce)) {
             backDelivered = true
-            currentBack()
+            val nextId = model.state.value.nextGameId
+            val openNext = currentNextGame
+            if (nextId != null && openNext != null) openNext(nextId) else currentBack()
         }
     }
     BackHandler(onBack = leave)
@@ -55,6 +61,13 @@ internal fun FangqiGameRoute(model: FangqiGameViewModel, onBack: () -> Unit) {
                     FangqiStoredMode.AI_AUTO_PLAY -> "AI自动演局"
                     else -> "本地双人"
                 }, Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+                if (page.canStartNextGame && onNextGame != null) {
+                    Button(onClick = model::startNextGame,
+                        enabled = !exitRequested && !page.startingNextGame && page.nextGameId == null,
+                        modifier = Modifier.padding(horizontal = 12.dp).testTag("fangqi_next_game")) {
+                        Text(if (page.startingNextGame) "正在创建下一局" else "同难度下一局")
+                    }
+                }
                 if (page.error != null && !page.leaving) {
                     Text(page.error!!, Modifier.padding(8.dp).testTag("fangqi_owner_error"), color = MaterialTheme.colorScheme.error)
                     if (page.retryAi) Button(onClick = model::retryAi) { Text("重试AI") }
