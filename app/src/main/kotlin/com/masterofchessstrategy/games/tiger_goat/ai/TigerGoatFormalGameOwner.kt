@@ -134,7 +134,7 @@ internal class TigerGoatFormalGameOwner(
     /** Rewind to the start of the human turn, including both sides' complete jump chains. */
     suspend fun undo() = operations.withLock {
         control()
-        if (!ready(allowAiFailure = true)) return@withLock
+        if (!ready(allowAiFailure = true) || rules.snapshot().winner != TigerGoatWinner.NONE) return@withLock
         clearHint()
         search.cancel()
         if (rules.undo()) {
@@ -364,8 +364,12 @@ internal class TigerGoatFormalGameOwner(
     ) {
         if (!acceptsWork()) return
         val thinking = loaded && pendingSave == null && error == null && isAiTurn()
+        val display = controller.uiState.value
         mutableState.value = TigerGoatFormalPageState(
-            rules.spec, controller.uiState.value.copy(busy = busy || error != null || thinking),
+            rules.spec, display.copy(
+                busy = busy || error != null || thinking,
+                canUndo = display.canUndo && display.winner == TigerGoatWinner.NONE,
+            ),
             config, busy, thinking, error, canRetrySave, canRetryAi, recoveryBlocked,
             canRequestHint = loaded && !busy && pendingSave == null && error == null &&
                 !thinking && !hintInProgress && hint == null && rules.snapshot().winner == TigerGoatWinner.NONE,

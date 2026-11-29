@@ -89,6 +89,7 @@ fun TigerGoatGameScreen(
     hintEnabled: Boolean = false,
     hintStatus: String? = null,
     hintedPoints: Set<Int> = emptySet(),
+    resignNotice: String? = null,
 ) {
     require(state.pieces.size == spec.points.size)
     var confirmResign by remember { mutableStateOf(false) }
@@ -143,6 +144,7 @@ fun TigerGoatGameScreen(
                     TextButton(
                         onClick = { confirmResign = true },
                         enabled = state.winner == TigerGoatWinner.NONE && !state.busy,
+                        modifier = Modifier.testTag("tiger_goat_resign"),
                     ) { Text("认输") }
                 }
             }
@@ -152,8 +154,10 @@ fun TigerGoatGameScreen(
         AlertDialog(
             onDismissRequest = { confirmResign = false },
             title = { Text("确认认输？") },
+            text = resignNotice?.let { notice -> { Text(notice) } },
             confirmButton = {
-                TextButton(onClick = { confirmResign = false; onResign() }) { Text("认输") }
+                TextButton(onClick = { confirmResign = false; onResign() },
+                    modifier = Modifier.testTag("tiger_goat_resign_confirm")) { Text("认输") }
             },
             dismissButton = {
                 TextButton(onClick = { confirmResign = false }) { Text("取消") }

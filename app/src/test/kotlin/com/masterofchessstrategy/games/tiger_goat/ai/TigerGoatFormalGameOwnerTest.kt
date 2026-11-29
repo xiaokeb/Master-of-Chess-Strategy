@@ -282,6 +282,21 @@ class TigerGoatFormalGameOwnerTest {
         owner.retire()
     }
 
+    @Test fun undoCannotWriteOverAFormalResignation() = runBlocking {
+        val fixture = Fixture(allowResign = true)
+        fixture.owner.load()
+        fixture.deliverAndAdvance()
+        fixture.owner.resign()
+        val end = fixture.store.saved.last()
+        val writes = fixture.store.attempts.size
+        assertEquals(TigerGoatWinner.TIGER, fixture.owner.uiState.value.game?.winner)
+        assertFalse(fixture.owner.uiState.value.game!!.canUndo)
+        fixture.owner.undo()
+        assertEquals(writes, fixture.store.attempts.size)
+        assertArrayEquals(end.copyBytes(), fixture.rules.serialize())
+        fixture.owner.retire()
+    }
+
     @Test fun changingWallClockDoesNotInvalidateAnUnchangedSearchPosition() = runBlocking {
         val events = mutableListOf<String>()
         val rules = ScriptedRules(events)
@@ -300,9 +315,9 @@ class TigerGoatFormalGameOwnerTest {
         owner.retire()
     }
 
-    private class Fixture(qualified: Boolean = true) {
+    private class Fixture(qualified: Boolean = true, allowResign: Boolean = false) {
         val events = mutableListOf<String>()
-        val rules = ScriptedRules(events)
+        val rules = ScriptedRules(events, allowResign)
         val store = MemoryStore()
         val search = SearchSpy(events)
         private var nextId = 0
@@ -367,9 +382,12 @@ class TigerGoatFormalGameOwnerTest {
         override fun closeAndJoinBlocking() { events += "joined" }
     }
 
-    private class ScriptedRules(private val events: MutableList<String>) : TigerGoatRulesSession {
+    private class ScriptedRules(
+        private val events: MutableList<String>,
+        private val allowResign: Boolean = false,
+    ) : TigerGoatRulesSession {
         var stage = 0
-        override val actionCount: Int get() = stage
+        override val actionCount: Int get() = if (stage == 6) 2 else stage
         override val spec = TigerGoatBoardSpec(
             List(5) { TigerGoatPoint(it, it, 0) }, List(4) { TigerGoatEdge(it, it + 1) },
         )
@@ -378,12 +396,13 @@ class TigerGoatFormalGameOwnerTest {
             phase = when (stage) {
                 0 -> TigerGoatPhase.OPENING_REMOVAL
                 3, 4 -> TigerGoatPhase.CAPTURE_CHAIN
+                6 -> TigerGoatPhase.FINISHED
                 else -> TigerGoatPhase.PLAY
             },
             toMove = if (stage == 1 || stage == 5) 2 else 1,
             reserve = 14,
             captured = stage,
-            winner = TigerGoatWinner.NONE,
+            winner = if (stage == 6) TigerGoatWinner.TIGER else TigerGoatWinner.NONE,
             chainTiger = if (stage == 3) 2 else if (stage == 4) 4 else -1,
         )
         override fun legalActions() = when (stage) {
@@ -395,15 +414,16 @@ class TigerGoatFormalGameOwnerTest {
             else -> emptyList()
         }
         override fun apply(action: TigerGoatAction): Int {
-            if (action !in legalActions()) return 2
-            stage += 1
+            if (action !in legalActions() && !(allowResign && stage == 1 && action.kind == TigerGoatActionKind.RESIGN))
+                return 2
+            stage = if (action.kind == TigerGoatActionKind.RESIGN) 6 else stage + 1
             return 0
         }
         override fun undo(): Boolean = if (stage == 0) false else { stage -= 1; true }
         override fun reset() { stage = 0 }
         override fun serialize() = byteArrayOf(stage.toByte())
         override fun restore(bytes: ByteArray): Boolean {
-            if (bytes.size != 1 || bytes[0].toInt() !in 0..5) return false
+            if (bytes.size != 1 || bytes[0].toInt() !in 0..6) return false
             stage = bytes[0].toInt()
             return true
         }
@@ -416,7 +436,7 @@ class TigerGoatFormalGameOwnerTest {
     ) : TigerGoatRulesSession {
         var stage = 0
         private val goatTurn: Int get() = if (chain) 3 else 1
-        override val actionCount: Int get() = stage
+        override val actionCount: Int get() = if (stage == 6) 2 else stage
         override val spec = TigerGoatBoardSpec(
             List(5) { TigerGoatPoint(it, it, 0) }, List(4) { TigerGoatEdge(it, it + 1) },
         )

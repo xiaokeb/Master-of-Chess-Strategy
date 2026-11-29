@@ -9,7 +9,9 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.engine.games.tiger_goat.NativeTigerGoatSession
+import com.masterofchessstrategy.engine.games.tiger_goat.TigerGoatAction
 import com.masterofchessstrategy.engine.games.tiger_goat.TigerGoatActionKind
+import com.masterofchessstrategy.engine.games.tiger_goat.TigerGoatOutcome
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatBoardSpec
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatEdge
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatPoint
@@ -197,6 +199,44 @@ class TigerGoatNavigationIntegrationTest {
                 matches
             })
         }
+    }
+
+    @Test fun formalResignationPersistsTheTerminalResultAndKeepsUndoDisabled() {
+        runBlocking { for (step in 0..3) TigerGoatTutorialProgress(database).complete(step) }
+        compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("tiger_goat_start_formal_1").performScrollTo().performClick()
+        awaitFormalBoard()
+        awaitCheckpoint(0)
+        val before = runBlocking { checkNotNull(database.activeGameDao().find(5)) }
+
+        val resign = compose.onNodeWithTag("tiger_goat_resign")
+        resign.performScrollTo().performClick()
+        compose.onNodeWithText("确认后本局判对方获胜，终局不可悔棋。").assertIsDisplayed()
+        compose.onNodeWithText("取消").performClick()
+        assertEquals(before, runBlocking { database.activeGameDao().find(5) })
+
+        resign.performClick()
+        compose.onNodeWithTag("tiger_goat_resign_confirm").performClick()
+        awaitCheckpoint(1)
+        val ended = runBlocking { checkNotNull(database.activeGameDao().find(5)) }
+        assertEquals(before.sessionId, ended.sessionId)
+        NativeTigerGoatSession().use { rules ->
+            assertTrue(rules.restore(before.engineState))
+            assertEquals(0, rules.apply(TigerGoatAction(TigerGoatActionKind.RESIGN)))
+            assertEquals(TigerGoatOutcome.GOAT_WINS, rules.snapshot().outcome)
+            assertArrayEquals(ended.engineState, rules.serialize())
+        }
+        compose.onNodeWithText("羊获胜").performScrollTo().assertIsDisplayed()
+        saveImage("formal-resignation")
+        compose.onNodeWithText("悔棋").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("返回").performClick()
+        compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("tiger_goat_resume_formal").performScrollTo().performClick()
+        compose.waitUntil(15_000) { compose.onAllNodesWithText("羊获胜").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("羊获胜").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("悔棋").performScrollTo().assertIsNotEnabled()
+        assertEquals(ended, runBlocking { database.activeGameDao().find(5) })
     }
 
     @Test fun activityRecreationPreservesTheSameNativeHistoryAndDiskRow() {

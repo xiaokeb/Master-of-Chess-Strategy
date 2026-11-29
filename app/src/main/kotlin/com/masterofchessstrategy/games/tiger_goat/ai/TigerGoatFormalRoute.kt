@@ -73,7 +73,8 @@ internal fun TigerGoatFormalRoute(model: TigerGoatFormalViewModel, onBack: () ->
             model::tap, model::endChain, model::undo, model::restart, model::resign, ::leave, model::passGoat,
             modifier = Modifier.testTag("tiger_goat_formal_board"), title = "正式人机 · 简单 · $side",
             onHint = model::requestHint, hintEnabled = page.canRequestHint, hintStatus = status,
-            hintedPoints = hint?.let { setOf(it.from, it.to).filter { point -> point >= 0 }.toSet() }.orEmpty())
+            hintedPoints = hint?.let { setOf(it.from, it.to).filter { point -> point >= 0 }.toSet() }.orEmpty(),
+            resignNotice = "确认后本局判对方获胜，终局不可悔棋。")
     } else {
         Column(Modifier.padding(24.dp)) {
             Text("正在载入正式人机…")
