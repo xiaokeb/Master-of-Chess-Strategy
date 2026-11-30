@@ -34,6 +34,7 @@ internal fun LanzhouMahjongEntryScreen(
     onBack: () -> Unit,
     onRefresh: () -> Unit,
     onRecords: (() -> Unit)? = null,
+    onAuto: (() -> Unit)? = null,
 ) {
     var showStatistics by rememberSaveable { mutableStateOf(false) }
     Surface(Modifier.fillMaxSize().testTag("lanzhou_mahjong_entry")) {
@@ -82,6 +83,10 @@ internal fun LanzhouMahjongEntryScreen(
                         }
                     } else if (active == null) {
                         Text("完成十课教程后解锁简单新局")
+                    }
+                    if (onAuto != null && facts.tutorialCompleted) {
+                        OutlinedButton(onAuto, modifier = Modifier.fillMaxWidth()
+                            .testTag("lanzhou_mahjong_entry_auto")) { Text("自动演局") }
                     }
                     OutlinedButton(
                         onClick = { showStatistics = !showStatistics },

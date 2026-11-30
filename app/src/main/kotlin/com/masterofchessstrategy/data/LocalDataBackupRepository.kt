@@ -166,7 +166,8 @@ internal class RoomLocalDataBackupRepository(
         return LocalDataRestoreSummary(
             activeSessionCount = snapshot.activeSessions.size +
                 preparedGames.count { it.storageSlot.table in setOf(BackupStorageTable.ACTIVE_GAME,
-                    BackupStorageTable.GO_LOCAL_SESSION, BackupStorageTable.GO_AI_SESSION, BackupStorageTable.FANGQI_AUTO) },
+                    BackupStorageTable.GO_LOCAL_SESSION, BackupStorageTable.GO_AI_SESSION, BackupStorageTable.FANGQI_AUTO,
+                    BackupStorageTable.LANZHOU_MAHJONG_AUTO) },
             matchOutcomeCount = snapshot.matchOutcomes.size,
             gameRecordCount = snapshot.gameRecords.size +
                 preparedGames.sumOf { it.completedRecordIds.size },
@@ -211,6 +212,7 @@ internal class RoomLocalDataBackupRepository(
         database.fangqiLearningProgressDao().clearAll()
         database.fangqiAutoDao().clear()
         database.lanzhouMahjongLearningProgressDao().deleteAll()
+        database.lanzhouMahjongAutoDao().deleteAll()
         database.lanzhouMahjongSettlementDao().deleteReceipts()
         database.lanzhouMahjongSettlementDao().deleteCreations()
         database.competitionMahjongLearningProofDao().deleteAll()

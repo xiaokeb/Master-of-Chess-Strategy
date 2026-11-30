@@ -31,6 +31,43 @@ import org.junit.Test
 class LanzhouMahjongProductionEntryInstrumentedTest {
     @get:Rule val compose = createAndroidComposeRule<GoLocalDataCheckActivity>()
 
+    @Test fun automaticModeKeepsFormalPlayAndRestoresItsOwnRoomCheckpoint() = withApp { f ->
+        io { f.db.lanzhouMahjongLearningProgressDao().upsert(LanzhouMahjongLearningProgressEntity(0, 2, 10, 11)) }
+        enterMenu()
+        compose.onNodeWithTag("lanzhou_mahjong_entry_new_easy").performScrollTo().performClick()
+        awaitTable(f)
+        val formal = checkNotNull(io { f.db.activeGameDao().find(3) })
+        compose.onNodeWithText("返回").performScrollTo().performClick()
+        awaitMenu()
+        val open = compose.onNodeWithTag("lanzhou_mahjong_entry_auto")
+        val toggle = compose.onNodeWithTag("lanzhou_auto_pause")
+        fun auto() = io { f.db.lanzhouMahjongAutoDao().find() }
+        open.performScrollTo().performClick()
+        compose.waitUntil(15_000) { auto()?.paused == true }
+        compose.onNodeWithTag("lanzhou_auto_speed_500").performScrollTo().performClick()
+        compose.waitUntil(10_000) { auto()?.speedPermille == 500 }
+        toggle.performScrollTo().performClick()
+        compose.waitUntil(15_000) {
+            (auto()?.let { LanzhouMahjongNativeHistory.actionCount(it.history) } ?: 0) >= 2
+        }
+        toggle.performScrollTo().performClick()
+        compose.waitUntil(10_000) { auto()?.paused == true }
+        val paused = checkNotNull(auto())
+        capture("auto-01-paused")
+        compose.onNodeWithTag("lanzhou_auto_back").performClick()
+        awaitMenu()
+        val backup = f.repository()
+        val wire = io { backup.export(900L) }
+        assertTrue(wire.toString(Charsets.UTF_8).contains("\nLANZHOU_AUTO_ACTIVE|"))
+        val restored = io { backup.restore(wire) }
+        assertEquals(2, restored.activeSessionCount)
+        awaitMenu()
+        open.performScrollTo().performClick()
+        compose.waitUntil(15_000) { compose.onAllNodesWithText("继续演局").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(paused.matches(checkNotNull(auto())))
+        assertEquals(formal, io { f.db.activeGameDao().find(3) })
+    }
+
     @Test fun homeTenLessonsUnlockEasyAndActualGameCanSaveReturnResumeAndRecreate() = withApp { f ->
         enterMenu()
         compose.onNodeWithTag("lanzhou_mahjong_entry_new_easy").assertDoesNotExist()
@@ -165,7 +202,7 @@ class LanzhouMahjongProductionEntryInstrumentedTest {
             "mocs-visual/$token").apply { check(isDirectory || mkdirs()) }
     }
     private fun capture(name: String, includeDialog: Boolean = false) {
-        require(name.matches(Regex("(?:flow|invalid|restore|restart)-0[1-8]-[a-z]+")))
+        require(name.matches(Regex("(?:auto|flow|invalid|restore|restart)-0[1-8]-[a-z]+")))
         compose.waitForIdle()
         val file = File(directory(), "$name.png")
         check(!file.exists())

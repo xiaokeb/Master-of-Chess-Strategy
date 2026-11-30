@@ -8,7 +8,7 @@ internal enum class BackupStorageTable {
     FANGQI_LEARNING, LANZHOU_MAHJONG_LEARNING, FANGQI_RANKED_START, FANGQI_RANKED_SETTLEMENT, FANGQI_RECORD,
     COMPETITION_FORMAL, COMPETITION_LEARNING, COMPETITION_AUTO, COMPETITION_CHALLENGE,
     LANZHOU_MAHJONG_SETTLEMENT, TIGER_GOAT_RECORD,
-    FANGQI_AUTO,
+    FANGQI_AUTO, LANZHOU_MAHJONG_AUTO,
 }
 
 /** A schema-owned row slot; registration cannot introduce or conditionally remove tables. */
@@ -17,7 +17,8 @@ internal data class BackupStorageSlot(val table: BackupStorageTable, val gameTyp
         require(table != BackupStorageTable.TIGER_GOAT_RECORD || gameType == GameType.TIGER_AND_GOAT)
         require(table !in setOf(BackupStorageTable.FANGQI_RANKED_START, BackupStorageTable.FANGQI_RANKED_SETTLEMENT, BackupStorageTable.FANGQI_RECORD) ||
             gameType == GameType.LANZHOU_SQUARE_CHESS) { "Fangqi ranked storage belongs only to Fangqi" }
-        require(table !in setOf(BackupStorageTable.LANZHOU_MAHJONG_LEARNING, BackupStorageTable.LANZHOU_MAHJONG_SETTLEMENT) ||
+        require(table !in setOf(BackupStorageTable.LANZHOU_MAHJONG_LEARNING, BackupStorageTable.LANZHOU_MAHJONG_SETTLEMENT,
+            BackupStorageTable.LANZHOU_MAHJONG_AUTO) ||
             gameType == GameType.LANZHOU_MAHJONG) {
             "Lanzhou mahjong storage belongs only to Lanzhou mahjong"
         }

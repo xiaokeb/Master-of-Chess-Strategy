@@ -16,6 +16,9 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.games.lanzhou_mahjong.*
+import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoRoute
+import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoViewModel
+import com.masterofchessstrategy.games.lanzhou_mahjong.auto.RoomLanzhouMahjongAutoStore
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.*
 import com.masterofchessstrategy.games.lanzhou_mahjong.settlement.LanzhouMahjongArchive
 import com.masterofchessstrategy.games.lanzhou_mahjong.settlement.LanzhouMahjongArchiveScreen
@@ -30,6 +33,17 @@ internal fun LanzhouMahjongEntryNavigationRoute(
 ) {
     val gate = remember(database) { LanzhouMahjongStorageEpochGate.forDatabase(database) }
     val epoch by gate.epoch.collectAsState()
+    var showAuto by rememberSaveable(epoch) { mutableStateOf(false) }
+    var autoVisit by rememberSaveable { mutableIntStateOf(0) }
+    if (showAuto) {
+        val autoFactory = remember(database, epoch) { viewModelFactory {
+            initializer { LanzhouMahjongAutoViewModel(RoomLanzhouMahjongAutoStore(database, database.lanzhouMahjongAutoDao())) }
+        } }
+        val auto: LanzhouMahjongAutoViewModel = viewModel(owner, key = "lanzhou-mahjong-auto:$epoch:$autoVisit", factory = autoFactory)
+        SideEffect { writers.register(auto) }
+        LanzhouMahjongAutoRoute(auto, onBack = { showAuto = false })
+        return
+    }
     val factory = remember(database, epoch, writers) { viewModelFactory {
         initializer { LanzhouMahjongEntryViewModel(RoomLanzhouMahjongEntryRepository(database)).also(writers::register) }
     } }
@@ -54,7 +68,7 @@ internal fun LanzhouMahjongEntryNavigationRoute(
     } else {
         BackHandler(onBack = back)
         LanzhouMahjongEntryScreen(state, onLearning, onResume, onNew, back, model::reload,
-            onRecords = { showRecords = true })
+            onRecords = { showRecords = true }, onAuto = { autoVisit++; showAuto = true })
     }
 }
 

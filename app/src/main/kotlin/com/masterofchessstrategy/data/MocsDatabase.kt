@@ -30,6 +30,8 @@ import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiRankedDao
 import com.masterofchessstrategy.games.lanzhou_fangqi.auto.FangqiAutoDao
 import com.masterofchessstrategy.games.lanzhou_fangqi.auto.FangqiAutoEntity
 import com.masterofchessstrategy.games.lanzhou_fangqi.auto.createFangqiAutoTable
+import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoDao
+import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoRow
 import com.masterofchessstrategy.games.competition_mahjong.match.storage.room.CompetitionMahjongFormalRoomRow
 import com.masterofchessstrategy.games.competition_mahjong.match.storage.room.CompetitionMahjongFormalRoomDao
 import com.masterofchessstrategy.games.competition_mahjong.learning.CompetitionMahjongLearningProofRow
@@ -66,6 +68,7 @@ import com.masterofchessstrategy.games.lanzhou_mahjong.settlement.LanzhouMahjong
         FangqiRankedStartEntity::class,
         FangqiRankedSettlementEntity::class,
         FangqiAutoEntity::class,
+        LanzhouMahjongAutoRow::class,
         CompetitionMahjongFormalRoomRow::class,
         CompetitionMahjongLearningProofRow::class,
         CompetitionMahjongAutoRow::class,
@@ -73,7 +76,7 @@ import com.masterofchessstrategy.games.lanzhou_mahjong.settlement.LanzhouMahjong
         LanzhouMahjongFormalCreationRow::class,
         LanzhouMahjongTerminalReceiptRow::class,
     ],
-    version = 28,
+    version = 29,
     exportSchema = true,
 )
 internal abstract class MocsDatabase : RoomDatabase() {
@@ -119,6 +122,7 @@ internal abstract class MocsDatabase : RoomDatabase() {
     abstract fun lanzhouMahjongSettlementDao(): LanzhouMahjongSettlementDao
     abstract fun fangqiRankedDao(): FangqiRankedDao
     abstract fun fangqiAutoDao(): FangqiAutoDao
+    abstract fun lanzhouMahjongAutoDao(): LanzhouMahjongAutoDao
 
     companion object {
         internal val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -607,6 +611,10 @@ internal abstract class MocsDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) = createFangqiAutoTable(db)
         }
 
+        internal val MIGRATION_28_29 = object : Migration(28, 29) {
+            override fun migrate(db: SupportSQLiteDatabase) = db.execSQL(LanzhouMahjongAutoDao.CREATE_SQL)
+        }
+
         @Volatile
         private var instance: MocsDatabase? = null
 
@@ -645,6 +653,7 @@ internal abstract class MocsDatabase : RoomDatabase() {
                         MIGRATION_25_26,
                         MIGRATION_26_27,
                         MIGRATION_27_28,
+                        MIGRATION_28_29,
                     )
                     .build()
                     .also { instance = it }

@@ -1,0 +1,139 @@
+package com.masterofchessstrategy.games.lanzhou_mahjong.auto
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
+import com.masterofchessstrategy.engine.LanzhouMahjongPhase
+import com.masterofchessstrategy.engine.LanzhouMahjongPublicView
+import com.masterofchessstrategy.games.lanzhou_mahjong.tileName
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+
+@Composable
+internal fun LanzhouMahjongAutoRoute(model: LanzhouMahjongAutoViewModel, onBack: () -> Unit) {
+    val page by model.state.collectAsState()
+    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val scope = rememberCoroutineScope()
+    var leaving by remember { mutableStateOf(false) }
+    var leaveFailed by remember { mutableStateOf(false) }
+    LaunchedEffect(model, lifecycle) { model.setForeground(lifecycle.isAtLeast(Lifecycle.State.STARTED)) }
+
+    fun leave() {
+        if (leaving) return
+        if (leaveFailed) { onBack(); return }
+        leaving = true
+        scope.launch {
+            try {
+                model.beginRetirement().await()
+                onBack()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                leaveFailed = true
+                leaving = false
+            }
+        }
+    }
+    BackHandler(onBack = ::leave)
+
+    Column(Modifier.fillMaxSize().testTag("lanzhou_auto_table")) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("兰州麻将自动演局", style = MaterialTheme.typography.titleLarge)
+            TextButton(::leave, enabled = !leaving, modifier = Modifier.testTag("lanzhou_auto_back")) { Text("返回") }
+        }
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (leaveFailed) Text("演局资源释放异常，可返回菜单", color = MaterialTheme.colorScheme.error)
+            page.failure?.let { failure ->
+                Text(failure, color = MaterialTheme.colorScheme.error)
+                TextButton(model::retry, enabled = !page.retired,
+                    modifier = Modifier.testTag("lanzhou_auto_retry")) { Text("重试") }
+            }
+            val game = page.game
+            if (game == null) {
+                if (page.failure == null) Text("正在恢复演局…")
+                return@Column
+            }
+            val enabled = !page.retired && page.failure == null && !leaving
+            if (game.finished) {
+                Button(model::nextRound, enabled = enabled, modifier = Modifier.testTag("lanzhou_auto_next")) { Text("下一盘") }
+            } else {
+                val settings = game.controls
+                Button({ model.controls(settings.copy(paused = !settings.paused)) }, enabled = enabled,
+                    modifier = Modifier.testTag("lanzhou_auto_pause")) { Text(if (settings.paused) "继续演局" else "暂停演局") }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for ((speed, label) in speeds) {
+                        FilterChip(settings.speedPermille == speed, { model.controls(settings.copy(speedPermille = speed)) },
+                            label = { Text(label) }, enabled = enabled, modifier = Modifier.testTag("lanzhou_auto_speed_$speed"))
+                    }
+                }
+            }
+            AutomaticMahjongBoard(game.board, game.finished)
+        }
+    }
+}
+
+@Composable
+private fun AutomaticMahjongBoard(board: LanzhouMahjongPublicView, finished: Boolean) {
+    val outcome = board.outcome
+    val phase = when (board.phase) {
+        LanzhouMahjongPhase.WON -> if (outcome.falseWin) "${outcome.payerSeat?.plus(1) ?: board.currentSeat + 1} 号席炸胡"
+            else "${outcome.winnerSeat?.plus(1) ?: board.currentSeat + 1} 号席胡牌"
+        LanzhouMahjongPhase.EXHAUSTIVE_DRAW -> "黄庄"
+        LanzhouMahjongPhase.DISCARD -> "${board.currentSeat + 1} 号席出牌"
+        LanzhouMahjongPhase.DRAW -> "${board.currentSeat + 1} 号席摸牌"
+        LanzhouMahjongPhase.CLAIM -> "等待响应弃牌"
+        LanzhouMahjongPhase.ROB_KONG -> "等待响应杠牌"
+    }
+    Text("$phase · 牌墙 ${board.wallRemaining} 张", style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.testTag("lanzhou_auto_phase"))
+    if (finished) Text("下一庄 ${outcome.nextDealer + 1} 号席")
+    board.pendingTile?.let { Text("当前牌 ${tileName(it)}") }
+    for (row in board.seats.chunked(2)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            for (seat in row) {
+                ElevatedCard(Modifier.weight(1f).testTag("lanzhou_auto_seat_${seat.seat}")) {
+                    Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        val dealer = if (board.dealerSeat == seat.seat) " · 庄" else ""
+                        val ready = if (seat.ready) " · 已报听" else ""
+                        Text("${seat.seat + 1} 号席$dealer$ready", style = MaterialTheme.typography.titleMedium)
+                        Text("净分 ${board.netScores[seat.seat]} · 手牌 ${seat.concealedCount} 张")
+                        if (seat.discards.isNotEmpty()) Text(seat.discards.joinToString(" ", prefix = "弃牌 ", transform = ::tileName))
+                        if (seat.melds.isNotEmpty()) Text(seat.melds.joinToString(" ", prefix = "副露 ") { meld ->
+                            if (meld.isTileHidden) "暗杠" else tileName(meld.tile)
+                        })
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val speeds = listOf(500 to "0.5×", 1_000 to "1×", 2_000 to "2×", 3_000 to "3×", 4_000 to "4×")

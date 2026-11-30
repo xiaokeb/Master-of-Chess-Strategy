@@ -35,6 +35,9 @@ internal interface BackupStorageInventoryDao {
     @Query("SELECT CASE WHEN slot = 0 THEN 4 ELSE -1 END FROM fangqi_auto_active ORDER BY slot")
     suspend fun fangqiAutoGameTypeCodes(): List<Int>
 
+    @Query("SELECT CASE WHEN slot = 0 THEN 3 ELSE -1 END FROM lanzhou_mahjong_auto ORDER BY slot")
+    suspend fun lanzhouMahjongAutoGameTypeCodes(): List<Int>
+
     @Query("SELECT gameTypeCode FROM active_games ORDER BY gameTypeCode")
     suspend fun activeGameTypeCodes(): List<Int>
 
