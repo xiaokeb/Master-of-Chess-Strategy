@@ -3,10 +3,12 @@ package com.masterofchessstrategy.games.lanzhou_fangqi
 import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.engine.GameResult
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.*
+import com.masterofchessstrategy.game.ChineseChessSoundCue
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLocalStorage
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiStorageEpochGate
 import java.io.IOException
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.test.*
 import org.junit.After
 import org.junit.Assert.*
@@ -16,6 +18,46 @@ import org.junit.Test
 /** Explicit rule/store doubles: these tests verify ownership and saves, not Native legality or SQLite. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class FangqiGameViewModelTest {
+    @Test fun soundPlaysOnceAfterTheAcceptedMoveIsSavedAndNeverReplaysOnLoadOrUndo() = runTest(dispatcher) {
+        val original = FangqiOwnerTestSession.saved()
+        val store = FangqiOwnerTestStore().apply { saved = original; saveFailure = IOException("write failed") }
+        val vm = model(storage(store), FangqiOwnerTestSession())
+        val cues = mutableListOf<ChineseChessSoundCue>()
+        backgroundScope.launch { vm.sounds.collect { cues.add(it) } }
+        runCurrent()
+        val game = checkNotNull(vm.state.value.interaction)
+        game.tap(FangqiPoint(0, 0))
+        game.tap(FangqiPoint(1, 0))
+        runCurrent()
+        assertTrue(cues.isEmpty())
+        assertEquals(0, store.saved!!.acceptedActionCount)
+        store.saveFailure = null
+        game.retrySave()
+        runCurrent()
+        assertEquals(listOf(ChineseChessSoundCue.MOVE), cues)
+        game.undo()
+        runCurrent()
+        assertEquals(listOf(ChineseChessSoundCue.MOVE), cues)
+        assertTrue(vm.leave())
+
+        val resumed = model(storage(store), FangqiOwnerTestSession())
+        backgroundScope.launch { resumed.sounds.collect { cues.add(it) } }
+        runCurrent()
+        assertEquals(listOf(ChineseChessSoundCue.MOVE), cues)
+        assertTrue(resumed.leave())
+    }
+
+    @Test fun fewerPiecesSignalCaptureAndTerminalResultTakesPriority() {
+        val before = FangqiOwnerTestSession().snapshot()
+        val captured = before.copy(board = before.board.map { if (it == 2) 0 else it })
+        assertEquals(ChineseChessSoundCue.CAPTURE, fangqiSound(before, captured, FangqiStoredMode.LOCAL_TWO_PLAYER))
+        val blackWins = captured.copy(result = GameResult.SECOND_PLAYER_WIN)
+        assertEquals(ChineseChessSoundCue.DEFEAT, fangqiSound(before, blackWins, FangqiStoredMode.HUMAN_VS_AI))
+        assertEquals(ChineseChessSoundCue.VICTORY, fangqiSound(before, blackWins, FangqiStoredMode.LOCAL_TWO_PLAYER))
+        assertEquals(ChineseChessSoundCue.DRAW, fangqiSound(before,
+            captured.copy(result = GameResult.DRAW), FangqiStoredMode.AI_AUTO_PLAY))
+    }
+
     @Test fun requestedAiCannotCreateAnUnqualifiedGameThroughTheGenericStore() = runTest(dispatcher) {
         val store = FangqiOwnerTestStore()
         val session = FangqiOwnerTestSession()

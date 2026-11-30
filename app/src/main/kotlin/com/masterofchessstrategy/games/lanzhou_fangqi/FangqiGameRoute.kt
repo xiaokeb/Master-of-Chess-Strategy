@@ -22,16 +22,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
+import com.masterofchessstrategy.ui.ChineseChessSoundEffect
 
 /** Root retains/registers the VM; this surface owns neither AI nor the application save queue. */
 @Composable
-internal fun FangqiGameRoute(model: FangqiGameViewModel, onBack: () -> Unit, onNextGame: ((String) -> Unit)? = null) {
+internal fun FangqiGameRoute(
+    model: FangqiGameViewModel,
+    onBack: () -> Unit,
+    onNextGame: ((String) -> Unit)? = null,
+    soundEnabled: Boolean = false,
+) {
     val page by model.state.collectAsState()
     val currentBack by rememberUpdatedState(onBack)
     val currentNextGame by rememberUpdatedState(onNextGame)
     var exitRequested by rememberSaveable(model) { mutableStateOf(false) }
     var retryNonce by rememberSaveable(model) { mutableStateOf(0) }
     var backDelivered by rememberSaveable(model) { mutableStateOf(false) }
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    ChineseChessSoundEffect(model.sounds, soundEnabled && !exitRequested && !page.retired &&
+        !page.leaving && lifecycleState.isAtLeast(Lifecycle.State.STARTED))
     val leave: () -> Unit = {
         if (!page.startingNextGame && !backDelivered && (!exitRequested || page.error != null)) {
             exitRequested = true

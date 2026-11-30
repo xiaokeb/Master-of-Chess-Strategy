@@ -1,6 +1,9 @@
 package com.masterofchessstrategy.ui
 
 import android.graphics.Bitmap
+import android.os.ParcelFileDescriptor
+import android.os.Process
+import android.os.SystemClock
 import androidx.activity.compose.setContent
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -30,6 +33,61 @@ import org.junit.Test
 class FangqiAiProductionInstrumentedTest {
     @get:Rule val compose = createAndroidComposeRule<GoLocalDataCheckActivity>()
     private val pictureRun = UUID.randomUUID().toString()
+
+    @Test fun formalMovesHonorSoundSettingsAndReleaseThePlayerOnExit() = withApp { f ->
+        runBlocking { FangqiRankedRoomFixtures.start(f.db, "formal-audio-ui") }
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun audio() = ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("dumpsys audio"))
+            .bufferedReader().use { it.readText() }
+        val ownerPattern = "(?:package:com\\.masterofchessstrategy|uid/pid:${Process.myUid()}/${Process.myPid()})"
+        val pattern = Regex("new player piid:(\\d+)[^\\r\\n]*$ownerPattern\\b")
+        fun players() = pattern.findAll(audio()).map { it.groupValues[1] }.toSet()
+        fun awaitPlayer(previous: Set<String>): String {
+            var opened: String? = null
+            compose.waitUntil(5_000) { opened = (players() - previous).firstOrNull(); opened != null }
+            return checkNotNull(opened)
+        }
+        fun started(id: String) = Regex("player piid:$id (?:event|state):started\\b").containsMatchIn(audio())
+        fun move() {
+            val count = f.active()!!.acceptedMoveCount
+            val move = compose.runOnIdle {
+                f.game().state.value.session!!.legalActions().filterIsInstance<FangqiAction.Move>().first()
+            }
+            point(move.from.x, move.from.y)
+            point(move.to.x, move.to.y)
+            compose.waitUntil(15_000) { f.active()!!.acceptedMoveCount > count }
+        }
+        val before = players()
+        enterEntry()
+        compose.onNodeWithTag("fangqi_ai_resume").performScrollTo().performClick()
+        awaitGame(f)
+        val audible = awaitPlayer(before)
+        move()
+        compose.waitUntil(5_000) { started(audible) }
+        awaitHumanTurn(f)
+        capture("formal-sound-enabled")
+        backFromGame()
+        awaitEntry()
+        compose.waitUntil(5_000) { "releasing player piid:$audible" in audio() }
+        compose.onNodeWithTag("fangqi_ai_back").performClick()
+        compose.onNodeWithText("返回").performScrollTo().performClick()
+        compose.onNodeWithTag(HOME_SETTINGS_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(SETTINGS_SOUND_TAG).performScrollTo().assertIsOn().performClick()
+        compose.waitUntil(5_000) { runBlocking { f.db.appSettingsDao().find()?.soundEnabled } == false }
+        compose.onNodeWithText("返回").performScrollTo().performClick()
+        val beforeMuted = players()
+        enterEntry()
+        compose.onNodeWithTag("fangqi_ai_resume").performScrollTo().performClick()
+        awaitGame(f)
+        val muted = awaitPlayer(beforeMuted)
+        move()
+        SystemClock.sleep(400)
+        assertFalse(started(muted))
+        capture("formal-sound-muted")
+        backFromGame()
+        awaitEntry()
+        compose.waitUntil(5_000) { "releasing player piid:$muted" in audio() }
+    }
 
     @Test fun formalResignationCancelsSafelyAndRetriesTheSameTerminalRecord() = withApp { f ->
         val (_, initial) = runBlocking { FangqiRankedRoomFixtures.start(f.db, "formal-resign-ui") }

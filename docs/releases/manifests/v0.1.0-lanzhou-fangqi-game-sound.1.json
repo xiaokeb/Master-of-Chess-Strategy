@@ -1,0 +1,91 @@
+{
+  "evidence_root": ".build/fangqi-sound1",
+  "feature_branch": "codex/lanzhou-fangqi-game-sound",
+  "evidence": [
+    {
+      "sha256": "ce2ada838750534e9dd4f4a1da18e3de333db2b6b0da3d96ecc6195027d76823",
+      "path": "build.log"
+    },
+    {
+      "sha256": "363c3d4e15da1cfbacad60c92b157ffa8d607d0231bfad26cdbf0d77ba7afe74",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "2b96cd92749355e6e1f1fcd7986b4913d068046a36ae28e76e67da0e0b5f01bf",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "d51a6adf02dd3b392dd47983f653cecaf16746b01ebb2238ee6f60e8d32293c2",
+      "path": "pixel/font-1.0/formal-sound-enabled.png"
+    },
+    {
+      "sha256": "2baed9332198ed80e100e5542bf59e45850fb8b4e58680f641bc3dcf214eab92",
+      "path": "pixel/font-1.0/formal-sound-muted.png"
+    },
+    {
+      "sha256": "ce29d9a0e6cf3d140ee886568c0ff72bc46ff6cac51eda825b65d520d9224164",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "308ba743061e125ce9d94793d29eec3ed80c1121a7245211bcd9f0347957804b",
+      "path": "pixel/font-1.5/formal-sound-enabled.png"
+    },
+    {
+      "sha256": "e5678beaf8b1b08d49d674ddefc7a8093339076ace942da8a3f2df8e9a77c67d",
+      "path": "pixel/font-1.5/formal-sound-muted.png"
+    },
+    {
+      "sha256": "2edde55a67d2829ca6731d574f618da74f9f7de51fe580b64500e85976733f9f",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_fangqi.FangqiGameViewModelTest.xml"
+    }
+  ],
+  "tag": "v0.1.0-lanzhou-fangqi-game-sound.1",
+  "test": {
+    "lint_warnings": 25,
+    "model": "Pixel_7_Pro",
+    "lint_errors": 0,
+    "unit_tests": 25,
+    "instrumented_tests": 2,
+    "font": "1.0",
+    "apks": {
+      "app-debug.apk": "2e85407fc94bc2c0eabca1357beb2259f2f33a18275760cd0db118d2d500f093",
+      "app-debug-androidTest.apk": "4f4e0c4c0d725386278971873597f6d60cc23962a60903fbe6325f6e67ec1b74"
+    }
+  },
+  "base": "d2303ab96817138b7d89e0907d9369b60153e3c0",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/FangqiGameViewModel.kt",
+      "sha256": "da2a0f6fc46b41ad27ca8bb194fa684a29bdfe05f7e6a62be4a4d7f54ebdcab1"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/FangqiGameRoute.kt",
+      "sha256": "f3ebcc599a20d1bcec85a60f9e280c8e394cc01aed930fe997a0b87a9d84a7ff"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/LanzhouFangqiRoute.kt",
+      "sha256": "40c6db96679b5393308cf2f10d8473f1f1b69a94fd4307bb1a1d2b2b2367c687"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/LanzhouFangqiAiNavigationRoute.kt",
+      "sha256": "0ec30626f340169f5fa6afdfa0166b114156a7e6d2367f73d1c534cb2e28fdc2"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/MasterOfChessStrategyApp.kt",
+      "sha256": "c412bb80c35954429efe71cd15c90712db524f1a65373493e71a2b91074f9b32"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/FangqiGameViewModelTest.kt",
+      "sha256": "773c9785b31a79d1cfe71f318174a3f4422a70049bdd1873e6f87ab434481536"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/FangqiAiProductionInstrumentedTest.kt",
+      "sha256": "12d55834b212341a4332b2746477d6428b7d66275018e5619c4468bc5d75d629"
+    }
+  ],
+  "distribution": "source-only"
+}

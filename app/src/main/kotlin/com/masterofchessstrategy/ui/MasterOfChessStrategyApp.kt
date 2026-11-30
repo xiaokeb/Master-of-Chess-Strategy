@@ -596,7 +596,8 @@ internal fun MasterOfChessStrategyApp(database: MocsDatabase, goStorageOverride:
                     navController::popBackStack)
             }
             composable(AppDestination.LANZHOU_FANGQI_GAME) { entry ->
-                LanzhouFangqiRoute(database, entry, gameWriters, fangqiStorage, navController::popBackStack)
+                LanzhouFangqiRoute(database, entry, gameWriters, fangqiStorage, navController::popBackStack,
+                    soundEnabled = settingsViewModel.uiState.settings.soundEnabled)
             }
             composable(AppDestination.LANZHOU_FANGQI_LEARNING) { entry ->
                 LanzhouFangqiLearningNavigationRoute(database, entry, gameWriters, fangqiStorage,
@@ -628,7 +629,7 @@ internal fun MasterOfChessStrategyApp(database: MocsDatabase, goStorageOverride:
                         navController.navigate(AppDestination.lanzhouFangqiSavedGame(id, formal = true)) {
                             popUpTo(entry.destination.id) { inclusive = true }
                         }
-                    })
+                    }, soundEnabled = settingsViewModel.uiState.settings.soundEnabled)
             }
             composable(AppDestination.TIGER_GOAT_LOCAL_GAME) { entry ->
                 TigerGoatNavigationRoute(database, entry, gameWriters, navController::popBackStack,

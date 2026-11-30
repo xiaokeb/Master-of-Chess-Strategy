@@ -27,6 +27,7 @@ internal fun LanzhouFangqiRoute(
     expectedSessionId: String? = null,
     formal: Boolean = false,
     onNextGame: ((String) -> Unit)? = null,
+    soundEnabled: Boolean = false,
 ) {
     val epoch by storage.epoch.collectAsState()
     val allowNextGame = formal && onNextGame != null
@@ -40,5 +41,5 @@ internal fun LanzhouFangqiRoute(
     }
     val game: FangqiGameViewModel = viewModel(owner, key = "fangqi:$epoch:$expectedSessionId:$formal", factory = factory)
     writers.register(game) // Retained owners also participate after Activity recreation.
-    FangqiGameRoute(game, onBack, onNextGame)
+    FangqiGameRoute(game, onBack, onNextGame, soundEnabled = soundEnabled)
 }

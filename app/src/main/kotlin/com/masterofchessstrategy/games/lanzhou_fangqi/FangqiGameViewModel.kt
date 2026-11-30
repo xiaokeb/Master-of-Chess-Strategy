@@ -8,6 +8,7 @@ import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSession
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSide
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSnapshot
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.NativeLanzhouFangqiSession
+import com.masterofchessstrategy.game.ChineseChessSoundCue
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLocalStorage
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiSessionAdmission
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiStorageLease
@@ -18,7 +19,9 @@ import java.io.IOException
 import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 
@@ -60,10 +63,13 @@ internal class FangqiGameViewModel(
     init { require(!formal || expectedSessionId != null) }
     private val mutableState = MutableStateFlow(FangqiGamePageState())
     val state: StateFlow<FangqiGamePageState> = mutableState.asStateFlow()
+    private val mutableSounds = MutableSharedFlow<ChineseChessSoundCue>(extraBufferCapacity = 4)
+    val sounds = mutableSounds.asSharedFlow()
     private var lease: FangqiStorageLease? = null
     private var session: FangqiSession? = null
     private var interaction: LanzhouFangqiInteraction? = null
     private var metadata: FangqiStoredSession? = null
+    private var committedBoard: FangqiSnapshot? = null
     private var sessionId = ""
     private var undoUses = 0
     private var hintUses = 0
@@ -85,7 +91,12 @@ internal class FangqiGameViewModel(
     private val retirement = CompletableDeferred<Unit>()
     override val retirementCompletion: Deferred<Unit> = retirement
 
-    private class Pending(val saved: FangqiStoredSession, val revision: Long, var done: ((Boolean) -> Unit)?)
+    private class Pending(
+        val saved: FangqiStoredSession,
+        val revision: Long,
+        var done: ((Boolean) -> Unit)?,
+        val board: FangqiSnapshot? = null,
+    )
     private class NextGame(val creation: FangqiRankedCreation, val previous: FangqiStoredSession)
     private var pending: Pending? = null
     private var nextGame: NextGame? = null
@@ -243,6 +254,7 @@ internal class FangqiGameViewModel(
         if (retired || leaving) return
         val saved = checkNotNull(metadata)
         val engine = checkNotNull(session)
+        committedBoard = engine.snapshot()
         val controller = LanzhouFangqiInteraction(
             engine,
             humanSide = if (saved.mode == FangqiStoredMode.HUMAN_VS_AI) FangqiSide.RED else null,
@@ -271,7 +283,7 @@ internal class FangqiGameViewModel(
         observer = viewModelScope.launch { controller.state.collect { startAiIfNeeded() } }
     }
 
-    private fun onCheckpoint(@Suppress("UNUSED_PARAMETER") snapshot: FangqiSnapshot, bytes: ByteArray, done: (Boolean) -> Unit) {
+    private fun onCheckpoint(snapshot: FangqiSnapshot, bytes: ByteArray, done: (Boolean) -> Unit) {
         if (retired || leaving) { done(false); return }
         try {
             val currentLease = checkNotNull(lease)
@@ -288,7 +300,7 @@ internal class FangqiGameViewModel(
                 val saved = FangqiStoredSession(previous.mode, previous.difficulty, bytes, sessionId,
                     maxOf(now(), previous.updatedAtEpochMillis),
                     count, undoUses, hintUses)
-                val next = Pending(saved, currentLease.autosave.enqueue(saved), done)
+                val next = Pending(saved, currentLease.autosave.enqueue(saved), done, snapshot)
                 pending = next
                 launchCheckpoint(next)
             }
@@ -333,8 +345,18 @@ internal class FangqiGameViewModel(
         // A synchronous acknowledgement may schedule another capture checkpoint immediately.
         if (checkpoint === currentCoroutineContext()[Job]) checkpoint = null
         if (saved) {
+            val previous = metadata
+            val before = committedBoard
+            val after = request.board
             metadata = request.saved
             pending = null
+            committedBoard = after
+            // Hint writes, undo, reset and load do not advance the action history of this same game.
+            if (!leaving && before != null && after != null && previous != null &&
+                previous.sessionId == request.saved.sessionId &&
+                request.saved.acceptedActionCount > previous.acceptedActionCount) {
+                mutableSounds.tryEmit(fangqiSound(before, after, request.saved.mode))
+            }
             request.done?.invoke(true)
             if (!leaving) {
                 mutableState.value = state.value.copy(loading = false, error = null, retrySave = false,
@@ -470,3 +492,15 @@ internal class FangqiGameViewModel(
 
     override fun onCleared() { beginRetirement(); super.onCleared() }
 }
+
+internal fun fangqiSound(before: FangqiSnapshot, after: FangqiSnapshot, mode: FangqiStoredMode): ChineseChessSoundCue =
+    when (after.result) {
+        GameResult.FIRST_PLAYER_WIN -> ChineseChessSoundCue.VICTORY
+        GameResult.SECOND_PLAYER_WIN -> if (mode == FangqiStoredMode.HUMAN_VS_AI) {
+            ChineseChessSoundCue.DEFEAT
+        } else ChineseChessSoundCue.VICTORY
+        GameResult.DRAW -> ChineseChessSoundCue.DRAW
+        GameResult.ONGOING -> if (after.board.count { it != 0 } < before.board.count { it != 0 }) {
+            ChineseChessSoundCue.CAPTURE
+        } else ChineseChessSoundCue.MOVE
+    }
