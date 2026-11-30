@@ -18,6 +18,28 @@ class MocsDatabaseMigrationTest {
     )
 
     @Test
+    fun migrateTwentySevenToTwentyEightKeepsFangqiActiveGameAndAddsAnIndependentSlot() {
+        val name = "fangqi-auto-migration"
+        helper.createDatabase(name, 27).use { db ->
+            db.execSQL(
+                "INSERT INTO active_games(gameTypeCode,modeCode,envelopeVersion,engineFormatVersion,engineState," +
+                    "updatedAtEpochMillis,sessionId) VALUES (4,0,5,1,?,10,'existing-fangqi')",
+                arrayOf(byteArrayOf(1, 2, 3)),
+            )
+        }
+        helper.runMigrationsAndValidate(name, 28, true, MocsDatabase.MIGRATION_27_28).use { db ->
+            db.query("SELECT COUNT(*) FROM fangqi_auto_active").use {
+                check(it.moveToFirst())
+                assertEquals(0, it.getInt(0))
+            }
+            db.query("SELECT sessionId FROM active_games WHERE gameTypeCode = 4").use {
+                check(it.moveToFirst())
+                assertEquals("existing-fangqi", it.getString(0))
+            }
+        }
+    }
+
+    @Test
     fun migrateOneToTwoPreservesSessionAndAddsSelectionTable() {
         helper.createDatabase(DATABASE_NAME, 1).apply {
             execSQL(

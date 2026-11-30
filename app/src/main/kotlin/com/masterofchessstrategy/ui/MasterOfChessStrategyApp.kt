@@ -611,7 +611,7 @@ internal fun MasterOfChessStrategyApp(database: MocsDatabase, goStorageOverride:
                         statisticsViewModel.loadStatistics()
                         gameRecordsViewModel.reload()
                         navController.popBackStack()
-                    })
+                    }, soundEnabled = settingsViewModel.uiState.settings.soundEnabled)
             }
             composable(AppDestination.LANZHOU_FANGQI_SAVED_GAME, arguments = listOf(
                 navArgument(AppDestination.LANZHOU_FANGQI_SAVED_ID) { type = NavType.StringType },

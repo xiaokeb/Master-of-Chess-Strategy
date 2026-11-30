@@ -14,6 +14,8 @@ import com.masterofchessstrategy.engine.games.lanzhou_fangqi.NativeLanzhouFangqi
 import com.masterofchessstrategy.games.go.data.GoLocalStorage
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiStoredMode
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiStoredSession
+import com.masterofchessstrategy.games.lanzhou_fangqi.auto.FangqiAutoEntity
+import com.masterofchessstrategy.games.lanzhou_fangqi.auto.FangqiAutoStore
 import java.io.File
 import java.io.IOException
 import java.util.UUID
@@ -23,6 +25,32 @@ import org.junit.Test
 
 /** Actual production factory, container, Native admission and Room transactions; no user database. */
 class FangqiCompleteBackupInstrumentedTest {
+    @Test fun automaticAndLocalSlotsRoundTripTogetherAndOldBackupClearsBoth() = withOwnedDatabase { f ->
+        RoomFangqiSessionStore(f.db).save(f.snapshot(1))
+        val local = f.row()
+        val prior = FangqiAutoEntity(0, "automatic-backup", 4L, 2, f.snapshot(2).engineState, true, 500)
+        f.db.fangqiAutoDao().insert(prior)
+        val owner = FangqiAutoStore(f.db)
+        val wire = f.repository.export(899L)
+        assertTrue(wire.toString(Charsets.UTF_8).contains("\nFANGQI_AUTO|4|1|500|"))
+        owner.save(prior, prior.copy(revision = 5L, paused = false, speedPermille = 4_000))
+        f.repository.restore(wire)
+        val restored = checkNotNull(f.db.fangqiAutoDao().active())
+        assertEquals(prior.sessionId, restored.sessionId)
+        assertEquals(prior.revision, restored.revision)
+        assertEquals(prior.actionCount, restored.actionCount)
+        assertEquals(prior.paused, restored.paused)
+        assertEquals(prior.speedPermille, restored.speedPermille)
+        assertArrayEquals(prior.engineState, restored.engineState)
+        assertEquals(local, f.row())
+        assertTrue(runCatching { owner.load() }.exceptionOrNull() is IOException)
+
+        val old = LocalDataBackupCodec.encode(LocalDataSnapshot(901L), GameBackupRegistry(emptyList()))
+        f.repository.restore(old)
+        assertNull(f.db.fangqiAutoDao().active())
+        assertNull(f.row())
+    }
+
     @Test fun completeExportRestoreKeepsEveryActiveFieldAndRetiresTheOldStore() = withOwnedDatabase { f ->
         val store = RoomFangqiSessionStore(f.db)
         val saved = f.snapshot(1)

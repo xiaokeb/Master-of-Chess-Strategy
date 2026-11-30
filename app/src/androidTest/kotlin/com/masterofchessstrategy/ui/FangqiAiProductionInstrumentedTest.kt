@@ -34,6 +34,42 @@ class FangqiAiProductionInstrumentedTest {
     @get:Rule val compose = createAndroidComposeRule<GoLocalDataCheckActivity>()
     private val pictureRun = UUID.randomUUID().toString()
 
+    @Test fun automaticModeKeepsRankedGameAndRestoresItsOwnPausedCheckpoint() = withApp { f ->
+        runBlocking { FangqiRankedRoomFixtures.start(f.db, "ranked-alongside-auto") }
+        val ranked = f.active()
+        fun automatic() = runBlocking { f.db.fangqiAutoDao().active() }
+        val open = compose.onNodeWithTag("fangqi_auto_open")
+        val toggle = compose.onNodeWithTag("fangqi_auto_pause")
+        enterEntry()
+        open.performScrollTo().assertIsEnabled().performClick()
+        compose.waitUntil(10_000) { automatic()?.paused == true }
+        compose.onNodeWithTag("fangqi_auto_speed_500").performScrollTo().performClick()
+        compose.waitUntil(10_000) { automatic()?.speedPermille == 500 }
+        toggle.performScrollTo().performClick()
+        compose.waitUntil(15_000) { (automatic()?.actionCount ?: 0) >= 2 }
+        toggle.performScrollTo().performClick()
+        compose.waitUntil(10_000) { automatic()?.paused == true }
+        compose.onNodeWithTag("fangqi_auto_speed_4000").performScrollTo().performClick()
+        compose.waitUntil(10_000) { automatic()?.speedPermille == 4_000 }
+        val paused = checkNotNull(automatic())
+        capture("automatic-paused")
+        compose.onNodeWithTag("fangqi_auto_back").performClick()
+        awaitEntry()
+        compose.onNodeWithTag("fangqi_ai_back").performClick()
+        compose.onNodeWithTag(LANZHOU_FANGQI_AI_TAG).performScrollTo().performClick()
+        awaitEntry()
+        open.performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("继续演局").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(paused.sessionId, automatic()?.sessionId)
+        assertEquals(paused.actionCount, automatic()?.actionCount)
+        assertEquals(4_000, automatic()?.speedPermille)
+        assertArrayEquals(paused.engineState, automatic()?.engineState)
+        assertEquals(ranked, f.active())
+        toggle.performScrollTo().performClick()
+        compose.waitUntil(10_000) { (automatic()?.actionCount ?: 0) > paused.actionCount }
+        assertEquals(ranked, f.active())
+    }
+
     @Test fun formalMovesHonorSoundSettingsAndReleaseThePlayerOnExit() = withApp { f ->
         runBlocking { FangqiRankedRoomFixtures.start(f.db, "formal-audio-ui") }
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation

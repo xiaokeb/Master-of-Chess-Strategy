@@ -25,6 +25,7 @@ internal fun FangqiAiEntryScreen(
     onReload: () -> Unit,
     onLearning: () -> Unit,
     onBack: () -> Unit,
+    onAuto: (() -> Unit)? = null,
 ) {
     val busy = page.loading || page.creating || page.opening || page.retired
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)
@@ -47,6 +48,11 @@ internal fun FangqiAiEntryScreen(
         }
         val facts = page.facts
         if (facts != null && !page.retired) {
+            if (onAuto != null) {
+                OutlinedButton(onClick = onAuto, enabled = !busy && !page.pendingCreation &&
+                    facts.eligibility.condition(Difficulty.EASY).isUnlocked,
+                    modifier = Modifier.testTag("fangqi_auto_open")) { Text("自动演局") }
+            }
             OutlinedButton(onClick = onLearning, enabled = !busy && !page.pendingCreation,
                 modifier = Modifier.testTag("fangqi_ai_learning")) { Text("学习规则与练习") }
             facts.active?.let { active ->
@@ -112,7 +118,7 @@ private fun conditionText(condition: FangqiAiDifficultyCondition): String = when
 /** Back/recreation await the VM-owned operation; navigation receives only a confirmed saved ID. */
 @Composable
 internal fun FangqiAiEntryRoute(model: FangqiAiEntryViewModel, onOpen: (FangqiAiEntryLaunch) -> Unit,
-    onLearning: () -> Unit, onBack: () -> Unit,
+    onLearning: () -> Unit, onBack: () -> Unit, onAuto: (() -> Unit)? = null,
 ) {
     val page by model.state.collectAsState()
     val currentOpen by rememberUpdatedState(onOpen)
@@ -140,5 +146,5 @@ internal fun FangqiAiEntryRoute(model: FangqiAiEntryViewModel, onOpen: (FangqiAi
             Text("正在等待操作确认后返回", Modifier.testTag("fangqi_ai_leaving"))
         }
     } else FangqiAiEntryScreen(page, model::selectDifficulty, model::createNew, model::retryCreate,
-        model::resumeActive, model::reload, onLearning, leave)
+        model::resumeActive, model::reload, onLearning, leave, onAuto)
 }

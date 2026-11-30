@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -13,6 +14,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.games.lanzhou_fangqi.*
+import com.masterofchessstrategy.games.lanzhou_fangqi.auto.FangqiAutoRoute
+import com.masterofchessstrategy.games.lanzhou_fangqi.auto.FangqiAutoStore
+import com.masterofchessstrategy.games.lanzhou_fangqi.auto.FangqiAutoViewModel
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLocalStorage
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.RoomFangqiRankedRepository
 import com.masterofchessstrategy.settings.LocalDataWriterRegistry
@@ -20,9 +24,19 @@ import com.masterofchessstrategy.settings.LocalDataWriterRegistry
 @Composable
 internal fun LanzhouFangqiAiEntryNavigationRoute(database: MocsDatabase, owner: ViewModelStoreOwner,
     writers: LocalDataWriterRegistry, storage: FangqiLocalStorage, onOpen: (FangqiAiEntryLaunch) -> Unit,
-    onLearning: () -> Unit, onBack: () -> Unit, initialDifficultyCode: Int? = null,
+    onLearning: () -> Unit, onBack: () -> Unit, initialDifficultyCode: Int? = null, soundEnabled: Boolean = false,
 ) {
     val epoch by storage.epoch.collectAsState()
+    var autoOpen by rememberSaveable(epoch) { mutableStateOf(false) }
+    if (autoOpen) {
+        val autoFactory = remember(database, epoch) {
+            viewModelFactory { initializer { FangqiAutoViewModel(FangqiAutoStore(database)) } }
+        }
+        val auto: FangqiAutoViewModel = viewModel(owner, key = "fangqi-auto:$epoch", factory = autoFactory)
+        writers.register(auto)
+        FangqiAutoRoute(auto, onBack = { autoOpen = false }, soundEnabled = soundEnabled)
+        return
+    }
     val factory = remember(database, epoch, writers, initialDifficultyCode) {
         viewModelFactory { initializer {
             FangqiAiEntryViewModel(RoomFangqiRankedRepository(database),
@@ -31,7 +45,7 @@ internal fun LanzhouFangqiAiEntryNavigationRoute(database: MocsDatabase, owner: 
     }
     val model: FangqiAiEntryViewModel = viewModel(owner, key = "fangqi-entry:$epoch", factory = factory)
     writers.register(model)
-    FangqiAiEntryRoute(model, onOpen, onLearning, onBack)
+    FangqiAiEntryRoute(model, onOpen, onLearning, onBack, onAuto = { autoOpen = true })
 }
 
 @Composable
