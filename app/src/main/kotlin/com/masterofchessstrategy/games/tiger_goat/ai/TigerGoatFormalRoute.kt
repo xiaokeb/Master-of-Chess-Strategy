@@ -12,20 +12,25 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.repeatOnLifecycle
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatAction
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatActionKind
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatGameScreen
+import com.masterofchessstrategy.ui.ChineseChessSoundEffect
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun TigerGoatFormalRoute(model: TigerGoatFormalViewModel, onBack: () -> Unit) {
+internal fun TigerGoatFormalRoute(model: TigerGoatFormalViewModel, onBack: () -> Unit, soundEnabled: Boolean = false) {
     val page by model.uiState.collectAsState()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()
     var leaving by remember { mutableStateOf(false) }
+    val stage by lifecycle.currentStateAsState()
+    ChineseChessSoundEffect(model.sounds, soundEnabled && !leaving && !page.retired &&
+        stage.isAtLeast(Lifecycle.State.STARTED))
     var confirmLeave by remember { mutableStateOf(false) }
     var confirmRecoveryRestart by remember { mutableStateOf(false) }
     var exitError by remember { mutableStateOf<String?>(null) }

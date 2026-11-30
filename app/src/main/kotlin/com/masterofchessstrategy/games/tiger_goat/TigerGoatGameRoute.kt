@@ -12,15 +12,24 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
+import com.masterofchessstrategy.ui.ChineseChessSoundEffect
 import kotlinx.coroutines.launch
 
 /** The host owns the ViewModel; only consistent checkpoints may silently leave this page. */
 @Composable
-internal fun TigerGoatGameRoute(viewModel: TigerGoatGameViewModel, onBack: () -> Unit, onTutorial: (() -> Unit)? = null) {
+internal fun TigerGoatGameRoute(
+    viewModel: TigerGoatGameViewModel, onBack: () -> Unit, onTutorial: (() -> Unit)? = null, soundEnabled: Boolean = false,
+) {
     val page by viewModel.uiState.collectAsState()
     var confirmRestart by remember { mutableStateOf(false) }
     var confirmLeave by remember { mutableStateOf(false) }
     var awaitingLeave by remember { mutableStateOf(false) }
+    val stage by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    ChineseChessSoundEffect(viewModel.sounds, soundEnabled && !awaitingLeave && !page.retired &&
+        stage.isAtLeast(Lifecycle.State.STARTED))
     val scope = rememberCoroutineScope()
     fun finishLeave() {
         if (awaitingLeave) return

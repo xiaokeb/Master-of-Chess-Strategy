@@ -3,6 +3,7 @@ package com.masterofchessstrategy.games.tiger_goat.ai
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.masterofchessstrategy.data.MocsDatabase
+import com.masterofchessstrategy.game.ChineseChessSoundCue
 import com.masterofchessstrategy.engine.games.tiger_goat.NativeTigerGoatSession
 import com.masterofchessstrategy.games.tiger_goat.NativeTigerGoatRulesSession
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatAiSearchCoordinator
@@ -16,6 +17,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 
 internal class TigerGoatFormalViewModel(database: MocsDatabase) : ViewModel(), LocalDataWriterRetirement {
@@ -23,12 +26,15 @@ internal class TigerGoatFormalViewModel(database: MocsDatabase) : ViewModel(), L
     private val epoch = gate.epoch.value
     private val progress = TigerGoatTutorialProgress(database)
     private var qualified = false
+    private val soundEvents = MutableSharedFlow<ChineseChessSoundCue>(extraBufferCapacity = 4)
+    val sounds = soundEvents.asSharedFlow()
     private val owner = TigerGoatFormalGameOwner(
         roomTigerGoatFormalStore(database),
         NativeTigerGoatRulesSession(NativeTigerGoatSession()),
         CoordinatedTigerGoatFormalSearch(TigerGoatAiSearchCoordinator()),
         TigerGoatFormalConfig(humanSide = 1),
         isQualified = { qualified },
+        onSound = { soundEvents.tryEmit(it) },
     )
     val uiState = owner.uiState
     private val retirement = CompletableDeferred<Unit>()

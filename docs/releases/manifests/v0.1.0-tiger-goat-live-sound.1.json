@@ -1,0 +1,99 @@
+{
+  "distribution": "source-only",
+  "test": {
+    "model": "Pixel_7_Pro",
+    "lint_warnings": 25,
+    "lint_errors": 0,
+    "apks": {
+      "app-debug.apk": "ba738e2cd95afb12b166136ab3dd9628349573e269912d61de7b803191c0ba01",
+      "app-debug-androidTest.apk": "376a27b43da0cdfa5362abeeacd0944f58e0e9c943731d9e681166ecfb055091"
+    },
+    "font": "1.0",
+    "unit_tests": 22,
+    "instrumented_tests": 2
+  },
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/TigerGoatSound.kt",
+      "sha256": "c9800b4b626b68ea8c63a986aa2f8fb49a6c7af9d219051bcd9e3c659b8b8f48"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/TigerGoatGameRoute.kt",
+      "sha256": "c195f58130a245213a587a5ca4874db2f82c378b4c5d22568fc6cdd7cea6c448"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/TigerGoatGameViewModel.kt",
+      "sha256": "b4eff5e939bd69177161aac073e74c028e41ca3c365cbcda78ee05edf90c8c8a"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/ai/TigerGoatFormalRoute.kt",
+      "sha256": "eea2f114e5d82af368135f66cf42c129ddc0f14f770eaa1c6a2321dda45a9930"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/ai/TigerGoatFormalViewModel.kt",
+      "sha256": "1b18649804139788e0b897b739cb09580508dbe39d41f8e061890df402a8741d"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/ai/TigerGoatFormalGameOwner.kt",
+      "sha256": "f111eff44719f96f9555417244b2b5cb9431d6d735e8ba45944866b03b8550ba"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/TigerGoatNavigationRoute.kt",
+      "sha256": "c2c1bf6f9c07674b7e31ec636ad0bb69857db9dc76d87b484266fef128da3643"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/MasterOfChessStrategyApp.kt",
+      "sha256": "7bf669eb86c9ef9e1e2c65413d00f29d81269bd6b7f893c638ea0c87ef45f4af"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/tiger_goat/ai/TigerGoatFormalGameOwnerTest.kt",
+      "sha256": "59457dd905d65e04ae54cbc804a3753ff833d36daf30970bbb3a65228b4a91bc"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/TigerGoatNavigationIntegrationTest.kt",
+      "sha256": "c5e315a53d65630e1cc6f2d68d2ac5e07278e1d96b50d3b273dc6a5d15d6cb85"
+    }
+  ],
+  "feature_branch": "codex/tiger-goat-live-sound",
+  "evidence_root": ".build/tiger-sound1",
+  "base": "80c52551da9994498fbd23b8b86e746ae6169cad",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "8324c825269a7772ab4df7f611a9c43169b9d131d643c5c73eff109b1d882fa3"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "d9aff985f803281ce304b3707452295060fd6810142ffb83dcb97878942d2c90"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "bf186cf278af8bf380ec011a9b2613725ed677806716516cab0a6b3601bdab00"
+    },
+    {
+      "path": "pixel/font-1.0/sound-committed.png",
+      "sha256": "413bac323a0f7583d389ac97595c31badbc5549b9556c2f706aa381ff03445de"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "dfb955b954d0d6ef063a4d0f5779070b616cf0d932b27e14d6351458d433fcd4"
+    },
+    {
+      "path": "pixel/font-1.5/sound-committed.png",
+      "sha256": "df03155784b557b4ae1153f1fe099d43c0a7328ed4dc2e8ca73db8876a9dda18"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatFormalGameOwnerTest.xml",
+      "sha256": "85ee1e7d3da766d0f0274e991171d801f8d4d377ef13f3c965b4e4a43d7718d2"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.TigerGoatGameViewModelTest.xml",
+      "sha256": "f736d79fd757bf3c19c95122415f34cdff0918176bac3430a5356a6a97ada29b"
+    }
+  ],
+  "tag": "v0.1.0-tiger-goat-live-sound.1"
+}

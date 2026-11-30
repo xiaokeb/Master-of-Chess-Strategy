@@ -1,5 +1,8 @@
 package com.masterofchessstrategy.games.tiger_goat.ai
 
+import com.masterofchessstrategy.game.ChineseChessSoundCue
+import com.masterofchessstrategy.games.tiger_goat.tigerGoatSound
+
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatAction
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatActionKind
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatBoardSpec
@@ -49,6 +52,7 @@ internal class TigerGoatFormalGameOwner(
     private val isQualified: (TigerGoatFormalConfig) -> Boolean,
     private val now: () -> Long = System::currentTimeMillis,
     private val newId: () -> String = { UUID.randomUUID().toString() },
+    private val onSound: (ChineseChessSoundCue) -> Unit = {},
 ) {
     private val controlThread = Thread.currentThread()
     private val operations = Mutex()
@@ -59,6 +63,7 @@ internal class TigerGoatFormalGameOwner(
     private var sessionId = ""
     private var revision = 0L
     private var pendingSave: TigerGoatFormalCheckpoint? = null
+    private var pendingSound: ChineseChessSoundCue? = null
     private var hintInProgress = false
     private var hint: TigerGoatAction? = null
     private var hintUnavailable = false
@@ -122,12 +127,13 @@ internal class TigerGoatFormalGameOwner(
     private suspend fun human(action: (TigerGoatGameController) -> Unit) = operations.withLock {
         control()
         if (!ready() || isAiTurn()) return@withLock
+        val beforeBoard = rules.snapshot()
         val before = rules.serialize()
         action(controller)
         if (before.contentEquals(rules.serialize())) publish() else {
             search.cancel()
             clearHint()
-            checkpointAndSave()
+            checkpointAndSave(tigerGoatSound(beforeBoard, rules.snapshot(), config.humanSide))
         }
     }
 
@@ -178,10 +184,11 @@ internal class TigerGoatFormalGameOwner(
                 return@withLock
             }
             if (action !in rules.legalActions()) return@withLock aiError()
+            val before = rules.snapshot()
             search.cancel()
             if (rules.apply(action) != 0) return@withLock aiError()
             controller = TigerGoatGameController(rules)
-            checkpointAndSave() // A tiger chain keeps the same AI side and searches again.
+            checkpointAndSave(tigerGoatSound(before, rules.snapshot(), config.humanSide))
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
@@ -280,10 +287,11 @@ internal class TigerGoatFormalGameOwner(
         }
     }
 
-    private suspend fun checkpointAndSave() {
+    private suspend fun checkpointAndSave(sound: ChineseChessSoundCue? = null) {
         check(revision < Long.MAX_VALUE) { "虎羊棋对局版本已达上限" }
         revision += 1
         pendingSave = checkpoint()
+        pendingSound = sound
         savePending()
     }
 
@@ -294,7 +302,10 @@ internal class TigerGoatFormalGameOwner(
             store.save(saved.copyOwned())
             if (!acceptsWork()) return
             pendingSave = null
+            val sound = pendingSound
+            pendingSound = null
             armSearch()
+            sound?.let(onSound)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {

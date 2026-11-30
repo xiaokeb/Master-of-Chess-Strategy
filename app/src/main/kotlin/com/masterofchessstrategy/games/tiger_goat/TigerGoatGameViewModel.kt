@@ -2,6 +2,7 @@ package com.masterofchessstrategy.games.tiger_goat
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.masterofchessstrategy.game.ChineseChessSoundCue
 import com.masterofchessstrategy.games.tiger_goat.data.GatedTigerGoatSessionStore
 import com.masterofchessstrategy.settings.LocalDataWriterRetirement
 import java.util.UUID
@@ -19,7 +20,9 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -43,6 +46,8 @@ internal class TigerGoatGameViewModel(
 ) : ViewModel(), LocalDataWriterRetirement {
     private val state = MutableStateFlow(TigerGoatPageState())
     val uiState: StateFlow<TigerGoatPageState> = state
+    private val soundEvents = MutableSharedFlow<ChineseChessSoundCue>(extraBufferCapacity = 4)
+    val sounds = soundEvents.asSharedFlow()
     // Production passes one fixed-owner wrapper for this VM; retries never acquire a new owner.
     private val ownedStore = store as? GatedTigerGoatSessionStore
     private val operations = SupervisorJob(viewModelScope.coroutineContext[Job])
@@ -57,6 +62,7 @@ internal class TigerGoatGameViewModel(
     private var session: TigerGoatRulesSession? = null
     private var sessionId = ""
     private var pendingSave: TigerGoatSavedSession? = null
+    private var pendingSound: ChineseChessSoundCue? = null
 
     init {
         ownedStore?.let { guarded ->
@@ -65,11 +71,11 @@ internal class TigerGoatGameViewModel(
         load()
     }
 
-    fun onPointTap(point: Int) = perform { it.onPointTap(point) }
-    fun endChain() = perform { it.endChain() }
-    fun passGoat() = perform { it.passGoat() }
+    fun onPointTap(point: Int) = perform(audible = true) { it.onPointTap(point) }
+    fun endChain() = perform(audible = true) { it.endChain() }
+    fun passGoat() = perform(audible = true) { it.passGoat() }
     fun undo() = perform { it.undo() }
-    fun resign() = perform { it.resign() }
+    fun resign() = perform(audible = true) { it.resign() }
     fun restart() = perform {
         it.restart()
         sessionId = newId()
@@ -141,7 +147,7 @@ internal class TigerGoatGameViewModel(
         }
     }
 
-    private fun perform(operation: (TigerGoatGameController) -> Unit) {
+    private fun perform(audible: Boolean = false, operation: (TigerGoatGameController) -> Unit) {
         if (!acceptsWork() || state.value.busy || state.value.error != null) return
         val current = controller ?: return
         val before = try { current.serialize() } catch (_: Exception) {
@@ -150,9 +156,11 @@ internal class TigerGoatGameViewModel(
         }
         val beforeId = sessionId
         try {
+            val beforeBoard = if (audible) checkNotNull(session).snapshot() else null
             operation(current)
             if (!before.contentEquals(current.serialize()) || beforeId != sessionId) {
                 pendingSave = savedState()
+                pendingSound = beforeBoard?.let { tigerGoatSound(it, checkNotNull(session).snapshot()) }
                 publish(busy = true)
                 operationScope.launch { savePending() }
             } else publish()
@@ -174,7 +182,10 @@ internal class TigerGoatGameViewModel(
             store.save(saved.copyOwned())
             if (!acceptsWork()) return
             pendingSave = null
+            val sound = pendingSound
+            pendingSound = null
             publish()
+            sound?.let { soundEvents.tryEmit(it) }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {

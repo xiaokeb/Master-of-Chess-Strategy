@@ -1,5 +1,6 @@
 package com.masterofchessstrategy.games.tiger_goat.ai
 
+import com.masterofchessstrategy.game.ChineseChessSoundCue
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatAction
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatActionKind
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatBoardSpec
@@ -9,6 +10,7 @@ import com.masterofchessstrategy.games.tiger_goat.TigerGoatPoint
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatRulesSession
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatSnapshot
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatWinner
+import com.masterofchessstrategy.games.tiger_goat.tigerGoatSound
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
@@ -41,20 +43,39 @@ class TigerGoatFormalGameOwnerTest {
     @Test fun saveFailureBlocksBothInputsAndSearchUntilTheSameCheckpointIsRetried() = runBlocking {
         val fixture = Fixture()
         fixture.owner.load()
+        assertTrue(fixture.sounds.isEmpty())
         fixture.deliverAndAdvance()
+        assertEquals(1, fixture.sounds.size)
         fixture.store.failNextSave = true
         fixture.owner.onPointTap(3)
         val failedRevision = fixture.store.attempts.last().revision
         assertTrue(fixture.owner.uiState.value.canRetrySave)
+        assertEquals(1, fixture.sounds.size)
         fixture.owner.advanceAi()
         fixture.owner.onPointTap(3)
         assertEquals(2, fixture.rules.stage)
         assertEquals(listOf(0), fixture.search.startedAt)
         fixture.owner.retrySave()
+        assertEquals(2, fixture.sounds.size)
+        fixture.owner.retrySave()
+        assertEquals(2, fixture.sounds.size)
         assertEquals(failedRevision, fixture.store.saved.last().revision)
         assertEquals(listOf(0, 2), fixture.search.startedAt)
         assertNull(fixture.owner.uiState.value.error)
         fixture.owner.retire()
+    }
+
+    @Test fun winningSoundTakesPrecedenceAndUsesTheHumanSide() {
+        val board = TigerGoatSnapshot(listOf(1, 2, 0), TigerGoatPhase.PLAY, 1, 0, 0, TigerGoatWinner.NONE)
+        val moved = board.copy(pieces = listOf(0, 2, 1))
+        val captured = moved.copy(pieces = listOf(0, 0, 1), captured = 1)
+        val finished = captured.copy(winner = TigerGoatWinner.TIGER)
+        assertNull(tigerGoatSound(board, board))
+        assertEquals(ChineseChessSoundCue.MOVE, tigerGoatSound(board, moved))
+        assertEquals(ChineseChessSoundCue.CAPTURE, tigerGoatSound(moved, captured))
+        assertEquals(ChineseChessSoundCue.MOVE, tigerGoatSound(board.copy(phase = TigerGoatPhase.OPENING_REMOVAL), captured))
+        assertEquals(ChineseChessSoundCue.VICTORY, tigerGoatSound(moved, finished, 1))
+        assertEquals(ChineseChessSoundCue.DEFEAT, tigerGoatSound(moved, finished, 2))
     }
 
     @Test fun undoAndRestartInvalidateQueuedResultsAndChangePositionIdentity() = runBlocking {
@@ -328,13 +349,14 @@ class TigerGoatFormalGameOwnerTest {
 
     private class Fixture(qualified: Boolean = true, allowResign: Boolean = false) {
         val events = mutableListOf<String>()
+        val sounds = mutableListOf<ChineseChessSoundCue>()
         val rules = ScriptedRules(events, allowResign)
         val store = MemoryStore()
         val search = SearchSpy(events)
         private var nextId = 0
         val owner = TigerGoatFormalGameOwner(
             store, rules, search, TigerGoatFormalConfig(2), { qualified },
-            now = { 100 }, newId = { "test-${nextId++}" },
+            now = { 100 }, newId = { "test-${nextId++}" }, onSound = { sounds.add(it) },
         )
         suspend fun deliverAndAdvance() {
             search.queue(rules.legalActions().first())
@@ -403,7 +425,13 @@ class TigerGoatFormalGameOwnerTest {
             List(5) { TigerGoatPoint(it, it, 0) }, List(4) { TigerGoatEdge(it, it + 1) },
         )
         override fun snapshot() = TigerGoatSnapshot(
-            pieces = listOf(1, 2, 0, 0, 0),
+            pieces = when (stage) {
+                0 -> listOf(1, 2, 0, 0, 0)
+                1 -> listOf(1, 0, 0, 0, 0)
+                2 -> listOf(1, 0, 0, 2, 0)
+                3 -> listOf(0, 0, 1, 2, 0)
+                else -> listOf(0, 0, 0, 0, 1)
+            },
             phase = when (stage) {
                 0 -> TigerGoatPhase.OPENING_REMOVAL
                 3, 4 -> TigerGoatPhase.CAPTURE_CHAIN
@@ -412,7 +440,12 @@ class TigerGoatFormalGameOwnerTest {
             },
             toMove = if (stage == 1 || stage == 5) 2 else 1,
             reserve = 14,
-            captured = stage,
+            captured = when (stage) {
+                0 -> 0
+                3 -> 2
+                4, 5 -> 3
+                else -> 1
+            },
             winner = if (stage == 6) TigerGoatWinner.TIGER else TigerGoatWinner.NONE,
             chainTiger = if (stage == 3) 2 else if (stage == 4) 4 else -1,
         )

@@ -47,6 +47,7 @@ internal fun TigerGoatNavigationRoute(
     owner: ViewModelStoreOwner,
     writers: LocalDataWriterRegistry,
     onBack: () -> Unit,
+    soundEnabled: Boolean = false,
 ) {
     var page by rememberSaveable { mutableStateOf(TigerGoatPage.MODES) }
     val gate = remember(database) { TigerGoatStorageEpochGate.forDatabase(database) }
@@ -58,7 +59,7 @@ internal fun TigerGoatNavigationRoute(
             val factory = remember(database) { viewModelFactory { initializer { TigerGoatFormalViewModel(database) } } }
             val game: TigerGoatFormalViewModel = viewModel(viewModelStoreOwner = owner, factory = factory)
             writers.register(game)
-            TigerGoatFormalRoute(game, onBack)
+            TigerGoatFormalRoute(game, onBack, soundEnabled = soundEnabled)
         }
         TigerGoatPage.LOCAL, TigerGoatPage.LOCAL_TUTORIAL -> {
             val factory = remember(database, gate) {
@@ -76,7 +77,8 @@ internal fun TigerGoatNavigationRoute(
             if (page == TigerGoatPage.LOCAL_TUTORIAL) {
                 val progress = remember(database) { TigerGoatTutorialProgress(database) }
                 TigerGoatTutorialScreen(progress, onBack = { page = TigerGoatPage.LOCAL })
-            } else TigerGoatGameRoute(game, onBack, onTutorial = { page = TigerGoatPage.LOCAL_TUTORIAL })
+            } else TigerGoatGameRoute(game, onBack, onTutorial = { page = TigerGoatPage.LOCAL_TUTORIAL },
+                soundEnabled = soundEnabled)
         }
         TigerGoatPage.TUTORIAL -> {
             val progress = remember(database) { TigerGoatTutorialProgress(database) }

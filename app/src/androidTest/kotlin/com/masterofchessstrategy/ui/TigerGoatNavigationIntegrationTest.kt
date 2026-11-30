@@ -1,6 +1,8 @@
 package com.masterofchessstrategy.ui
 
 import android.graphics.Bitmap
+import android.os.ParcelFileDescriptor
+import android.os.Process
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -77,6 +79,55 @@ class TigerGoatNavigationIntegrationTest {
         compose.onNodeWithText("悔棋").performScrollTo().performClick()
         awaitCheckpoint(0)
         compose.onNodeWithText("老虎先从中央环移去一只羊").assertIsDisplayed()
+    }
+
+    @Test fun localSoundWaitsForTheDiskWriteAndHonorsTheSetting() {
+        fun audio() = ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("dumpsys audio"))
+            .bufferedReader().use { it.readText() }
+        val owner = "(?:package:com\\.masterofchessstrategy|uid/pid:${Process.myUid()}/${Process.myPid()})"
+        val newPlayer = Regex("new player piid:(\\d+)[^\\r\\n]*$owner\\b")
+        fun players() = newPlayer.findAll(audio()).map { it.groupValues[1] }.toSet()
+        fun started(id: String) = Regex("player piid:$id (?:event|state):started\\b").containsMatchIn(audio())
+        fun setSound(enabled: Boolean) {
+            compose.onNodeWithTag(HOME_SETTINGS_TAG).performScrollTo().performClick()
+            val setting = compose.onNodeWithTag(SETTINGS_SOUND_TAG).performScrollTo()
+            if ((runBlocking { database.appSettingsDao().find()?.soundEnabled } ?: true) != enabled) setting.performClick()
+            if (enabled) setting.assertIsOn() else setting.assertIsOff()
+            compose.onNodeWithText("返回").performScrollTo().performClick()
+        }
+        setSound(true)
+        val before = players()
+        enterFromHome()
+        awaitCheckpoint(0)
+        compose.waitUntil(5_000) { (players() - before).isNotEmpty() }
+        val active = (players() - before).single()
+        val sql = database.openHelper.writableDatabase
+        sql.execSQL("CREATE TRIGGER fail_tiger_sound BEFORE INSERT ON active_games WHEN NEW.gameTypeCode = 5 " +
+            "BEGIN SELECT RAISE(ABORT, 'QA tiger sound'); END")
+        try {
+            tapPoint(6)
+            compose.waitUntil(10_000) { compose.onAllNodesWithText("重试保存").fetchSemanticsNodes().isNotEmpty() }
+            assertEquals(0, runBlocking { database.activeGameDao().find(5)?.acceptedMoveCount })
+            assertFalse(started(active))
+        } finally { sql.execSQL("DROP TRIGGER fail_tiger_sound") }
+        compose.onNodeWithText("重试保存").performClick()
+        awaitCheckpoint(1)
+        compose.waitUntil(5_000) { started(active) }
+        saveImage("sound-committed")
+        compose.onNodeWithText("返回").performClick()
+        compose.waitUntil(5_000) { "releasing player piid:$active" in audio() }
+        compose.onNodeWithText("返回").performScrollTo().performClick()
+        setSound(false)
+        val beforeMuted = players()
+        enterFromHome()
+        awaitCheckpoint(1)
+        compose.waitUntil(5_000) { (players() - beforeMuted).isNotEmpty() }
+        val muted = (players() - beforeMuted).single()
+        compose.onNodeWithText("悔棋").performScrollTo().performClick()
+        awaitCheckpoint(0)
+        tapPoint(6)
+        awaitCheckpoint(1)
+        assertFalse(started(muted))
     }
 
     @Test fun formalModeRequiresTutorialConfirmsReplacementAndResumesTheRealAiTurn() {

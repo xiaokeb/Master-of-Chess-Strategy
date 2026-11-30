@@ -631,7 +631,8 @@ internal fun MasterOfChessStrategyApp(database: MocsDatabase, goStorageOverride:
                     })
             }
             composable(AppDestination.TIGER_GOAT_LOCAL_GAME) { entry ->
-                TigerGoatNavigationRoute(database, entry, gameWriters, navController::popBackStack)
+                TigerGoatNavigationRoute(database, entry, gameWriters, navController::popBackStack,
+                    soundEnabled = settingsViewModel.uiState.settings.soundEnabled)
             }
             composable(AppDestination.CHINESE_CHESS_MODES) {
                 ChineseChessModeScreen(
