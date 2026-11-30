@@ -51,10 +51,13 @@ internal class TigerGoatBackupAdapter(
 
     override fun prepareRestore(record: GameBackupRecord): PreparedTigerGoatBackup {
         val row = decodeRow(record)
-        val archive = if (row.modeCode == StoredGameMode.HUMAN_VS_AI.code)
-            TigerGoatFormalActiveRow.archive(TigerGoatFormalActiveRow.from(row)) else TigerGoatActiveArchive.fromEntity(row)
-        // The default validator opens, replays in, and closes its own actual Native session.
-        require(nativeAdmission(archive)) { "Native rejected the tiger-goat history" }
+        if (row.modeCode == StoredGameMode.AI_AUTO_PLAY.code) {
+            tigerGoatFormalOutcome(TigerGoatAutoCheckpoint.from(row).archive)
+        } else {
+            val archive = if (row.modeCode == StoredGameMode.HUMAN_VS_AI.code)
+                TigerGoatFormalActiveRow.archive(TigerGoatFormalActiveRow.from(row)) else TigerGoatActiveArchive.fromEntity(row)
+            require(nativeAdmission(archive)) { "Native rejected the tiger-goat history" }
+        }
         return PreparedTigerGoatBackup(row)
     }
 
@@ -80,16 +83,30 @@ internal class TigerGoatBackupAdapter(
 
     private fun decodeRow(record: GameBackupRecord): ActiveGameEntity {
         val fields = record.fields
-        if (fields.getOrNull(1)?.toIntOrNull() != FORMAL_FORMAT) return decodeRecord(record).toEntity()
-        require(fields.size == 9)
+        val format = fields.getOrNull(1)?.toIntOrNull()
+        if (format != FORMAL_FORMAT && format != AUTO_FORMAT) return decodeRecord(record).toEntity()
+        require(fields.size == if (format == AUTO_FORMAT) 10 else 9)
         val localFields = fields.take(7).toMutableList().also { it[1] = TigerGoatActiveArchive.FORMAT_VERSION.toString() }
         val archive = decodeRecord(GameBackupRecord(record.kind, localFields))
+        if (format == AUTO_FORMAT) {
+            require(fields[8] == "0" || fields[8] == "1")
+            return TigerGoatAutoCheckpoint(archive, fields[7].toLong(), fields[8] == "1", fields[9].toInt()).toEntity()
+        }
         val config = TigerGoatFormalConfig(fields[8].toInt())
         return TigerGoatFormalActiveRow.to(TigerGoatFormalCheckpoint(archive.sessionId, fields[7].toLong(), config,
             archive.actionCount, archive.updatedAtEpochMillis, archive.engineState))
     }
 
     private fun encodeRow(row: ActiveGameEntity): GameBackupRecord {
+        if (row.modeCode == StoredGameMode.AI_AUTO_PLAY.code) {
+            val checkpoint = TigerGoatAutoCheckpoint.from(row)
+            val fields = encodeArchive(checkpoint.archive).fields.toMutableList()
+            fields[1] = AUTO_FORMAT.toString()
+            fields += checkpoint.revision.toString()
+            fields += if (checkpoint.paused) "1" else "0"
+            fields += checkpoint.speed.toString()
+            return GameBackupRecord(KIND, fields).also { require(it.encodedSizeBytes <= MAX_CANONICAL_RECORD_BYTES) }
+        }
         if (row.modeCode != StoredGameMode.HUMAN_VS_AI.code) return encodeArchive(TigerGoatActiveArchive.fromEntity(row))
         val checkpoint = TigerGoatFormalActiveRow.from(row)
         val fields = encodeArchive(TigerGoatFormalActiveRow.archive(checkpoint)).fields.toMutableList()
@@ -132,9 +149,10 @@ internal class TigerGoatBackupAdapter(
     private companion object {
         const val KIND = "TIGER_GOAT_ACTIVE"
         const val FORMAL_FORMAT = 2
+        const val AUTO_FORMAT = 3
         const val MAX_ID_BYTES = 256 // Existing wire limit; Archive also requires <= 64 UTF-16 units.
-        // Includes the two formal fields and their separators.
-        const val MAX_CANONICAL_RECORD_BYTES = 17 + 9 + 3 + MAX_ID_BYTES * 2 + 5 + 19 + 19 + 1 +
+        // Auto adds the speed and a separator after the existing revision and one-digit flag.
+        const val MAX_CANONICAL_RECORD_BYTES = 17 + 10 + 3 + MAX_ID_BYTES * 2 + 5 + 19 + 19 + 1 + 4 +
             TigerGoatActiveArchive.MAX_STATE_BYTES * 2
         val SLOT = BackupStorageSlot(BackupStorageTable.ACTIVE_GAME, GameType.TIGER_AND_GOAT)
     }

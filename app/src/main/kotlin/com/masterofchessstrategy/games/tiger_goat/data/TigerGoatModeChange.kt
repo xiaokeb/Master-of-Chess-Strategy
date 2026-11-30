@@ -32,16 +32,18 @@ internal class TigerGoatModeChange(private val database: MocsDatabase) {
         internal val owner: TigerGoatStorageEpochGate.Owner,
         private val previous: ActiveGameEntity?,
         internal val formal: TigerGoatFormalConfig?,
+        internal val automatic: Boolean,
     ) {
         val replacesSavedGame: Boolean get() = previous != null
         internal fun matches(current: ActiveGameEntity?) = previous == current
     }
 
-    suspend fun prepare(formal: TigerGoatFormalConfig?): Proposal = gate.access(owner) {
+    suspend fun prepare(formal: TigerGoatFormalConfig?, automatic: Boolean = false): Proposal = gate.access(owner) {
+        require(formal == null || !automatic)
         val row = active()
-        require(row == null || row.modeCode == oppositeMode(formal)) { "已有此模式棋局，请继续原局" }
-        requireQualification(formal)
-        Proposal(owner, row, formal)
+        require(row == null || canReplace(row, formal, automatic)) { "已有此模式棋局或存档无法替换" }
+        requireQualification(formal != null || automatic)
+        Proposal(owner, row, formal, automatic)
     }
 
     suspend fun start(proposal: Proposal) {
@@ -52,16 +54,20 @@ internal class TigerGoatModeChange(private val database: MocsDatabase) {
             }
         }
         val formal = proposal.formal
-        val newRow = if (formal == null) archive.toEntity() else TigerGoatFormalActiveRow.to(
-            TigerGoatFormalCheckpoint(archive.sessionId, 1L, formal, 0, archive.updatedAtEpochMillis, archive.engineState),
-        )
+        val newRow = when {
+            proposal.automatic -> TigerGoatAutoCheckpoint(archive).toEntity()
+            formal != null -> TigerGoatFormalActiveRow.to(TigerGoatFormalCheckpoint(
+                archive.sessionId, 1L, formal, 0, archive.updatedAtEpochMillis, archive.engineState,
+            ))
+            else -> archive.toEntity()
+        }
         gate.commitReplacement(owner) {
             database.withTransaction {
                 val row = active()
-                check(proposal.matches(row) && (row == null || row.modeCode == oppositeMode(formal))) {
+                check(proposal.matches(row) && (row == null || canReplace(row, formal, proposal.automatic))) {
                     "虎羊棋存档已更新，请重新确认"
                 }
-                requireQualification(formal)
+                requireQualification(formal != null || proposal.automatic)
                 dao.upsert(newRow)
             }
         }
@@ -69,11 +75,23 @@ internal class TigerGoatModeChange(private val database: MocsDatabase) {
 
     private suspend fun active() = dao.find(GameType.TIGER_AND_GOAT.code)
 
-    private fun oppositeMode(formal: TigerGoatFormalConfig?) =
-        if (formal == null) StoredGameMode.HUMAN_VS_AI.code else StoredGameMode.LOCAL_TWO_PLAYER.code
+    private fun canReplace(row: ActiveGameEntity, formal: TigerGoatFormalConfig?, automatic: Boolean): Boolean {
+        val mode = when (row.modeCode) {
+            StoredGameMode.LOCAL_TWO_PLAYER.code -> StoredGameMode.LOCAL_TWO_PLAYER
+            StoredGameMode.HUMAN_VS_AI.code -> StoredGameMode.HUMAN_VS_AI
+            StoredGameMode.AI_AUTO_PLAY.code -> StoredGameMode.AI_AUTO_PLAY
+            else -> return false
+        }
+        val requested = when {
+            automatic -> StoredGameMode.AI_AUTO_PLAY
+            formal != null -> StoredGameMode.HUMAN_VS_AI
+            else -> StoredGameMode.LOCAL_TWO_PLAYER
+        }
+        return mode != requested
+    }
 
-    private suspend fun requireQualification(formal: TigerGoatFormalConfig?) {
-        check(formal == null || isQualified()) { "请先完成老虎吃羊棋教程" }
+    private suspend fun requireQualification(required: Boolean) {
+        check(!required || isQualified()) { "请先完成老虎吃羊棋教程" }
     }
 
     private suspend fun isQualified(): Boolean {

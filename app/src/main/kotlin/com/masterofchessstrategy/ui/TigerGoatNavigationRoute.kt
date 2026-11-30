@@ -29,6 +29,8 @@ import com.masterofchessstrategy.games.tiger_goat.TigerGoatGameRoute
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatGameViewModel
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatTutorialProgress
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatTutorialScreen
+import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatAutoRoute
+import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatAutoViewModel
 import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatFormalConfig
 import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatFormalRoute
 import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatFormalViewModel
@@ -39,7 +41,7 @@ import com.masterofchessstrategy.settings.LocalDataWriterRegistry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-private enum class TigerGoatPage { MODES, LOCAL, FORMAL, TUTORIAL, LOCAL_TUTORIAL }
+private enum class TigerGoatPage { MODES, LOCAL, FORMAL, AUTO, TUTORIAL, LOCAL_TUTORIAL }
 
 @Composable
 internal fun TigerGoatNavigationRoute(
@@ -54,12 +56,19 @@ internal fun TigerGoatNavigationRoute(
     when (page) {
         TigerGoatPage.MODES -> TigerGoatModePicker(database, gate, onBack,
             onLocal = { page = TigerGoatPage.LOCAL }, onFormal = { page = TigerGoatPage.FORMAL },
+            onAuto = { page = TigerGoatPage.AUTO },
             onTutorial = { page = TigerGoatPage.TUTORIAL })
         TigerGoatPage.FORMAL -> {
             val factory = remember(database) { viewModelFactory { initializer { TigerGoatFormalViewModel(database) } } }
             val game: TigerGoatFormalViewModel = viewModel(viewModelStoreOwner = owner, factory = factory)
             writers.register(game)
             TigerGoatFormalRoute(game, onBack, soundEnabled = soundEnabled)
+        }
+        TigerGoatPage.AUTO -> {
+            val factory = remember(database) { viewModelFactory { initializer { TigerGoatAutoViewModel(database) } } }
+            val game: TigerGoatAutoViewModel = viewModel(viewModelStoreOwner = owner, factory = factory)
+            writers.register(game)
+            TigerGoatAutoRoute(game, onBack, soundEnabled = soundEnabled)
         }
         TigerGoatPage.LOCAL, TigerGoatPage.LOCAL_TUTORIAL -> {
             val factory = remember(database, gate) {
@@ -94,6 +103,7 @@ private fun TigerGoatModePicker(
     onBack: () -> Unit,
     onLocal: () -> Unit,
     onFormal: () -> Unit,
+    onAuto: () -> Unit,
     onTutorial: () -> Unit,
 ) {
     val epoch by gate.epoch.collectAsState()
@@ -125,17 +135,22 @@ private fun TigerGoatModePicker(
 
     suspend fun open(confirmed: TigerGoatModeChange.Proposal) {
         change.start(confirmed)
-        if (confirmed.formal == null) onLocal() else onFormal()
+        when {
+            confirmed.automatic -> onAuto()
+            confirmed.formal != null -> onFormal()
+            else -> onLocal()
+        }
     }
-    fun start(formal: TigerGoatFormalConfig?) = perform {
-        val next = change.prepare(formal)
+    fun start(formal: TigerGoatFormalConfig?, automatic: Boolean = false) = perform {
+        val next = change.prepare(formal, automatic)
         if (next.replacesSavedGame) proposal = next else open(next)
     }
 
     val current = selection
     val local = current?.savedMode == StoredGameMode.LOCAL_TWO_PLAYER.code
     val formal = current?.savedMode == StoredGameMode.HUMAN_VS_AI.code
-    val supported = current?.savedMode == null || local || formal
+    val automatic = current?.savedMode == StoredGameMode.AI_AUTO_PLAY.code
+    val supported = current?.savedMode == null || local || formal || automatic
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)
         .testTag("tiger_goat_modes"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("老虎吃羊棋", style = MaterialTheme.typography.titleLarge)
@@ -157,7 +172,11 @@ private fun TigerGoatModePicker(
                     }
                 }
             }
-            if (!current.qualified) Text("完成规则教程后可开始简单人机")
+            Button(onClick = { if (automatic) onAuto() else start(null, automatic = true) },
+                enabled = !busy && current.qualified, modifier = Modifier.testTag("tiger_goat_choose_auto")) {
+                Text(if (automatic) "继续自动演局" else "开始自动演局")
+            }
+            if (!current.qualified) Text("完成规则教程后可开始简单人机和自动演局")
         }
         error?.let {
             Text(it, color = MaterialTheme.colorScheme.error)

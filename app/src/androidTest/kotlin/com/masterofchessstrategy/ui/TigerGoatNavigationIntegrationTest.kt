@@ -170,6 +170,48 @@ class TigerGoatNavigationIntegrationTest {
         compose.onNodeWithText("老虎先从中央环移去一只羊").assertIsDisplayed()
     }
 
+    @Test fun automaticModePlaysBothSidesAndRestoresPausedSpeedFromDisk() {
+        fun saved() = runBlocking { database.activeGameDao().find(5) }
+        fun openModes() {
+            compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+        }
+        val choose = compose.onNodeWithTag("tiger_goat_choose_auto")
+        val pause = compose.onNodeWithTag("tiger_goat_auto_pause")
+        val halfSpeed = compose.onNodeWithTag("tiger_goat_auto_speed_500")
+        val quick = compose.onNodeWithTag("tiger_goat_auto_speed_4000")
+        runBlocking { for (step in 0..3) TigerGoatTutorialProgress(database).complete(step) }
+        compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
+        openModes()
+        choose.performScrollTo().assertIsEnabled().performClick()
+        awaitCheckpoint(0)
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("tiger_goat_auto_pause").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(StoredGameMode.AI_AUTO_PLAY.code, saved()!!.modeCode)
+        assertTrue(saved()!!.autoPlayPaused)
+
+        halfSpeed.performScrollTo().performClick()
+        compose.waitUntil(10_000) { saved()?.autoPlaySpeedPermille == 500 }
+        pause.performScrollTo().performClick()
+        compose.waitUntil(15_000) { (saved()?.acceptedMoveCount ?: 0) >= 2 }
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasTestTag("tiger_goat_auto_pause") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+        pause.performScrollTo().performClick()
+        compose.waitUntil(10_000) { saved()?.autoPlayPaused == true }
+        quick.performScrollTo().performClick()
+        compose.waitUntil(10_000) { saved()?.autoPlaySpeedPermille == 4_000 }
+        val paused = checkNotNull(saved())
+        saveImage("auto-paused")
+        compose.onNodeWithTag("tiger_goat_auto_back").performClick()
+
+        openModes()
+        choose.performScrollTo().assertTextEquals("继续自动演局").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("继续演局").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(paused, saved())
+        pause.performScrollTo().performClick()
+        compose.waitUntil(10_000) { (saved()?.acceptedMoveCount ?: 0) > paused.acceptedMoveCount }
+        assertEquals(paused.sessionId, saved()!!.sessionId)
+    }
+
     @Test fun goatSideStartsWithAnAiOpeningRemoval() {
         runBlocking { for (step in 0..3) TigerGoatTutorialProgress(database).complete(step) }
         compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()

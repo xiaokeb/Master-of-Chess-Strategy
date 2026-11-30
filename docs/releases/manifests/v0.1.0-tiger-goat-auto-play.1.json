@@ -1,0 +1,107 @@
+{
+  "test": {
+    "lint_warnings": 25,
+    "unit_tests": 38,
+    "instrumented_tests": 2,
+    "apks": {
+      "app-debug.apk": "5c40049f64b2937fdf77fdd85acc66377c16ccf29c3cb02bbfae301053e88e1b",
+      "app-debug-androidTest.apk": "1ff4394753b3f3b98816ddcba89f00209fe0dd17951f2a61f8556a9c6a753a45"
+    },
+    "lint_errors": 0,
+    "model": "Pixel_7_Pro",
+    "font": "1.0"
+  },
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/ai/TigerGoatAutoPlay.kt",
+      "sha256": "1b5876d53e93666ce8f83392104cebfe3475531cb4f4fe918cc72687619a3608"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/ai/TigerGoatAutoViewModel.kt",
+      "sha256": "9ec3f967518498ca3fad59ac4d870b669e399e2d8371661b2b876ad4c00b5b85"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/ai/TigerGoatAutoRoute.kt",
+      "sha256": "6643e8ec4816e233ccf8ea4d5855250bb03517c92c178c870e0341007d13b93b"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/data/TigerGoatAutoSessionStore.kt",
+      "sha256": "a0a41db33b44b75a59e914bd204f5faa7a99e98374fcc69abc9416aedad85c58"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/data/TigerGoatModeChange.kt",
+      "sha256": "cf9f44697be9e1306421d0da8526115be58f6afb37bf541a4b04081998a3f258"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/data/TigerGoatBackupAdapter.kt",
+      "sha256": "3eb0ffec463e4ad3e7b21e64cde68630471a498503874e8f5e0ee3c5c21f0387"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/TigerGoatNavigationRoute.kt",
+      "sha256": "8880c804fd490acdd2534beecd09f20b83fa03551098f5214ddbc95ee27b8817"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/tiger_goat/ai/TigerGoatAutoPlayTest.kt",
+      "sha256": "94528ee4deb936fcc204efe07e4b228366aa777b990ea6c3c183f32b023ca011"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/tiger_goat/data/TigerGoatBackupAdapterTest.kt",
+      "sha256": "186d30d435445630ba282d4709584dd9728f45ee19ae47030600c84e34600706"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/TigerGoatNavigationIntegrationTest.kt",
+      "sha256": "0f62937ea886ca3b68c0857c1a9581ad050a8a6fd631a5bc781680ef5e1d2d27"
+    }
+  ],
+  "base": "943ba6d6daa6db235c85af52460ce39d911b0ebc",
+  "evidence_root": ".build/tiger-auto1",
+  "feature_branch": "codex/tiger-goat-auto-play",
+  "tag": "v0.1.0-tiger-goat-auto-play.1",
+  "distribution": "source-only",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "c7c42d2f11fedba2e907ea30c3357ff8375b3a7e0ff088928c5509e268b6d10c"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "de3d86b0ffc2182fdefdba60c26b80818c6e6ec26167c4e3bccebe7843401e3b"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/auto-paused.png",
+      "sha256": "a7b28713b334a644cd44cdba3ca2a8284bf2035f1580c63f9c254a97707b31cb"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "27c75f3438adbff5f38bc9ec3b8575890f37348443283913a9410afee76619a6"
+    },
+    {
+      "path": "pixel/font-1.5/auto-paused.png",
+      "sha256": "903b9f0ef7f1850682ed14234f830d63b25dbab88044a195a8af70efa3bd72b4"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "df49fc5e0b92035b0fcab4ee1f413044dfc0966024faa7b10fea4d3e0a49c5e8"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatAutoPlayTest.xml",
+      "sha256": "1c61240b02c7d476b422ab334f7a8c8bcca735004ffedf74e90faf9fe0b83f30"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatFormalGameOwnerTest.xml",
+      "sha256": "3b9ba842d2a541b3734e042bc873e8e9e7f34dac563cc44fad9c506d232fe10f"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.data.TigerGoatBackupAdapterTest.xml",
+      "sha256": "41e4635f404ae998ad587840b186929af64bb94d22fa35d580a3334833c18cd3"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.TigerGoatGameViewModelTest.xml",
+      "sha256": "d440c0cee4d94ce30d8b4ad7c7d2a17dc1b8ebdb279ca4ce3896529f1e4baae9"
+    }
+  ]
+}

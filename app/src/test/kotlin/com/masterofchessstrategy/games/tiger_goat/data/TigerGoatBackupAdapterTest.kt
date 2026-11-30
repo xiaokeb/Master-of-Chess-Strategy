@@ -21,7 +21,25 @@ class TigerGoatBackupAdapterTest {
         assertEquals(GameType.TIGER_AND_GOAT, descriptor.storageSlot.gameType)
         assertEquals(1, descriptor.maximumRecords)
         assertEquals(0, descriptor.canonicalOrder)
-        assertEquals(393_901, descriptor.maximumRecordBytes)
+        assertEquals(393_906, descriptor.maximumRecordBytes)
+    }
+
+    @Test fun automaticCheckpointUsesItsOwnCanonicalFormatAndBoundedControls() = runBlocking {
+        val owner = adapter()
+        val base = record()
+        val fields = base.fields.toMutableList().apply {
+            this[1] = "3"
+            addAll(listOf("12", "1", "500"))
+        }
+        val source = GameBackupRecord(base.kind, fields)
+        assertEquals(source, owner.normalize(source, 5))
+        val dao = MemoryDao()
+        val archive = owner.decodeRecord(base)
+        dao.upsert(TigerGoatAutoCheckpoint(archive, revision = 12, paused = true, speed = 500).toEntity())
+        assertEquals(listOf(source), owner.read(dao))
+        for ((index, value) in listOf(7 to "0", 8 to "2", 9 to "499", 9 to "4001")) {
+            rejected { owner.validate(changed(source, mapOf(index to value)), 5) }
+        }
     }
 
     @Test fun normalizationPreservesLegacyNumericSpellingsAndUppercaseHex() {
