@@ -15,6 +15,7 @@ internal data class TigerGoatAutoCheckpoint(
     val revision: Long = 1L,
     val paused: Boolean = true,
     val speed: Int = 1_000,
+    val opening: TigerGoatAutoOpening = TigerGoatAutoOpening.STANDARD,
 ) {
     init {
         require(revision > 0 && speed in 500..4_000)
@@ -27,7 +28,7 @@ internal data class TigerGoatAutoCheckpoint(
     fun toEntity() = archive.toEntity().copy(
         modeCode = StoredGameMode.AI_AUTO_PLAY.code,
         difficultyCode = Difficulty.EASY.code,
-        sessionVariantId = "$VARIANT$revision",
+        sessionVariantId = variantId(revision, opening),
         autoPlayPaused = paused,
         autoPlaySpeedPermille = speed,
     )
@@ -35,16 +36,27 @@ internal data class TigerGoatAutoCheckpoint(
     companion object {
         private const val VARIANT = "tiger-goat-auto-v1:"
 
+        private fun variantId(revision: Long, opening: TigerGoatAutoOpening): String =
+            "$VARIANT$revision" + if (opening == TigerGoatAutoOpening.STANDARD) "" else ":${opening.code}"
+
         fun from(row: ActiveGameEntity): TigerGoatAutoCheckpoint {
             require(row.modeCode == StoredGameMode.AI_AUTO_PLAY.code && row.difficultyCode == Difficulty.EASY.code)
-            val revision = row.sessionVariantId.removePrefix(VARIANT).toLong()
-            require(row.sessionVariantId == "$VARIANT$revision")
+            val fields = row.sessionVariantId.removePrefix(VARIANT).split(':', limit = 2)
+            val revision = fields[0].toLong()
+            val opening = fields.getOrNull(1)?.let { TigerGoatAutoOpening.fromCode(it.toInt()) }
+                ?: TigerGoatAutoOpening.STANDARD
+            require(row.sessionVariantId == variantId(revision, opening))
             val archive = TigerGoatActiveArchive.fromEntity(row.copy(
                 modeCode = StoredGameMode.LOCAL_TWO_PLAYER.code, difficultyCode = null,
                 sessionVariantId = "", autoPlayPaused = false, autoPlaySpeedPermille = 1_000,
             ))
-            return TigerGoatAutoCheckpoint(archive, revision, row.autoPlayPaused, row.autoPlaySpeedPermille)
+            return TigerGoatAutoCheckpoint(archive, revision, row.autoPlayPaused, row.autoPlaySpeedPermille, opening)
         }
+    }
+
+    fun validateHistory() {
+        tigerGoatFormalOutcome(archive)
+        opening.verifyPrefix(archive.engineState, archive.actionCount)
     }
 }
 
@@ -58,7 +70,7 @@ internal class TigerGoatAutoSessionStore(private val database: MocsDatabase) {
     suspend fun load(): TigerGoatAutoCheckpoint = gate.access(owner) {
         val row = checkNotNull(dao.find(GameType.TIGER_AND_GOAT.code))
         val checkpoint = TigerGoatAutoCheckpoint.from(row)
-        withContext(Dispatchers.Default) { tigerGoatFormalOutcome(checkpoint.archive) }
+        withContext(Dispatchers.Default) { checkpoint.validateHistory() }
         observed = row
         checkpoint
     }
@@ -67,7 +79,8 @@ internal class TigerGoatAutoSessionStore(private val database: MocsDatabase) {
         val previous = checkNotNull(observed)
         val next = checkpoint.toEntity()
         val saved = TigerGoatAutoCheckpoint.from(previous)
-        check(checkpoint.archive.sessionId == saved.archive.sessionId && checkpoint.revision == saved.revision + 1)
+        check(checkpoint.archive.sessionId == saved.archive.sessionId && checkpoint.revision == saved.revision + 1 &&
+            checkpoint.opening == saved.opening)
         database.withTransaction {
             val current = dao.find(GameType.TIGER_AND_GOAT.code)
             check(current == previous || current == next) { "虎羊棋存档已更新，请重新打开" }

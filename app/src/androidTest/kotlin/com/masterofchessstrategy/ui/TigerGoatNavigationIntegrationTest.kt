@@ -10,6 +10,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.masterofchessstrategy.data.MocsDatabase
+import com.masterofchessstrategy.data.GameBackupRecord
 import com.masterofchessstrategy.data.StoredGameMode
 import com.masterofchessstrategy.data.toGameRecord
 import com.masterofchessstrategy.engine.Difficulty
@@ -27,6 +28,7 @@ import com.masterofchessstrategy.games.tiger_goat.TigerGoatTutorialPractice
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatTutorialProgress
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatTutorialStep
 import com.masterofchessstrategy.games.tiger_goat.tigerGoatViewport
+import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatBackupAdapter
 import com.masterofchessstrategy.settings.LocalDataWriterRegistry
 import com.masterofchessstrategy.settings.awaitLocalDataWriters
 import java.io.File
@@ -210,6 +212,41 @@ class TigerGoatNavigationIntegrationTest {
         pause.performScrollTo().performClick()
         compose.waitUntil(10_000) { (saved()?.acceptedMoveCount ?: 0) > paused.acceptedMoveCount }
         assertEquals(paused.sessionId, saved()!!.sessionId)
+    }
+
+    @Test fun specifiedAutomaticOpeningSurvivesResumeAndBackupRejectsAnotherPrefix() {
+        runBlocking { for (step in 0..3) TigerGoatTutorialProgress(database).complete(step) }
+        compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("tiger_goat_auto_opening_1").performScrollTo().performClick()
+        awaitCheckpoint(2)
+        compose.onNodeWithText("中央还位").assertIsDisplayed()
+        val initial = runBlocking { database.activeGameDao().find(5)!! }
+        NativeTigerGoatSession().use {
+            assertEquals(0, it.apply(TigerGoatAction(TigerGoatActionKind.REMOVE_GOAT, from = 6)))
+            assertEquals(0, it.apply(TigerGoatAction(TigerGoatActionKind.PLACE_GOAT, to = 6)))
+            assertArrayEquals(it.serialize(), initial.engineState)
+        }
+        saveImage("auto-specified-opening")
+        val pause = compose.onNodeWithTag("tiger_goat_auto_pause")
+        pause.performScrollTo().performClick()
+        compose.waitUntil(15_000) { runBlocking { database.activeGameDao().find(5)!!.acceptedMoveCount > 2 } }
+        compose.onNodeWithTag("tiger_goat_auto_back").performClick()
+        val saved = runBlocking { database.activeGameDao().find(5)!! }
+        val adapter = TigerGoatBackupAdapter()
+        val record = runBlocking { adapter.read(database).single() }
+        val prepared = adapter.prepareRestore(record)
+        assertEquals(saved.sessionId, prepared.sessionId)
+        val changed = record.fields.toMutableList().apply { set(lastIndex, "2") }
+        val rejected = runCatching { adapter.prepareRestore(GameBackupRecord(record.kind, changed)) }
+        assertTrue(rejected.exceptionOrNull() is IllegalArgumentException)
+
+        compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("tiger_goat_auto_opening_2").performScrollTo().performClick()
+        compose.onNodeWithText("取消").performClick()
+        assertEquals(saved, runBlocking { database.activeGameDao().find(5) })
+        compose.onNodeWithTag("tiger_goat_choose_auto").performScrollTo().performClick()
+        compose.onNodeWithText("中央还位").assertIsDisplayed()
     }
 
     @Test fun goatSideStartsWithAnAiOpeningRemoval() {

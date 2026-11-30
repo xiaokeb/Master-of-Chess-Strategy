@@ -8,6 +8,7 @@ import com.masterofchessstrategy.games.tiger_goat.TigerGoatRulesSession
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatSnapshot
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatWinner
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatAutoCheckpoint
+import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatAutoOpening
 import com.masterofchessstrategy.games.tiger_goat.tigerGoatSound
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +28,7 @@ internal data class TigerGoatAutoState(
     val speed: Int = 1_000,
     val saving: Boolean = false,
     val error: Failure? = null,
+    val opening: TigerGoatAutoOpening = TigerGoatAutoOpening.STANDARD,
 ) {
     enum class Failure { LOAD, SAVE, SEARCH }
 }
@@ -140,7 +142,7 @@ internal class TigerGoatAutoPlay(
 
     private fun publish(checkpoint: TigerGoatAutoCheckpoint) {
         mutableState.value = TigerGoatAutoState(rules.snapshot(), checkpoint.archive.actionCount,
-            checkpoint.paused, checkpoint.speed)
+            checkpoint.paused, checkpoint.speed, opening = checkpoint.opening)
     }
 
     private fun delayFor(speed: Int) = (1_000_000L / speed).coerceAtLeast(if (foreground) 0 else 2_000)

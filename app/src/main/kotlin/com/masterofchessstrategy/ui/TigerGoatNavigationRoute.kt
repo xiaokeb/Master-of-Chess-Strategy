@@ -35,6 +35,7 @@ import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatFormalConfig
 import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatFormalRoute
 import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatFormalViewModel
 import com.masterofchessstrategy.games.tiger_goat.data.GatedTigerGoatSessionStore
+import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatAutoOpening
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatModeChange
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatStorageEpochGate
 import com.masterofchessstrategy.settings.LocalDataWriterRegistry
@@ -136,13 +137,13 @@ private fun TigerGoatModePicker(
     suspend fun open(confirmed: TigerGoatModeChange.Proposal) {
         change.start(confirmed)
         when {
-            confirmed.automatic -> onAuto()
+            confirmed.opening != null -> onAuto()
             confirmed.formal != null -> onFormal()
             else -> onLocal()
         }
     }
-    fun start(formal: TigerGoatFormalConfig?, automatic: Boolean = false) = perform {
-        val next = change.prepare(formal, automatic)
+    fun start(formal: TigerGoatFormalConfig?, opening: TigerGoatAutoOpening? = null) = perform {
+        val next = change.prepare(formal, opening)
         if (next.replacesSavedGame) proposal = next else open(next)
     }
 
@@ -172,9 +173,16 @@ private fun TigerGoatModePicker(
                     }
                 }
             }
-            Button(onClick = { if (automatic) onAuto() else start(null, automatic = true) },
+            Button(onClick = { if (automatic) onAuto() else start(null, TigerGoatAutoOpening.STANDARD) },
                 enabled = !busy && current.qualified, modifier = Modifier.testTag("tiger_goat_choose_auto")) {
                 Text(if (automatic) "继续自动演局" else "开始自动演局")
+            }
+            for (opening in TigerGoatAutoOpening.entries) {
+                if (opening == current.autoOpening || opening == TigerGoatAutoOpening.STANDARD && !automatic) continue
+                Button(onClick = { start(null, opening) }, enabled = !busy && current.qualified,
+                    modifier = Modifier.testTag("tiger_goat_auto_opening_${opening.code}")) {
+                    Text("自动演局 · ${opening.title}")
+                }
             }
             if (!current.qualified) Text("完成规则教程后可开始简单人机和自动演局")
         }

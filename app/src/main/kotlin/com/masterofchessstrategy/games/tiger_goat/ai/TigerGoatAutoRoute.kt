@@ -83,6 +83,7 @@ internal fun TigerGoatAutoRoute(model: TigerGoatAutoViewModel, onBack: () -> Uni
                     Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(display.message(), style = MaterialTheme.typography.titleMedium)
+                        Text(state.opening.title)
                         Text("已走 ${state.actions} 步 · 已吃 ${board.captured} 只羊")
                         if (board.winner == TigerGoatWinner.NONE && !retired) {
                             val enabled = state.error == null && !state.saving
