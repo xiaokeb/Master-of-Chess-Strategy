@@ -1,0 +1,61 @@
+{
+  "test": {
+    "lint_warnings": 25,
+    "model": "Pixel_7_Pro",
+    "instrumented_tests": 2,
+    "unit_tests": 0,
+    "font": "1.0",
+    "apks": {
+      "app-debug.apk": "04bf3709eed00e5a7b914fff17b95c28ddcf4bf3f952a3638f75f02cbf21be2e",
+      "app-debug-androidTest.apk": "4fd8dd022ca4a803df2b5633566fb70a8fe1d7339eabd6da5e9b098a1fa91412"
+    },
+    "lint_errors": 0
+  },
+  "evidence_root": ".build/go-opening-restart1",
+  "overlays": {
+    "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoOpeningStudyNavigationTest.kt",
+    "sha256": "e559e30b00611985faaaaf40b15bd6432ba802e6f3dd4549ded0aa1f17e32106"
+  },
+  "base": "614181301de5105f246bf738a8b561f08a465bf6",
+  "distribution": "source-only",
+  "evidence": [
+    {
+      "sha256": "a02306b541d39b538ae328dcc3bf6b38e192a43e0f20da86c94dd058ea33ebb8",
+      "path": "build.log"
+    },
+    {
+      "sha256": "e1843ebc9e628917a354cedfa2726ff3394ab3edb4437e8e363d3c163df80293",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "2269d96eccaf02789bce6879b9cde1c7c9cfe5373e592f967b048faccbf6356a",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "4401b2a4ef44fccd28b1a62d5ee9b440bebea717d58d93f988a8e7e408d71895",
+      "path": "pixel/font-1.0/opening-restart-cancel-katago.png"
+    },
+    {
+      "sha256": "620b74500c17cb9f0489936b44dc1a72e17b21e08216981a556c03d13f6fe6d5",
+      "path": "pixel/font-1.0/opening-restart-confirmed.png"
+    },
+    {
+      "sha256": "d78eedf88002f6af66294fd229c879856f4549e3edfddefdb859007b01a55c36",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "09f84a877cfbc0b40a189c2a8da8f3c5d81499f773e3eaaa62e05cb90a4a1ce4",
+      "path": "pixel/font-1.5/opening-restart-cancel-katago.png"
+    },
+    {
+      "sha256": "a7f533b6b84a319105b6dae97f35f3736044e5bc4ee1aa389ea2467a7203680c",
+      "path": "pixel/font-1.5/opening-restart-confirmed.png"
+    }
+  ],
+  "tag": "v0.1.0-go-opening-restart-katago.1",
+  "feature_branch": "codex/go-opening-restart-katago"
+}

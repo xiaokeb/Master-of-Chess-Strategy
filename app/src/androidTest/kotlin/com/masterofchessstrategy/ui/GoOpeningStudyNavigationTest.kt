@@ -130,6 +130,67 @@ class GoOpeningStudyNavigationTest {
         assertNull(runBlocking { store.aiEntryRepository().load().active })
     }
 
+    @Test fun cancellingTrainingRestartKeepsKataGoRunningAndConfirmRestoresTheExactOpening() {
+        val store = storage()
+        val repo = store.formalAiRepository()
+        val opening = GoOpeningStudyLibrary.open(line).opening.copyBytes()
+        val prefix = line.steps.map { GoAction.Place(it.point) }
+        fun active() = runBlocking { checkNotNull(repo.load()) }
+        fun events(bytes: ByteArray) = NativeGoEngine(line.boardSize, 15, 0).use { engine ->
+            assertEquals(RestoreResult.Restored, engine.restore(bytes))
+            engine.eventHistory()
+        }
+        fun awaitControl(label: String) = compose.waitUntil(60_000) {
+            compose.onAllNodes(hasText(label) and hasTestTag("go_ai_pause") and isEnabled())
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        val pause = compose.onNodeWithTag("go_ai_pause")
+        val restart = compose.onNodeWithTag("go_ai_restart")
+        runBlocking {
+            RoomGoLearningProgressRepository(database).save(GoLearningProgress(GoLearningLibrary.lessons.map { it.id }.toSet()))
+        }
+        openStudy()
+        openEndpoint()
+        compose.onNodeWithTag("go_opening_start_auto").performScrollTo().assertIsEnabled().performClick()
+        awaitControl("继续思考")
+        val initial = active()
+        assertTrue(initial.config.automatic)
+        assertArrayEquals(opening, initial.copyOpeningBytes())
+        assertEquals(prefix, events(initial.copyBytes()))
+
+        pause.performScrollTo().performClick()
+        awaitControl("暂停 AI")
+        restart.performScrollTo().performClick()
+        compose.onNodeWithTag("go_ai_restart_dialog").assertExists()
+        compose.onNodeWithTag("go_ai_restart_cancel").performClick()
+        awaitControl("暂停 AI")
+        val cancelled = active()
+        assertEquals(initial.matchId, cancelled.matchId)
+        assertArrayEquals(opening, cancelled.copyOpeningBytes())
+        val throughCancel = events(cancelled.copyBytes())
+        compose.waitUntil(90_000) { events(active().copyBytes()).size > throughCancel.size }
+        pause.performScrollTo().performClick()
+        awaitControl("继续思考")
+        val continued = active()
+        assertEquals(initial.matchId, continued.matchId)
+        assertArrayEquals(opening, continued.copyOpeningBytes())
+        assertEquals(prefix, events(continued.copyBytes()).take(prefix.size))
+        assertEquals(throughCancel, events(continued.copyBytes()).take(throughCancel.size))
+        capture("opening-restart-cancel-katago")
+
+        restart.performScrollTo().performClick()
+        compose.onNodeWithTag("go_ai_restart_confirm").assertIsEnabled().performClick()
+        compose.waitUntil(30_000) { active().matchId != initial.matchId }
+        awaitControl("继续思考")
+        val restarted = active()
+        assertEquals(initial.config, restarted.config)
+        assertArrayEquals(opening, restarted.copyOpeningBytes())
+        assertEquals(prefix, events(restarted.copyBytes()))
+        assertTrue(runBlocking { database.goRankedDao().starts().isEmpty() })
+        assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
+        capture("opening-restart-confirmed")
+    }
+
     @Test fun thirteenLineBranchHandsTheWhiteTurnAndExactPrefixToRealKataGo() = verifyBranchContinuation(
         "13-balanced-corners", "13-left-side-choice", GoPlayer.WHITE, "3_6",
         "第7行第4列，黑子，最后落点", "轮到白",
