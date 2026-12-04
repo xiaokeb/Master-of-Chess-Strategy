@@ -88,18 +88,23 @@ internal class TigerGoatBackupAdapter(
             FORMAL_FORMAT -> 9
             AUTO_FORMAT -> 10
             AUTO_OPENING_FORMAT -> 11
+            AUTO_SERIES_FORMAT -> 13
             else -> return decodeRecord(record).toEntity()
         }
         require(fields.size == expectedSize)
         val localFields = fields.take(7).toMutableList().also { it[1] = TigerGoatActiveArchive.FORMAT_VERSION.toString() }
         val archive = decodeRecord(GameBackupRecord(record.kind, localFields))
-        if (format == AUTO_FORMAT || format == AUTO_OPENING_FORMAT) {
+        if (format != FORMAL_FORMAT) {
             require(fields[8] == "0" || fields[8] == "1")
-            val opening = if (format == AUTO_OPENING_FORMAT) {
-                TigerGoatAutoOpening.fromCode(fields[10].toInt()).also { require(it != TigerGoatAutoOpening.STANDARD) }
+            val opening = if (format == AUTO_OPENING_FORMAT || format == AUTO_SERIES_FORMAT) {
+                TigerGoatAutoOpening.fromCode(fields[10].toInt())
             } else TigerGoatAutoOpening.STANDARD
+            if (format == AUTO_OPENING_FORMAT) require(opening != TigerGoatAutoOpening.STANDARD)
+            val roundLimit = if (format == AUTO_SERIES_FORMAT) fields[11].toInt() else 0
+            val completed = if (format == AUTO_SERIES_FORMAT) fields[12].toInt() else 0
+            if (format == AUTO_SERIES_FORMAT) require(roundLimit != 0 || completed != 0)
             return TigerGoatAutoCheckpoint(archive, fields[7].toLong(), fields[8] == "1", fields[9].toInt(),
-                opening).toEntity()
+                opening, roundLimit, completed).toEntity()
         }
         val config = TigerGoatFormalConfig(fields[8].toInt())
         return TigerGoatFormalActiveRow.to(TigerGoatFormalCheckpoint(archive.sessionId, fields[7].toLong(), config,
@@ -111,11 +116,20 @@ internal class TigerGoatBackupAdapter(
             val checkpoint = TigerGoatAutoCheckpoint.from(row)
             val fields = encodeArchive(checkpoint.archive).fields.toMutableList()
             val specified = checkpoint.opening != TigerGoatAutoOpening.STANDARD
-            fields[1] = (if (specified) AUTO_OPENING_FORMAT else AUTO_FORMAT).toString()
+            val series = checkpoint.roundLimit != 0 || checkpoint.completedRounds != 0
+            fields[1] = when {
+                series -> AUTO_SERIES_FORMAT
+                specified -> AUTO_OPENING_FORMAT
+                else -> AUTO_FORMAT
+            }.toString()
             fields += checkpoint.revision.toString()
             fields += if (checkpoint.paused) "1" else "0"
             fields += checkpoint.speed.toString()
-            if (specified) fields += checkpoint.opening.code.toString()
+            if (specified || series) fields += checkpoint.opening.code.toString()
+            if (series) {
+                fields += checkpoint.roundLimit.toString()
+                fields += checkpoint.completedRounds.toString()
+            }
             return GameBackupRecord(KIND, fields).also { require(it.encodedSizeBytes <= MAX_CANONICAL_RECORD_BYTES) }
         }
         if (row.modeCode != StoredGameMode.HUMAN_VS_AI.code) return encodeArchive(TigerGoatActiveArchive.fromEntity(row))
@@ -162,9 +176,10 @@ internal class TigerGoatBackupAdapter(
         const val FORMAL_FORMAT = 2
         const val AUTO_FORMAT = 3
         const val AUTO_OPENING_FORMAT = 4
+        const val AUTO_SERIES_FORMAT = 5
         const val MAX_ID_BYTES = 256 // Existing wire limit; Archive also requires <= 64 UTF-16 units.
-        // Includes the optional one-digit opening code and its separator.
-        const val MAX_CANONICAL_RECORD_BYTES = 17 + 11 + 3 + MAX_ID_BYTES * 2 + 5 + 19 + 19 + 1 + 4 + 1 +
+        // Includes the optional opening code, series limit and completed count.
+        const val MAX_CANONICAL_RECORD_BYTES = 17 + 13 + 3 + MAX_ID_BYTES * 2 + 5 + 19 + 19 + 1 + 4 + 1 + 2 + 2 +
             TigerGoatActiveArchive.MAX_STATE_BYTES * 2
         val SLOT = BackupStorageSlot(BackupStorageTable.ACTIVE_GAME, GameType.TIGER_AND_GOAT)
     }

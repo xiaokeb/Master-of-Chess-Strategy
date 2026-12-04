@@ -33,6 +33,7 @@ import androidx.lifecycle.compose.currentStateAsState
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatBoard
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatDisplayState
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatWinner
+import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatAutoCheckpoint
 import com.masterofchessstrategy.ui.ChineseChessSoundEffect
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -85,13 +86,38 @@ internal fun TigerGoatAutoRoute(model: TigerGoatAutoViewModel, onBack: () -> Uni
                         Text(display.message(), style = MaterialTheme.typography.titleMedium)
                         Text(state.opening.title)
                         Text("已走 ${state.actions} 步 · 已吃 ${board.captured} 只羊")
-                        if (board.winner == TigerGoatWinner.NONE && !retired) {
+                        if (!retired) {
                             val enabled = state.error == null && !state.saving
-                            Button(model::togglePause, enabled = enabled,
-                                modifier = Modifier.testTag("tiger_goat_auto_pause")) {
-                                Text(if (state.paused) "继续演局" else "暂停演局")
+                            val finished = board.winner != TigerGoatWinner.NONE
+                            if (!finished || state.roundLimit > state.completedRounds + 1) {
+                                Button(model::togglePause, enabled = enabled,
+                                    modifier = Modifier.testTag("tiger_goat_auto_pause")) {
+                                    Text(if (state.paused) "继续演局" else "暂停演局")
+                                }
                             }
-                            for ((speed, label) in playbackSpeeds) {
+                            if (finished) {
+                                Button(model::startNext, enabled = enabled, modifier = Modifier.testTag("tiger_goat_auto_next")) {
+                                    Text("开始新一组")
+                                }
+                            }
+                            FilterChip(selected = state.roundLimit > 0,
+                                onClick = { model.changeRoundLimit(if (state.roundLimit > 0) 0 else 2) },
+                                label = { Text("自动续局") }, enabled = enabled,
+                                modifier = Modifier.testTag("tiger_goat_auto_series_toggle"))
+                            if (state.roundLimit > 0) {
+                                val completed = state.completedRounds + if (finished) 1 else 0
+                                Text("已完成 $completed 局 · 上限 ${state.roundLimit} 局",
+                                    modifier = Modifier.testTag("tiger_goat_auto_series_count"))
+                                Row {
+                                    TextButton(onClick = { model.changeRoundLimit(state.roundLimit - 1) },
+                                        enabled = enabled && state.roundLimit > 2,
+                                        modifier = Modifier.testTag("tiger_goat_auto_series_decrease")) { Text("减一局") }
+                                    TextButton(onClick = { model.changeRoundLimit(state.roundLimit + 1) },
+                                        enabled = enabled && state.roundLimit < TigerGoatAutoCheckpoint.MAX_ROUND_LIMIT,
+                                        modifier = Modifier.testTag("tiger_goat_auto_series_increase")) { Text("加一局") }
+                                }
+                            }
+                            if (!finished) for ((speed, label) in playbackSpeeds) {
                                 FilterChip(selected = state.speed == speed, onClick = { model.changeSpeed(speed) },
                                     label = { Text(label) }, enabled = enabled,
                                     modifier = Modifier.testTag("tiger_goat_auto_speed_$speed"))

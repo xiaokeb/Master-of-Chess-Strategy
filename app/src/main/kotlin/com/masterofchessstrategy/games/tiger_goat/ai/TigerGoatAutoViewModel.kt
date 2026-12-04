@@ -71,6 +71,10 @@ internal class TigerGoatAutoViewModel(database: MocsDatabase) : ViewModel(), Loc
 
     fun changeSpeed(speed: Int) = operate { setControls(state.value.paused, speed) }
 
+    fun changeRoundLimit(limit: Int) = operate { setControls(state.value.paused, state.value.speed, limit) }
+
+    fun startNext() = operate { startNextSeries() }
+
     fun retry() = operate {
         when (state.value.error) {
             TigerGoatAutoState.Failure.SAVE -> retrySave()

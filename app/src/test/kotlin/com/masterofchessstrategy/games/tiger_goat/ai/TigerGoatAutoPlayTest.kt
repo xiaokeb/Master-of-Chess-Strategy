@@ -14,6 +14,7 @@ import com.masterofchessstrategy.games.tiger_goat.TigerGoatRulesSession
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatSnapshot
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatWinner
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatAutoCheckpoint
+import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatAutoOpening
 import java.io.IOException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -23,6 +24,44 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TigerGoatAutoPlayTest {
+    @Test fun terminalSeriesRetriesTheSameReplacementAndStopsAtTheLimit() = runBlocking {
+        val f = Fixture()
+        val opening = TigerGoatAutoOpening.RING_RETURN
+        f.rules.finishAt = 3
+        f.saved = f.saved.copy(archive = TigerGoatActiveArchive("terminal", f.rules.bytesAt(3), 3, 10L),
+            opening = opening, paused = false, speed = 4_000)
+        f.player.load()
+        f.time = 2_000
+        f.player.tick(true)
+        assertTrue(f.attempts.isEmpty())
+        f.player.setControls(paused = false, speed = 4_000, roundLimit = 2)
+        f.failSave = true
+        f.time = 4_000
+        f.player.tick(true)
+        assertEquals(TigerGoatAutoState.Failure.SAVE, f.player.state.value.error)
+        assertEquals(TigerGoatWinner.TIGER, f.player.state.value.board?.winner)
+        assertEquals("terminal", f.saved.archive.sessionId)
+        val replacement = f.attempts.last()
+        f.player.retrySave()
+        assertSame(replacement, f.attempts.last())
+        assertEquals("next-1", f.saved.archive.sessionId)
+        assertEquals(opening, f.saved.opening)
+        assertEquals(2, f.saved.archive.actionCount)
+        assertEquals(1, f.saved.completedRounds)
+        assertEquals(f.saved, TigerGoatAutoCheckpoint.from(f.saved.toEntity()))
+        f.time = 4_250
+        f.player.tick(true)
+        f.player.tick(true)
+        assertEquals(TigerGoatWinner.TIGER, f.player.state.value.board?.winner)
+        f.time = 10_000
+        f.player.tick(true)
+        assertEquals("next-1", f.saved.archive.sessionId)
+        f.player.startNextSeries()
+        assertEquals("next-2", f.saved.archive.sessionId)
+        assertTrue(f.saved.paused)
+        assertEquals(0, f.saved.completedRounds)
+    }
+
     @Test fun waitsForTheCommittedSaveBeforeSearchingForTheNextAction() = runBlocking {
         val fixture = Fixture()
         val player = fixture.player
@@ -86,6 +125,7 @@ class TigerGoatAutoPlayTest {
         var failSave = false
         var soundCount = 0
         var cancellations = 0
+        private var nextId = 0
         val stamps = mutableListOf<Long>()
         val attempts = mutableListOf<TigerGoatAutoCheckpoint>()
         val rules = Rules()
@@ -97,7 +137,9 @@ class TigerGoatAutoPlayTest {
                 throw IOException("Room write failed")
             }
             saved = it
-        }, { time }, { soundCount++ })
+        }, { time }, { soundCount++ }, newArchive = { opening ->
+            TigerGoatActiveArchive("next-${++nextId}", rules.bytesAt(opening.actionCount), opening.actionCount, 10L)
+        })
 
         override val failed = false
         override fun start(position: TigerGoatAiPositionSnapshot): Boolean { stamps += position.stamp.revision; return true }
@@ -108,11 +150,13 @@ class TigerGoatAutoPlayTest {
     private class Rules : TigerGoatRulesSession {
         override val spec = TigerGoatBoardSpec(listOf(TigerGoatPoint(0, 0, 0), TigerGoatPoint(1, 1, 0)), emptyList())
         override var actionCount = 0
+        var finishAt = Int.MAX_VALUE
         val applied = mutableListOf<TigerGoatActionKind>()
         override fun snapshot() = TigerGoatSnapshot(
             if (actionCount == 1) listOf(1, 0) else listOf(1, 2),
             if (actionCount == 0) TigerGoatPhase.OPENING_REMOVAL else TigerGoatPhase.PLAY,
-            if (actionCount == 1) 2 else 1, 14, minOf(actionCount, 1), TigerGoatWinner.NONE,
+            if (actionCount == 1) 2 else 1, 14, minOf(actionCount, 1),
+            if (actionCount >= finishAt) TigerGoatWinner.TIGER else TigerGoatWinner.NONE,
         )
         override fun legalActions() = if (actionCount == 0) listOf(TigerGoatAction(TigerGoatActionKind.REMOVE_GOAT, 1))
             else listOf(TigerGoatAction(TigerGoatActionKind.PLACE_GOAT, to = 1))
@@ -120,8 +164,9 @@ class TigerGoatAutoPlayTest {
         override fun undo() = false
         override fun reset() { actionCount = 0 }
         override fun close() = Unit
-        override fun serialize() = opening().copyOf(53 + 3 * actionCount).also {
-            it[47] = actionCount.toByte()
+        override fun serialize() = bytesAt(actionCount)
+        fun bytesAt(count: Int) = opening().copyOf(53 + 3 * count).also {
+            it[47] = count.toByte()
             nativeChecksum(it)
         }
         override fun restore(bytes: ByteArray): Boolean { actionCount = bytes[47].toInt(); return true }

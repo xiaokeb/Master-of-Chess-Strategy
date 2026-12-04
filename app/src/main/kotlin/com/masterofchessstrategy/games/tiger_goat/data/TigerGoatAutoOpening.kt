@@ -3,6 +3,8 @@ package com.masterofchessstrategy.games.tiger_goat.data
 import com.masterofchessstrategy.engine.games.tiger_goat.NativeTigerGoatSession
 import com.masterofchessstrategy.engine.games.tiger_goat.TigerGoatAction
 import com.masterofchessstrategy.engine.games.tiger_goat.TigerGoatActionKind
+import com.masterofchessstrategy.data.TigerGoatActiveArchive
+import java.util.UUID
 
 internal enum class TigerGoatAutoOpening(
     val code: Int,
@@ -24,6 +26,12 @@ internal enum class TigerGoatAutoOpening(
     fun applyTo(native: NativeTigerGoatSession) {
         for (action in actions) check(native.apply(action) == 0)
     }
+
+    fun initialArchive(sessionId: String = UUID.randomUUID().toString()): TigerGoatActiveArchive =
+        NativeTigerGoatSession().use {
+            applyTo(it)
+            TigerGoatActiveArchive(sessionId, it.serialize(), actionCount, System.currentTimeMillis())
+        }
 
     fun verifyPrefix(state: ByteArray, count: Int) {
         if (this == STANDARD) return

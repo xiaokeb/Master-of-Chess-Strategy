@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.data.GameBackupRecord
+import com.masterofchessstrategy.data.TigerGoatActiveArchive
 import com.masterofchessstrategy.data.StoredGameMode
 import com.masterofchessstrategy.data.toGameRecord
 import com.masterofchessstrategy.engine.Difficulty
@@ -29,6 +30,8 @@ import com.masterofchessstrategy.games.tiger_goat.TigerGoatTutorialProgress
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatTutorialStep
 import com.masterofchessstrategy.games.tiger_goat.tigerGoatViewport
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatBackupAdapter
+import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatAutoCheckpoint
+import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatAutoOpening
 import com.masterofchessstrategy.settings.LocalDataWriterRegistry
 import com.masterofchessstrategy.settings.awaitLocalDataWriters
 import java.io.File
@@ -212,6 +215,48 @@ class TigerGoatNavigationIntegrationTest {
         pause.performScrollTo().performClick()
         compose.waitUntil(10_000) { (saved()?.acceptedMoveCount ?: 0) > paused.acceptedMoveCount }
         assertEquals(paused.sessionId, saved()!!.sessionId)
+    }
+
+    @Test fun automaticSeriesReturnsToTheSameOpeningAndStopsAtItsLimit() {
+        val opening = TigerGoatAutoOpening.RING_RETURN
+        val (initialBytes, terminal) = NativeTigerGoatSession().use { native ->
+            opening.applyTo(native)
+            val initial = native.serialize()
+            assertEquals(0, native.apply(TigerGoatAction(TigerGoatActionKind.RESIGN)))
+            val archive = TigerGoatActiveArchive("series-terminal", native.serialize(), native.snapshot().actionCount, 100L)
+            initial to TigerGoatAutoCheckpoint(archive, paused = false, speed = 500, opening = opening, roundLimit = 2)
+        }
+        fun row() = runBlocking { database.activeGameDao().find(5)!! }
+        runBlocking {
+            for (step in 0..3) TigerGoatTutorialProgress(database).complete(step)
+            database.activeGameDao().upsert(terminal.toEntity())
+        }
+        compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
+        fun open() {
+            compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+            compose.onNodeWithTag("tiger_goat_choose_auto").performScrollTo().performClick()
+        }
+        open()
+        compose.waitUntil(15_000) { row().sessionId != terminal.archive.sessionId }
+        val next = TigerGoatAutoCheckpoint.from(row())
+        assertEquals(1, next.completedRounds)
+        assertEquals(500, next.speed)
+        assertEquals(opening, next.opening)
+        assertArrayEquals(initialBytes, next.archive.engineState)
+        compose.onNodeWithTag("tiger_goat_auto_back").performClick()
+        val last = terminal.copy(completedRounds = 1).toEntity()
+        runBlocking { database.activeGameDao().upsert(last) }
+        open()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("tiger_goat_auto_next").fetchSemanticsNodes().isNotEmpty()
+        }
+        saveImage("auto-series-limit")
+        compose.onNodeWithTag("tiger_goat_auto_next").performScrollTo().performClick()
+        compose.waitUntil(10_000) { row().sessionId != last.sessionId }
+        val reset = TigerGoatAutoCheckpoint.from(row())
+        assertEquals(0, reset.completedRounds)
+        assertTrue(reset.paused)
+        assertArrayEquals(initialBytes, reset.archive.engineState)
     }
 
     @Test fun specifiedAutomaticOpeningSurvivesResumeAndBackupRejectsAnotherPrefix() {

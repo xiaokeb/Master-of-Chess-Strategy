@@ -1,6 +1,7 @@
 package com.masterofchessstrategy.games.tiger_goat.ai
 
 import com.masterofchessstrategy.game.ChineseChessSoundCue
+import com.masterofchessstrategy.data.TigerGoatActiveArchive
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatAction
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatAiPositionSnapshot
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatAiPositionStamp
@@ -29,6 +30,8 @@ internal data class TigerGoatAutoState(
     val saving: Boolean = false,
     val error: Failure? = null,
     val opening: TigerGoatAutoOpening = TigerGoatAutoOpening.STANDARD,
+    val roundLimit: Int = 0,
+    val completedRounds: Int = 0,
 ) {
     enum class Failure { LOAD, SAVE, SEARCH }
 }
@@ -41,8 +44,13 @@ internal class TigerGoatAutoPlay(
     private val write: suspend (TigerGoatAutoCheckpoint) -> Unit,
     private val now: () -> Long,
     private val onSound: (ChineseChessSoundCue) -> Unit = {},
+    private val newArchive: (TigerGoatAutoOpening) -> TigerGoatActiveArchive = { it.initialArchive() },
 ) {
-    private class Pending(val checkpoint: TigerGoatAutoCheckpoint, val sound: ChineseChessSoundCue?)
+    private class Pending(
+        val checkpoint: TigerGoatAutoCheckpoint,
+        val sound: ChineseChessSoundCue? = null,
+        val replacesRound: Boolean = false,
+    )
 
     private val mutableState = MutableStateFlow(TigerGoatAutoState())
     val state = mutableState.asStateFlow()
@@ -57,7 +65,7 @@ internal class TigerGoatAutoPlay(
             val saved = read()
             check(rules.restore(saved.archive.engineState) && rules.actionCount == saved.archive.actionCount)
             committed = saved
-            nextActionAt = now() + delayFor(saved.speed)
+            nextActionAt = now() + delayFor(saved.speed, finished = finished())
             publish(saved)
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -66,14 +74,21 @@ internal class TigerGoatAutoPlay(
         }
     }
 
-    suspend fun setControls(paused: Boolean, speed: Int) {
+    suspend fun setControls(paused: Boolean, speed: Int, roundLimit: Int? = null) {
         val saved = committed ?: return
         require(speed in 500..4_000)
-        if (pending != null || saved.paused == paused && saved.speed == speed) return
+        val limit = roundLimit ?: saved.roundLimit
+        if (pending != null || saved.paused == paused && saved.speed == speed && saved.roundLimit == limit) return
         search.cancel()
         active = null
-        pending = Pending(saved.copy(revision = saved.revision + 1, paused = paused, speed = speed), null)
+        pending = Pending(saved.copy(revision = saved.revision + 1, paused = paused, speed = speed, roundLimit = limit))
         retrySave()
+    }
+
+    suspend fun startNextSeries() {
+        val saved = committed ?: return
+        if (pending != null || state.value.error != null || !finished()) return
+        stageNext(saved, manual = true)
     }
 
     suspend fun tick(visible: Boolean) {
@@ -82,11 +97,13 @@ internal class TigerGoatAutoPlay(
             foreground = visible
             search.cancel()
             active = null
-            nextActionAt = now() + delayFor(saved.speed)
+            nextActionAt = now() + delayFor(saved.speed, finished = finished())
         }
-        if (saved.paused || pending != null || state.value.error != null ||
-            rules.snapshot().winner != TigerGoatWinner.NONE || now() < nextActionAt
-        ) return
+        if (saved.paused || pending != null || state.value.error != null || now() < nextActionAt) return
+        if (finished()) {
+            if (saved.roundLimit > saved.completedRounds + 1) stageNext(saved, manual = false)
+            return
+        }
         try {
             val position = active
             if (position == null) {
@@ -116,6 +133,21 @@ internal class TigerGoatAutoPlay(
         retrySave()
     }
 
+    private suspend fun stageNext(saved: TigerGoatAutoCheckpoint, manual: Boolean) {
+        try {
+            val next = saved.copy(archive = newArchive(saved.opening), revision = saved.revision + 1,
+                paused = manual, completedRounds = if (manual) 0 else saved.completedRounds + 1)
+            check(next.archive.sessionId != saved.archive.sessionId)
+            pending = Pending(next, replacesRound = true)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            mutableState.value = state.value.copy(error = TigerGoatAutoState.Failure.SEARCH)
+            return
+        }
+        retrySave()
+    }
+
     fun retrySearch() {
         if (state.value.error == TigerGoatAutoState.Failure.SEARCH) {
             mutableState.value = state.value.copy(error = null)
@@ -133,17 +165,25 @@ internal class TigerGoatAutoPlay(
             mutableState.value = state.value.copy(saving = false, error = TigerGoatAutoState.Failure.SAVE)
             return
         }
-        committed = attempt.checkpoint
+        val checkpoint = attempt.checkpoint
+        if (attempt.replacesRound) {
+            check(rules.restore(checkpoint.archive.engineState) && rules.actionCount == checkpoint.archive.actionCount)
+        }
+        committed = checkpoint
         pending = null
-        nextActionAt = now() + delayFor(attempt.checkpoint.speed)
-        publish(attempt.checkpoint)
+        nextActionAt = now() + delayFor(checkpoint.speed, finished = finished())
+        publish(checkpoint)
         attempt.sound?.let(onSound)
     }
 
     private fun publish(checkpoint: TigerGoatAutoCheckpoint) {
         mutableState.value = TigerGoatAutoState(rules.snapshot(), checkpoint.archive.actionCount,
-            checkpoint.paused, checkpoint.speed, opening = checkpoint.opening)
+            checkpoint.paused, checkpoint.speed, opening = checkpoint.opening,
+            roundLimit = checkpoint.roundLimit, completedRounds = checkpoint.completedRounds)
     }
 
-    private fun delayFor(speed: Int) = (1_000_000L / speed).coerceAtLeast(if (foreground) 0 else 2_000)
+    private fun finished() = rules.snapshot().winner != TigerGoatWinner.NONE
+
+    private fun delayFor(speed: Int, finished: Boolean) =
+        (1_000_000L / speed).coerceAtLeast(if (foreground && !finished) 0 else 2_000)
 }

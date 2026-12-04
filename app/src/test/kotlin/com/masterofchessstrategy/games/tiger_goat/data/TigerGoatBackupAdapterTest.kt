@@ -21,7 +21,25 @@ class TigerGoatBackupAdapterTest {
         assertEquals(GameType.TIGER_AND_GOAT, descriptor.storageSlot.gameType)
         assertEquals(1, descriptor.maximumRecords)
         assertEquals(0, descriptor.canonicalOrder)
-        assertEquals(393_908, descriptor.maximumRecordBytes)
+        assertEquals(393_914, descriptor.maximumRecordBytes)
+    }
+
+    @Test fun automaticSeriesPreservesOpeningLimitAndCompletedRounds() = runBlocking {
+        val owner = adapter()
+        val base = record()
+        val fields = base.fields.toMutableList().apply {
+            this[1] = "5"
+            addAll(listOf("12", "1", "500", "1", "20", "19"))
+        }
+        val source = GameBackupRecord(base.kind, fields)
+        assertEquals(source, owner.normalize(source, 5))
+        val dao = MemoryDao()
+        val archive = owner.decodeRecord(base)
+        dao.upsert(TigerGoatAutoCheckpoint(archive, revision = 12, paused = true, speed = 500,
+            opening = TigerGoatAutoOpening.RING_RETURN, roundLimit = 20, completedRounds = 19).toEntity())
+        assertEquals(listOf(source), owner.read(dao))
+        rejected { owner.validate(changed(source, mapOf(11 to "1")), 5) }
+        rejected { owner.validate(changed(source, mapOf(12 to "20")), 5) }
     }
 
     @Test fun automaticCheckpointUsesItsOwnCanonicalFormatAndBoundedControls() = runBlocking {
