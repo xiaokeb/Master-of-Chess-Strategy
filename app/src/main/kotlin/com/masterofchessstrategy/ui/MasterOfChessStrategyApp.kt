@@ -470,7 +470,8 @@ internal fun MasterOfChessStrategyApp(database: MocsDatabase, goStorageOverride:
                     onLearning = { navController.navigate(AppDestination.LANZHOU_MAHJONG_LEARNING) },
                     onResume = { navController.navigate("lanzhou-mahjong/game/resume") },
                     onNew = { navController.navigate("lanzhou-mahjong/game/new-${it.code}") },
-                    onBack = navController::popBackStack)
+                    onBack = navController::popBackStack,
+                    soundEnabled = settingsViewModel.uiState.settings.soundEnabled)
             }
             composable(AppDestination.LANZHOU_MAHJONG_LEARNING) { entry ->
                 LanzhouMahjongLearningNavigationRoute(database, entry, gameWriters, navController::popBackStack)

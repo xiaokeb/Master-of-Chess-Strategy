@@ -3,6 +3,9 @@ package com.masterofchessstrategy.games.lanzhou_mahjong.auto
 import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.engine.LanzhouMahjongPhase
 import com.masterofchessstrategy.engine.LanzhouMahjongPublicView
+import com.masterofchessstrategy.game.ChineseChessSoundCue
+import com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongNativeHistory
+import com.masterofchessstrategy.games.lanzhou_mahjong.lanzhouMahjongActionSound
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -55,6 +58,7 @@ internal class LanzhouMahjongAutoPlayback(
     private val worker: CoroutineDispatcher,
     initial: LanzhouMahjongAutoCheckpoint,
     initialView: LanzhouMahjongPublicView,
+    private val onSound: (ChineseChessSoundCue) -> Unit = {},
     /** Atomically acknowledge this exact revision, including terminal archiving when applicable. */
     private val save: suspend (expected: LanzhouMahjongAutoCheckpoint, next: LanzhouMahjongAutoCheckpoint) -> Boolean,
 ) {
@@ -64,7 +68,11 @@ internal class LanzhouMahjongAutoPlayback(
         val version: Long = 0,
     )
 
-    private data class Commit(val checkpoint: LanzhouMahjongAutoCheckpoint, val board: LanzhouMahjongPublicView)
+    private data class Commit(
+        val checkpoint: LanzhouMahjongAutoCheckpoint,
+        val board: LanzhouMahjongPublicView,
+        val sound: ChineseChessSoundCue? = null,
+    )
     private val timing = MutableStateFlow(Timing(initial.controls))
     private val mutableState = MutableStateFlow(LanzhouMahjongAutoState(initialView, initial.controls, initial.revision))
     val state = mutableState.asStateFlow()
@@ -107,7 +115,15 @@ internal class LanzhouMahjongAutoPlayback(
             // The worker mutated temporary handles only. A cancellation can safely discard its result.
             if (timing.value.version != ticket.version) return LanzhouMahjongAutoTick.INVALIDATED
             checkNotNull(move) { "Non-terminal automatic mahjong position has no action" }
-            pending = Commit(before.afterMove(move.history), move.view)
+            val sound = when (move.view.phase) {
+                LanzhouMahjongPhase.WON -> ChineseChessSoundCue.VICTORY
+                LanzhouMahjongPhase.EXHAUSTIVE_DRAW -> ChineseChessSoundCue.DRAW
+                else -> {
+                    val count = checkNotNull(LanzhouMahjongNativeHistory.actionCount(move.history))
+                    LanzhouMahjongNativeHistory.actionKind(move.history, count - 1)?.let(::lanzhouMahjongActionSound)
+                }
+            }
+            pending = Commit(before.afterMove(move.history), move.view, sound)
             return savePending()
         } finally {
             operation.unlock()
@@ -125,6 +141,7 @@ internal class LanzhouMahjongAutoPlayback(
         committed = next.checkpoint
         pending = null
         mutableState.value = LanzhouMahjongAutoState(next.board, committed.controls, committed.revision)
+        next.sound?.let(onSound)
         return LanzhouMahjongAutoTick.SAVED
     }
 }

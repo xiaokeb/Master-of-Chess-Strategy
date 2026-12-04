@@ -1,0 +1,103 @@
+{
+  "test": {
+    "lint_errors": 0,
+    "lint_warnings": 25,
+    "instrumented_tests": 4,
+    "unit_tests": 61,
+    "model": "Pixel_7_Pro",
+    "apks": {
+      "app-debug.apk": "719bf774d96a8d985560864162ada35f2eb8765b073aa0a8af65c6df37411807",
+      "app-debug-androidTest.apk": "7166d0c4c60b2986bf6c33bacd6468d1e44458b74230849daf288f554f318abe"
+    },
+    "font": "1.0"
+  },
+  "tag": "v0.1.0-lanzhou-mahjong-auto-next-sound.1",
+  "evidence": [
+    {
+      "sha256": "10f434e2c280411ce6ac61cb520b053359423a9669f41ef342d70cf0bdf4d797",
+      "path": "build.log"
+    },
+    {
+      "sha256": "bc0b1e892c5071c988b44cdd3af04a44db35e0d9a69f45f71105065486fbf9cf",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "e6dcbc1c4af78cb82f6b59a34d494b51705f9c3c059993e779e4553782f9c2d2",
+      "path": "pixel/native-and-migration.log"
+    },
+    {
+      "sha256": "ac21394bc6b4d950d04113f7880fda3a42a50b747a74d47ac2b06ea0d848f9e3",
+      "path": "pixel/font-1.0/auto-01-terminal.png"
+    },
+    {
+      "sha256": "b38e7fe0b447bc91fe3d0a876b4b34553f4940de8666c06b14e9fe42604bf74f",
+      "path": "pixel/font-1.0/auto-02-next.png"
+    },
+    {
+      "sha256": "ccaf956e0d71ae3224244780ae5ebff7def95c6929d4fc229099948bbe885ac3",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "f76796912aa329c71b3fe658c242666a4abf596704bd0efeb70ed60bdd148388",
+      "path": "pixel/font-1.5/auto-01-terminal.png"
+    },
+    {
+      "sha256": "24dfe0c2e25f5c7783e780fda030a8430a2309636f715a78a8017b529db3d81f",
+      "path": "pixel/font-1.5/auto-02-next.png"
+    },
+    {
+      "sha256": "a9c140c6f25eb3e6d9364b960ef6b03f938f74390062c547016a8ea805cf5f18",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "2c1acd39d3ed3330b1d2c9bb05507998971c982314c8080bf4172ebef0de6327",
+      "path": "TEST-com.masterofchessstrategy.data.GameBackupRegistryTest.xml"
+    },
+    {
+      "sha256": "4fd3cf9d1c265029c41492e3784a878d2bc17488ac3bc4d7195c41c548fa0024",
+      "path": "TEST-com.masterofchessstrategy.data.GoBackupStorageInventoryTest.xml"
+    },
+    {
+      "sha256": "f2cbdbaadf5ea2838ac4c7c3e16b674d1a403df0de94260914c623219aff78b0",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongGameHostTest.xml"
+    }
+  ],
+  "base": "813217741606c52aa61df2e876c3a0a133941a48",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/auto/LanzhouMahjongAutoPlayback.kt",
+      "sha256": "454d726986f9e0c71a4756e85c5bcb8d517fe3b84c85a4bac53e4bffb7d19b61"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/auto/LanzhouMahjongAutoViewModel.kt",
+      "sha256": "12833c05e0eed00cb4f6ccacc4653eddb5351c068460c187e3cc976c90880c29"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/auto/LanzhouMahjongAutoRoute.kt",
+      "sha256": "593084736554491315872b2effb2181e8f4d711a530eb79ae79a57672df77362"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/LanzhouMahjongNavigationRoutes.kt",
+      "sha256": "2699329e877f96d9bd1e4b816969efde79dca003948fca0884c9d4cea3323681"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/MasterOfChessStrategyApp.kt",
+      "sha256": "f334fdd819195044563a3fa099250a4952569cfcbf3727da6f22b4ecf911d951"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/LanzhouMahjongProductionEntryInstrumentedTest.kt",
+      "sha256": "4748904364468cf237290f44ba9687e2fcba2a69033a1cd857fcb56bf8c7f024"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/auto/LanzhouMahjongAutoNativeTest.kt",
+      "sha256": "4cff0f6ae00378a18266c20fa0a9cf5af22be4982b8da93a1922304d68c0e74c"
+    }
+  ],
+  "distribution": "source-only",
+  "feature_branch": "codex/lanzhou-mahjong-auto-next-sound",
+  "evidence_root": ".build/lanzhou-auto-next1"
+}

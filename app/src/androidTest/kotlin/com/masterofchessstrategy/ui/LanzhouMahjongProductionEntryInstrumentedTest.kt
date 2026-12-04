@@ -12,11 +12,16 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.masterofchessstrategy.data.createProductionGameBackupRepository
 import com.masterofchessstrategy.endgame.ChineseChessEndgamePackParser
 import com.masterofchessstrategy.engine.LanzhouMahjongActionKind
+import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.engine.NativeChineseChessEngine
 import com.masterofchessstrategy.engine.RestoreResult
 import com.masterofchessstrategy.games.go.data.GoLocalStorage
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLocalStorage
 import com.masterofchessstrategy.games.lanzhou_mahjong.*
+import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoCheckpoint
+import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoControls
+import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoEngine
+import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoRow
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongLearningProgressEntity
 import com.masterofchessstrategy.settings.LocalDataWriterRegistry
 import com.masterofchessstrategy.settings.LocalDataWriterRetirement
@@ -30,6 +35,50 @@ import org.junit.Test
 /** Actual app NavHost, Room and Native. The debug activity owns a UUID DB and isolated legacy paths. */
 class LanzhouMahjongProductionEntryInstrumentedTest {
     @get:Rule val compose = createAndroidComposeRule<GoLocalDataCheckActivity>()
+
+    @Test fun automaticNextRoundUsesNativeDealerAfterSaveRetry() = withApp { f ->
+        var history = LanzhouMahjongAutoEngine.initial(25, 0, 1)
+        var seed = 7L
+        val dealer = LanzhouMahjongAutoEngine.create().use { engine ->
+            while (true) {
+                val move = engine.next(history, Difficulty.EASY, seed++) ?: break
+                check(seed <= 1_007)
+                history = move.history
+            }
+            engine.project(history).outcome.nextDealer
+        }
+        val terminal = LanzhouMahjongAutoRow.from(LanzhouMahjongAutoCheckpoint("auto-terminal", Difficulty.EASY,
+            seed, 12L, LanzhouMahjongAutoControls(paused = true, speedPermille = 500), history))
+        io {
+            f.db.lanzhouMahjongLearningProgressDao().upsert(LanzhouMahjongLearningProgressEntity(0, 2, 10, 11))
+            f.db.lanzhouMahjongAutoDao().insert(terminal)
+        }
+        enterMenu()
+        compose.onNodeWithTag("lanzhou_mahjong_entry_auto").performScrollTo().performClick()
+        val next = compose.onNodeWithTag("lanzhou_auto_next")
+        compose.waitUntil(15_000) { compose.onAllNodesWithTag("lanzhou_auto_next").fetchSemanticsNodes().isNotEmpty() }
+        capture("auto-01-terminal")
+        val db = f.db.openHelper.writableDatabase
+        db.execSQL("CREATE TRIGGER qa_next_insert BEFORE INSERT ON lanzhou_mahjong_auto BEGIN SELECT RAISE(ABORT, 'owned test'); END")
+        db.execSQL("CREATE TRIGGER qa_next_update BEFORE UPDATE ON lanzhou_mahjong_auto BEGIN SELECT RAISE(ABORT, 'owned test'); END")
+        try {
+            next.performScrollTo().performClick()
+            compose.waitUntil(10_000) { compose.onAllNodesWithTag("lanzhou_auto_retry").fetchSemanticsNodes().isNotEmpty() }
+            assertTrue(terminal.matches(checkNotNull(io { f.db.lanzhouMahjongAutoDao().find() })))
+        } finally {
+            db.execSQL("DROP TRIGGER qa_next_insert")
+            db.execSQL("DROP TRIGGER qa_next_update")
+        }
+        compose.onNodeWithTag("lanzhou_auto_retry").performScrollTo().performClick()
+        compose.waitUntil(10_000) { io { f.db.lanzhouMahjongAutoDao().find()?.sessionId } != terminal.sessionId }
+        val fresh = checkNotNull(io { f.db.lanzhouMahjongAutoDao().find() })
+        assertEquals(0, LanzhouMahjongNativeHistory.actionCount(fresh.history))
+        assertEquals(dealer, fresh.history[5].toInt())
+        assertEquals(500, fresh.speedPermille)
+        assertTrue(fresh.paused)
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("继续演局").fetchSemanticsNodes().isNotEmpty() }
+        capture("auto-02-next")
+    }
 
     @Test fun automaticModeKeepsFormalPlayAndRestoresItsOwnRoomCheckpoint() = withApp { f ->
         io { f.db.lanzhouMahjongLearningProgressDao().upsert(LanzhouMahjongLearningProgressEntity(0, 2, 10, 11)) }

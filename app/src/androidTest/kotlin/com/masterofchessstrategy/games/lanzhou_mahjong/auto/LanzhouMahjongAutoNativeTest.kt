@@ -3,6 +3,7 @@ package com.masterofchessstrategy.games.lanzhou_mahjong.auto
 import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.engine.LanzhouMahjongPhase
 import com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongNativeHistory
+import com.masterofchessstrategy.game.ChineseChessSoundCue
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -42,7 +43,9 @@ class LanzhouMahjongAutoNativeTest {
             val start = LanzhouMahjongAutoCheckpoint("test-round", Difficulty.EASY, 50, 0, settings, history)
             val initialView = engine.project(start.history())
             val attempts = mutableListOf<LanzhouMahjongAutoCheckpoint>()
-            val player = LanzhouMahjongAutoPlayback(engine, Dispatchers.Default, start, initialView) { old, next ->
+            val sounds = mutableListOf<ChineseChessSoundCue>()
+            val player = LanzhouMahjongAutoPlayback(engine, Dispatchers.Default, start, initialView,
+                onSound = { sounds += it }) { old, next ->
                 assertEquals(old.revision + 1, next.revision)
                 attempts.add(next)
                 attempts.size > 1
@@ -57,9 +60,11 @@ class LanzhouMahjongAutoNativeTest {
             player.setHost(LanzhouMahjongAutoHost.FOREGROUND)
             assertEquals(LanzhouMahjongAutoTick.NEEDS_SAVE, player.tick())
             assertEquals(initialView, player.state.value.board)
+            assertTrue(sounds.isEmpty())
             player.setControls(settings.copy(paused = true))
             assertEquals(LanzhouMahjongAutoTick.NEEDS_SAVE, player.tick())
             assertEquals(LanzhouMahjongAutoTick.SAVED, player.retrySave())
+            assertEquals(listOf(ChineseChessSoundCue.MOVE), sounds)
             assertSame(attempts[0], attempts[1])
             assertEquals(51L, attempts[1].choiceSeed)
             assertEquals(1, LanzhouMahjongNativeHistory.actionCount(attempts[1].history()))
@@ -68,6 +73,7 @@ class LanzhouMahjongAutoNativeTest {
             assertEquals(51L, attempts[2].choiceSeed)
             assertArrayEquals(attempts[1].history(), attempts[2].history())
             assertTrue(player.state.value.controls.paused)
+            assertEquals(listOf(ChineseChessSoundCue.MOVE), sounds)
         }
     }
 }

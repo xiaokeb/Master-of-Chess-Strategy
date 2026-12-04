@@ -30,6 +30,7 @@ import kotlinx.coroutines.launch
 internal fun LanzhouMahjongEntryNavigationRoute(
     database: MocsDatabase, owner: ViewModelStoreOwner, writers: LocalDataWriterRegistry,
     onLearning: () -> Unit, onResume: () -> Unit, onNew: (Difficulty) -> Unit, onBack: () -> Unit,
+    soundEnabled: Boolean = false,
 ) {
     val gate = remember(database) { LanzhouMahjongStorageEpochGate.forDatabase(database) }
     val epoch by gate.epoch.collectAsState()
@@ -41,7 +42,7 @@ internal fun LanzhouMahjongEntryNavigationRoute(
         } }
         val auto: LanzhouMahjongAutoViewModel = viewModel(owner, key = "lanzhou-mahjong-auto:$epoch:$autoVisit", factory = autoFactory)
         SideEffect { writers.register(auto) }
-        LanzhouMahjongAutoRoute(auto, onBack = { showAuto = false })
+        LanzhouMahjongAutoRoute(auto, onBack = { showAuto = false }, soundEnabled = soundEnabled)
         return
     }
     val factory = remember(database, epoch, writers) { viewModelFactory {

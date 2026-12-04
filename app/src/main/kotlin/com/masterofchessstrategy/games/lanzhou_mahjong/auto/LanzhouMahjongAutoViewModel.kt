@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.engine.LanzhouMahjongPhase
+import com.masterofchessstrategy.game.ChineseChessSoundCue
 import com.masterofchessstrategy.settings.LocalDataWriterRetirement
 import java.util.UUID
 import kotlin.random.Random
@@ -12,6 +13,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -27,6 +30,8 @@ internal class LanzhouMahjongAutoViewModel(
 ) : ViewModel(), LocalDataWriterRetirement {
     private val mutableState = MutableStateFlow(LanzhouMahjongAutoPage())
     val state = mutableState.asStateFlow()
+    private val mutableSounds = MutableSharedFlow<ChineseChessSoundCue>(extraBufferCapacity = 4)
+    val sounds = mutableSounds.asSharedFlow()
     private val wake = Channel<Unit>(Channel.CONFLATED)
     private val retry = Channel<Unit>(Channel.CONFLATED)
     private val retirement = CompletableDeferred<Unit>()
@@ -116,7 +121,9 @@ internal class LanzhouMahjongAutoViewModel(
     private suspend fun open(engine: LanzhouMahjongAutoEngine, checkpoint: LanzhouMahjongAutoCheckpoint): LanzhouMahjongAutoPlayback {
         val board = withContext(Dispatchers.Default) { engine.project(checkpoint.history()) }
         committed = checkpoint
-        return LanzhouMahjongAutoPlayback(engine, Dispatchers.Default, checkpoint, board) { expected, next ->
+        return LanzhouMahjongAutoPlayback(engine, Dispatchers.Default, checkpoint, board, onSound = {
+            if (!stopped && host == LanzhouMahjongAutoHost.FOREGROUND) mutableSounds.tryEmit(it)
+        }) { expected, next ->
             store.save(expected, next).also { if (it) committed = next }
         }.also { active ->
             playback = active

@@ -33,17 +33,20 @@ import androidx.lifecycle.compose.currentStateAsState
 import com.masterofchessstrategy.engine.LanzhouMahjongPhase
 import com.masterofchessstrategy.engine.LanzhouMahjongPublicView
 import com.masterofchessstrategy.games.lanzhou_mahjong.tileName
+import com.masterofchessstrategy.ui.ChineseChessSoundEffect
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun LanzhouMahjongAutoRoute(model: LanzhouMahjongAutoViewModel, onBack: () -> Unit) {
+internal fun LanzhouMahjongAutoRoute(model: LanzhouMahjongAutoViewModel, onBack: () -> Unit, soundEnabled: Boolean) {
     val page by model.state.collectAsState()
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val scope = rememberCoroutineScope()
     var leaving by remember { mutableStateOf(false) }
     var leaveFailed by remember { mutableStateOf(false) }
     LaunchedEffect(model, lifecycle) { model.setForeground(lifecycle.isAtLeast(Lifecycle.State.STARTED)) }
+    ChineseChessSoundEffect(model.sounds, soundEnabled && !leaving && !page.retired &&
+        lifecycle.isAtLeast(Lifecycle.State.STARTED))
 
     fun leave() {
         if (leaving) return
