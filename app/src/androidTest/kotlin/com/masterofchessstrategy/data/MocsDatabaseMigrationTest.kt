@@ -18,6 +18,27 @@ class MocsDatabaseMigrationTest {
     )
 
     @Test
+    fun migrateTwentyNineToThirtyDefaultsFangqiAutoToStandardOpening() {
+        val name = "fangqi-auto-opening-migration"
+        helper.createDatabase(name, 29).use { db ->
+            db.execSQL(
+                "INSERT INTO fangqi_auto_active(slot,sessionId,revision,actionCount,engineState,paused,speedPermille) " +
+                    "VALUES (0,'previous-auto',7,2,?,1,500)",
+                arrayOf(byteArrayOf(1, 2, 3)),
+            )
+        }
+        helper.runMigrationsAndValidate(name, 30, true, MocsDatabase.MIGRATION_29_30).use { db ->
+            db.query("SELECT sessionId, revision, speedPermille, openingCode FROM fangqi_auto_active WHERE slot = 0").use {
+                check(it.moveToFirst())
+                assertEquals("previous-auto", it.getString(0))
+                assertEquals(7L, it.getLong(1))
+                assertEquals(500, it.getInt(2))
+                assertEquals(0, it.getInt(3))
+            }
+        }
+    }
+
+    @Test
     fun migrateTwentyEightToTwentyNineKeepsFangqiAutoAndAddsLanzhouMahjongAutoSlot() {
         val name = "lanzhou-mahjong-auto-migration"
         helper.createDatabase(name, 28).use { db ->

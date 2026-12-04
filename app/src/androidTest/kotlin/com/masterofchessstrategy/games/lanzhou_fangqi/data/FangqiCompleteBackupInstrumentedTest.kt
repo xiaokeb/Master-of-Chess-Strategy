@@ -15,6 +15,8 @@ import com.masterofchessstrategy.games.go.data.GoLocalStorage
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiStoredMode
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiStoredSession
 import com.masterofchessstrategy.games.lanzhou_fangqi.auto.FangqiAutoEntity
+import com.masterofchessstrategy.games.lanzhou_fangqi.auto.FangqiAutoBackupAdapter
+import com.masterofchessstrategy.games.lanzhou_fangqi.auto.FangqiAutoOpening
 import com.masterofchessstrategy.games.lanzhou_fangqi.auto.FangqiAutoStore
 import java.io.File
 import java.io.IOException
@@ -25,6 +27,25 @@ import org.junit.Test
 
 /** Actual production factory, container, Native admission and Room transactions; no user database. */
 class FangqiCompleteBackupInstrumentedTest {
+    @Test fun specifiedOpeningRoundTripsAndRejectsAnotherLegalPrefix() = withOwnedDatabase { f ->
+        val row = FangqiAutoEntity(0, "edge-opening-backup", 1L, 2, f.snapshot(2).engineState,
+            true, 1_000, FangqiAutoOpening.EDGE.code)
+        f.db.fangqiAutoDao().insert(row)
+        val adapter = FangqiAutoBackupAdapter()
+        val record = adapter.read(f.db).single()
+        assertEquals(FangqiAutoOpening.EDGE.code.toString(), record.fields.last())
+        val wrong = GameBackupRecord(record.kind, record.fields.dropLast(1) + FangqiAutoOpening.CENTER.code.toString())
+        assertTrue(runCatching { adapter.prepareRestore(wrong) }.exceptionOrNull() is IllegalArgumentException)
+
+        val backup = f.repository.export(904)
+        f.db.fangqiAutoDao().clear()
+        f.repository.restore(backup)
+        val restored = checkNotNull(f.db.fangqiAutoDao().active())
+        assertEquals(row.openingCode, restored.openingCode)
+        assertEquals(row.sessionId, restored.sessionId)
+        assertArrayEquals(row.engineState, restored.engineState)
+    }
+
     @Test fun automaticAndLocalSlotsRoundTripTogetherAndOldBackupClearsBoth() = withOwnedDatabase { f ->
         RoomFangqiSessionStore(f.db).save(f.snapshot(1))
         val local = f.row()
@@ -32,7 +53,10 @@ class FangqiCompleteBackupInstrumentedTest {
         f.db.fangqiAutoDao().insert(prior)
         val owner = FangqiAutoStore(f.db)
         val wire = f.repository.export(899L)
-        assertTrue(wire.toString(Charsets.UTF_8).contains("\nFANGQI_AUTO|4|1|500|"))
+        assertTrue(wire.toString(Charsets.UTF_8).contains("\nFANGQI_AUTO|4|4|1|500|"))
+        val adapter = FangqiAutoBackupAdapter()
+        val canonical = adapter.read(f.db).single()
+        adapter.prepareRestore(GameBackupRecord(canonical.kind, canonical.fields.drop(1)))
         owner.save(prior, prior.copy(revision = 5L, paused = false, speedPermille = 4_000))
         f.repository.restore(wire)
         val restored = checkNotNull(f.db.fangqiAutoDao().active())

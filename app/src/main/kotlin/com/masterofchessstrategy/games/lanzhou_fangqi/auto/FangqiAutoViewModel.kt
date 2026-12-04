@@ -31,8 +31,9 @@ internal data class FangqiAutoPage(
     val busy: Boolean = true,
     val error: Failure? = null,
     val retired: Boolean = false,
+    val opening: FangqiAutoOpening? = null,
 ) {
-    enum class Failure { LOAD, CONTROL, CHECKPOINT, SEARCH }
+    enum class Failure { LOAD, OPENING, CONTROL, CHECKPOINT, SEARCH }
 }
 
 internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewModel(), LocalDataWriterRetirement {
@@ -47,6 +48,8 @@ internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewMod
     private var playback: FangqiAutoPlayback? = null
     private var saved: FangqiAutoEntity? = null
     private var pendingControl: FangqiAutoEntity? = null
+    private var requestedOpening: FangqiAutoOpening? = null
+    private var pendingOpening: FangqiAutoEntity? = null
     private var loop: Job? = null
     private var command: Job? = null
     private var foreground = false
@@ -71,10 +74,17 @@ internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewMod
         runCommand { persistControls() }
     }
 
+    fun chooseOpening(opening: FangqiAutoOpening) {
+        if (page.value.busy || page.value.error != null || retired) return
+        requestedOpening = opening
+        runCommand { startOpening() }
+    }
+
     fun retry() = runCommand {
         when (page.value.error) {
             FangqiAutoPage.Failure.CHECKPOINT -> handle(checkNotNull(playback).retryCheckpoint())
             FangqiAutoPage.Failure.CONTROL -> persistControls()
+            FangqiAutoPage.Failure.OPENING -> startOpening()
             FangqiAutoPage.Failure.SEARCH -> mutablePage.value = page.value.copy(error = null)
             FangqiAutoPage.Failure.LOAD, null -> load()
         }
@@ -101,29 +111,58 @@ internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewMod
     }
 
     private suspend fun load() {
-        val native = try {
-            NativeLanzhouFangqiSession()
+        try {
+            val row = store.load()
+            if (row != null) open(row)
+            else mutablePage.value = page.value.copy(error = null)
         } catch (failure: Exception) {
             if (failure is CancellationException) throw failure
             mutablePage.value = page.value.copy(error = FangqiAutoPage.Failure.LOAD)
+        }
+    }
+
+    private suspend fun startOpening() {
+        if (page.value.error == FangqiAutoPage.Failure.CHECKPOINT) {
+            requestedOpening = null
             return
         }
         try {
-            val row = store.load() ?: store.create(FangqiAutoEntity(
-                0, UUID.randomUUID().toString(), 1, 0, native.serialize(), true, 1_000,
-            ))
-            val restored = withContext(Dispatchers.Default) {
-                native.restore(row.engineState) && native.serialize().contentEquals(row.engineState)
+            val opening = checkNotNull(requestedOpening)
+            val before = saved
+            val next = pendingOpening ?: withContext(Dispatchers.Default) {
+                NativeLanzhouFangqiSession().use {
+                    opening.applyTo(it)
+                    FangqiAutoEntity(0, UUID.randomUUID().toString(), 1, opening.actionCount,
+                        it.serialize(), true, before?.speedPermille ?: 1_000, opening.code)
+                }
+            }.also { pendingOpening = it }
+            val row = if (before == null) store.create(next) else next.also { store.replaceOpening(before, it) }
+            open(row)
+            pendingOpening = null
+            requestedOpening = null
+        } catch (failure: Exception) {
+            if (failure is CancellationException) throw failure
+            mutablePage.value = page.value.copy(error = FangqiAutoPage.Failure.OPENING)
+        }
+    }
+
+    private suspend fun open(row: FangqiAutoEntity) {
+        val native = NativeLanzhouFangqiSession()
+        try {
+            withContext(Dispatchers.Default) {
+                check(native.restore(row.engineState) && native.serialize().contentEquals(row.engineState))
+                row.opening.requirePrefix(row)
             }
-            check(restored)
+            val player = FangqiAutoPlayback(native, Difficulty.EASY, Dispatchers.Default, row.timing(), ::commitAction)
+            val board = native.snapshot()
+            session?.close()
             saved = row
             session = native
-            playback = FangqiAutoPlayback(native, Difficulty.EASY, Dispatchers.Default, row.timing(), ::commitAction)
-            publish(row, native.snapshot())
+            playback = player
+            publish(row, board)
         } catch (failure: Exception) {
             native.close()
-            if (failure is CancellationException) throw failure
-            mutablePage.value = page.value.copy(error = FangqiAutoPage.Failure.LOAD)
+            throw failure
         }
     }
 
@@ -198,7 +237,7 @@ internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewMod
 
     private fun publish(row: FangqiAutoEntity, board: FangqiSnapshot) {
         mutablePage.value = page.value.copy(board = board, actions = row.actionCount, paused = row.paused,
-            speed = row.speedPermille, error = null)
+            speed = row.speedPermille, error = null, opening = row.opening)
     }
 
     private fun FangqiAutoEntity.timing() = FangqiAutoTiming(paused = paused, speedPermille = speedPermille)

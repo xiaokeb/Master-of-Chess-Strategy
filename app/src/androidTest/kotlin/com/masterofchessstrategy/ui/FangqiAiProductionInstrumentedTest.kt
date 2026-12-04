@@ -42,11 +42,26 @@ class FangqiAiProductionInstrumentedTest {
         val toggle = compose.onNodeWithTag("fangqi_auto_pause")
         enterEntry()
         open.performScrollTo().assertIsEnabled().performClick()
-        compose.waitUntil(10_000) { automatic()?.paused == true }
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("fangqi_auto_opening_1").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("fangqi_auto_opening_1").performScrollTo().performClick()
+        compose.waitUntil(10_000) {
+            automatic()?.paused == true &&
+                compose.onAllNodesWithTag("fangqi_auto_opening_name").fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(2, automatic()?.actionCount)
+        assertEquals(1, automatic()?.openingCode)
+        val chosen = checkNotNull(automatic())
+        compose.onNodeWithTag("fangqi_auto_opening_name").assertTextEquals("中路对进")
+        compose.onNodeWithTag("fangqi_auto_change_opening").performScrollTo().performClick()
+        compose.onNodeWithTag("fangqi_auto_opening_2").performScrollTo().performClick()
+        compose.onNodeWithText("取消").performClick()
+        assertEquals(chosen.sessionId, automatic()?.sessionId)
+        assertArrayEquals(chosen.engineState, automatic()?.engineState)
+        assertEquals(1, automatic()?.openingCode)
         compose.onNodeWithTag("fangqi_auto_speed_500").performScrollTo().performClick()
         compose.waitUntil(10_000) { automatic()?.speedPermille == 500 }
         toggle.performScrollTo().performClick()
-        compose.waitUntil(15_000) { (automatic()?.actionCount ?: 0) >= 2 }
+        compose.waitUntil(15_000) { (automatic()?.actionCount ?: 0) >= 4 }
         toggle.performScrollTo().performClick()
         compose.waitUntil(10_000) { automatic()?.paused == true }
         compose.onNodeWithTag("fangqi_auto_speed_4000").performScrollTo().performClick()
@@ -62,6 +77,7 @@ class FangqiAiProductionInstrumentedTest {
         compose.waitUntil(10_000) { compose.onAllNodesWithText("继续演局").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(paused.sessionId, automatic()?.sessionId)
         assertEquals(paused.actionCount, automatic()?.actionCount)
+        assertEquals(paused.openingCode, automatic()?.openingCode)
         assertEquals(4_000, automatic()?.speedPermille)
         assertArrayEquals(paused.engineState, automatic()?.engineState)
         assertEquals(ranked, f.active())

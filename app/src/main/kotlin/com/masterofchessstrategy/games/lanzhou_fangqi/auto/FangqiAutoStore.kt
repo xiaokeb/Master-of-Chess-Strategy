@@ -1,6 +1,7 @@
 package com.masterofchessstrategy.games.lanzhou_fangqi.auto
 
 import androidx.room.Dao
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Insert
 import androidx.room.PrimaryKey
@@ -23,11 +24,15 @@ data class FangqiAutoEntity(
     val engineState: ByteArray,
     val paused: Boolean,
     val speedPermille: Int,
+    @ColumnInfo(defaultValue = "0") val openingCode: Int = 0,
 ) {
+    internal val opening get() = FangqiAutoOpening.fromCode(openingCode)
+
     internal fun validate() {
         require(slot == 0 && sessionId.isNotBlank() && sessionId.length <= 64 &&
             revision in 1 until Long.MAX_VALUE && speedPermille in 500..4_000)
         require(FangqiSessionAdmission.inspectHistory(engineState) == actionCount)
+        require(actionCount >= opening.actionCount)
     }
 }
 
@@ -62,6 +67,11 @@ internal fun createFangqiAutoTable(database: SupportSQLiteDatabase) {
     )
 }
 
+/** The v28 table is also installed when older databases pass through 27→28. */
+internal fun migrateFangqiAutoOpening(database: SupportSQLiteDatabase) {
+    database.execSQL("ALTER TABLE fangqi_auto_active ADD COLUMN openingCode INTEGER NOT NULL DEFAULT 0")
+}
+
 internal class FangqiAutoStore(private val database: MocsDatabase) {
     private val dao get() = database.fangqiAutoDao()
     private val gate = FangqiStorageEpochGate.forDatabase(database)
@@ -73,7 +83,7 @@ internal class FangqiAutoStore(private val database: MocsDatabase) {
 
     suspend fun create(initial: FangqiAutoEntity): FangqiAutoEntity = gate.access(owner) {
         initial.validate()
-        require(initial.revision == 1L && initial.actionCount == 0 && initial.paused)
+        requireInitial(initial)
         database.withTransaction {
             dao.active()?.also { it.validate() } ?: initial.also {
                 check(FangqiLearningSnapshot(database.fangqiLearningProgressDao().readAll()).tutorialComplete) {
@@ -84,9 +94,27 @@ internal class FangqiAutoStore(private val database: MocsDatabase) {
         }
     }
 
+    suspend fun replaceOpening(expected: FangqiAutoEntity, next: FangqiAutoEntity) = gate.access(owner) {
+        requireInitial(next)
+        require(next.sessionId != expected.sessionId)
+        database.withTransaction {
+            val actual = checkNotNull(dao.active())
+            if (!same(actual, next)) {
+                check(same(actual, expected) && dao.update(next) == 1) { "方棋演局已在别处更新" }
+            }
+        }
+    }
+
+    private fun requireInitial(row: FangqiAutoEntity) {
+        row.validate()
+        require(row.revision == 1L && row.actionCount == row.opening.actionCount && row.paused)
+        row.opening.requirePrefix(row)
+    }
+
     suspend fun save(expected: FangqiAutoEntity, next: FangqiAutoEntity) = gate.access(owner) {
         next.validate()
-        require(next.sessionId == expected.sessionId && next.revision == expected.revision + 1)
+        require(next.sessionId == expected.sessionId && next.revision == expected.revision + 1 &&
+            next.openingCode == expected.openingCode)
         require(
             next.actionCount == expected.actionCount && next.engineState.contentEquals(expected.engineState) ||
                 next.actionCount == expected.actionCount + 1 && next.paused == expected.paused &&
@@ -103,5 +131,5 @@ internal class FangqiAutoStore(private val database: MocsDatabase) {
     private fun same(a: FangqiAutoEntity, b: FangqiAutoEntity): Boolean =
         a.slot == b.slot && a.sessionId == b.sessionId && a.revision == b.revision &&
             a.actionCount == b.actionCount && a.engineState.contentEquals(b.engineState) &&
-            a.paused == b.paused && a.speedPermille == b.speedPermille
+            a.paused == b.paused && a.speedPermille == b.speedPermille && a.openingCode == b.openingCode
 }

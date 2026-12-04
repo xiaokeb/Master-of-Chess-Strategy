@@ -23,6 +23,8 @@ internal fun FangqiAutoRoute(model: FangqiAutoViewModel, onBack: () -> Unit, sou
     val page by model.page.collectAsState()
     val stage by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val visible = stage.isAtLeast(Lifecycle.State.STARTED)
+    var openingChoices by remember { mutableStateOf(false) }
+    var proposal by remember { mutableStateOf<FangqiAutoOpening?>(null) }
     DisposableEffect(model, visible) {
         model.setForeground(visible)
         onDispose { model.setForeground(false) }
@@ -54,6 +56,10 @@ internal fun FangqiAutoRoute(model: FangqiAutoViewModel, onBack: () -> Unit, sou
                         GameResult.DRAW -> "和棋"
                     })
                     Text("已走 ${page.actions} 步", Modifier.testTag("fangqi_auto_count"))
+                    Text(checkNotNull(page.opening).title, Modifier.testTag("fangqi_auto_opening_name"))
+                    TextButton(onClick = { openingChoices = !openingChoices },
+                        enabled = !page.retired && !page.busy && page.error == null,
+                        modifier = Modifier.testTag("fangqi_auto_change_opening")) { Text("更换开局") }
                     if (board.result == GameResult.ONGOING && !page.retired) {
                         val enabled = !page.busy && page.error == null
                         Button(onClick = { model.changeControls(!page.paused, page.speed) }, enabled = enabled,
@@ -67,11 +73,21 @@ internal fun FangqiAutoRoute(model: FangqiAutoViewModel, onBack: () -> Unit, sou
                         }
                     }
                 }
+                if (!page.retired && !page.busy && page.error == null && (board == null || openingChoices)) {
+                    for (opening in FangqiAutoOpening.entries) {
+                        OutlinedButton(onClick = {
+                            if (board == null) model.chooseOpening(opening) else proposal = opening
+                        }, modifier = Modifier.testTag("fangqi_auto_opening_${opening.code}")) {
+                            Text(opening.title)
+                        }
+                    }
+                }
                 if (page.retired) Text("本地数据已替换，请返回重新进入方棋")
                 else if (page.busy) Text("正在读取或保存演局…")
                 else if (page.error != null) {
                     Text(when (checkNotNull(page.error)) {
                         FangqiAutoPage.Failure.LOAD -> "暂时无法打开方棋演局"
+                        FangqiAutoPage.Failure.OPENING -> "开局保存失败，原存档已保留"
                         FangqiAutoPage.Failure.CONTROL -> "演局设置保存失败"
                         FangqiAutoPage.Failure.CHECKPOINT -> "本步保存失败，已停止演局"
                         FangqiAutoPage.Failure.SEARCH -> "AI 暂时无法继续走子"
@@ -80,6 +96,21 @@ internal fun FangqiAutoRoute(model: FangqiAutoViewModel, onBack: () -> Unit, sou
                 }
             }
         }
+    }
+    proposal?.let { opening ->
+        AlertDialog(
+            onDismissRequest = { proposal = null },
+            title = { Text("替换当前演局？") },
+            text = { Text("以「${opening.title}」开启新演局。") },
+            confirmButton = {
+                TextButton(onClick = {
+                    proposal = null
+                    openingChoices = false
+                    model.chooseOpening(opening)
+                }) { Text("确认替换") }
+            },
+            dismissButton = { TextButton(onClick = { proposal = null }) { Text("取消") } },
+        )
     }
 }
 
