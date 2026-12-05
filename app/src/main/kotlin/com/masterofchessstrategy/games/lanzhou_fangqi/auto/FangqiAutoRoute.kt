@@ -17,6 +17,7 @@ import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSide
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiBoard
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiUiState
 import com.masterofchessstrategy.ui.ChineseChessSoundEffect
+import kotlin.math.roundToInt
 
 @Composable
 internal fun FangqiAutoRoute(model: FangqiAutoViewModel, onBack: () -> Unit, soundEnabled: Boolean) {
@@ -49,6 +50,9 @@ internal fun FangqiAutoRoute(model: FangqiAutoViewModel, onBack: () -> Unit, sou
             Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (board != null) {
+                    val ongoing = board.result == GameResult.ONGOING
+                    val canStartAnother = page.seriesLimit > page.seriesRound
+                    val enabled = !page.retired && !page.busy && page.error == null
                     Text(when (board.result) {
                         GameResult.ONGOING -> if (board.currentPlayer == FangqiSide.RED) "红方行棋" else "黑方行棋"
                         GameResult.FIRST_PLAYER_WIN -> "红方胜"
@@ -56,22 +60,32 @@ internal fun FangqiAutoRoute(model: FangqiAutoViewModel, onBack: () -> Unit, sou
                         GameResult.DRAW -> "和棋"
                     })
                     Text("已走 ${page.actions} 步", Modifier.testTag("fangqi_auto_count"))
+                    if (page.seriesLimit != 0) {
+                        Text("第 ${page.seriesRound} 局，共 ${page.seriesLimit} 局", Modifier.testTag("fangqi_auto_series_progress"))
+                        if (!ongoing && page.error == null) Text(when {
+                            !canStartAnother -> "已达到连续演局上限"
+                            page.paused -> "续局已暂停"
+                            else -> "即将开始下一局"
+                        })
+                    }
                     Text(checkNotNull(page.opening).title, Modifier.testTag("fangqi_auto_opening_name"))
                     TextButton(onClick = { openingChoices = !openingChoices },
                         enabled = !page.retired && !page.busy && page.error == null,
                         modifier = Modifier.testTag("fangqi_auto_change_opening")) { Text("更换开局") }
-                    if (board.result == GameResult.ONGOING && !page.retired) {
-                        val enabled = !page.busy && page.error == null
+                    if ((ongoing || canStartAnother) && !page.retired) {
                         Button(onClick = { model.changeControls(!page.paused, page.speed) }, enabled = enabled,
                             modifier = Modifier.testTag("fangqi_auto_pause")) {
                             Text(if (page.paused) "继续演局" else "暂停演局")
                         }
+                    }
+                    if (ongoing && !page.retired) {
                         for ((speed, label) in speeds) {
                             FilterChip(selected = page.speed == speed, label = { Text(label) }, enabled = enabled,
                                 onClick = { model.changeControls(page.paused, speed) },
                                 modifier = Modifier.testTag("fangqi_auto_speed_$speed"))
                         }
                     }
+                    if (!page.retired) SeriesControls(page, enabled, model::changeSeries)
                 }
                 if (!page.retired && !page.busy && page.error == null && (board == null || openingChoices)) {
                     for (opening in FangqiAutoOpening.entries) {
@@ -91,6 +105,7 @@ internal fun FangqiAutoRoute(model: FangqiAutoViewModel, onBack: () -> Unit, sou
                         FangqiAutoPage.Failure.CONTROL -> "演局设置保存失败"
                         FangqiAutoPage.Failure.CHECKPOINT -> "本步保存失败，已停止演局"
                         FangqiAutoPage.Failure.SEARCH -> "AI 暂时无法继续走子"
+                        FangqiAutoPage.Failure.NEXT_ROUND -> "下一局保存失败，请重试"
                     }, color = MaterialTheme.colorScheme.error)
                     Button(onClick = model::retry, modifier = Modifier.testTag("fangqi_auto_retry")) { Text("重试") }
                 }
@@ -111,6 +126,30 @@ internal fun FangqiAutoRoute(model: FangqiAutoViewModel, onBack: () -> Unit, sou
             },
             dismissButton = { TextButton(onClick = { proposal = null }) { Text("取消") } },
         )
+    }
+}
+
+@Composable
+private fun SeriesControls(page: FangqiAutoPage, enabled: Boolean, onChange: (Int) -> Unit) {
+    val minimum = maxOf(2, page.seriesRound)
+    var limit by remember(page.seriesLimit, minimum) {
+        mutableIntStateOf(if (page.seriesLimit == 0) minimum else page.seriesLimit)
+    }
+    if (page.seriesLimit == 0) Text("自动续局已关闭")
+    Text("连续演局上限 $limit 局")
+    if (minimum < 20) {
+        Slider(value = limit.toFloat(), onValueChange = { limit = it.roundToInt() },
+            enabled = enabled, valueRange = minimum.toFloat()..20f, steps = 20 - minimum - 1,
+            modifier = Modifier.testTag("fangqi_auto_series_limit"))
+    }
+    TextButton(onClick = { onChange(limit) }, enabled = enabled && limit != page.seriesLimit,
+        modifier = Modifier.testTag("fangqi_auto_series_enable")) {
+        Text(if (page.seriesLimit == 0) "开启自动续局" else "保存续局上限")
+    }
+    if (page.seriesLimit != 0) {
+        TextButton(onClick = { onChange(0) }, enabled = enabled, modifier = Modifier.testTag("fangqi_auto_series_disable")) {
+            Text("关闭自动续局")
+        }
     }
 }
 

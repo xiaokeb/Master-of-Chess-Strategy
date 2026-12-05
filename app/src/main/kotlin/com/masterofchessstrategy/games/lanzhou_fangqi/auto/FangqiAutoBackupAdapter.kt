@@ -20,7 +20,7 @@ internal class FangqiAutoBackupAdapter(
 ) : GameBackupAdapter {
     private val activeCodec = FangqiBackupAdapter(admission)
     override val descriptor = GameBackupDescriptor(KIND, 5, SLOT, 1, 36,
-        FangqiBackupAdapter.MAX_RECORD_BYTES + 31)
+        FangqiBackupAdapter.MAX_RECORD_BYTES + 37)
 
     override suspend fun read(database: MocsDatabase): List<GameBackupRecord> =
         listOfNotNull(database.fangqiAutoDao().active()?.let { row ->
@@ -29,8 +29,12 @@ internal class FangqiAutoBackupAdapter(
             val controls = listOf(row.revision.toString(), if (row.paused) "1" else "0", row.speedPermille.toString())
             row.opening.requirePrefix(row)
             val fields = listOf(SLOT.gameType.code.toString()) + controls + activeCodec.encode(state).fields
-            GameBackupRecord(KIND, if (row.opening == FangqiAutoOpening.STANDARD) fields
-                else fields + row.openingCode.toString())
+            GameBackupRecord(KIND, when {
+                row.seriesLimit != 0 -> fields + listOf(row.openingCode.toString(), row.seriesLimit.toString(),
+                    row.seriesRound.toString())
+                row.opening != FangqiAutoOpening.STANDARD -> fields + row.openingCode.toString()
+                else -> fields
+            })
         })
 
     override fun validate(record: GameBackupRecord, containerVersion: Int) {
@@ -51,7 +55,7 @@ internal class FangqiAutoBackupAdapter(
     }
 
     private fun decode(record: GameBackupRecord): FangqiAutoEntity {
-        require(record.kind == KIND && record.fields.size in 14..16 &&
+        require(record.kind == KIND && record.fields.size in listOf(14, 15, 16, 18) &&
             record.encodedSizeBytes <= descriptor.maximumRecordBytes)
         require(record.fields.first() == SLOT.gameType.code.toString())
         // Previously exported records lacked an owner field. Only revision 4 passed the registry's ownership check.
@@ -60,17 +64,20 @@ internal class FangqiAutoBackupAdapter(
         require(revision.toString() == fields[0] && fields[1] in listOf("0", "1"))
         val speed = requireNotNull(fields[2].toIntOrNull())
         require(speed.toString() == fields[2])
-        val openingCode = if (fields.size == 14) 0 else {
-            val code = requireNotNull(fields[14].toIntOrNull())
-            require(code != 0 && code.toString() == fields[14])
-            FangqiAutoOpening.fromCode(code).code
-        }
+        val hasSeries = fields.size == 17
+        val openingCode = if (fields.size == 14) 0 else canonicalInt(fields[14])
+        require(fields.size != 15 || openingCode != 0)
+        val seriesLimit = if (hasSeries) canonicalInt(fields[15]).also { require(it in 2..20) } else 0
+        val seriesRound = if (hasSeries) canonicalInt(fields[16]) else 1
         val session = activeCodec.decode(GameBackupRecord(FangqiBackupAdapter.KIND, fields.subList(3, 14)))
         require(session.mode == FangqiStoredMode.AI_AUTO_PLAY && session.difficulty == Difficulty.EASY &&
             session.updatedAtEpochMillis == 0L && session.undoUseCount == 0 && session.hintUseCount == 0)
         return FangqiAutoEntity(0, session.sessionId, revision, session.acceptedActionCount, session.engineState,
-            fields[1] == "1", speed, openingCode).also { it.validate() }
+            fields[1] == "1", speed, openingCode, seriesLimit, seriesRound).also { it.validate() }
     }
+
+    private fun canonicalInt(field: String): Int =
+        requireNotNull(field.toIntOrNull()).also { require(it.toString() == field) }
 
     private fun toSession(row: FangqiAutoEntity) = FangqiStoredSession(
         FangqiStoredMode.AI_AUTO_PLAY, Difficulty.EASY, row.engineState, row.sessionId, 0L, row.actionCount,

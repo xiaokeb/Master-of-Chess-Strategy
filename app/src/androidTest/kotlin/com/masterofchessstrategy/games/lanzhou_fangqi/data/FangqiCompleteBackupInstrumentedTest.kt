@@ -27,6 +27,26 @@ import org.junit.Test
 
 /** Actual production factory, container, Native admission and Room transactions; no user database. */
 class FangqiCompleteBackupInstrumentedTest {
+    @Test fun automaticSeriesRetainsItsOpeningAndLimitThroughWholeBackup() = withOwnedDatabase { f ->
+        val row = FangqiAutoEntity(0, "series-backup", 8L, 2, f.snapshot(2).engineState,
+            true, 1_750, FangqiAutoOpening.EDGE.code, seriesLimit = 5, seriesRound = 2)
+        f.db.fangqiAutoDao().insert(row)
+        val adapter = FangqiAutoBackupAdapter()
+        val record = adapter.read(f.db).single()
+        val wrongRound = GameBackupRecord(record.kind, record.fields.dropLast(1) + "6")
+        assertTrue(runCatching { adapter.prepareRestore(wrongRound) }.exceptionOrNull() is IllegalArgumentException)
+        val backup = f.repository.export(905)
+        f.db.fangqiAutoDao().clear()
+        f.repository.restore(backup)
+        val restored = checkNotNull(f.db.fangqiAutoDao().active())
+        assertEquals(row.sessionId, restored.sessionId)
+        assertEquals(5, restored.seriesLimit)
+        assertEquals(2, restored.seriesRound)
+        assertEquals(row.openingCode, restored.openingCode)
+        assertEquals(1_750, restored.speedPermille)
+        assertArrayEquals(row.engineState, restored.engineState)
+    }
+
     @Test fun specifiedOpeningRoundTripsAndRejectsAnotherLegalPrefix() = withOwnedDatabase { f ->
         val row = FangqiAutoEntity(0, "edge-opening-backup", 1L, 2, f.snapshot(2).engineState,
             true, 1_000, FangqiAutoOpening.EDGE.code)

@@ -2,6 +2,7 @@ package com.masterofchessstrategy.games.lanzhou_fangqi.auto
 
 import androidx.lifecycle.ViewModel
 import com.masterofchessstrategy.engine.Difficulty
+import com.masterofchessstrategy.engine.GameResult
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSnapshot
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.NativeLanzhouFangqiSession
 import com.masterofchessstrategy.game.ChineseChessSoundCue
@@ -16,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -32,8 +34,10 @@ internal data class FangqiAutoPage(
     val error: Failure? = null,
     val retired: Boolean = false,
     val opening: FangqiAutoOpening? = null,
+    val seriesLimit: Int = 0,
+    val seriesRound: Int = 1,
 ) {
-    enum class Failure { LOAD, OPENING, CONTROL, CHECKPOINT, SEARCH }
+    enum class Failure { LOAD, OPENING, CONTROL, CHECKPOINT, SEARCH, NEXT_ROUND }
 }
 
 internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewModel(), LocalDataWriterRetirement {
@@ -50,6 +54,8 @@ internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewMod
     private var pendingControl: FangqiAutoEntity? = null
     private var requestedOpening: FangqiAutoOpening? = null
     private var pendingOpening: FangqiAutoEntity? = null
+    private var pendingNext: FangqiAutoEntity? = null
+    private var continuation: Job? = null
     private var loop: Job? = null
     private var command: Job? = null
     private var foreground = false
@@ -62,6 +68,7 @@ internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewMod
 
     fun setForeground(value: Boolean) {
         foreground = value
+        if (!value) cancelContinuation()
         playback?.setHost(FangqiAutoHost(foreground = value))
         schedule()
     }
@@ -71,6 +78,14 @@ internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewMod
         if (page.value.busy || page.value.error != null || retired) return
         if (prior.paused == paused && prior.speedPermille == speed) return
         pendingControl = prior.copy(revision = prior.revision + 1, paused = paused, speedPermille = speed)
+        runCommand { persistControls() }
+    }
+
+    fun changeSeries(limit: Int) {
+        val prior = saved ?: return
+        if (page.value.busy || page.value.error != null || retired || limit == prior.seriesLimit) return
+        require(limit == 0 || limit in maxOf(2, prior.seriesRound)..20)
+        pendingControl = prior.copy(seriesLimit = limit, seriesRound = if (limit == 0) 1 else prior.seriesRound)
         runCommand { persistControls() }
     }
 
@@ -85,6 +100,7 @@ internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewMod
             FangqiAutoPage.Failure.CHECKPOINT -> handle(checkNotNull(playback).retryCheckpoint())
             FangqiAutoPage.Failure.CONTROL -> persistControls()
             FangqiAutoPage.Failure.OPENING -> startOpening()
+            FangqiAutoPage.Failure.NEXT_ROUND -> if (foreground) startNext()
             FangqiAutoPage.Failure.SEARCH -> mutablePage.value = page.value.copy(error = null)
             FangqiAutoPage.Failure.LOAD, null -> load()
         }
@@ -92,6 +108,7 @@ internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewMod
 
     private fun runCommand(action: suspend () -> Unit) {
         if (retired || command?.isActive == true) return
+        cancelContinuation()
         mutablePage.value = page.value.copy(busy = true)
         val player = playback
         // Changing persisted controls invalidates a not-yet-applied search. An already-applied action commits first.
@@ -130,11 +147,7 @@ internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewMod
             val opening = checkNotNull(requestedOpening)
             val before = saved
             val next = pendingOpening ?: withContext(Dispatchers.Default) {
-                NativeLanzhouFangqiSession().use {
-                    opening.applyTo(it)
-                    FangqiAutoEntity(0, UUID.randomUUID().toString(), 1, opening.actionCount,
-                        it.serialize(), true, before?.speedPermille ?: 1_000, opening.code)
-                }
+                initialRow(opening, true, before?.speedPermille ?: 1_000, before?.seriesLimit ?: 0, 1)
             }.also { pendingOpening = it }
             val row = if (before == null) store.create(next) else next.also { store.replaceOpening(before, it) }
             open(row)
@@ -143,6 +156,31 @@ internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewMod
         } catch (failure: Exception) {
             if (failure is CancellationException) throw failure
             mutablePage.value = page.value.copy(error = FangqiAutoPage.Failure.OPENING)
+        }
+    }
+
+    private fun initialRow(
+        opening: FangqiAutoOpening, paused: Boolean, speed: Int, limit: Int, round: Int,
+    ): FangqiAutoEntity = NativeLanzhouFangqiSession().use {
+        opening.applyTo(it)
+        FangqiAutoEntity(0, UUID.randomUUID().toString(), 1, opening.actionCount,
+            it.serialize(), paused, speed, opening.code, limit, round)
+    }
+
+    private suspend fun startNext() {
+        val before = checkNotNull(saved)
+        if (!before.canContinueSeries || page.value.board?.result == GameResult.ONGOING) return
+        try {
+            val next = pendingNext ?: withContext(Dispatchers.Default) {
+                initialRow(before.opening, false, before.speedPermille, before.seriesLimit, before.seriesRound + 1)
+            }.also { pendingNext = it }
+            if (!foreground || retired) return
+            withContext(Dispatchers.Default) { store.startNext(before, next) }
+            open(next)
+            pendingNext = null
+        } catch (failure: Exception) {
+            if (failure is CancellationException) throw failure
+            mutablePage.value = page.value.copy(error = FangqiAutoPage.Failure.NEXT_ROUND)
         }
     }
 
@@ -174,9 +212,11 @@ internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewMod
         val desired = checkNotNull(pendingControl)
         val prior = checkNotNull(saved)
         // An action may have finished saving after the control was requested.
-        val next = prior.copy(revision = prior.revision + 1, paused = desired.paused, speedPermille = desired.speedPermille)
+        val next = prior.copy(revision = prior.revision + 1, paused = desired.paused, speedPermille = desired.speedPermille,
+            seriesLimit = desired.seriesLimit, seriesRound = desired.seriesRound)
         if (persist(prior, next)) {
             pendingControl = null
+            pendingNext = null
             publish(next, checkNotNull(page.value.board))
         } else {
             mutablePage.value = page.value.copy(error = FangqiAutoPage.Failure.CONTROL)
@@ -206,7 +246,12 @@ internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewMod
 
     private fun schedule() {
         val player = playback ?: return
-        if (retired || page.value.busy || page.value.error != null || loop?.isActive == true ||
+        if (retired || page.value.busy || page.value.error != null) return
+        if (page.value.board?.result != GameResult.ONGOING) {
+            scheduleNext()
+            return
+        }
+        if (loop?.isActive == true ||
             player.state.value.delayMillis == null) return
         loop = scope.launch {
             while (!retired && !page.value.busy) {
@@ -222,8 +267,27 @@ internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewMod
         }
     }
 
+    private fun scheduleNext() {
+        if (retired || !foreground || page.value.busy || page.value.error != null ||
+            saved?.canContinueSeries != true || continuation?.isActive == true) return
+        continuation = scope.launch {
+            delay(2_500)
+            continuation = null
+            if (foreground && !retired) runCommand { startNext() }
+        }
+    }
+
+    private fun cancelContinuation() {
+        continuation?.cancel()
+        continuation = null
+    }
+
     private fun handle(tick: FangqiAutoTick): Boolean = when (tick) {
-        is FangqiAutoTick.Saved, FangqiAutoTick.Invalidated -> true
+        is FangqiAutoTick.Saved -> if (tick.board.result == GameResult.ONGOING) true else {
+            scheduleNext()
+            false
+        }
+        FangqiAutoTick.Invalidated -> true
         FangqiAutoTick.NeedsSave -> {
             mutablePage.value = page.value.copy(error = FangqiAutoPage.Failure.CHECKPOINT)
             false
@@ -237,7 +301,8 @@ internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewMod
 
     private fun publish(row: FangqiAutoEntity, board: FangqiSnapshot) {
         mutablePage.value = page.value.copy(board = board, actions = row.actionCount, paused = row.paused,
-            speed = row.speedPermille, error = null, opening = row.opening)
+            speed = row.speedPermille, error = null, opening = row.opening,
+            seriesLimit = row.seriesLimit, seriesRound = row.seriesRound)
     }
 
     private fun FangqiAutoEntity.timing() = FangqiAutoTiming(paused = paused, speedPermille = speedPermille)
@@ -245,6 +310,7 @@ internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewMod
     override fun beginRetirement(): CompletableDeferred<Unit> {
         if (retired) return completion
         retired = true
+        cancelContinuation()
         mutablePage.value = page.value.copy(retired = true)
         playback?.setHost(FangqiAutoHost())
         scope.launch {

@@ -31,6 +31,7 @@ import com.masterofchessstrategy.games.lanzhou_fangqi.auto.FangqiAutoDao
 import com.masterofchessstrategy.games.lanzhou_fangqi.auto.FangqiAutoEntity
 import com.masterofchessstrategy.games.lanzhou_fangqi.auto.createFangqiAutoTable
 import com.masterofchessstrategy.games.lanzhou_fangqi.auto.migrateFangqiAutoOpening
+import com.masterofchessstrategy.games.lanzhou_fangqi.auto.migrateFangqiAutoSeries
 import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoDao
 import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoRow
 import com.masterofchessstrategy.games.competition_mahjong.match.storage.room.CompetitionMahjongFormalRoomRow
@@ -77,7 +78,7 @@ import com.masterofchessstrategy.games.lanzhou_mahjong.settlement.LanzhouMahjong
         LanzhouMahjongFormalCreationRow::class,
         LanzhouMahjongTerminalReceiptRow::class,
     ],
-    version = 30,
+    version = 31,
     exportSchema = true,
 )
 internal abstract class MocsDatabase : RoomDatabase() {
@@ -620,6 +621,10 @@ internal abstract class MocsDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) = migrateFangqiAutoOpening(db)
         }
 
+        internal val MIGRATION_30_31 = object : Migration(30, 31) {
+            override fun migrate(db: SupportSQLiteDatabase) = migrateFangqiAutoSeries(db)
+        }
+
         @Volatile
         private var instance: MocsDatabase? = null
 
@@ -660,6 +665,7 @@ internal abstract class MocsDatabase : RoomDatabase() {
                         MIGRATION_27_28,
                         MIGRATION_28_29,
                         MIGRATION_29_30,
+                        MIGRATION_30_31,
                     )
                     .build()
                     .also { instance = it }

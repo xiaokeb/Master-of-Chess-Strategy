@@ -16,9 +16,12 @@ import com.masterofchessstrategy.data.*
 import com.masterofchessstrategy.engine.*
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiAction
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSide
+import com.masterofchessstrategy.engine.games.lanzhou_fangqi.NativeLanzhouFangqiSession
 import com.masterofchessstrategy.endgame.ChineseChessEndgamePackParser
 import com.masterofchessstrategy.games.go.data.GoLocalStorage
 import com.masterofchessstrategy.games.lanzhou_fangqi.*
+import com.masterofchessstrategy.games.lanzhou_fangqi.auto.FangqiAutoEntity
+import com.masterofchessstrategy.games.lanzhou_fangqi.auto.FangqiAutoOpening
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.*
 import com.masterofchessstrategy.settings.LocalDataWriterRegistry
 import com.masterofchessstrategy.settings.LocalDataWriterRetirement
@@ -33,6 +36,71 @@ import org.junit.Test
 class FangqiAiProductionInstrumentedTest {
     @get:Rule val compose = createAndroidComposeRule<GoLocalDataCheckActivity>()
     private val pictureRun = UUID.randomUUID().toString()
+
+    @Test fun automaticSeriesRetriesTheSameSelectedOpeningAndStopsAtTheLimit() = withApp { f ->
+        val (_, _) = runBlocking { FangqiRankedRoomFixtures.start(f.db, "ranked-alongside-series") }
+        val ranked = f.active()
+        val opening = FangqiAutoOpening.CENTER
+        val (initial, finished) = NativeLanzhouFangqiSession().use {
+            opening.applyTo(it)
+            val start = it.serialize()
+            assertTrue(it.resign().accepted)
+            start to it.serialize()
+        }
+        val count = FangqiSessionAdmission.inspectHistory(finished)
+        val first = FangqiAutoEntity(0, "series-first", 9L, count, finished,
+            paused = false, speedPermille = 500, openingCode = opening.code)
+        fun activeSeries() = runBlocking { f.db.fangqiAutoDao().active() }
+        runBlocking { f.db.fangqiAutoDao().insert(first) }
+        val db = f.db.openHelper.writableDatabase
+        db.execSQL("CREATE TRIGGER qa_auto_next BEFORE UPDATE ON fangqi_auto_active " +
+            "WHEN NEW.sessionId <> OLD.sessionId BEGIN SELECT RAISE(ABORT, 'owned test'); END")
+        try {
+            enterEntry()
+            compose.onNodeWithTag("fangqi_auto_open").performScrollTo().performClick()
+            val enable = compose.onNodeWithTag("fangqi_auto_series_enable")
+            compose.waitUntil(10_000) {
+                compose.onAllNodesWithTag("fangqi_auto_series_enable").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText("自动续局已关闭").assertExists()
+            enable.performScrollTo().performClick()
+            compose.waitUntil(10_000) {
+                compose.onAllNodesWithText("下一局保存失败，请重试").fetchSemanticsNodes().isNotEmpty()
+            }
+            val retained = checkNotNull(activeSeries())
+            assertEquals(first.sessionId, retained.sessionId)
+            assertArrayEquals(finished, retained.engineState)
+            assertEquals(1, retained.seriesRound)
+        } finally {
+            db.execSQL("DROP TRIGGER qa_auto_next")
+        }
+        compose.onNodeWithTag("fangqi_auto_retry").performScrollTo().performClick()
+        compose.waitUntil(10_000) { activeSeries()?.seriesRound == 2 }
+        val second = checkNotNull(activeSeries())
+        assertNotEquals(first.sessionId, second.sessionId)
+        assertArrayEquals(initial, second.engineState)
+        assertEquals(opening.code, second.openingCode)
+        assertEquals(500, second.speedPermille)
+        assertEquals(2, second.seriesLimit)
+        assertEquals(ranked, f.active())
+        compose.onNodeWithTag("fangqi_auto_series_progress").performScrollTo().assertTextEquals("第 2 局，共 2 局")
+        capture("automatic-series")
+        compose.onNodeWithTag("fangqi_auto_back").performClick()
+        awaitEntry()
+        compose.onNodeWithTag("fangqi_ai_back").performClick()
+        runBlocking {
+            val current = checkNotNull(f.db.fangqiAutoDao().active())
+            f.db.fangqiAutoDao().update(current.copy(actionCount = count, engineState = finished))
+        }
+        compose.onNodeWithTag(LANZHOU_FANGQI_AI_TAG).performScrollTo().performClick()
+        awaitEntry()
+        compose.onNodeWithTag("fangqi_auto_open").performScrollTo().performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithText("已达到连续演局上限").fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(second.sessionId, activeSeries()?.sessionId)
+        assertEquals(ranked, f.active())
+    }
 
     @Test fun automaticModeKeepsRankedGameAndRestoresItsOwnPausedCheckpoint() = withApp { f ->
         runBlocking { FangqiRankedRoomFixtures.start(f.db, "ranked-alongside-auto") }

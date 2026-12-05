@@ -1,0 +1,107 @@
+{
+  "tag": "v0.1.0-lanzhou-fangqi-auto-series.1",
+  "test": {
+    "unit_tests": 58,
+    "lint_errors": 0,
+    "apks": {
+      "app-debug.apk": "59557122ccdb12bb5a5ed7f87bc0f6b5a54e8cec8f10779db5697a57ac5c1206",
+      "app-debug-androidTest.apk": "f6a68a2a0335d90468081539ee37fc91699659b3c15e557eb2b7fa21abf3c5b6"
+    },
+    "lint_warnings": 25,
+    "instrumented_tests": 4,
+    "model": "Pixel_7_Pro",
+    "font": "1.0"
+  },
+  "feature_branch": "codex/lanzhou-fangqi-auto-series",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "35ce77658dba2309664fcd36afa468f226e02a5eac4cf9819d8a7331624f00ec"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "969b6daf70165728430fde61fb81806fe2b170fb035ecee969f020d3ce4f3732"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/storage.log",
+      "sha256": "174932926733aa7385a2e74e75dfbc888ea3f1b1ca7029e53d11be915cb730d3"
+    },
+    {
+      "path": "pixel/font-1.0/automatic-series.png",
+      "sha256": "c5ec87ecf1b980e6ff17374b4da233e675ea2a35523cdd263acdc1a127ba93a8"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "29ae6a2112f54ae99c5d7016bcf2812ce65139e30a696a42d28f8e55a3f803c9"
+    },
+    {
+      "path": "pixel/font-1.5/automatic-series.png",
+      "sha256": "d7065e528fbb0658376256e875faedb8db2895f8dea0e156665bbb61388db13f"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "5cb88b4d3d5a6157a3e88a82dbcc011fe018a558653dde9c87e47c89601df67a"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.data.GameBackupRegistryTest.xml",
+      "sha256": "239ef028c53e835cb843edb5f1477eaf0902f7218ee12481d2ae75202ca05b85"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.data.GoBackupStorageInventoryTest.xml",
+      "sha256": "9ce04bcc8726a6d6a954824cb4a829478a46da3593b1459c82efe40b9787f05a"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_fangqi.auto.FangqiAutoPlaybackTest.xml",
+      "sha256": "07b9cd01d29c7bc9f03fea48bdf91a52d970980ace2e118ca94721ef4b99d8a5"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_fangqi.FangqiGameViewModelTest.xml",
+      "sha256": "c696299882afec602334fec0c165b6c5008021534bae5cf13e79557aa0967bac"
+    }
+  ],
+  "base": "a8756a86b2a34c0ad2ede5134c5adea76aa21c31",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/auto/FangqiAutoStore.kt",
+      "sha256": "b4bc47a3123b7d666601d23d0ae9a302787d72ef89aba85ae8e77c9e0f6ed552"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/auto/FangqiAutoViewModel.kt",
+      "sha256": "8fafc456217b9ac857115450ca1b94068838479ad266af6b7f072b43289b8d71"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/auto/FangqiAutoRoute.kt",
+      "sha256": "981a0fe7956bf66fb39f74f8a97a29922412137b5595318700d563f8407f3648"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/auto/FangqiAutoBackupAdapter.kt",
+      "sha256": "d4999b1b14aefdff5aa09a3f9501b16c79bfa53485dfcc12d62ec629fe8a5769"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/data/MocsDatabase.kt",
+      "sha256": "4439f363975d7d1a5ce021074cf207e8a5b158dcea6d4ceaab87dfd6edab5449"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/data/MocsDatabaseMigrationTest.kt",
+      "sha256": "5c0b65a08004e2e8b2c8d04ab4ba6e1bf7ba25311fab37df2d62fd5f7f13a0a1"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/FangqiAiProductionInstrumentedTest.kt",
+      "sha256": "9819217bf99625d39c154ff62ce1d6ac42c3107c23039a19fc4e8916db41c0ad"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/data/FangqiCompleteBackupInstrumentedTest.kt",
+      "sha256": "2944d46927a0336eafc0d45a09b0bf70fe3983466a162bec1cc02a8f41d61a8f"
+    },
+    {
+      "path": "app/schemas/com.masterofchessstrategy.data.MocsDatabase/31.json",
+      "sha256": "6058158218e78d3e59410d97d4edb29275495c4f36208b8fa7026c846a0d6c16"
+    }
+  ],
+  "distribution": "source-only",
+  "evidence_root": ".build/fangqi-series1"
+}

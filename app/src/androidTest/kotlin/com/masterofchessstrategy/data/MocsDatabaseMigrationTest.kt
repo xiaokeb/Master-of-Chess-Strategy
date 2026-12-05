@@ -18,6 +18,28 @@ class MocsDatabaseMigrationTest {
     )
 
     @Test
+    fun migrateThirtyToThirtyOneKeepsFangqiOpeningWithAutomaticSeriesOff() {
+        val name = "fangqi-auto-series-migration"
+        helper.createDatabase(name, 30).use { db ->
+            db.execSQL(
+                "INSERT INTO fangqi_auto_active(slot,sessionId,revision,actionCount,engineState,paused,speedPermille,openingCode) " +
+                    "VALUES (0,'opening-auto',7,2,?,1,1750,1)",
+                arrayOf(byteArrayOf(1, 2, 3)),
+            )
+        }
+        helper.runMigrationsAndValidate(name, 31, true, MocsDatabase.MIGRATION_30_31).use { db ->
+            db.query("SELECT sessionId, openingCode, speedPermille, seriesLimit, seriesRound FROM fangqi_auto_active").use {
+                check(it.moveToFirst())
+                assertEquals("opening-auto", it.getString(0))
+                assertEquals(1, it.getInt(1))
+                assertEquals(1_750, it.getInt(2))
+                assertEquals(0, it.getInt(3))
+                assertEquals(1, it.getInt(4))
+            }
+        }
+    }
+
+    @Test
     fun migrateTwentyNineToThirtyDefaultsFangqiAutoToStandardOpening() {
         val name = "fangqi-auto-opening-migration"
         helper.createDatabase(name, 29).use { db ->
