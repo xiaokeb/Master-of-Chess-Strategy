@@ -533,6 +533,27 @@ class GoLessonPracticeNavigationTest {
         }
     }
 
+    @Test fun thirteenLineBentChainCapturesAllThreeWhiteStones() {
+        val puzzle = checkNotNull(GoEndgameLibrary.puzzle("corner-bent-chain-capture"))
+        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val repository = RoomGoEndgameProgressRepository(database)
+        runBlocking {
+            preceding.forEach { repository.complete(it) }
+            repository.select(puzzle.id)
+        }
+        compose.onNodeWithTag(HOME_GO_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG).performScrollTo().performClick()
+        awaitTitle(puzzle.title)
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 20 星 · 680 分")
+        capture("bent-chain-ready")
+        compose.onNodeWithTag("go_intersection_12_2").performClick()
+        awaitTag("go_endgame_completed")
+        compose.onNodeWithTag("go_endgame_feedback").performScrollTo().assertTextEquals(puzzle.success)
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 21 星 · 700 分")
+        assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
+        capture("bent-chain-completed")
+    }
+
     @Test fun counterCaptureUnlocksDoubleConnectionAndAlternateAnswerPersists() {
         val puzzles = GoEndgameLibrary.puzzles
         val escape = checkNotNull(GoEndgameLibrary.puzzle("corner-counter-capture"))

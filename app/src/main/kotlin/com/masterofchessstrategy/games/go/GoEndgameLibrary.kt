@@ -176,6 +176,11 @@ object GoEndgameLibrary {
             "沿边落子接上了外侧黑子，原来受困的棋组现在有三口气。", 13,
             listOf(p(0, 5), p(0, 4), p(0, 6), p(1, 5), p(1, 7), p(1, 6)),
             p(0, 7), targetStones = setOf(p(0, 5))),
+        GoEndgamePuzzle("corner-bent-chain-capture", "角上曲三子", GoEndgameTheme.CAPTURE, GoEndgameLevel.MEDIUM,
+            "黑先。右上角三颗白子弯成一组。数清整组的气，再一手提掉三子。",
+            "黑棋堵住角上弯形白棋的最后一口气，三颗相连的白子同时被提走。", 13,
+            listOf(p(2, 10), p(12, 0), p(10, 0), p(11, 0), p(11, 1), p(12, 1)),
+            p(12, 2), captured = setOf(p(12, 0), p(11, 0), p(12, 1))),
     )
 
     init { require(puzzles.map { it.id }.toSet().size == puzzles.size) }

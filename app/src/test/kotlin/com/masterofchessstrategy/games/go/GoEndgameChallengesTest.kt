@@ -11,9 +11,10 @@ class GoEndgameChallengesTest {
 
     @Test fun themeAndLevelFiltersPreserveMainlineOrderWithoutChangingUnlocks() {
         assertEquals(listOf(ids[0], ids[1], ids[4], ids[6], "corner-liberty-race", "shared-liberty-double-capture",
-            "corner-ko-capture", "corner-snapback", "shared-liberty-triple-capture"),
+            "corner-ko-capture", "corner-snapback", "shared-liberty-triple-capture", "corner-bent-chain-capture"),
             GoEndgameChallenges.catalog(GoEndgameTheme.CAPTURE).map { it.id })
-        assertEquals(listOf(ids[4]), GoEndgameChallenges.catalog(GoEndgameTheme.CAPTURE, GoEndgameLevel.MEDIUM).map { it.id })
+        assertEquals(listOf(ids[4], "corner-bent-chain-capture"),
+            GoEndgameChallenges.catalog(GoEndgameTheme.CAPTURE, GoEndgameLevel.MEDIUM).map { it.id })
         assertTrue(GoEndgameChallenges.available(GoEndgameProgress(), level = GoEndgameLevel.MEDIUM).isEmpty())
         assertTrue(GoEndgameChallenges.available(GoEndgameProgress(), level = GoEndgameLevel.MASTER).isEmpty())
         val lifeLocked = GoEndgameProgress(ids.takeWhile { it != "link-one-eye-groups" }.toSet())

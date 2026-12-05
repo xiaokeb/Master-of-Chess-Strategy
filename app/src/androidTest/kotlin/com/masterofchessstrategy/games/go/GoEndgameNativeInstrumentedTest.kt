@@ -58,6 +58,7 @@ class GoEndgameNativeInstrumentedTest {
             "corner-ko-capture" to setOf(BoardPosition(1, 2)),
             "shared-liberty-triple-capture" to setOf(BoardPosition(9, 9)),
             "edge-escape-link" to setOf(BoardPosition(0, 7)),
+            "corner-bent-chain-capture" to setOf(BoardPosition(12, 2)),
         )
         for ((id, solutions) in expected) {
             val puzzle = checkNotNull(GoEndgameLibrary.puzzle(id))

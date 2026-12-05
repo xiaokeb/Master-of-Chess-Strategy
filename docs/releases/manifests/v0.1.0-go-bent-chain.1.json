@@ -1,0 +1,99 @@
+{
+  "tag": "v0.1.0-go-bent-chain.1",
+  "feature_branch": "codex/go-bent-chain",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoEndgameLibrary.kt",
+      "sha256": "34f4cd8d0668929a064d229ffc33c0d78987127d37f9359ade80a1d80a18fe01"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameLibraryTest.kt",
+      "sha256": "9675158f8ed117935e4eb61031a0fb9eca1792f324d4f5ab938e62842bdb604d"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameChallengesTest.kt",
+      "sha256": "8e263c8661731f03d8c70f91d8c7ac4bc4457dd58f0ceaf6eaa2040c67e883e0"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/go/GoEndgameNativeInstrumentedTest.kt",
+      "sha256": "9b79d2b7235020cc3261c4942da2a4a82ac3b5b604f87966726039f46fe7195c"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoLessonPracticeNavigationTest.kt",
+      "sha256": "cb66d26154b25c5d44f93025cace8cf35bb2a1a5582e6a54f804fd7022dcffd8"
+    }
+  ],
+  "base": "d3d41e86dcc09909e8e831b7027ffe019c00f2e9",
+  "test": {
+    "model": "Pixel_7_Pro",
+    "font": "1.0",
+    "instrumented_tests": 9,
+    "lint_warnings": 25,
+    "lint_errors": 0,
+    "unit_tests": 41,
+    "apks": {
+      "app-debug.apk": "9a946c0038e905aa981db9086f3c91ee42c0a18d46470800bb0284585b887ae5",
+      "app-debug-androidTest.apk": "f5dcd7bd664097e5bc6192b7e66fa003aab78ebc7748f29fd7f6b7d117e1b8bc"
+    }
+  },
+  "distribution": "source-only",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "374b185baa1343b7ecb3834bc4cdc4ae1c6d570b5ccadbd17a549e9375b4e293"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "3cda981733a6dddadabc1b6e746d4332a2dc2138bb6425ccd329b4a567e59520"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/native.log",
+      "sha256": "bc29e51cd595cff7a8a4f33946fcd3795d6ec1efdc43b2c4381b837c447b61ad"
+    },
+    {
+      "path": "pixel/font-1.0/bent-chain-completed.png",
+      "sha256": "24a4e1329a25192d6f55075b6231d61880417ca5f0b1ffbc2d810c45612a67d1"
+    },
+    {
+      "path": "pixel/font-1.0/bent-chain-ready.png",
+      "sha256": "4e9c31fc2c54b45b764d6e848d73e31712156257e7114d2d8c817e2beb97cb5f"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "c787d19356b44e85eceef5c27852d9059add273ba45b1bef034ac19afdfad9ed"
+    },
+    {
+      "path": "pixel/font-1.5/bent-chain-completed.png",
+      "sha256": "64bbcc8abf4d1bfb37a62463a40fd098540991d208bea5a29c6e1eb754c48e12"
+    },
+    {
+      "path": "pixel/font-1.5/bent-chain-ready.png",
+      "sha256": "13d5043ecb122834b75e4d7d4ebd7ff19467235a4743b30bee6c05ff37fa0998"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "b6301faafbe5a57905947106952a327b1cf9020f8d402778e23b00e1d5ff6e15"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameChallengesTest.xml",
+      "sha256": "bf674e196cde2615907183fe73c1391559419b04d7e9258085aeeb8bdd25bf11"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameLibraryTest.xml",
+      "sha256": "73060a8e3f1bef191bf29107a624efc8c968a900813d45294e357dca383fd761"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameProgressTest.xml",
+      "sha256": "adc4881d529a2a4202e458e1cf7703104d27ae485c7c42c5f6c091a083906d1c"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameViewModelTest.xml",
+      "sha256": "c5674ec02b8fc7a68afc6e1aa318e4e9fac124309d50af5b019ce8e5999a8556"
+    }
+  ],
+  "evidence_root": ".build/go-bent-chain2"
+}
