@@ -112,6 +112,14 @@ internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewMod
         }
     }
 
+    fun completedReplay(): FangqiAutoEntity? {
+        val current = page.value
+        if (retired || current.busy || current.error != null ||
+            current.board?.result?.let { it != GameResult.ONGOING } != true
+        ) return null
+        return saved?.let { it.copy(engineState = it.engineState.copyOf()) }
+    }
+
     fun retry() = runCommand {
         when (page.value.error) {
             FangqiAutoPage.Failure.CHECKPOINT -> handle(checkNotNull(playback).retryCheckpoint())

@@ -99,6 +99,19 @@ class FangqiAiProductionInstrumentedTest {
             compose.onAllNodesWithText("已达到连续演局上限").fetchSemanticsNodes().isNotEmpty()
         }
         assertEquals(second.sessionId, activeSeries()?.sessionId)
+        compose.onNodeWithTag("fangqi_auto_open_replay").performScrollTo().performClick()
+        compose.onNodeWithTag("fangqi_auto_replay").assertExists()
+        val replayStep = compose.onNodeWithTag("fangqi_record_step")
+        replayStep.assertTextEquals("0 / $count 步")
+        compose.onNodeWithText("终局").performScrollTo().performClick()
+        replayStep.assertTextEquals("$count / $count 步")
+        compose.onNodeWithText("上一步").performScrollTo().performClick()
+        replayStep.assertTextEquals("${count - 1} / $count 步")
+        capture("automatic-replay")
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithTag("fangqi_auto_open_replay").assertExists()
+        assertArrayEquals(finished, activeSeries()?.engineState)
+        assertNull(runBlocking { f.db.gameRecordDao().find(second.sessionId) })
         val highlight = compose.onNodeWithTag("fangqi_auto_highlight")
         highlight.performScrollTo().performClick()
         compose.waitUntil(10_000) {

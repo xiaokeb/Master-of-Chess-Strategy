@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.data.RoomGameRecordRepository
@@ -111,34 +112,47 @@ internal fun FangqiStoredRecordRoute(recordId: String, database: MocsDatabase, o
 }
 
 @Composable
-private fun FangqiRecordSteps(round: FangqiRecordedRound) {
+internal fun FangqiRecordSteps(round: FangqiRecordedRound, sideBySide: Boolean = false, boardSize: Dp = 304.dp) {
     var step by rememberSaveable { mutableIntStateOf(0) }
     val current = step.coerceIn(0, round.stepCount)
-    Text("$current / ${round.stepCount} 步", Modifier.testTag("fangqi_record_step"))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton({ step = current - 1 }, enabled = current > 0) { Text("上一步") }
-        OutlinedButton({ step = current + 1 }, enabled = current < round.stepCount) { Text("下一步") }
-        OutlinedButton({ step = round.stepCount }, enabled = current < round.stepCount) { Text("终局") }
-    }
     val state = fangqiRecordRequest(round to current) { round.frame(current) }
-    when {
-        state == null -> Text("正在恢复棋谱步骤…")
-        state.isFailure -> Text("这一棋谱步骤无法恢复")
-        else -> {
-            val snapshot = state.getOrThrow()
+    val controls: @Composable () -> Unit = {
+        Text("$current / ${round.stepCount} 步", Modifier.testTag("fangqi_record_step"))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton({ step = current - 1 }, enabled = current > 0) { Text("上一步") }
+            OutlinedButton({ step = current + 1 }, enabled = current < round.stepCount) { Text("下一步") }
+            OutlinedButton({ step = round.stepCount }, enabled = current < round.stepCount) { Text("终局") }
+        }
+        val snapshot = state?.getOrNull()
+        if (snapshot != null) {
             val side = if (snapshot.currentPlayer == FangqiSide.RED) "红方" else "黑方"
             Text(when (snapshot.result) {
                 GameResult.FIRST_PLAYER_WIN -> "终局：红方获胜"
                 GameResult.SECOND_PLAYER_WIN -> "终局：黑方获胜"
                 else -> if (snapshot.pendingCaptures > 0) "$side 待吃 ${snapshot.pendingCaptures} 子" else "$side 行棋"
             })
-            FangqiBoard(FangqiUiState(snapshot), onPoint = null, modifier = Modifier.size(304.dp))
         }
+    }
+    val board: @Composable () -> Unit = {
+        when {
+            state == null -> Text("正在恢复棋谱步骤…")
+            state.isFailure -> Text("这一棋谱步骤无法恢复")
+            else -> FangqiBoard(FangqiUiState(state.getOrThrow()), onPoint = null, modifier = Modifier.size(boardSize))
+        }
+    }
+    if (sideBySide) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            board()
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) { controls() }
+        }
+    } else {
+        controls()
+        board()
     }
 }
 
 @Composable
-private fun <T> fangqiRecordRequest(request: Any, block: suspend () -> T): Result<T>? = key(request) {
+internal fun <T> fangqiRecordRequest(request: Any, block: suspend () -> T): Result<T>? = key(request) {
     produceState<Result<T>?>(null) {
         value = try {
             Result.success(block())

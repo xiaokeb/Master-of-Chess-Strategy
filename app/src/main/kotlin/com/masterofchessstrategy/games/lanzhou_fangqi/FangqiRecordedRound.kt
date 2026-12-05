@@ -1,6 +1,7 @@
 package com.masterofchessstrategy.games.lanzhou_fangqi
 
 import com.masterofchessstrategy.data.GameRecord
+import com.masterofchessstrategy.engine.GameResult
 import com.masterofchessstrategy.engine.GameType
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSnapshot
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.NativeLanzhouFangqiSession
@@ -27,11 +28,14 @@ internal class FangqiRecordedRound private constructor(
     companion object {
         suspend fun open(record: GameRecord): FangqiRecordedRound {
             require(record.gameType == GameType.LANZHOU_SQUARE_CHESS && record.engineFormatVersion == 1)
-            val bytes = record.engineState.copyOf()
+            return openTerminal(record.engineState.copyOf(), record.moveCount, record.result)
+        }
+
+        suspend fun openTerminal(bytes: ByteArray, moveCount: Int, result: GameResult): FangqiRecordedRound {
             return withContext(Dispatchers.Default) {
                 val count = FangqiSessionAdmission.inspectHistory(bytes)
                 val terminal = restore(bytes)
-                if (count != record.moveCount || terminal.result != record.result || terminal.pendingCaptures != 0) {
+                if (count != moveCount || terminal.result != result || terminal.pendingCaptures != 0) {
                     throw IOException("方棋棋谱与正式结果不一致")
                 }
                 val fields = bytes.toString(Charsets.US_ASCII).split('|', limit = 6)

@@ -15,7 +15,10 @@ import androidx.lifecycle.compose.currentStateAsState
 import com.masterofchessstrategy.engine.GameResult
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSide
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiBoard
+import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiRecordedRound
+import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiRecordSteps
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiUiState
+import com.masterofchessstrategy.games.lanzhou_fangqi.fangqiRecordRequest
 import com.masterofchessstrategy.ui.AutoPlaybackSpeedSlider
 import com.masterofchessstrategy.ui.ChineseChessSoundEffect
 import kotlin.math.roundToInt
@@ -27,16 +30,44 @@ internal fun FangqiAutoRoute(model: FangqiAutoViewModel, onBack: () -> Unit, sou
     val visible = stage.isAtLeast(Lifecycle.State.STARTED)
     var openingChoices by remember { mutableStateOf(false) }
     var proposal by remember { mutableStateOf<FangqiAutoOpening?>(null) }
-    DisposableEffect(model, visible) {
-        model.setForeground(visible)
+    var replay by remember(model) { mutableStateOf<Pair<FangqiAutoEntity, GameResult>?>(null) }
+    val activeReplay = replay?.takeUnless { page.retired }
+    val playing = visible && activeReplay == null
+    DisposableEffect(model, playing) {
+        model.setForeground(playing)
         onDispose { model.setForeground(false) }
     }
-    ChineseChessSoundEffect(model.sounds, soundEnabled && visible && !page.retired)
+    ChineseChessSoundEffect(model.sounds, soundEnabled && playing && !page.retired)
     val back = {
         model.setForeground(false)
         onBack()
     }
-    BackHandler(onBack = back)
+    BackHandler { if (activeReplay != null) replay = null else back() }
+
+    if (activeReplay != null) {
+        val (record, result) = activeReplay
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val wide = maxWidth >= 600.dp
+            val boardSize = if (wide) (maxHeight - 124.dp).coerceIn(144.dp, 304.dp) else 304.dp
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)
+                    .testTag("fangqi_auto_replay"),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                TextButton(onClick = { replay = null }) { Text("返回演局") }
+                Text("自动演局复盘", style = MaterialTheme.typography.titleLarge)
+                val state = fangqiRecordRequest(record.sessionId) {
+                    FangqiRecordedRound.openTerminal(record.engineState, record.actionCount, result)
+                }
+                when {
+                    state == null -> Text("正在读取演局…")
+                    state.isFailure -> Text("无法读取这局棋谱")
+                    else -> FangqiRecordSteps(state.getOrThrow(), sideBySide = wide, boardSize = boardSize)
+                }
+            }
+        }
+        return
+    }
 
     Column(Modifier.fillMaxSize().padding(12.dp).testTag("fangqi_auto_game")) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -71,6 +102,13 @@ internal fun FangqiAutoRoute(model: FangqiAutoViewModel, onBack: () -> Unit, sou
                     }
                     Text(checkNotNull(page.opening).title, Modifier.testTag("fangqi_auto_opening_name"))
                     if (!ongoing && !page.retired) {
+                        Button(onClick = {
+                            model.completedReplay()?.let { record ->
+                                model.setForeground(false)
+                                replay = record to board.result
+                            }
+                        }, enabled = enabled,
+                            modifier = Modifier.testTag("fangqi_auto_open_replay")) { Text("逐步复盘") }
                         Button(model::saveHighlight, enabled = enabled,
                             modifier = Modifier.testTag("fangqi_auto_highlight")) { Text("收藏棋谱") }
                         page.highlightMessage?.let { Text(it) }
