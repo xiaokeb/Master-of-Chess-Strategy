@@ -1,0 +1,77 @@
+{
+  "feature_branch": "codex/lanzhou-auto-bonuses-qa",
+  "base": "72defa6d012ba73e1d3060984c8a6ea92c6692ab",
+  "evidence_root": ".build/lanzhou-auto-bonuses-qa1",
+  "distribution": "source-only",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "0defba5a847821718c61794bdb40c11e87dfa837090f849076ef74d7ed6f0576"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "136aad6c86182b366fcf992feaeae5a9d510e01de02c820079f96914f9f6712d"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel-bonuses/font-1.0/auto-03-selfdraw.png",
+      "sha256": "723b97b74e5f5f8945b7af735af255087b52c998bd6f956ad786595ba241cc1b"
+    },
+    {
+      "path": "pixel-bonuses/font-1.0/auto-04-discardwin.png",
+      "sha256": "f05d0e99645407c17328e6c9e5aadf4e360dfeb346781b4e8fa9ddd1e4245b84"
+    },
+    {
+      "path": "pixel-bonuses/font-1.0/auto-05-lasttile.png",
+      "sha256": "559afda65651138db7168b99a7264c64b213be7f2c59909a708fdfdd708cc2a2"
+    },
+    {
+      "path": "pixel-bonuses/font-1.0/auto-06-kongwin.png",
+      "sha256": "367507b78b1a39359a1be21bcbb27cacf944dbfbb28a826832186233cd34d5ea"
+    },
+    {
+      "path": "pixel-bonuses/font-1.0/entry.log",
+      "sha256": "569be943f76fe49df204ff03b8f5a4c5293a80723acffcc3e3febe44edd3e2f9"
+    },
+    {
+      "path": "pixel-bonuses/font-1.5/auto-03-selfdraw.png",
+      "sha256": "ff63146685c9134a1da126d9559af1a34649307157c6e1c76542bba41fff4549"
+    },
+    {
+      "path": "pixel-bonuses/font-1.5/auto-04-discardwin.png",
+      "sha256": "60a7b6c546e7df241cd4828d160b73de0ee30b672b718865a869d274721cd546"
+    },
+    {
+      "path": "pixel-bonuses/font-1.5/auto-05-lasttile.png",
+      "sha256": "2cf4ced176c1865fda59a578d3fb69a969091e12984b7133d5efed63e7399f87"
+    },
+    {
+      "path": "pixel-bonuses/font-1.5/auto-06-kongwin.png",
+      "sha256": "2039e4a98302fe89466f7aad0446a6f5f62825248065d0ed4867546193149f4c"
+    },
+    {
+      "path": "pixel-bonuses/font-1.5/entry.log",
+      "sha256": "69ec3c02e3b75fb8aeb45d5aa1b093e56bcdff5e304bf8a4241787df5e2a3e72"
+    }
+  ],
+  "overlays": {
+    "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/LanzhouMahjongProductionEntryInstrumentedTest.kt",
+    "sha256": "dc3b4e26f14085cf93ba63ec0d332822044860520b2a376119d2917e553088c4"
+  },
+  "tag": "v0.1.0-lanzhou-auto-bonuses-qa.1",
+  "test": {
+    "model": "Pixel_7_Pro",
+    "lint_errors": 0,
+    "instrumented_tests": 8,
+    "apks": {
+      "app-debug.apk": "69aa30a4d24b76c0877c600ab2aa8f509a8ea2ff59f3bc83b45c887d6dc12fb2",
+      "app-debug-androidTest.apk": "7cb62f603b4875f20b55a7f33228eac8490ca88818d7a47fa8753ae457a6ad8c"
+    },
+    "unit_tests": 0,
+    "lint_warnings": 25,
+    "font": "1.0"
+  }
+}
