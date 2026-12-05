@@ -500,6 +500,39 @@ class GoLessonPracticeNavigationTest {
         }
     }
 
+    @Test fun thirteenLineEdgeEscapeSavesOnlyTheFirstClear() {
+        val puzzle = checkNotNull(GoEndgameLibrary.puzzle("edge-escape-link"))
+        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val repository = RoomGoEndgameProgressRepository(database)
+        runBlocking {
+            preceding.forEach { repository.complete(it) }
+            repository.select(puzzle.id)
+        }
+        compose.onNodeWithTag(HOME_GO_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG).performScrollTo().performClick()
+        awaitTitle(puzzle.title)
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 19 星 · 660 分")
+        compose.onNodeWithTag("go_intersection_2_7").performClick()
+        compose.waitUntil(15_000) {
+            compose.onAllNodes(hasTestTag("go_endgame_feedback") and hasText("没有完成本题目标", substring = true))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(preceding, runBlocking { repository.load().completedIds })
+        capture("edge-escape-ready")
+        repeat(2) { attempt ->
+            compose.onNodeWithTag("go_intersection_0_7").performClick()
+            awaitTag("go_endgame_completed")
+            compose.onNodeWithTag("go_endgame_feedback").performScrollTo().assertTextEquals(puzzle.success)
+            compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 20 星 · 680 分")
+            assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
+            if (attempt == 0) {
+                capture("edge-escape-completed")
+                compose.onNodeWithText("重置本关").performScrollTo().performClick()
+                compose.waitUntil(15_000) { compose.onAllNodesWithTag("go_endgame_completed").fetchSemanticsNodes().isEmpty() }
+            }
+        }
+    }
+
     @Test fun counterCaptureUnlocksDoubleConnectionAndAlternateAnswerPersists() {
         val puzzles = GoEndgameLibrary.puzzles
         val escape = checkNotNull(GoEndgameLibrary.puzzle("corner-counter-capture"))

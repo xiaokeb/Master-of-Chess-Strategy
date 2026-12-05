@@ -57,6 +57,7 @@ class GoEndgameNativeInstrumentedTest {
             "join-three-groups" to setOf(BoardPosition(6, 6)),
             "corner-ko-capture" to setOf(BoardPosition(1, 2)),
             "shared-liberty-triple-capture" to setOf(BoardPosition(9, 9)),
+            "edge-escape-link" to setOf(BoardPosition(0, 7)),
         )
         for ((id, solutions) in expected) {
             val puzzle = checkNotNull(GoEndgameLibrary.puzzle(id))
@@ -70,6 +71,20 @@ class GoEndgameNativeInstrumentedTest {
                 action.point.takeIf { exercise.answer(it).completed }?.also { exercise.reset() }
             }
             assertEquals(id, solutions, accepted.toSet())
+        }
+    }
+
+    @Test fun edgeEscapeConnectsTheEndangeredStonesToThreeLiberties() {
+        val puzzle = checkNotNull(GoEndgameLibrary.puzzle("edge-escape-link"))
+        val target = puzzle.targetStones.single()
+        NativeGoEngine(puzzle.boardSize).use { engine ->
+            assertEquals(RestoreResult.Restored, engine.restore(GoEndgameLibrary.open(puzzle).copyInitialBytes()))
+            assertEquals(setOf(puzzle.answer), goEndgameLiberties(engine, goEndgameGroup(engine, target)))
+            assertEquals(ActionResult.Accepted, engine.apply(GoAction.Place(puzzle.answer)))
+            val saved = goEndgameGroup(engine, target)
+            assertTrue(BoardPosition(1, 7) in saved)
+            assertEquals(setOf(BoardPosition(0, 8), BoardPosition(1, 8), BoardPosition(2, 7)),
+                goEndgameLiberties(engine, saved))
         }
     }
 

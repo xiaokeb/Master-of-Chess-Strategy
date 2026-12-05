@@ -171,6 +171,11 @@ object GoEndgameLibrary {
             listOf(p(7, 9), p(8, 9), p(11, 9), p(10, 9), p(9, 7), p(9, 8), p(8, 8), p(0, 0),
                 p(8, 10), p(1, 0), p(10, 8), p(2, 0), p(10, 10), p(3, 0)),
             p(9, 9), captured = setOf(p(8, 9), p(9, 8), p(10, 9))),
+        GoEndgamePuzzle("edge-escape-link", "沿边接应", GoEndgameTheme.ESCAPE, GoEndgameLevel.MEDIUM,
+            "黑先。左边两颗黑子只剩一口气。沿边接上附近的黑子，让受困棋组至少有两口气。",
+            "沿边落子接上了外侧黑子，原来受困的棋组现在有三口气。", 13,
+            listOf(p(0, 5), p(0, 4), p(0, 6), p(1, 5), p(1, 7), p(1, 6)),
+            p(0, 7), targetStones = setOf(p(0, 5))),
     )
 
     init { require(puzzles.map { it.id }.toSet().size == puzzles.size) }
