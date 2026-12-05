@@ -1,0 +1,82 @@
+{
+  "distribution": "source-only",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "9df5449c1313dabf37967a8ac90748ed82af6c01daf3daccced5ffaf3d501fb7"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "0f15983c37d337de51bdc1315a346a9c011e3c29c0a389cc0f86a3deceb3aee8"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/native-and-migration.log",
+      "sha256": "3043e3bee6a225a5d6903dd13080291690f63b79882a9d2106d54b334da978f5"
+    },
+    {
+      "path": "pixel/font-1.0/auto-01-terminal.png",
+      "sha256": "8c3b51b8e2882ee69a712f661e0c0e50548b57ee5f55cdc99fcd33b86022e55c"
+    },
+    {
+      "path": "pixel/font-1.0/auto-02-next.png",
+      "sha256": "352cc01feae4f96cbb26f61d95584116e6293699bbfe15ae75f606cf76d9afd7"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "e6d25c30f0e6c89504039c8e65aab85715cb49c531cd9acb3d6c7cbf26f5550a"
+    },
+    {
+      "path": "pixel/font-1.5/auto-01-terminal.png",
+      "sha256": "4a2d3e91c84b6e916e061f236f8ca7592e4be69c5e0473a5bcd554c1d56d1cfc"
+    },
+    {
+      "path": "pixel/font-1.5/auto-02-next.png",
+      "sha256": "efc66c86d9000fcf7dab9270d5be4b79a532969eea18f6f411557928c43bf75f"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "96f1cd51b3422031fe14c3ccbb7bb8b91819f26802f45d85d7eb185b3d71cb1f"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoOpeningStudyLibraryTest.xml",
+      "sha256": "f3ea35530c68b6cceba75864f54e792da7992b69948853c68913283377e2fe8d"
+    }
+  ],
+  "test": {
+    "unit_tests": 9,
+    "instrumented_tests": 3,
+    "lint_errors": 0,
+    "apks": {
+      "app-debug.apk": "69aa30a4d24b76c0877c600ab2aa8f509a8ea2ff59f3bc83b45c887d6dc12fb2",
+      "app-debug-androidTest.apk": "5d17f45ede939d6bf039434c6a95d9f0e10c6a70dbd6120f83dab1c5a224de95"
+    },
+    "font": "1.0",
+    "lint_warnings": 25,
+    "model": "Pixel_7_Pro"
+  },
+  "tag": "v0.1.0-go-opening-lanzhou-settlement.1",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoOpeningStudyLibrary.kt",
+      "sha256": "aa1ccd0286c08efd3ba8127b55a5d05e2ea551bf6dbda33a96a534d6577a7713"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoOpeningStudyLibraryTest.kt",
+      "sha256": "793752a6d0395c900655bfd914875d60a05548f398540fc10014472a75f50457"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/go/GoOpeningStudyNativeInstrumentedTest.kt",
+      "sha256": "0282f2516cc801beb90905f1f7c91a7924a624207d471077ea04244a2150b001"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/auto/LanzhouMahjongAutoRoute.kt",
+      "sha256": "92ac4794e61574a39601cb1bcc4c5a555aeac48a8f88d3d2b9e756b68248509a"
+    }
+  ],
+  "base": "0bb88521ae0a1abf26b4117a663cb0a2867953e7",
+  "evidence_root": ".build/go-pressure-lanzhou-settlement1"
+}

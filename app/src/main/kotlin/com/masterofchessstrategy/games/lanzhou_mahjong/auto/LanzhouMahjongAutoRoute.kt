@@ -121,7 +121,29 @@ private fun AutomaticMahjongBoard(board: LanzhouMahjongPublicView, finished: Boo
     }
     Text("$phase · 牌墙 ${board.wallRemaining} 张", style = MaterialTheme.typography.titleMedium,
         modifier = Modifier.testTag("lanzhou_auto_phase"))
-    if (finished) Text("下一庄 ${outcome.nextDealer + 1} 号席")
+    if (finished) {
+        ElevatedCard(Modifier.fillMaxWidth().testTag("lanzhou_auto_settlement")) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (!outcome.falseWin && outcome.winnerSeat != null) {
+                    val payment = outcome.payerSeat?.let { "${it + 1} 号席点炮" } ?: "自摸"
+                    val bonuses = listOfNotNull(
+                        "七对".takeIf { outcome.sevenPairs },
+                        "报听胡".takeIf { outcome.ready },
+                        "杠上开花".takeIf { outcome.kongDraw },
+                        "捉老鼠".takeIf { outcome.lastTile },
+                    )
+                    Text((listOf(payment) + bonuses).joinToString(" · "))
+                }
+                Text("下一庄 ${outcome.nextDealer + 1} 号席")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    board.netScores.forEachIndexed { seat, score ->
+                        val signedScore = if (score > 0) "+$score" else score.toString()
+                        Text("${seat + 1} 号席 $signedScore")
+                    }
+                }
+            }
+        }
+    }
     board.pendingTile?.let { Text("当前牌 ${tileName(it)}") }
     for (row in board.seats.chunked(2)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
