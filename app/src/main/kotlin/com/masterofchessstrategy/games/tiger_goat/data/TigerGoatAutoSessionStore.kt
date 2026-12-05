@@ -113,4 +113,22 @@ internal class TigerGoatAutoSessionStore(private val database: MocsDatabase) {
         }
         observed = next
     }
+
+    suspend fun saveHighlight() = gate.access(owner) {
+        val row = checkNotNull(observed)
+        val archive = TigerGoatAutoCheckpoint.from(row).archive
+        val outcome = withContext(Dispatchers.Default) { tigerGoatFormalOutcome(archive) }
+        val record = checkNotNull(completedTigerGoatRecord(archive, 0, outcome, StoredGameMode.AI_AUTO_PLAY))
+        database.withTransaction {
+            check(dao.find(GameType.TIGER_AND_GOAT.code) == row)
+            val records = database.gameRecordDao()
+            val saved = records.find(record.recordId)
+            if (saved == null) {
+                check(records.insert(record.copy(isFavorite = true)) != -1L)
+            } else {
+                check(saved.modeCode == record.modeCode && saved.engineState.contentEquals(record.engineState))
+                check(records.setFavorite(record.recordId, true) == 1)
+            }
+        }
+    }
 }

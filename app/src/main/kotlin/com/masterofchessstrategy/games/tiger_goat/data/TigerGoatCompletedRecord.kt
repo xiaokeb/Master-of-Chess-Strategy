@@ -28,7 +28,8 @@ internal fun tigerGoatFormalOutcome(archive: TigerGoatActiveArchive): TigerGoatO
 
 internal fun requireCompletedTigerGoatRecord(record: GameRecord) {
     require(record.gameType == GameType.TIGER_AND_GOAT &&
-        record.mode == StoredGameMode.HUMAN_VS_AI && record.difficulty == Difficulty.EASY &&
+        record.mode in setOf(StoredGameMode.HUMAN_VS_AI, StoredGameMode.AI_AUTO_PLAY) &&
+        record.difficulty == Difficulty.EASY &&
         record.playerIndex in 0..1 && !record.isEndgame)
     val archive = TigerGoatActiveArchive(
         record.recordId, record.engineState, record.moveCount, record.completedAtEpochMillis,
@@ -47,6 +48,7 @@ internal fun completedTigerGoatRecord(
     archive: TigerGoatActiveArchive,
     playerIndex: Int,
     outcome: TigerGoatOutcome,
+    mode: StoredGameMode = StoredGameMode.HUMAN_VS_AI,
 ): GameRecordEntity? {
     val resultCode = when (outcome) {
         TigerGoatOutcome.TIGER_WINS -> 1
@@ -56,7 +58,7 @@ internal fun completedTigerGoatRecord(
     return GameRecordEntity(
         recordId = archive.sessionId,
         gameTypeCode = GameType.TIGER_AND_GOAT.code,
-        modeCode = StoredGameMode.HUMAN_VS_AI.code,
+        modeCode = mode.code,
         difficultyCode = Difficulty.EASY.code,
         resultCode = resultCode,
         engineFormatVersion = archive.engineFormatVersion,

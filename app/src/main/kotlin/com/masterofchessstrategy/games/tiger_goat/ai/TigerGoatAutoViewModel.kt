@@ -12,11 +12,13 @@ import com.masterofchessstrategy.games.tiger_goat.TigerGoatActionKind
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatAiPositionSnapshot
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatAiSearchCoordinator
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatAiSearchState
+import com.masterofchessstrategy.games.tiger_goat.TigerGoatWinner
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatAutoSessionStore
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatStorageEpochGate
 import com.masterofchessstrategy.settings.LocalDataWriterFailure
 import com.masterofchessstrategy.settings.LocalDataWriterRetirement
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -47,6 +49,8 @@ internal class TigerGoatAutoViewModel(database: MocsDatabase) : ViewModel(), Loc
         override fun cancel() = coordinator.cancel()
     }, store::load, store::save, SystemClock::elapsedRealtime, { mutableSounds.tryEmit(it) })
     val state = player.state
+    private val mutableHighlightMessage = MutableStateFlow<String?>(null)
+    val highlightMessage = mutableHighlightMessage.asStateFlow()
     private var visible = false
     private var operation: Job? = null
     private val leaving = MutableStateFlow(false)
@@ -59,7 +63,10 @@ internal class TigerGoatAutoViewModel(database: MocsDatabase) : ViewModel(), Loc
         viewModelScope.launch { gate.epoch.collect { if (it != epoch) beginRetirement() } }
         viewModelScope.launch {
             while (!leaving.value) {
-                operate { tick(visible) }
+                operate {
+                    tick(visible)
+                    if (state.value.board?.winner == TigerGoatWinner.NONE) mutableHighlightMessage.value = null
+                }
                 delay(if (visible) 50 else 250)
             }
         }
@@ -74,6 +81,19 @@ internal class TigerGoatAutoViewModel(database: MocsDatabase) : ViewModel(), Loc
     fun changeRoundLimit(limit: Int) = operate { setControls(state.value.paused, state.value.speed, limit) }
 
     fun startNext() = operate { startNextSeries() }
+
+    fun saveHighlight() = operate {
+        val board = state.value.board ?: return@operate
+        if (board.winner == TigerGoatWinner.NONE || state.value.error != null) return@operate
+        mutableHighlightMessage.value = try {
+            store.saveHighlight()
+            "已保存到棋谱收藏"
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            "保存棋谱失败，可重试"
+        }
+    }
 
     fun retry() = operate {
         when (state.value.error) {

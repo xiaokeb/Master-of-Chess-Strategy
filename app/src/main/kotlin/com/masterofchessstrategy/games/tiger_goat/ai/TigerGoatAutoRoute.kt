@@ -43,6 +43,7 @@ import kotlinx.coroutines.launch
 internal fun TigerGoatAutoRoute(model: TigerGoatAutoViewModel, onBack: () -> Unit, soundEnabled: Boolean = false) {
     val state by model.state.collectAsState()
     val retired by model.retired.collectAsState()
+    val highlightMessage by model.highlightMessage.collectAsState()
     val stage by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val visible = stage.isAtLeast(Lifecycle.State.STARTED)
     LaunchedEffect(model, visible) { model.setVisible(visible) }
@@ -97,6 +98,9 @@ internal fun TigerGoatAutoRoute(model: TigerGoatAutoViewModel, onBack: () -> Uni
                                 }
                             }
                             if (finished) {
+                                Button(model::saveHighlight, enabled = enabled,
+                                    modifier = Modifier.testTag("tiger_goat_auto_highlight")) { Text("收藏棋谱") }
+                                highlightMessage?.let { Text(it) }
                                 Button(model::startNext, enabled = enabled, modifier = Modifier.testTag("tiger_goat_auto_next")) {
                                     Text("开始新一组")
                                 }

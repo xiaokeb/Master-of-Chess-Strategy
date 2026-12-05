@@ -1,0 +1,91 @@
+{
+  "test": {
+    "apks": {
+      "app-debug.apk": "79251e4fbd920ba23eec52ffc56cdbe96a07d2afb94725843dbbb6a108f221b2",
+      "app-debug-androidTest.apk": "7ec58be9bb78902978e8a09bc297e9cd12d6bfe8d0ea92dfb29b6b56a2559f71"
+    },
+    "unit_tests": 18,
+    "lint_warnings": 25,
+    "instrumented_tests": 2,
+    "lint_errors": 0,
+    "font": "1.0",
+    "model": "Pixel_7_Pro"
+  },
+  "feature_branch": "codex/tiger-goat-auto-highlights",
+  "tag": "v0.1.0-tiger-goat-auto-highlights.1",
+  "evidence_root": ".build/tiger-auto-highlight1",
+  "base": "830807150d07aebdf8a6f59da9d6b525b4eba463",
+  "evidence": [
+    {
+      "sha256": "57a4a73c53046eb28efd0bfa7f396d5bc9667ce483073461c79d8be4e6d87623",
+      "path": "build.log"
+    },
+    {
+      "sha256": "afc2dcdb976474d87298d15ffa2a697d35ccdecca0dd8e6e4819a4c503582a37",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "09b79e7493f527ebd6f473e6d131687c683db6ab55057ecbee8a06f6a924f747",
+      "path": "pixel/font-1.0/auto-series-highlight.png"
+    },
+    {
+      "sha256": "9e876ea924cfeadfd05f72a6e6c5277c1bcc47e9f8f6a13de3f7648ffa6b124e",
+      "path": "pixel/font-1.0/auto-series-limit.png"
+    },
+    {
+      "sha256": "cddfdf211a96e67f9ca51af1f4b192e00cccefcf28719fb63cde2112ede47139",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "a6d4b4c5e317fc4a572b78351fa8364647c21cf165ae471b47449379cc5eacf7",
+      "path": "pixel/font-1.5/auto-series-highlight.png"
+    },
+    {
+      "sha256": "a4f66c302c0a6fc0187020c33d9498976e61d934b6d9f33c6f06c2aa9ce2ea03",
+      "path": "pixel/font-1.5/auto-series-limit.png"
+    },
+    {
+      "sha256": "ec55a577ef3e5b0174cb5169fe1390aadf1735b67b3f484080de1a6fd756414f",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "961cd6f23095ddf26d30276a031a3f9d62a24130b0a0fef65e5b09b0205c35ae",
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatAutoPlayTest.xml"
+    },
+    {
+      "sha256": "5315deb950370cb81aeebcd373523a6c373736dd564b3a6d3d887abe4549df70",
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.data.TigerGoatBackupAdapterTest.xml"
+    }
+  ],
+  "distribution": "source-only",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/ai/TigerGoatAutoViewModel.kt",
+      "sha256": "74087efa8d4cc2389da0f821ea6bcbce006aa5cb267ec5365500872b8bdcaab2"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/ai/TigerGoatAutoRoute.kt",
+      "sha256": "77cddd8d5e6abe51957c89698d1b13a258e719c60466cf029c21abf5bd6d1e14"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/data/TigerGoatAutoSessionStore.kt",
+      "sha256": "5cc92602d11aafec01f6b9da74ac5d0fa5f45003f238dda4dfd4bc527163ef3c"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/data/TigerGoatCompletedRecord.kt",
+      "sha256": "3511bff368327923baeacaad430bc0066425d5e30547f5baf53d52e2c3a69cf2"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/data/TigerGoatCompletedBackupAdapter.kt",
+      "sha256": "4941e7295e644ff433565e805cbf1d10fe25efdb6c34e1758a39312b41da5c0b"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/TigerGoatNavigationIntegrationTest.kt",
+      "sha256": "4faa275f90031aaa903513535d7b324689fb1f172f05ad3e5556ec78541780c8"
+    }
+  ]
+}

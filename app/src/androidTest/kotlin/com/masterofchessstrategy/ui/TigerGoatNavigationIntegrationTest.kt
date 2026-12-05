@@ -26,11 +26,13 @@ import com.masterofchessstrategy.games.tiger_goat.TigerGoatBoardSpec
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatEdge
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatPoint
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatRecordedRound
+import com.masterofchessstrategy.games.tiger_goat.TigerGoatWinner
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatTutorialPractice
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatTutorialProgress
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatTutorialStep
 import com.masterofchessstrategy.games.tiger_goat.tigerGoatViewport
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatBackupAdapter
+import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatCompletedBackupAdapter
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatAutoCheckpoint
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatAutoOpening
 import com.masterofchessstrategy.settings.LocalDataWriterRegistry
@@ -252,6 +254,28 @@ class TigerGoatNavigationIntegrationTest {
             compose.onAllNodesWithTag("tiger_goat_auto_next").fetchSemanticsNodes().isNotEmpty()
         }
         saveImage("auto-series-limit")
+        val highlight = compose.onNodeWithTag("tiger_goat_auto_highlight")
+        highlight.performScrollTo().performClick()
+        compose.waitUntil(10_000) {
+            runBlocking { database.gameRecordDao().find(last.sessionId)?.isFavorite } == true
+        }
+        highlight.performScrollTo().performClick()
+        compose.onNodeWithText("已保存到棋谱收藏").performScrollTo().assertIsDisplayed()
+        saveImage("auto-series-highlight")
+        runBlocking {
+            val saved = database.gameRecordDao().listAll().single()
+            assertEquals(StoredGameMode.AI_AUTO_PLAY.code, saved.modeCode)
+            assertArrayEquals(last.engineState, saved.engineState)
+            val adapter = TigerGoatCompletedBackupAdapter()
+            val archived = adapter.prepareRestore(adapter.read(database).single())
+            val activeAdapter = TigerGoatBackupAdapter()
+            val active = activeAdapter.prepareRestore(activeAdapter.read(database).single())
+            adapter.validatePreparedSnapshot(listOf(active, archived))
+            val replay = TigerGoatRecordedRound.open(checkNotNull(saved.toGameRecord()))
+            assertEquals(saved.moveCount, replay.stepCount)
+            val winner = if (saved.resultCode == 1) TigerGoatWinner.TIGER else TigerGoatWinner.GOAT
+            assertEquals(winner, replay.frame(replay.stepCount).second.winner)
+        }
         compose.onNodeWithTag("tiger_goat_auto_next").performScrollTo().performClick()
         compose.waitUntil(10_000) { row().sessionId != last.sessionId }
         val reset = TigerGoatAutoCheckpoint.from(row())

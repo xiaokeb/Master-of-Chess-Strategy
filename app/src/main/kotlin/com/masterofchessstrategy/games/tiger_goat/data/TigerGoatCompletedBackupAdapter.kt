@@ -45,10 +45,14 @@ internal class TigerGoatCompletedBackupAdapter : GameBackupAdapter, GameBackupSn
     }
 
     private fun encode(row: GameRecordEntity): GameBackupRecord {
-        require(row.modeCode == StoredGameMode.HUMAN_VS_AI.code && row.difficultyCode == Difficulty.EASY.code &&
-            !row.isEndgame)
+        require(row.difficultyCode == Difficulty.EASY.code && !row.isEndgame)
+        val version = when (row.modeCode) {
+            StoredGameMode.HUMAN_VS_AI.code -> "1"
+            StoredGameMode.AI_AUTO_PLAY.code -> "2"
+            else -> error("Unknown tiger-goat record mode")
+        }
         return GameBackupRecord(KIND, listOf(
-            GameType.TIGER_AND_GOAT.code.toString(), "1", row.recordId.toByteArray(Charsets.UTF_8).toHex(),
+            GameType.TIGER_AND_GOAT.code.toString(), version, row.recordId.toByteArray(Charsets.UTF_8).toHex(),
             row.engineFormatVersion.toString(), row.moveCount.toString(), row.completedAtEpochMillis.toString(),
             row.playerIndex.toString(), row.resultCode.toString(), if (row.isFavorite) "1" else "0",
             row.engineState.toHex(),
@@ -58,7 +62,12 @@ internal class TigerGoatCompletedBackupAdapter : GameBackupAdapter, GameBackupSn
     private fun decode(record: GameBackupRecord): GameRecordEntity {
         val fields = record.fields
         require(record.kind == KIND && fields.size == 10 && record.encodedSizeBytes <= MAX_RECORD_BYTES)
-        require(fields[0] == GameType.TIGER_AND_GOAT.code.toString() && fields[1] == "1" && fields[8] in listOf("0", "1"))
+        require(fields[0] == GameType.TIGER_AND_GOAT.code.toString() && fields[8] in listOf("0", "1"))
+        val mode = when (fields[1]) {
+            "1" -> StoredGameMode.HUMAN_VS_AI
+            "2" -> StoredGameMode.AI_AUTO_PLAY
+            else -> throw IllegalArgumentException("Unknown tiger-goat record version")
+        }
         val archive = TigerGoatActiveArchive(
             decodeHex(fields[2], MAX_ID_BYTES).toString(Charsets.UTF_8),
             decodeHex(fields[9], TigerGoatActiveArchive.MAX_STATE_BYTES),
@@ -68,7 +77,7 @@ internal class TigerGoatCompletedBackupAdapter : GameBackupAdapter, GameBackupSn
         val row = GameRecordEntity(
             recordId = archive.sessionId,
             gameTypeCode = GameType.TIGER_AND_GOAT.code,
-            modeCode = StoredGameMode.HUMAN_VS_AI.code,
+            modeCode = mode.code,
             difficultyCode = Difficulty.EASY.code,
             resultCode = fields[7].toInt().also { require(it in 1..2) },
             engineFormatVersion = archive.engineFormatVersion,
@@ -76,7 +85,9 @@ internal class TigerGoatCompletedBackupAdapter : GameBackupAdapter, GameBackupSn
             moveCount = archive.actionCount,
             isFavorite = fields[8] == "1",
             completedAtEpochMillis = archive.updatedAtEpochMillis,
-            playerIndex = fields[6].toInt().also { require(it in 0..1) },
+            playerIndex = fields[6].toInt().also {
+                require(it == 0 || mode == StoredGameMode.HUMAN_VS_AI && it == 1)
+            },
         )
         require(encode(row) == record) { "Tiger-goat record backup is not canonical" }
         return row
