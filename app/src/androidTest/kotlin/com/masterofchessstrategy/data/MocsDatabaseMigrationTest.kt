@@ -18,6 +18,29 @@ class MocsDatabaseMigrationTest {
     )
 
     @Test
+    fun migrateThirtyOneToThirtyTwoPreservesLanzhouAutoSlotAndStartsWithEmptyArchive() {
+        val name = "lanzhou-auto-archive-migration"
+        helper.createDatabase(name, 31).use { db ->
+            db.execSQL(
+                "INSERT INTO lanzhou_mahjong_auto(slot,sessionId,difficultyCode,choiceSeed,revision,paused,speedPermille,history) " +
+                    "VALUES (0,'archive-migration-source',0,7,2,1,1750,?)",
+                arrayOf(byteArrayOf(1, 2, 3)),
+            )
+        }
+        helper.runMigrationsAndValidate(name, 32, true, MocsDatabase.MIGRATION_31_32).use { db ->
+            db.query("SELECT sessionId, speedPermille FROM lanzhou_mahjong_auto").use {
+                check(it.moveToFirst())
+                assertEquals("archive-migration-source", it.getString(0))
+                assertEquals(1_750, it.getInt(1))
+            }
+            db.query("SELECT COUNT(*) FROM lanzhou_mahjong_auto_archive").use {
+                check(it.moveToFirst())
+                assertEquals(0, it.getInt(0))
+            }
+        }
+    }
+
+    @Test
     fun migrateThirtyToThirtyOneKeepsFangqiOpeningWithAutomaticSeriesOff() {
         val name = "fangqi-auto-series-migration"
         helper.createDatabase(name, 30).use { db ->

@@ -70,9 +70,11 @@ internal class LanzhouMahjongAutoViewModel(
         wake.trySend(Unit)
     }
 
-    fun finishedHistory(): ByteArray? =
+    fun finishedCheckpoint(): LanzhouMahjongAutoCheckpoint? =
         committed?.takeIf { !stopped && !nextRequested && state.value.failure == null &&
-            state.value.game?.finished == true }?.history()
+            state.value.game?.finished == true }
+
+    fun finishedHistory(): ByteArray? = finishedCheckpoint()?.history()
 
     fun retry() { if (!stopped && state.value.failure != null) retry.trySend(Unit) }
 

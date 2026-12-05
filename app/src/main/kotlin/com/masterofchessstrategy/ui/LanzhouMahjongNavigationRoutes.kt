@@ -17,6 +17,7 @@ import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.games.lanzhou_mahjong.*
 import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoRoute
+import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoArchive
 import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoViewModel
 import com.masterofchessstrategy.games.lanzhou_mahjong.auto.RoomLanzhouMahjongAutoStore
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.*
@@ -42,7 +43,10 @@ internal fun LanzhouMahjongEntryNavigationRoute(
         } }
         val auto: LanzhouMahjongAutoViewModel = viewModel(owner, key = "lanzhou-mahjong-auto:$epoch:$autoVisit", factory = autoFactory)
         SideEffect { writers.register(auto) }
-        LanzhouMahjongAutoRoute(auto, onBack = { showAuto = false }, soundEnabled = soundEnabled)
+        val archive = remember(database, epoch) {
+            LanzhouMahjongAutoArchive(database, database.lanzhouMahjongAutoDao(), database.lanzhouMahjongAutoArchiveDao())
+        }
+        LanzhouMahjongAutoRoute(auto, archive, onBack = { showAuto = false }, soundEnabled = soundEnabled)
         return
     }
     val factory = remember(database, epoch, writers) { viewModelFactory {

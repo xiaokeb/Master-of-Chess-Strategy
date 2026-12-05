@@ -20,6 +20,7 @@ import com.masterofchessstrategy.games.go.data.GoLocalStorage
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLocalStorage
 import com.masterofchessstrategy.games.lanzhou_mahjong.*
 import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoCheckpoint
+import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoArchive
 import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoControls
 import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoEngine
 import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoRow
@@ -140,6 +141,14 @@ class LanzhouMahjongProductionEntryInstrumentedTest {
         compose.onNodeWithTag("lanzhou_mahjong_entry_auto").performScrollTo().performClick()
         val next = compose.onNodeWithTag("lanzhou_auto_next")
         compose.waitUntil(15_000) { compose.onAllNodesWithTag("lanzhou_auto_next").fetchSemanticsNodes().isNotEmpty() }
+        val archive = LanzhouMahjongAutoArchive(f.db, f.db.lanzhouMahjongAutoDao(), f.db.lanzhouMahjongAutoArchiveDao())
+        compose.onNodeWithTag("lanzhou_auto_save_archive").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("已收藏本盘").fetchSemanticsNodes().isNotEmpty() }
+        val savedAt = io { archive.page(0).single().savedAtEpochMillis }
+        io {
+            archive.save(terminal.checkpoint(), 100)
+            assertEquals(savedAt, archive.page(0).single().savedAtEpochMillis)
+        }
         capture("auto-01-terminal")
         val db = f.db.openHelper.writableDatabase
         db.execSQL("CREATE TRIGGER qa_next_insert BEFORE INSERT ON lanzhou_mahjong_auto BEGIN SELECT RAISE(ABORT, 'owned test'); END")
@@ -159,8 +168,35 @@ class LanzhouMahjongProductionEntryInstrumentedTest {
         assertEquals(dealer, fresh.history[5].toInt())
         assertEquals(500, fresh.speedPermille)
         assertTrue(fresh.paused)
+        val backup = f.repository()
+        val snapshot = io { backup.export(900L) }
+        io {
+            val saved = checkNotNull(archive.load(terminal.sessionId))
+            assertArrayEquals(terminal.history, saved.history)
+            assertEquals(savedAt, saved.savedAtEpochMillis)
+            assertTrue(runCatching { archive.save(fresh.checkpoint(), 300) }.isFailure)
+        }
         compose.waitUntil(10_000) { compose.onAllNodesWithText("继续演局").fetchSemanticsNodes().isNotEmpty() }
         capture("auto-02-next")
+        compose.onNodeWithTag("lanzhou_auto_archive").performClick()
+        val oldRound = compose.onNodeWithTag("lanzhou_auto_archive_open_${terminal.sessionId}")
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("lanzhou_auto_archive_open_${terminal.sessionId}").fetchSemanticsNodes().isNotEmpty()
+        }
+        oldRound.performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("lanzhou_auto_settlement").fetchSemanticsNodes().isNotEmpty() }
+        capture("auto-08-archive")
+        compose.onNodeWithText("返回演局收藏").performClick()
+        compose.onNodeWithText("删除", useUnmergedTree = true).performScrollTo().performClick()
+        compose.onNodeWithText("删除收藏").performClick()
+        compose.waitUntil(10_000) { io { archive.page(0).isEmpty() } }
+        io {
+            backup.restore(snapshot)
+            assertTrue(fresh.matches(checkNotNull(f.db.lanzhouMahjongAutoDao().find())))
+            val restored = checkNotNull(f.db.lanzhouMahjongAutoArchiveDao().find(terminal.sessionId))
+            assertArrayEquals(terminal.history, restored.history)
+            assertEquals(savedAt, restored.savedAtEpochMillis)
+        }
     }
 
     @Test fun automaticModeKeepsFormalPlayAndRestoresItsOwnRoomCheckpoint() = withApp { f ->

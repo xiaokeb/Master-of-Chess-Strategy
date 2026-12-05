@@ -213,6 +213,7 @@ internal class RoomLocalDataBackupRepository(
         database.fangqiAutoDao().clear()
         database.lanzhouMahjongLearningProgressDao().deleteAll()
         database.lanzhouMahjongAutoDao().deleteAll()
+        database.lanzhouMahjongAutoArchiveDao().deleteAll()
         database.lanzhouMahjongSettlementDao().deleteReceipts()
         database.lanzhouMahjongSettlementDao().deleteCreations()
         database.competitionMahjongLearningProofDao().deleteAll()

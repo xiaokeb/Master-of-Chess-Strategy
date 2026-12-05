@@ -1,0 +1,115 @@
+{
+  "distribution": "source-only",
+  "evidence_root": ".build/lanzhou-archive-ui1",
+  "feature_branch": "codex/lanzhou-auto-archive",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/auto/LanzhouMahjongAutoViewModel.kt",
+      "sha256": "6cffb1062fe7c053129f13c01a955840693e215b17e1e4da52d9f4380a571276"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/auto/LanzhouMahjongAutoRoute.kt",
+      "sha256": "51cf7ab436392c69672802f721208d2a19e0aefa0dff0a90a114db24440682f7"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/LanzhouMahjongNavigationRoutes.kt",
+      "sha256": "21e6a7aacdf1fa73d3218bf8a97223d25d70de6deca6ee9d99d1e8c7c7d760ba"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/auto/LanzhouMahjongAutoArchive.kt",
+      "sha256": "b267f26fc794bb3b404f4b88065588a6fe2572450e7a3b81d19fd29ba12c13e7"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/auto/LanzhouMahjongAutoArchiveBackupAdapter.kt",
+      "sha256": "16f6df5c93e9af68beefc879ce7c6c2a923f92ea47e20ee106766c34469e64e1"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/data/MocsDatabase.kt",
+      "sha256": "a999b04e45a001a7d058df1aa6cc1b4620b05501520a0141f5ca4705bcc3e5ab"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/data/GameBackupAdapter.kt",
+      "sha256": "35e80bb0c67f4aaf9ff84b7f295151a88e7a8cc0d1acee3d1157c36f9ddb2e7b"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/data/BackupStorageInventory.kt",
+      "sha256": "22e0d2265f227548f5d1f31c587b48360004ee1cdbfe6c81e43ad5f5766c8f35"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/data/BackupStorageInventoryDao.kt",
+      "sha256": "68a7a82294ffc729e240fd01bbbdbf33aaef0da789fc9b385606d1ec06f45b2f"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/data/ProductionGameBackupFactory.kt",
+      "sha256": "029af38b84603f4c688424ebe19c34a30b5c001d0e218f34b3260e3099354c32"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/data/LocalDataBackupRepository.kt",
+      "sha256": "d6607ca6e39e6aaea4dd6f1c75c7d233620c6fe80cdfdef6ddd7c22298985870"
+    },
+    {
+      "path": "app/schemas/com.masterofchessstrategy.data.MocsDatabase/32.json",
+      "sha256": "9e1ddd9fe42b8d0d14995efca599aed57ff31b7aaa95c95f9fe884a4523eb4c1"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/LanzhouMahjongProductionEntryInstrumentedTest.kt",
+      "sha256": "2780f4eb503a791ed5bf619825bf431aacc5896a2eeb1d68b2dce62e65e6efbc"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/data/MocsDatabaseMigrationTest.kt",
+      "sha256": "d214226576edd1341a1d70a2ca634ccbcc8327c22af0b7d1530c3ecf2552e63a"
+    }
+  ],
+  "tag": "v0.1.0-lanzhou-auto-archive.1",
+  "test": {
+    "unit_tests": 23,
+    "font": "1.0",
+    "instrumented_tests": 3,
+    "apks": {
+      "app-debug.apk": "9b401990f8d7ed04f537691944c8d139519c8c71eb1061abbdeda2528af73f1f",
+      "app-debug-androidTest.apk": "13095fafff3befb5eb75f7022a439d80ffd64d4447ecc5a6058454d0a77f199c"
+    },
+    "lint_warnings": 25,
+    "lint_errors": 0,
+    "model": "Pixel_7_Pro"
+  },
+  "base": "dbe9d9d531bd735a340f784f0c2e422f1ea76bb6",
+  "evidence": [
+    {
+      "sha256": "603eb54c420c2c498045f234fcdd982b1a8f5b015ccb700044715b5b3887a24e",
+      "path": "build.log"
+    },
+    {
+      "sha256": "079d6842cf87e8e37803710cd5e2d8fc61bccaca79b864ef8695ef3909a726f5",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "24a0a9b4903964416f6e0c79f3e52db3a05b27f25bf24d92360d1c103236f26e",
+      "path": "pixel-archive/migration.log"
+    },
+    {
+      "sha256": "43fc9eff705d71635a8a5d13f0de6e1cdd900753773da6dbce6e0d815f482019",
+      "path": "pixel-archive/font-1.0/auto-08-archive.png"
+    },
+    {
+      "sha256": "f15ba188635f56c36bd67c6376298a314ccf665c7a4ac5f329c6a76bd2f781dc",
+      "path": "pixel-archive/font-1.0/entry.log"
+    },
+    {
+      "sha256": "60ec48f2e78ee0503d4bf1df34ae42bc87822211d6ed8560385b77cfd94cc7bb",
+      "path": "pixel-archive/font-1.5/auto-08-archive.png"
+    },
+    {
+      "sha256": "ce9b2b4fe25c56b727f77922a42604c9874ba5e2def1f19d457cd9c99948061d",
+      "path": "pixel-archive/font-1.5/entry.log"
+    },
+    {
+      "sha256": "b41a0812faaf1d81cef411992068da37549d8531e71ee902a28355b394252242",
+      "path": "TEST-com.masterofchessstrategy.data.GameBackupRegistryTest.xml"
+    }
+  ]
+}

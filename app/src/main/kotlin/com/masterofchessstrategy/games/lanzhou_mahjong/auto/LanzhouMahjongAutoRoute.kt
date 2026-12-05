@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -45,13 +46,21 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun LanzhouMahjongAutoRoute(model: LanzhouMahjongAutoViewModel, onBack: () -> Unit, soundEnabled: Boolean) {
+internal fun LanzhouMahjongAutoRoute(
+    model: LanzhouMahjongAutoViewModel,
+    archive: LanzhouMahjongAutoArchive,
+    onBack: () -> Unit,
+    soundEnabled: Boolean,
+) {
     val page by model.state.collectAsState()
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val scope = rememberCoroutineScope()
     var leaving by remember { mutableStateOf(false) }
     var leaveFailed by remember { mutableStateOf(false) }
     var replay by remember(model) { mutableStateOf<ByteArray?>(null) }
+    var showArchive by remember(model) { mutableStateOf(false) }
+    var savingArchive by remember(model) { mutableStateOf(false) }
+    var archiveMessage by remember(model) { mutableStateOf<String?>(null) }
     LaunchedEffect(model, lifecycle) { model.setForeground(lifecycle.isAtLeast(Lifecycle.State.STARTED)) }
     ChineseChessSoundEffect(model.sounds, soundEnabled && !leaving && !page.retired &&
         lifecycle.isAtLeast(Lifecycle.State.STARTED))
@@ -73,17 +82,29 @@ internal fun LanzhouMahjongAutoRoute(model: LanzhouMahjongAutoViewModel, onBack:
         }
     }
     BackHandler(onBack = ::leave)
-    LaunchedEffect(page.retired) { if (page.retired) replay = null }
+    LaunchedEffect(page.retired) {
+        if (page.retired) {
+            replay = null
+            showArchive = false
+        }
+    }
     val history = replay
     if (history != null && !page.retired) {
         BackHandler { replay = null }
-        AutomaticMahjongReplay(history) { replay = null }
+        AutomaticMahjongReplay(history, if (showArchive) "返回演局收藏" else "返回演局终盘") { replay = null }
+        return
+    }
+    if (showArchive && !page.retired) {
+        BackHandler { showArchive = false }
+        AutomaticMahjongArchive(archive, onOpen = { replay = it }, onBack = { showArchive = false })
         return
     }
 
     Column(Modifier.fillMaxSize().testTag("lanzhou_auto_table")) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("兰州麻将自动演局", style = MaterialTheme.typography.titleLarge)
+            TextButton({ showArchive = true }, enabled = !page.retired && !leaving && !savingArchive,
+                modifier = Modifier.testTag("lanzhou_auto_archive")) { Text("演局收藏") }
             TextButton(::leave, enabled = !leaving, modifier = Modifier.testTag("lanzhou_auto_back")) { Text("返回") }
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
@@ -99,13 +120,32 @@ internal fun LanzhouMahjongAutoRoute(model: LanzhouMahjongAutoViewModel, onBack:
                 if (page.failure == null) Text("正在恢复演局…")
                 return@Column
             }
-            val enabled = !page.retired && page.failure == null && !leaving
+            val enabled = !page.retired && page.failure == null && !leaving && !savingArchive
             if (game.finished) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(model::nextRound, enabled = enabled, modifier = Modifier.testTag("lanzhou_auto_next")) { Text("下一盘") }
+                    Button({ archiveMessage = null; model.nextRound() }, enabled = enabled,
+                        modifier = Modifier.testTag("lanzhou_auto_next")) { Text("下一盘") }
                     Button({ replay = model.finishedHistory() }, enabled = enabled,
                         modifier = Modifier.testTag("lanzhou_auto_replay")) { Text("复盘本盘") }
+                    Button(onClick = {
+                        model.finishedCheckpoint()?.let { checkpoint ->
+                            savingArchive = true
+                            scope.launch {
+                                try {
+                                    archive.save(checkpoint, System.currentTimeMillis())
+                                    archiveMessage = "已收藏本盘"
+                                } catch (cancelled: CancellationException) {
+                                    throw cancelled
+                                } catch (_: Exception) {
+                                    archiveMessage = "收藏失败，可重试"
+                                } finally {
+                                    savingArchive = false
+                                }
+                            }
+                        }
+                    }, enabled = enabled, modifier = Modifier.testTag("lanzhou_auto_save_archive")) { Text("收藏本盘") }
                 }
+                archiveMessage?.let { Text(it) }
             } else {
                 val settings = game.controls
                 Button({ model.controls(settings.copy(paused = !settings.paused)) }, enabled = enabled,
@@ -126,7 +166,83 @@ internal fun LanzhouMahjongAutoRoute(model: LanzhouMahjongAutoViewModel, onBack:
 }
 
 @Composable
-private fun AutomaticMahjongReplay(history: ByteArray, onBack: () -> Unit) {
+private fun AutomaticMahjongArchive(
+    archive: LanzhouMahjongAutoArchive,
+    onOpen: (ByteArray) -> Unit,
+    onBack: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    var index by remember { mutableIntStateOf(0) }
+    var revision by remember { mutableIntStateOf(0) }
+    var deletion by remember { mutableStateOf<LanzhouMahjongAutoArchiveRow?>(null) }
+    var deleteFailed by remember { mutableStateOf(false) }
+    val page = key(index, revision) {
+        produceState<Result<List<LanzhouMahjongAutoArchiveRow>>?>(null) {
+            value = try {
+                Result.success(archive.page(index))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Result.failure(error)
+            }
+        }.value
+    }
+    Column(Modifier.fillMaxSize().padding(12.dp).testTag("lanzhou_auto_archive_page")) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onBack) { Text("返回演局") }
+            Text("演局收藏", style = MaterialTheme.typography.titleLarge)
+        }
+        if (deleteFailed) Text("无法删除收藏，请重试", color = MaterialTheme.colorScheme.error)
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            when {
+                page == null -> Text("正在读取收藏…")
+                page.isFailure -> TextButton({ revision++ }) { Text("读取失败，重试") }
+                else -> {
+                    val entries = page.getOrThrow()
+                    if (entries.isEmpty()) Text(if (index == 0) "暂无演局收藏" else "没有更多收藏")
+                    for (entry in entries) {
+                        val steps = LanzhouMahjongNativeHistory.actionCount(entry.history)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button({ onOpen(entry.history) }, enabled = steps != null,
+                                modifier = Modifier.testTag("lanzhou_auto_archive_open_${entry.sessionId}")) {
+                                Text("${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(entry.savedAtEpochMillis))} · ${steps ?: "棋谱无法读取"} 步")
+                            }
+                            TextButton({ deletion = entry }) { Text("删除") }
+                        }
+                    }
+                    FlowRow {
+                        TextButton({ index-- }, enabled = index > 0) { Text("上一页") }
+                        TextButton({ index++ }, enabled = entries.size == LanzhouMahjongAutoArchive.PAGE_SIZE) { Text("下一页") }
+                    }
+                }
+            }
+        }
+    }
+    deletion?.let { entry ->
+        AlertDialog(onDismissRequest = { deletion = null }, title = { Text("删除这盘收藏？") },
+            confirmButton = {
+                TextButton({
+                    deletion = null
+                    scope.launch {
+                        try {
+                            archive.delete(entry.sessionId)
+                            revision++
+                            deleteFailed = false
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            deleteFailed = true
+                        }
+                    }
+                }) { Text("删除收藏") }
+            },
+            dismissButton = { TextButton({ deletion = null }) { Text("取消") } })
+    }
+}
+
+@Composable
+private fun AutomaticMahjongReplay(history: ByteArray, backLabel: String, onBack: () -> Unit) {
     val total = checkNotNull(LanzhouMahjongNativeHistory.actionCount(history))
     var step by remember(history) { mutableIntStateOf(total) }
     val requestedStep = step
@@ -147,7 +263,7 @@ private fun AutomaticMahjongReplay(history: ByteArray, onBack: () -> Unit) {
     }
     Column(Modifier.fillMaxSize().testTag("lanzhou_auto_replay_page")) {
         FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onBack) { Text("返回演局终盘") }
+            TextButton(onBack) { Text(backLabel) }
             TextButton({ step = 0 }, enabled = step > 0) { Text("首步") }
             TextButton({ step-- }, enabled = step > 0) { Text("上一步") }
             TextButton({ step++ }, enabled = step < total) { Text("下一步") }

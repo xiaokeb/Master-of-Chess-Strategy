@@ -26,6 +26,7 @@ import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatCoordinatedBacku
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatStorageEpochGate
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongBackupAdapter
 import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoBackupAdapter
+import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoArchiveBackupAdapter
 import com.masterofchessstrategy.engine.GameType
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongCoordinatedBackupRepository
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongStorageEpochGate
@@ -56,6 +57,7 @@ internal fun createProductionGameBackupRepository(
                             BackupStorageSlot(BackupStorageTable.LANZHOU_MAHJONG_AUTO, GameType.LANZHOU_MAHJONG),
                             MocsDatabase::lanzhouMahjongAutoDao,
                         ),
+                        LanzhouMahjongAutoArchiveBackupAdapter(),
                         CompetitionMahjongLearningBackupAdapter(),
                         CompetitionMahjongFormalBackupAdapter(competitionMahjongProductionStrategies),
                         CompetitionMahjongAutoBackupAdapter(), CompetitionMahjongChallengeBackupAdapter()) + goAdapters),
