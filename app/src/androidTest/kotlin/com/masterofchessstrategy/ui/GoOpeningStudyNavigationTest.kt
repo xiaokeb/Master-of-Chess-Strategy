@@ -201,6 +201,12 @@ class GoOpeningStudyNavigationTest {
         "第5行第4列，白子，最后落点", "白从中央靠向左边",
     )
 
+    @Test fun upperSidePressureRetainsFiveSharedMovesAndStartsRealKataGo() = verifyBranchContinuation(
+        "13-balanced-corners", "13-upper-side-pressure", GoPlayer.BLACK, "8_4",
+        "第5行第9列，白子，最后落点", "白从中央一侧靠近右上黑子",
+        sharedMoves = 5,
+    )
+
     private fun verifyBranchContinuation(
         primaryId: String,
         branchId: String,
@@ -208,6 +214,7 @@ class GoOpeningStudyNavigationTest {
         lastIntersection: String,
         lastDescription: String,
         lastExplanation: String,
+        sharedMoves: Int = 4,
     ) {
         val branch = checkNotNull(GoOpeningStudyLibrary.line(branchId))
         val primary = checkNotNull(GoOpeningStudyLibrary.line(primaryId))
@@ -223,10 +230,10 @@ class GoOpeningStudyNavigationTest {
         compose.onNodeWithText("末步").performScrollTo().performClick()
         awaitEvent("事件 ${primary.steps.size} / ${primary.steps.size}")
         compose.onNodeWithTag("go_opening_branch_${branch.id}").performScrollTo().performClick()
-        awaitEvent("事件 4 / ${branch.steps.size}")
+        awaitEvent("事件 $sharedMoves / ${branch.steps.size}")
         compose.onNodeWithTag("go_opening_start_auto").performScrollTo().assertIsNotEnabled()
         capture("${branch.boardSize}-shared-position")
-        for (event in 5..branch.steps.size) {
+        for (event in (sharedMoves + 1)..branch.steps.size) {
             compose.onNodeWithText("下一步").performScrollTo().performClick()
             awaitEvent("事件 $event / ${branch.steps.size}")
         }

@@ -1,0 +1,69 @@
+{
+  "overlays": {
+    "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoOpeningStudyNavigationTest.kt",
+    "sha256": "d3550e710bda2c48672cbd0c748e4048033e149db60b1dec194235741aec5492"
+  },
+  "feature_branch": "codex/go-upper-opening-qa",
+  "test": {
+    "model": "Pixel_7_Pro",
+    "unit_tests": 0,
+    "instrumented_tests": 2,
+    "lint_warnings": 25,
+    "font": "1.0",
+    "apks": {
+      "app-debug.apk": "69aa30a4d24b76c0877c600ab2aa8f509a8ea2ff59f3bc83b45c887d6dc12fb2",
+      "app-debug-androidTest.apk": "eeb5eceed64785c915833cb55bb730da8399c28a5488e285c183c705c0fac7bc"
+    },
+    "lint_errors": 0
+  },
+  "distribution": "source-only",
+  "tag": "v0.1.0-go-upper-opening-qa.1",
+  "base": "91d7b3eca936eb1786740ac2d69c9005fe8e8fd8",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "14470e0c1ef3681bb4d28e875eec1059708d1c2fa4f59e1cf14cf2a6f57b9460"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "9f1a1f30b63d6d7510171bc22f38748e38aa768ce8086e6bfa5725bedafe7950"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/13-branch-endpoint.png",
+      "sha256": "887ae2ad2f7d7cd0dbcf5b61a86d090215fb758fa5bcc56ae265f9e43e00fc64"
+    },
+    {
+      "path": "pixel/font-1.0/13-branch-katago.png",
+      "sha256": "a336beea833b08a6f3c039495834ae28fe803689204d142ce61abfcc6f5a1808"
+    },
+    {
+      "path": "pixel/font-1.0/13-shared-position.png",
+      "sha256": "5d5832d8d9a483cdb136b518eab37c5b74cc1bfeeb80274cb18a6f7837f40120"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "533853a0f383e2760df7e07907060cb9c80f5c419938abd42de4c2983f486ad7"
+    },
+    {
+      "path": "pixel/font-1.5/13-branch-endpoint.png",
+      "sha256": "db2acc7362e7cc79551b91a113c08eb6b6d4d64c8f90fdcf8d62bd714faebb3c"
+    },
+    {
+      "path": "pixel/font-1.5/13-branch-katago.png",
+      "sha256": "08103f1e703a5f13a64f306c66cc7433d8a5a0c3a9e0fe732320a2ac250bc13d"
+    },
+    {
+      "path": "pixel/font-1.5/13-shared-position.png",
+      "sha256": "a6a47dc3bb0602e737042f400fa46edd08dc0bbd58d6ed8d77b453c99698927f"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "2d5c78ed3e35ddf1577e990a6a945329d60eb5b09a285cca8d068204f2c8f2c6"
+    }
+  ],
+  "evidence_root": ".build/go-upper-qa1"
+}
