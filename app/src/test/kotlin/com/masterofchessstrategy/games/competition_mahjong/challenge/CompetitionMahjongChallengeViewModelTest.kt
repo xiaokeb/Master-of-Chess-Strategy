@@ -14,12 +14,16 @@ class CompetitionMahjongChallengeViewModelTest {
     ) : CompetitionMahjongChallengeProgressRepository {
         var failSelect = false
         var failComplete = false
+        val selectedIds = mutableListOf<String>()
+        val dailyAttempts = mutableListOf<Pair<LocalDate, String>>()
         override suspend fun load() = progress
         override suspend fun select(id: String, mode: CompetitionMahjongChallengeMode): CompetitionMahjongChallengeProgress {
+            selectedIds += id
             if (failSelect) { failSelect = false; throw IOException("selection failure") }
             return progress.select(id, mode).also { progress = it }
         }
         override suspend fun selectDaily(date: LocalDate, id: String): CompetitionMahjongChallengeProgress {
+            dailyAttempts += date to id
             if (failSelect) { failSelect = false; throw IOException("selection failure") }
             return progress.selectDaily(date, id).also { progress = it }
         }
@@ -32,8 +36,9 @@ class CompetitionMahjongChallengeViewModelTest {
     private class Harness(initial: CompetitionMahjongChallengeProgress = CompetitionMahjongChallengeProgress()) {
         val repository = MemoryRepository(initial)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        var date = LocalDate.of(2026, 10, 15)
         val game = CompetitionMahjongChallengeViewModel(repository, scope, Dispatchers.Unconfined,
-            today = { LocalDate.of(2026, 10, 15) }, random = Random(7))
+            today = { date }, random = Random(7))
         suspend fun ready() = withTimeout(2_000) { game.state.first { !it.loading && it.exercise != null } }
         fun close() = scope.cancel()
     }
@@ -89,6 +94,44 @@ class CompetitionMahjongChallengeViewModelTest {
             assertEquals(first.id, state.exercise!!.challenge.id)
             assertEquals(first.id, harness.repository.progress.lastChallengeId)
             assertNotNull(state.error)
+            harness.repository.failSelect = true
+            harness.game.retry().join()
+            assertNotNull(harness.game.state.value.error)
+            harness.game.retry().join()
+            assertEquals(List(3) { second.id }, harness.repository.selectedIds)
+            assertEquals(second.id, harness.game.state.value.exercise!!.challenge.id)
+            assertEquals(second.id, harness.repository.progress.lastChallengeId)
+            assertNull(harness.game.state.value.error)
+        } finally { harness.close() }
+    }
+
+    @Test fun retryKeepsTheOriginalDailyDateAndRandomQuestion() = runBlocking {
+        val values = CompetitionMahjongChallengeLibrary.challenges
+        var initial = CompetitionMahjongChallengeProgress()
+        repeat(6) { initial = initial.complete(values[it].id) }
+        val harness = Harness(initial)
+        try {
+            harness.ready()
+            val originalDate = harness.date
+            harness.repository.failSelect = true
+            harness.game.openDaily().join()
+            assertNotNull(harness.game.state.value.error)
+            val daily = harness.repository.dailyAttempts.single()
+            harness.date = originalDate.plusDays(1)
+            harness.game.retry().join()
+            assertEquals(listOf(daily, daily), harness.repository.dailyAttempts)
+            assertEquals(originalDate, harness.game.state.value.dailyDate)
+            assertEquals(CompetitionMahjongChallengeMode.DAILY, harness.game.state.value.mode)
+
+            harness.repository.failSelect = true
+            harness.game.openRandom(level = CompetitionMahjongChallengeLevel.MEDIUM).join()
+            assertNotNull(harness.game.state.value.error)
+            val randomId = harness.repository.selectedIds.single()
+            harness.game.retry().join()
+            assertEquals(listOf(randomId, randomId), harness.repository.selectedIds)
+            assertEquals(randomId, harness.game.state.value.exercise!!.challenge.id)
+            assertEquals(CompetitionMahjongChallengeMode.RANDOM, harness.game.state.value.mode)
+            assertNull(harness.game.state.value.error)
         } finally { harness.close() }
     }
 

@@ -1,6 +1,7 @@
 package com.masterofchessstrategy.games.go
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -62,6 +63,10 @@ fun GoReplayRoute(
     val controller = replay.controller
     val state by controller.state.collectAsState()
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { controller.pause() }
+    // A storage replacement can remove the viewer while the parent entry remains started.
+    DisposableEffect(controller) {
+        onDispose { controller.pause() }
+    }
     GoReplayScreen(state, controller::seek, { controller.play() }, { controller.pause() },
         { controller.setSpeed(it) }, { controller.pause(); onBack() }, modifier, extraControls = extraControls)
 }

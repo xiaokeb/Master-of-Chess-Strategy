@@ -35,12 +35,19 @@ class CompetitionMahjongChallengeViewModel(
     private val today: () -> LocalDate = { LocalDate.now() },
     private val random: Random = Random.Default,
 ) : ViewModel() {
+    private data class Selection(
+        val id: String,
+        val mode: CompetitionMahjongChallengeMode,
+        val date: LocalDate? = null,
+    )
+
     private val scope = parentScope ?: viewModelScope
     private val mutex = Mutex()
     private val mutableState = MutableStateFlow(CompetitionMahjongChallengeUiState())
     val state = mutableState.asStateFlow()
     private var session: CompetitionMahjongChallengeSession? = null
     private var pendingCompletion: String? = null
+    private var pendingSelection: Selection? = null
     private var closed = false
     private val lifetime = scope.launch {
         try { awaitCancellation() }
@@ -54,6 +61,7 @@ class CompetitionMahjongChallengeViewModel(
         val candidate = createSession(progress.lastChallengeId)
         session = candidate
         pendingCompletion = null
+        pendingSelection = null
         publish(progress = progress, exercise = candidate.state())
     }
 
@@ -61,22 +69,14 @@ class CompetitionMahjongChallengeViewModel(
         operation("牌型训练切换未保存，原题已保留") {
             require(mode != CompetitionMahjongChallengeMode.DAILY)
             require(mutableState.value.isUnlocked(id)) { "牌型题尚未解锁" }
-            val candidate = createSession(id)
-            val progress = repository.select(id, mode)
-            session = candidate
-            pendingCompletion = null
-            publish(progress = progress, exercise = candidate.state())
+            saveSelection(Selection(id, mode))
         }
 
     fun openDaily(): Job = operation("每日牌型未保存，原题已保留") {
         val date = today()
         val stored = repository.load()
         val selected = CompetitionMahjongChallenges.daily(stored, date)
-        val candidate = createSession(selected.id)
-        val progress = repository.selectDaily(date, selected.id)
-        session = candidate
-        pendingCompletion = null
-        publish(progress = progress, exercise = candidate.state())
+        saveSelection(Selection(selected.id, CompetitionMahjongChallengeMode.DAILY, date))
     }
 
     fun openRandom(theme: CompetitionMahjongChallengeTheme? = null,
@@ -85,11 +85,7 @@ class CompetitionMahjongChallengeViewModel(
             val stored = repository.load()
             val selected = CompetitionMahjongChallenges.random(stored, random, theme, level)
                 ?: error("当前筛选没有已解锁题目")
-            val candidate = createSession(selected.id)
-            val progress = repository.select(selected.id, CompetitionMahjongChallengeMode.RANDOM)
-            session = candidate
-            pendingCompletion = null
-            publish(progress = progress, exercise = candidate.state())
+            saveSelection(Selection(selected.id, CompetitionMahjongChallengeMode.RANDOM))
         }
 
     fun answer(choiceId: String): Job = answerWith { it.answer(choiceId) }
@@ -119,12 +115,28 @@ class CompetitionMahjongChallengeViewModel(
     }
 
     fun retry(): Job = operation("牌型题进度仍未保存，请重试") {
-        if (pendingCompletion != null) persistCompletion() else {
-            val progress = repository.load()
-            val candidate = createSession(progress.lastChallengeId)
-            session = candidate
-            publish(progress = progress, exercise = candidate.state())
+        val selection = pendingSelection
+        when {
+            pendingCompletion != null -> persistCompletion()
+            selection != null -> saveSelection(selection)
+            else -> {
+                val progress = repository.load()
+                val candidate = createSession(progress.lastChallengeId)
+                session = candidate
+                publish(progress = progress, exercise = candidate.state())
+            }
         }
+    }
+
+    private suspend fun saveSelection(selection: Selection) {
+        check(pendingCompletion == null)
+        pendingSelection = selection
+        val candidate = createSession(selection.id)
+        val progress = if (selection.date == null) repository.select(selection.id, selection.mode)
+            else repository.selectDaily(selection.date, selection.id)
+        session = candidate
+        pendingSelection = null
+        publish(progress = progress, exercise = candidate.state())
     }
 
     private suspend fun persistCompletion() {

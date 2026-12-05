@@ -1,0 +1,176 @@
+{
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "50a851ecb3b587a96bb9d7c780dd354aab111c0ec1c29574b2e2184fb7e5c790"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "b00062d4ce7ec3dc7353775e6781c6ec387b3f5ff3ce13996a73b902c8343a33"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/device.log",
+      "sha256": "01395dfafadb26f2a33a72b292e132b2a4b0a3b4d1d0910b11408a7fd7676e56"
+    },
+    {
+      "path": "pixel/5f9a7771-4c59-4e6f-ac9f-82fe12b68afa/catalog-write-failed.png",
+      "sha256": "6ab0790feaa8508e2ebc5c00dd7c0999d35c9209624896a675f4ef8449783859"
+    },
+    {
+      "path": "pixel/5f9a7771-4c59-4e6f-ac9f-82fe12b68afa/catalog-write-retried.png",
+      "sha256": "d08d77bdf3b626f0ebdaf1d29bd5e7475d21c132f02f76d8a03c09cee95764f7"
+    },
+    {
+      "path": "pixel/a6da0ef2-13fa-4b0b-b9ef-263cdda26aa4/native-local-hand.png",
+      "sha256": "d14330754271ce0e789af32a70cfee70e604fbf4bebc99001324752f48f9c58b"
+    },
+    {
+      "path": "pixel/a6da0ef2-13fa-4b0b-b9ef-263cdda26aa4/native-verified-fan.png",
+      "sha256": "b1ec9c56da2857fcdeb98cc5732a410eac43d9055f6e5cb1eb8d1273b9f23795"
+    },
+    {
+      "path": "pixel/a6da0ef2-13fa-4b0b-b9ef-263cdda26aa4/native-wrong-fan.png",
+      "sha256": "53ad3fb4a90ad3ff2a8c9fc3eacfba939b2b30c4c9fd7dfef39aecad84c74cc2"
+    },
+    {
+      "path": "process/process-receipt.json",
+      "sha256": "8f1beff3797fbc7cdcb8e7c040ea31e566141b5b4fe7b65d2ce7e325161683bc"
+    },
+    {
+      "path": "process/paused/after.png",
+      "sha256": "d37c9ebe9b1275a8e687d097357253e7a2959dcb68df604870a084234ce7ea4c"
+    },
+    {
+      "path": "process/paused/after.xml",
+      "sha256": "b2b7f1e96c0c2c3c29dfe4cddfb3cb23e49c6d02eae8723e6611a34416af0a9c"
+    },
+    {
+      "path": "process/paused/before-stop-activities.txt",
+      "sha256": "9ec607f3588c582274bc21d10389c855e180cb24b7c6dd491f3cbcda838ca5af"
+    },
+    {
+      "path": "process/paused/before.png",
+      "sha256": "d37c9ebe9b1275a8e687d097357253e7a2959dcb68df604870a084234ce7ea4c"
+    },
+    {
+      "path": "process/paused/before.xml",
+      "sha256": "b2b7f1e96c0c2c3c29dfe4cddfb3cb23e49c6d02eae8723e6611a34416af0a9c"
+    },
+    {
+      "path": "process/paused/inspect.json",
+      "sha256": "7e2fbe0806d69f0c32db528dff720684ea7ecb12c87f325abdbc4477487baba6"
+    },
+    {
+      "path": "process/paused/inspect.log",
+      "sha256": "b1399b9bab9a66bde9c22ebd841a81efa4ef7ac31080b1705cef615c0f6e33c7"
+    },
+    {
+      "path": "process/paused/seed.json",
+      "sha256": "7e2fbe0806d69f0c32db528dff720684ea7ecb12c87f325abdbc4477487baba6"
+    },
+    {
+      "path": "process/paused/seed.log",
+      "sha256": "5349260a850be24a034278fc9210f8e7073db030a472d190f3b823ad9a0ddfbc"
+    },
+    {
+      "path": "process/terminal/after.png",
+      "sha256": "c88aa0fe1b13f894e99f39a3a4d0e13b8ec0d9befbc36b4df6949060056f0110"
+    },
+    {
+      "path": "process/terminal/after.xml",
+      "sha256": "14183401fabe9cf4f70f68b0bb82c065b1e7a3e1fac55fb5134fb9e311f471ab"
+    },
+    {
+      "path": "process/terminal/before-stop-activities.txt",
+      "sha256": "824f5eae999624eb2cc01136eec3a37c4a703d20091dc36f09795b77e39ea795"
+    },
+    {
+      "path": "process/terminal/before.png",
+      "sha256": "9270c636c9dc770bdc795ca641f343fed38ddcf4930018adbee3c910be9fb5bb"
+    },
+    {
+      "path": "process/terminal/before.xml",
+      "sha256": "14183401fabe9cf4f70f68b0bb82c065b1e7a3e1fac55fb5134fb9e311f471ab"
+    },
+    {
+      "path": "process/terminal/inspect.json",
+      "sha256": "2d814a6530a4b2a6b08e00e071342fbf3b89a371567460a24187afac1b71a339"
+    },
+    {
+      "path": "process/terminal/inspect.log",
+      "sha256": "a66df383ea693977cfe831e6696f63bf48dee36e59eb30e95763240ff635b675"
+    },
+    {
+      "path": "process/terminal/seed.json",
+      "sha256": "2d814a6530a4b2a6b08e00e071342fbf3b89a371567460a24187afac1b71a339"
+    },
+    {
+      "path": "process/terminal/seed.log",
+      "sha256": "8539fa2228771a8b8b62f15f125743f9843934655fa64d2fad6930e0538ada8a"
+    },
+    {
+      "path": "TEST-com.masterofchessstr-E07R487T4U5P4.games.competition_mahjong.challenge.CompetitionMahjongChallengeViewModelTest.xml",
+      "sha256": "1281d92bc15467f1f1372da82ae2b125dde90c6c5670fcdd64e882616f8dbbc1"
+    },
+    {
+      "path": "TEST-com.masterofchessstrat-FU91LTSR2O05M.games.competition_mahjong.challenge.CompetitionMahjongChallengeLibraryTest.xml",
+      "sha256": "ab2711e1b3785dc7aa3cd4bd402f6fddc48082726f86b415ef4ea5d2863906c9"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoReplayControllerTest.xml",
+      "sha256": "5a2025bdcb38f25408f7164f27a8bc928bc3a5f3d5054c072fb4725da4c99393"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoReplaySessionTest.xml",
+      "sha256": "36d580628e37e1bbc04c3bcefe8f39392860fcae4721af0878a6bdd641838007"
+    }
+  ],
+  "feature_branch": "codex/replay-selection-recovery",
+  "distribution": "source-only",
+  "evidence_root": ".build/playback-retry4",
+  "tag": "v0.1.0-replay-selection-recovery.1",
+  "test": {
+    "model": "Pixel_7_Pro",
+    "apks": {
+      "app-debug.apk": "0df9d18a06a032a135dbb0e5a801a896c27fe5b45b86de4fb30dafe341631c2e",
+      "app-debug-androidTest.apk": "9f611bf7391a4dd647aa60b7d3cca988d192d01f243e5657a9cf92d8ab62fa89"
+    },
+    "process_scenarios": 2,
+    "instrumented_tests": 4,
+    "unit_tests": 27,
+    "lint_warnings": 25,
+    "lint_errors": 0,
+    "process_test_apk_sha256": "ea92934dae09b6e74e54342b5330ab617872117a4e60e1dedcbeed29d617dbc5"
+  },
+  "overlays": [
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongAutoProcessCheckpointTest.kt",
+      "sha256": "167962776d824a36a37d4662371a5ec5af9dcbda0017a1d751a305caed758a7b"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoReplayRoute.kt",
+      "sha256": "054e0c09c256a80b4dc8a0b4096940cb897a822ea88173c06ffbafbf2860e83c"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/go/GoReplayScreenInstrumentedTest.kt",
+      "sha256": "b2ffbb2caacd3007e630f1d8daba73cf09e3f6edbb3c2102e35c606e6a77ba10"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeViewModel.kt",
+      "sha256": "502a9fd7afb5548925ff5576102d84ccd0df498cd6f99ace2e4f008df6ae0d87"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeViewModelTest.kt",
+      "sha256": "495714c4a7579ab40dce88d92fa7450b064f3cf1d23d89b5ed171811e0c54bd8"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/CompetitionMahjongChallengeNavigationTest.kt",
+      "sha256": "ecd32c763f952c97e7b6a23f49f44345218337e607b01fce2846304663e1ef35"
+    }
+  ],
+  "base": "4f373bb7578aca00990d30518435520e44283f80"
+}

@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import androidx.activity.compose.setContent
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -20,6 +21,31 @@ import java.util.UUID
 /** Native-backed viewer in the production landscape host; no record/reward repository. */
 class GoReplayScreenInstrumentedTest {
     @get:Rule val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @Test fun removingViewerWhileHostRemainsStartedPausesTheRetainedReplay() {
+        val source = NativeGoEngine(9).use { native ->
+            repeat(4) { accepted(native, GoAction.Place(BoardPosition(it, it))) }
+            GoReplaySource.Snapshot(native.serialize())
+        }
+        val visible = mutableStateOf(true)
+        val key = UUID.randomUUID().toString()
+        composeRule.activityRule.scenario.onActivity { activity ->
+            activity.setContent { if (visible.value) GoReplayRoute(key, source, {}) }
+        }
+        waitCursor("行棋 0 / 4 着 · 事件 0 / 4")
+        composeRule.onNodeWithTag("go_replay_speed").performScrollTo()
+            .performSemanticsAction(SemanticsActions.SetProgress) { it(0.5f) }
+        val playback = composeRule.onNodeWithTag("go_replay_play")
+        playback.performScrollTo().performClick()
+        playback.assertTextEquals("暂停")
+        composeRule.runOnIdle { visible.value = false }
+        playback.assertDoesNotExist()
+        composeRule.runOnIdle { visible.value = true }
+        playback.assertTextEquals("播放")
+        waitCursor("行棋 0 / 4 着 · 事件 0 / 4")
+        playback.performScrollTo().performClick()
+        waitCursor("行棋 1 / 4 着 · 事件 1 / 4")
+    }
 
     @Test fun threeSizesShowFixedSetupReadOnlyStepsAndPlayback() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

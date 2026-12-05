@@ -82,6 +82,51 @@ class CompetitionMahjongChallengeNavigationTest {
         compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     }
 
+    @Test fun failedCatalogWriteRetriesTheSameQuestionInRoom() {
+        val store = RoomCompetitionMahjongChallengeProgress(database)
+        val first = CompetitionMahjongChallengeLibrary.challenges.first()
+        val next = CompetitionMahjongChallengeLibrary.challenges[1]
+        val saved = runBlocking { store.complete(first.id) }
+        compose.onNodeWithTag(HOME_COMPETITION_MAHJONG_TAG).performScrollTo().performClick()
+        val entry = compose.onNodeWithTag("competition_challenge_entry")
+        entry.performScrollTo().performClick()
+        val titleTag = "competition_mahjong_challenge_title"
+        val title = compose.onNodeWithTag(titleTag)
+        waitFor(titleTag)
+        title.assertTextEquals(first.title)
+        val db = database.openHelper.writableDatabase
+        db.execSQL("CREATE TRIGGER qa_reject_choice_insert BEFORE INSERT ON competition_mahjong_challenge_progress " +
+            "BEGIN SELECT RAISE(ABORT, 'owned QA write'); END")
+        db.execSQL("CREATE TRIGGER qa_reject_choice_update BEFORE UPDATE ON competition_mahjong_challenge_progress " +
+            "BEGIN SELECT RAISE(ABORT, 'owned QA write'); END")
+        val retryTag = "competition_mahjong_challenge_retry"
+        try {
+            compose.onNodeWithTag("competition_mahjong_challenge_catalog").performScrollTo().performClick()
+            compose.onNodeWithTag("competition_mahjong_challenge_item_${next.id}").performScrollTo().performClick()
+            waitFor(retryTag)
+            title.performScrollTo().assertTextEquals(first.title)
+            val retained = runBlocking { store.load() }
+            assertEquals(saved.completedIds, retained.completedIds)
+            assertEquals(saved.lastChallengeId, retained.lastChallengeId)
+            assertEquals(saved.lastMode, retained.lastMode)
+            capture("catalog-write-failed")
+        } finally {
+            db.execSQL("DROP TRIGGER qa_reject_choice_insert")
+            db.execSQL("DROP TRIGGER qa_reject_choice_update")
+        }
+        compose.onNodeWithTag(retryTag).performScrollTo().performClick()
+        compose.waitUntil(15_000) {
+            compose.onAllNodes(hasTestTag(titleTag) and hasText(next.title)).fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(next.id, runBlocking { store.load().lastChallengeId })
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        waitFor(COMPETITION_MAHJONG_MODES_TAG)
+        entry.performScrollTo().performClick()
+        waitFor(titleTag)
+        title.performScrollTo().assertTextEquals(next.title)
+        capture("catalog-write-retried")
+    }
+
     @Test fun nativeSevenPairsShowsOnlyTheLocalHandAndAwardsFirstClear() {
         assertEquals(14, CompetitionMahjongPracticePosition.verifySevenPairs().size)
         val store = RoomCompetitionMahjongChallengeProgress(database)
