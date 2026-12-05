@@ -16,6 +16,7 @@ import com.masterofchessstrategy.engine.GameResult
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSide
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiBoard
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiUiState
+import com.masterofchessstrategy.ui.AutoPlaybackSpeedSlider
 import com.masterofchessstrategy.ui.ChineseChessSoundEffect
 import kotlin.math.roundToInt
 
@@ -79,10 +80,8 @@ internal fun FangqiAutoRoute(model: FangqiAutoViewModel, onBack: () -> Unit, sou
                         }
                     }
                     if (ongoing && !page.retired) {
-                        for ((speed, label) in speeds) {
-                            FilterChip(selected = page.speed == speed, label = { Text(label) }, enabled = enabled,
-                                onClick = { model.changeControls(page.paused, speed) },
-                                modifier = Modifier.testTag("fangqi_auto_speed_$speed"))
+                        AutoPlaybackSpeedSlider(page.speed, enabled, "fangqi_auto_speed") { speed ->
+                            model.changeControls(page.paused, speed)
                         }
                     }
                     if (!page.retired) SeriesControls(page, enabled, model::changeSeries)
@@ -152,5 +151,3 @@ private fun SeriesControls(page: FangqiAutoPage, enabled: Boolean, onChange: (In
         }
     }
 }
-
-private val speeds = listOf(500 to "0.5×", 1_000 to "1×", 2_000 to "2×", 3_000 to "3×", 4_000 to "4×")

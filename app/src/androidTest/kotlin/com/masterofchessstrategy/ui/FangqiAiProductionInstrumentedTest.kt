@@ -6,6 +6,7 @@ import android.os.Process
 import android.os.SystemClock
 import androidx.activity.compose.setContent
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -126,14 +127,15 @@ class FangqiAiProductionInstrumentedTest {
         assertEquals(chosen.sessionId, automatic()?.sessionId)
         assertArrayEquals(chosen.engineState, automatic()?.engineState)
         assertEquals(1, automatic()?.openingCode)
-        compose.onNodeWithTag("fangqi_auto_speed_500").performScrollTo().performClick()
+        val speed = compose.onNodeWithTag("fangqi_auto_speed")
+        speed.performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) { it(0.5f) }
         compose.waitUntil(10_000) { automatic()?.speedPermille == 500 }
         toggle.performScrollTo().performClick()
         compose.waitUntil(15_000) { (automatic()?.actionCount ?: 0) >= 4 }
         toggle.performScrollTo().performClick()
         compose.waitUntil(10_000) { automatic()?.paused == true }
-        compose.onNodeWithTag("fangqi_auto_speed_4000").performScrollTo().performClick()
-        compose.waitUntil(10_000) { automatic()?.speedPermille == 4_000 }
+        speed.performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) { it(1.75f) }
+        compose.waitUntil(10_000) { automatic()?.speedPermille == 1_750 }
         val paused = checkNotNull(automatic())
         capture("automatic-paused")
         compose.onNodeWithTag("fangqi_auto_back").performClick()
@@ -146,7 +148,8 @@ class FangqiAiProductionInstrumentedTest {
         assertEquals(paused.sessionId, automatic()?.sessionId)
         assertEquals(paused.actionCount, automatic()?.actionCount)
         assertEquals(paused.openingCode, automatic()?.openingCode)
-        assertEquals(4_000, automatic()?.speedPermille)
+        assertEquals(1_750, automatic()?.speedPermille)
+        compose.onNodeWithText("演局速度 1.75×").performScrollTo().assertIsDisplayed()
         assertArrayEquals(paused.engineState, automatic()?.engineState)
         assertEquals(ranked, f.active())
         toggle.performScrollTo().performClick()
