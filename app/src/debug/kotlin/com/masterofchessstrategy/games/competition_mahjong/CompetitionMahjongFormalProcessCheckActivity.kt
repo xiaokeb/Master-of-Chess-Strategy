@@ -5,10 +5,18 @@ import android.os.Process
 import android.util.AtomicFile
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.lifecycle.lifecycleScope
 import androidx.room.Room
 import androidx.room.withTransaction
 import com.masterofchessstrategy.data.MocsDatabase
+import com.masterofchessstrategy.engine.CompetitionMahjongRoundActionKind
+import com.masterofchessstrategy.engine.NativeCompetitionMahjongSession
+import com.masterofchessstrategy.engine.RestoreResult
 import com.masterofchessstrategy.games.competition_mahjong.match.play.CompetitionMahjongFormalRoute
 import com.masterofchessstrategy.games.competition_mahjong.match.play.CompetitionMahjongMatchPlayState
 import com.masterofchessstrategy.games.competition_mahjong.match.play.CompetitionMahjongMatchPlayViewModel
@@ -24,10 +32,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** Debug-only process for the production table. It opens only a pre-seeded QA database. */
 class CompetitionMahjongFormalProcessCheckActivity : ComponentActivity() {
+    @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val name = requireNotNull(intent.getStringExtra("owned_database"))
@@ -39,7 +49,14 @@ class CompetitionMahjongFormalProcessCheckActivity : ComponentActivity() {
 
         val database = Room.databaseBuilder(applicationContext, MocsDatabase::class.java, name).build()
         val writers = LocalDataWriterRegistry.forDatabase(database)
-        setContent { MocsAppWindow { CompetitionMahjongFormalRoute(database, 0, writers, ::finish) } }
+        val inspectDiscard = intent.getBooleanExtra("inspect_discard", false)
+        setContent {
+            MocsAppWindow {
+                Box(Modifier.semantics { testTagsAsResourceId = inspectDiscard }) {
+                    CompetitionMahjongFormalRoute(database, 0, writers, ::finish)
+                }
+            }
+        }
         val directory = File(filesDir, "competition-mahjong-process-qa")
         check(directory.isDirectory || directory.mkdir())
         val receipt = AtomicFile(File(directory, "$token.json"))
@@ -76,6 +93,30 @@ class CompetitionMahjongFormalProcessCheckActivity : ComponentActivity() {
                             .put("checkpoint_sha256", sha256(record))
                             .put("snapshot_sha256", sha256(committed))
                         withContext(Dispatchers.IO) {
+                            if (inspectDiscard) {
+                                val table = checkNotNull(state.table)
+                                val hand = active.config.handConfig(active.activeHandIndex)
+                                NativeCompetitionMahjongSession(hand.seed, hand.dealerSeat, hand.roundWind, hand.viewerSeat,
+                                    hand.scoring).use { session ->
+                                    check(session.restore(record) == RestoreResult.Restored)
+                                    val native = session.snapshot()
+                                    val selected = table.availableActions.firstOrNull {
+                                        it.kind == CompetitionMahjongActionKind.DISCARD
+                                    }?.tile?.takeIf { tile ->
+                                        session.legalActions().any {
+                                            it.kind == CompetitionMahjongRoundActionKind.DISCARD && it.tile == tile
+                                        }
+                                    }
+                                    val index = selected?.let { tile -> table.seats[table.localSeat].visibleHand?.indexOf(tile) }
+                                    data.put("native_phase", native.phase.name)
+                                        .put("local_seat", native.viewerSeat)
+                                        .put("native_pending_seat", native.pendingSeat ?: JSONObject.NULL)
+                                        .put("native_pending_tile", native.pendingTile ?: JSONObject.NULL)
+                                        .put("native_local_discards", JSONArray(native.seats[native.viewerSeat].discards))
+                                        .put("selectable_discard_tile", selected ?: JSONObject.NULL)
+                                        .put("selectable_discard_index", index?.takeIf { it >= 0 } ?: JSONObject.NULL)
+                                }
+                            }
                             val stream = receipt.startWrite()
                             try {
                                 stream.write(data.toString().toByteArray(Charsets.UTF_8))

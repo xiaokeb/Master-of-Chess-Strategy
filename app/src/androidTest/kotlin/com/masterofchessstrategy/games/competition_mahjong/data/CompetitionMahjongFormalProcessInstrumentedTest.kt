@@ -8,6 +8,9 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.data.createProductionGameBackupRepository
 import com.masterofchessstrategy.endgame.ChineseChessEndgamePackParser
+import com.masterofchessstrategy.engine.CompetitionMahjongRoundActionKind
+import com.masterofchessstrategy.engine.NativeCompetitionMahjongSession
+import com.masterofchessstrategy.engine.RestoreResult
 import com.masterofchessstrategy.games.competition_mahjong.match.CompetitionMahjongBotStrategy
 import com.masterofchessstrategy.games.competition_mahjong.match.CompetitionMahjongMatchCheckpoint
 import com.masterofchessstrategy.games.competition_mahjong.match.CompetitionMahjongMatchController
@@ -32,6 +35,10 @@ class CompetitionMahjongFormalProcessInstrumentedTest {
 
     @Test fun seedWmoMediumTable() = runBlocking {
         seedTable(CompetitionMahjongBotStrategy.POSITION_SEEDED_WMO, wins = 10, level = 1)
+    }
+
+    @Test fun seedWmoMediumDiscardTable() = runBlocking {
+        seedTable(CompetitionMahjongBotStrategy.POSITION_SEEDED_WMO, wins = 10, level = 1, requireLocalDiscard = true)
     }
 
     @Test fun seedWmoBetweenHands() = runBlocking {
@@ -80,7 +87,13 @@ class CompetitionMahjongFormalProcessInstrumentedTest {
         }
     }
 
-    private suspend fun seedTable(strategy: CompetitionMahjongBotStrategy, wins: Int, level: Int, settled: Int = 0) {
+    private suspend fun seedTable(
+        strategy: CompetitionMahjongBotStrategy,
+        wins: Int,
+        level: Int,
+        settled: Int = 0,
+        requireLocalDiscard: Boolean = false,
+    ) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val external = InstrumentationRegistry.getArguments().getString("mahjong_process_token")
         val token = external ?: UUID.randomUUID().toString()
@@ -112,6 +125,14 @@ class CompetitionMahjongFormalProcessInstrumentedTest {
             assertEquals(settled, active.ledger.completedHandCount)
             assertEquals(if (level == 1) 3 else null, active.assistance?.hintRemaining)
             assertEquals(if (level == 1) 3 else null, active.assistance?.undoRemaining)
+            if (requireLocalDiscard) {
+                val hand = active.config.handConfig(active.activeHandIndex)
+                NativeCompetitionMahjongSession(hand.seed, hand.dealerSeat, hand.roundWind, hand.viewerSeat,
+                    hand.scoring).use { session ->
+                    assertEquals(RestoreResult.Restored, session.restore(active.engineRecord))
+                    assertTrue(session.legalActions().any { it.kind == CompetitionMahjongRoundActionKind.DISCARD })
+                }
+            }
         } finally {
             db.close()
             check(emptyLegacy.listFiles()?.isEmpty() == true && emptyLegacy.delete())

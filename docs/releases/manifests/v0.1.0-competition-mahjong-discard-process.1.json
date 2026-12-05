@@ -1,0 +1,68 @@
+{
+  "test": {
+    "lint_errors": 0,
+    "lint_warnings": 25,
+    "unit_tests": 0,
+    "instrumented_tests": 1,
+    "model": "Pixel_7_Pro",
+    "font": "1.0",
+    "apks": {
+      "app-debug.apk": "0a82840591e2e8e351a9b703859b2ff094035be90eb36e6b1b2ba7f90fbf6747",
+      "app-debug-androidTest.apk": "139a0154c081a1875c9e32ef2c47a798d0cbf4e8135a6741f12168ae8418649f"
+    },
+    "process_restarts": 1
+  },
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "0379706decee95119207d58884a8f1734b80c8c890136df6e7aec004f8183037"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "18a4e42157be48fcdd0ffe190ccb27f60c6be0cf8de839cb75125453ee06fead"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel-20261205-130640/committed.json",
+      "sha256": "0b73d7fce13cf25022604dbd3331d59192fea16807f284256282abbbf256b26b"
+    },
+    {
+      "path": "pixel-20261205-130640/initial.json",
+      "sha256": "35162ea1a022cb2ea0e5beffbd1bb3ac32b7508363600ebbc2fac0567af3d23b"
+    },
+    {
+      "path": "pixel-20261205-130640/restored.json",
+      "sha256": "07a0ec1533c56516f20854341826189fcad28a2554395f72cc418482ec1c80ac"
+    },
+    {
+      "path": "pixel-20261205-130640/restored.png",
+      "sha256": "572ed3b956e743df08ef3e8dd7f4faeb7fb89faeeba5836eb629a180bc51c1c7"
+    },
+    {
+      "path": "pixel-20261205-130640/seed.log",
+      "sha256": "b24c347aa768ac03cf5748c180fe494e7a3ddd2ab3d827b11e543f9b65709faf"
+    },
+    {
+      "path": "pixel-20261205-130640/selected.png",
+      "sha256": "f7801abef1c2c8b95d386aeb5575834f3e22a75e0e034d2963681283199806d5"
+    }
+  ],
+  "evidence_root": ".build/cm-discard-process1",
+  "tag": "v0.1.0-competition-mahjong-discard-process.1",
+  "overlays": [
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/competition_mahjong/data/CompetitionMahjongFormalProcessInstrumentedTest.kt",
+      "sha256": "0ce80247a64e9ab4b2c76483810f17863f97eef3a7963df86741f2baf47f7808"
+    },
+    {
+      "path": "app/src/debug/kotlin/com/masterofchessstrategy/games/competition_mahjong/CompetitionMahjongFormalProcessCheckActivity.kt",
+      "sha256": "ae9ce8ea59df8a4dd33a28eefdadeda7fe1a7c199e285562727ca7f6b7af6573"
+    }
+  ],
+  "distribution": "source-only",
+  "base": "2cd93496a70404594cb2b69f9e751c18b6b813d0",
+  "feature_branch": "codex/competition-mahjong-discard-process"
+}
