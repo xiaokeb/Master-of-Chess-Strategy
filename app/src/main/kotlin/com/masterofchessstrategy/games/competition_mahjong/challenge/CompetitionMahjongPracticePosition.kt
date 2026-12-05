@@ -20,6 +20,7 @@ internal object CompetitionMahjongPracticePosition {
     const val ORPHANS_DISCARD_ID = "discard-for-thirteen-orphans"
     const val PURE_STRAIGHT_DISCARD_ID = "discard-for-pure-straight"
     const val MIXED_TRIPLE_CHOW_DISCARD_ID = "discard-for-mixed-triple-chow"
+    const val FULL_FLUSH_DISCARD_ID = "discard-for-full-flush"
     const val TRIPLE_PUNG_DISCARD_ID = "discard-for-triple-pung"
     const val FLOWER_REPLACEMENT_ID = "self-draw-after-two-flowers"
     const val FOUR_CONCEALED_CLAIM_ID = "claim-four-concealed-pungs"
@@ -45,11 +46,14 @@ internal object CompetitionMahjongPracticePosition {
     private const val SEVEN_PAIRS = 19
     private const val THIRTEEN_ORPHANS = 7
     private const val FOUR_CONCEALED_PUNGS = 12
+    private const val FULL_FLUSH = 22
     private const val PURE_STRAIGHT = 28
     private const val MIXED_TRIPLE_CHOW = 41
     private const val NINE_GATES = 4
     private const val FULLY_CONCEALED_SELF_DRAW = 56
     private const val TERMINAL_OR_HONOR_PUNG = 73
+    private const val ONE_VOIDED_SUIT = 75
+    private const val NO_HONORS = 76
 
     private data class DiscardExercise(
         val openingHand: List<Int>,
@@ -73,6 +77,9 @@ internal object CompetitionMahjongPracticePosition {
         MIXED_TRIPLE_CHOW_DISCARD_ID to DiscardExercise(
             listOf(0, 1, 2, 9, 10, 11, 18, 19, 20, 24, 25, 26, 27, 31), listOf(14, 15, 16, 27),
             CompetitionMahjongScoring.WMO_2021, MIXED_TRIPLE_CHOW, 8),
+        FULL_FLUSH_DISCARD_ID to DiscardExercise(
+            listOf(0, 1, 2, 2, 3, 4, 4, 5, 6, 6, 7, 8, 8, 31), listOf(14, 15, 16, 8),
+            CompetitionMahjongScoring.WMO_2021, FULL_FLUSH, 24),
         FOUR_CONCEALED_CLAIM_ID to DiscardExercise(
             listOf(0, 0, 0, 3, 3, 3, 12, 12, 12, 25, 25, 25, 27, 31), listOf(27),
             CompetitionMahjongScoring.WMO_2021, FOUR_CONCEALED_PUNGS, 64, fromDiscard = true),
@@ -474,6 +481,9 @@ internal object CompetitionMahjongPracticePosition {
                 result.winningFan.entries.any { it.id == puzzle.fanId && it.points == puzzle.patternPoints })
             if (id == TRIPLE_PUNG_DISCARD_ID) {
                 check(result.winningFan.entries.none { it.id == 65 })
+            }
+            if (id == FULL_FLUSH_DISCARD_ID) {
+                check(result.winningFan.entries.none { it.id == ONE_VOIDED_SUIT || it.id == NO_HONORS })
             }
             if (flowers.isNotEmpty()) {
                 val fan = result.winningFan

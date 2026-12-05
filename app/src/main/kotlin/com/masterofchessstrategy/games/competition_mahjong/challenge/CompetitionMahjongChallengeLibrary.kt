@@ -359,6 +359,10 @@ object CompetitionMahjongChallengeLibrary {
         falseWinReview(CompetitionMahjongPracticePosition.BELOW_MINIMUM_ID, "成牌却不足八番",
             "你坐东家，手中有四副暗顺和一张南风。南家打出南风，你报和。裁判如何处理？", "a",
             "南风成将，门前清 2 番加单钓将 1 番，共 3 番。本盘停和，三家各得 10 分，东家共付 30 分。"),
+        challenge(CompetitionMahjongPracticePosition.FULL_FLUSH_DISCARD_ID, "舍字牌成清一色",
+            CompetitionMahjongChallengeTheme.EXCLUSION, CompetitionMahjongChallengeLevel.MASTER,
+            "你坐东家。请打一张牌，留下全是万子的四副顺子和一张将牌。其他三家依次摸切，一轮后由你摸牌。", "",
+            "自摸九万成将，清一色计 24 番，缺一门与无字均不重复计。", setOf(22, 75, 76)),
     ))
 
     init {

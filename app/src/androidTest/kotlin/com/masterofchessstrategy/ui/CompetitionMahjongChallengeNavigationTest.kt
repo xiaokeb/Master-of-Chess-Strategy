@@ -302,6 +302,11 @@ class CompetitionMahjongChallengeNavigationTest {
         resultText = "三色三同顺计 8 番", rewardText = "20 星 · 1090 分",
     )
 
+    @Test fun fullFlushTrainingExcludesNoHonorsAndOneVoidedSuit() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.FULL_FLUSH_DISCARD_ID, wrong = 0, correct = 31, draw = "9万",
+        resultText = "清一色计 24 番", rewardText = "33 星 · 2130 分",
+    )
+
     @Test fun triplePungTrainingExcludesDoublePungsUnderCurrentScoring() {
         val id = CompetitionMahjongPracticePosition.TRIPLE_PUNG_DISCARD_ID
         val win = checkNotNull(CompetitionMahjongPracticePosition.playDiscard(31, id, settle = true))
