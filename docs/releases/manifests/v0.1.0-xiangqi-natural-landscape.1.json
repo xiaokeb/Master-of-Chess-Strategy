@@ -1,0 +1,79 @@
+{
+  "tag": "v0.1.0-xiangqi-natural-landscape.1",
+  "evidence_root": ".build/xiangqi-natural-landscape1",
+  "base": "04832f4297d25f3949140dff934a1b8a9936c559",
+  "overlays": [
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/ChineseChessNaturalLimitScreenTest.kt",
+      "sha256": "7bfdb9368ce14b5d414b74e2e7211c22b327a59aa5cb7f49a7b2612be5bf03e5"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/game/ChineseChessNaturalLimitPersistenceTest.kt",
+      "sha256": "8a264db2893be5fd623e082e0d8a7e4f441a122db45cf4b6d584388039df1f39"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/game/XiangqiNaturalLimitFixture.kt",
+      "sha256": "90f8fbbfacd62a48365de81e3f3193c81d47c41433775eb39e1824e033e1b6f4"
+    }
+  ],
+  "feature_branch": "codex/xiangqi-natural-landscape",
+  "test": {
+    "model": "Pixel_7_Pro",
+    "apks": {
+      "app-debug.apk": "47ced6533ce967770c0d1fde0a1ad861292d1931d341221464227ab245348c5c",
+      "app-debug-androidTest.apk": "25380d33ce2168b58f3ecd21017d1488ef351c8f43ecd04557038baaeb5b413b"
+    },
+    "lint_errors": 0,
+    "instrumented_tests": 10,
+    "lint_warnings": 25,
+    "font": "1.0",
+    "unit_tests": 15
+  },
+  "distribution": "source-only",
+  "evidence": [
+    {
+      "sha256": "b6aff9e044c25320a7f00f3e280f774f2b7c295543ff6490822bdc1dc6ae2596",
+      "path": "build.log"
+    },
+    {
+      "sha256": "b4ca113b1054a4a19ab4ede987c3e91529ee69adc986cab7a9e61650d9f84e1f",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "035bb5d93d6d674f33f3106cfd2f6dabc6ccbf335f1789e87ef355aef9174501",
+      "path": "pixel/content.log"
+    },
+    {
+      "sha256": "210fb3f45cd8eb9d1096284e4e390aecfb4c7b47772468e3cc627a6d8d69418c",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "6d74be242a19fea72c4818bdf57e9d0fe0f120427369f628d32f70f1893c86d8",
+      "path": "pixel/font-1.0/mocs-natural-limit-dialog.png"
+    },
+    {
+      "sha256": "0bdf85c47c509a0d66a925ad847a498a649703b72db35ebe0defc5515bd4add1",
+      "path": "pixel/font-1.0/mocs-natural-limit-draw.png"
+    },
+    {
+      "sha256": "c6f57e40d50b45f8d9320713d308114008a09b38c6ef1d4176e1c53833de295c",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "e6a0aef7fe43d609299930894062d4ba5fa529bfdda159e2bb25cdee44df3654",
+      "path": "pixel/font-1.5/mocs-natural-limit-dialog.png"
+    },
+    {
+      "sha256": "8935101494c11107551f2bdfb03104eac5282a14b0a6915aebfe1626c1e1ff39",
+      "path": "pixel/font-1.5/mocs-natural-limit-draw.png"
+    },
+    {
+      "sha256": "a66441aa4f2dc8fec4009979a6b617f786ab27957ae4167447ad137311c88c9c",
+      "path": "TEST-com.masterofchessstrategy.game.ChineseChessGameViewModelTest.xml"
+    }
+  ]
+}

@@ -1,35 +1,45 @@
 package com.masterofchessstrategy.ui
 
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.os.ParcelFileDescriptor
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.masterofchessstrategy.engine.ActionResult
-import com.masterofchessstrategy.engine.BoardMove
-import com.masterofchessstrategy.engine.BoardPosition
-import com.masterofchessstrategy.engine.ChineseChessFenCodec
 import com.masterofchessstrategy.engine.ChineseChessNaturalLimitReview
 import com.masterofchessstrategy.engine.GameResult
 import com.masterofchessstrategy.engine.NativeChineseChessEngine
-import com.masterofchessstrategy.engine.RestoreResult
 import com.masterofchessstrategy.game.ChineseChessFeedback
 import com.masterofchessstrategy.game.ChineseChessGameViewModel
 import com.masterofchessstrategy.game.ChineseChessGameUiState
+import com.masterofchessstrategy.game.preparedNaturalLimitGame
 import com.masterofchessstrategy.ui.theme.MocsAppWindow
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class ChineseChessNaturalLimitScreenTest {
-    @get:Rule val composeRule = createComposeRule()
+    @get:Rule val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Before fun enterLandscape() {
+        composeRule.activityRule.scenario.onActivity {
+            it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        }
+        composeRule.waitUntil(15_000) {
+            composeRule.activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        }
+    }
 
     @Test
     fun claimRequiresConfirmationAndShowsReviewedCount() {
@@ -56,13 +66,13 @@ class ChineseChessNaturalLimitScreenTest {
 
         val claimButton = composeRule.onNodeWithTag(NATURAL_LIMIT_BUTTON_TAG)
         claimButton.performScrollTo().assertIsEnabled().performClick()
-        composeRule.onNodeWithText("当前可计 120 / 120 个半回合。").assertExists()
+        composeRule.onNodeWithText("当前可计 120 / 120 个半回合。").assertIsDisplayed()
         screenshot("mocs-natural-limit-dialog.png")
-        composeRule.onNodeWithText("取消").performClick()
+        composeRule.onNodeWithText("取消").assertIsDisplayed().performClick()
         assertEquals(0, claims)
 
         claimButton.performScrollTo().performClick()
-        composeRule.onNodeWithText("确认申请").performClick()
+        composeRule.onNodeWithText("确认申请").assertIsDisplayed().performClick()
         assertEquals(1, claims)
     }
 
@@ -94,40 +104,7 @@ class ChineseChessNaturalLimitScreenTest {
 
     @Test
     fun nativeLongGameClaimSettlesDrawInRealViewModelAndScreen() {
-        NativeChineseChessEngine().use { engine ->
-            assertEquals(
-                RestoreResult.Restored,
-                engine.restore(
-                    ChineseChessFenCodec.parse(
-                        "5kr2/9/9/9/5P3/9/R8/9/9/5K3 w - - 0 1",
-                    ).toEngineState(),
-                ),
-            )
-            val redPath = listOf(
-                0 to 6, 1 to 6, 2 to 6, 3 to 6, 3 to 7, 3 to 8,
-                3 to 9, 2 to 9, 1 to 9, 0 to 9, 0 to 8, 0 to 7,
-            )
-            val blackPath = listOf(
-                6 to 0, 7 to 0, 8 to 0, 8 to 1, 8 to 2,
-                8 to 3, 7 to 3, 6 to 3, 6 to 2, 6 to 1,
-            )
-            repeat(60) { round ->
-                fun move(path: List<Pair<Int, Int>>) {
-                    val from = path[round % path.size]
-                    val to = path[(round + 1) % path.size]
-                    assertEquals(
-                        ActionResult.Accepted,
-                        engine.apply(
-                            BoardMove(
-                                BoardPosition(from.first, from.second),
-                                BoardPosition(to.first, to.second),
-                            ),
-                        ),
-                    )
-                }
-                move(redPath)
-                move(blackPath)
-            }
+        preparedNaturalLimitGame().use { engine ->
             val game = ChineseChessGameViewModel(engineFactory = { engine })
             assertEquals(120, game.uiState.naturalLimitReview?.effectivePlies)
             assertEquals(true, game.uiState.canClaimNaturalLimit)
@@ -147,7 +124,7 @@ class ChineseChessNaturalLimitScreenTest {
             }
             composeRule.onNodeWithTag(NATURAL_LIMIT_BUTTON_TAG)
                 .performScrollTo().assertIsEnabled().performClick()
-            composeRule.onNodeWithText("确认申请").performClick()
+            composeRule.onNodeWithText("确认申请").assertIsDisplayed().performClick()
             composeRule.runOnIdle { assertEquals(GameResult.DRAW, game.uiState.result) }
             composeRule.onNodeWithText("自然限着申请审核属实，本局判和。")
                 .performScrollTo().assertExists()
