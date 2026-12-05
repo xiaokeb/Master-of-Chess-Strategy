@@ -9,12 +9,21 @@ import androidx.room.Query
 import androidx.room.Update
 import androidx.room.withTransaction
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.masterofchessstrategy.data.GameRecord
 import com.masterofchessstrategy.data.MocsDatabase
+import com.masterofchessstrategy.data.StoredGameMode
+import com.masterofchessstrategy.data.toGameRecordEntity
+import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.engine.GameResult
+import com.masterofchessstrategy.engine.GameType
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.NativeLanzhouFangqiSession
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningSnapshot
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiSessionAdmission
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiStorageEpochGate
+import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiRankedHistory
+import com.masterofchessstrategy.games.lanzhou_fangqi.NativeFangqiRankedReplay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Keeps automatic play independent from the local and ranked active-game slot. */
 @Entity(tableName = "fangqi_auto_active")
@@ -153,6 +162,33 @@ internal class FangqiAutoStore(private val database: MocsDatabase) {
             val actual = checkNotNull(dao.active())
             if (!same(actual, next)) {
                 check(same(actual, expected) && dao.update(next) == 1) { "方棋演局已在别处更新" }
+            }
+        }
+    }
+
+    suspend fun saveHighlight(expected: FangqiAutoEntity) = gate.access(owner) {
+        val terminal = withContext(Dispatchers.Default) {
+            expected.validate()
+            expected.opening.requirePrefix(expected)
+            NativeFangqiRankedReplay().replay(FangqiRankedHistory(expected.engineState))
+        }
+        check(terminal.result != GameResult.ONGOING && terminal.pendingCaptures == 0)
+        val record = GameRecord(
+            expected.sessionId, GameType.LANZHOU_SQUARE_CHESS, StoredGameMode.AI_AUTO_PLAY,
+            Difficulty.EASY, terminal.result, terminal.canonicalHistory.bytes, expected.actionCount,
+            isFavorite = true, completedAtEpochMillis = System.currentTimeMillis(), engineFormatVersion = 1,
+        ).toGameRecordEntity()
+        database.withTransaction {
+            check(same(checkNotNull(dao.active()), expected)) { "方棋演局已在别处更新" }
+            val records = database.gameRecordDao()
+            val prior = records.find(record.recordId)
+            if (prior == null) {
+                check(records.insert(record) != -1L)
+            } else {
+                check(prior.modeCode == record.modeCode && prior.gameTypeCode == record.gameTypeCode &&
+                    prior.moveCount == record.moveCount && prior.resultCode == record.resultCode &&
+                    prior.engineState.contentEquals(record.engineState))
+                check(records.setFavorite(record.recordId, true) == 1)
             }
         }
     }

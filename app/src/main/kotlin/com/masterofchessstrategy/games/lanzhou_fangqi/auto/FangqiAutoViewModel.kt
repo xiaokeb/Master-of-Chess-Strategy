@@ -36,6 +36,7 @@ internal data class FangqiAutoPage(
     val opening: FangqiAutoOpening? = null,
     val seriesLimit: Int = 0,
     val seriesRound: Int = 1,
+    val highlightMessage: String? = null,
 ) {
     enum class Failure { LOAD, OPENING, CONTROL, CHECKPOINT, SEARCH, NEXT_ROUND }
 }
@@ -93,6 +94,22 @@ internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewMod
         if (page.value.busy || page.value.error != null || retired) return
         requestedOpening = opening
         runCommand { startOpening() }
+    }
+
+    fun saveHighlight() {
+        val board = page.value.board ?: return
+        if (board.result == GameResult.ONGOING || page.value.busy || page.value.error != null) return
+        runCommand {
+            val message = try {
+                store.saveHighlight(checkNotNull(saved))
+                "已保存到棋谱收藏"
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                "保存棋谱失败，可重试"
+            }
+            mutablePage.value = page.value.copy(highlightMessage = message)
+        }
     }
 
     fun retry() = runCommand {
@@ -197,6 +214,7 @@ internal class FangqiAutoViewModel(private val store: FangqiAutoStore) : ViewMod
             saved = row
             session = native
             playback = player
+            mutablePage.value = page.value.copy(highlightMessage = null)
             publish(row, board)
         } catch (failure: Exception) {
             native.close()

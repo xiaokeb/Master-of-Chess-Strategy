@@ -70,6 +70,11 @@ internal fun FangqiAutoRoute(model: FangqiAutoViewModel, onBack: () -> Unit, sou
                         })
                     }
                     Text(checkNotNull(page.opening).title, Modifier.testTag("fangqi_auto_opening_name"))
+                    if (!ongoing && !page.retired) {
+                        Button(model::saveHighlight, enabled = enabled,
+                            modifier = Modifier.testTag("fangqi_auto_highlight")) { Text("收藏棋谱") }
+                        page.highlightMessage?.let { Text(it) }
+                    }
                     TextButton(onClick = { openingChoices = !openingChoices },
                         enabled = !page.retired && !page.busy && page.error == null,
                         modifier = Modifier.testTag("fangqi_auto_change_opening")) { Text("更换开局") }

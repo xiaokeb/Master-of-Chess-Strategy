@@ -85,7 +85,6 @@ class FangqiAiProductionInstrumentedTest {
         assertEquals(2, second.seriesLimit)
         assertEquals(ranked, f.active())
         compose.onNodeWithTag("fangqi_auto_series_progress").performScrollTo().assertTextEquals("第 2 局，共 2 局")
-        capture("automatic-series")
         compose.onNodeWithTag("fangqi_auto_back").performClick()
         awaitEntry()
         compose.onNodeWithTag("fangqi_ai_back").performClick()
@@ -100,6 +99,25 @@ class FangqiAiProductionInstrumentedTest {
             compose.onAllNodesWithText("已达到连续演局上限").fetchSemanticsNodes().isNotEmpty()
         }
         assertEquals(second.sessionId, activeSeries()?.sessionId)
+        val highlight = compose.onNodeWithTag("fangqi_auto_highlight")
+        highlight.performScrollTo().performClick()
+        compose.waitUntil(10_000) {
+            runBlocking { f.db.gameRecordDao().find(second.sessionId)?.isFavorite } == true
+        }
+        compose.onNodeWithText("已保存到棋谱收藏").performScrollTo().assertIsDisplayed()
+        capture("automatic-series")
+        highlight.performScrollTo().performClick()
+        compose.waitForIdle()
+        runBlocking {
+            val row = f.db.gameRecordDao().listAll().single()
+            assertEquals(StoredGameMode.AI_AUTO_PLAY.code, row.modeCode)
+            assertArrayEquals(finished, row.engineState)
+            val record = checkNotNull(row.toGameRecord())
+            val replay = com.masterofchessstrategy.games.lanzhou_fangqi.FangqiRecordedRound.open(record)
+            assertEquals(record.result, replay.frame(replay.stepCount).result)
+            val adapter = com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiRecordBackupAdapter()
+            assertTrue(adapter.prepareRestore(adapter.read(f.db).single()).record.isFavorite)
+        }
         assertEquals(ranked, f.active())
     }
 
