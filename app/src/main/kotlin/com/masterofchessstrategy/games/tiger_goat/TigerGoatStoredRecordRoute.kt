@@ -104,7 +104,7 @@ internal fun TigerGoatStoredRecordRoute(recordId: String, database: MocsDatabase
                     }
                     else -> {
                         val round = loaded.getOrThrow()
-                        if (round == null) Text("这份棋谱已不存在") else key(recordId) { RecordSteps(round) }
+                        if (round == null) Text("这份棋谱已不存在") else key(recordId) { TigerGoatRecordSteps(round) }
                     }
                 }
             }
@@ -113,7 +113,7 @@ internal fun TigerGoatStoredRecordRoute(recordId: String, database: MocsDatabase
 }
 
 @Composable
-private fun RecordSteps(round: TigerGoatRecordedRound) {
+internal fun TigerGoatRecordSteps(round: TigerGoatRecordedRound) {
     var step by rememberSaveable { mutableIntStateOf(0) }
     val selected = step.coerceIn(0, round.stepCount)
     val frame = recordRequest(round to selected) { round.frame(selected) }

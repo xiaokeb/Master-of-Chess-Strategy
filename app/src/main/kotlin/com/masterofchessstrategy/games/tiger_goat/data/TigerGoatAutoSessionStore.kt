@@ -5,9 +5,11 @@ import com.masterofchessstrategy.data.ActiveGameEntity
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.data.StoredGameMode
 import com.masterofchessstrategy.data.TigerGoatActiveArchive
+import com.masterofchessstrategy.data.toGameRecord
 import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.engine.GameType
 import com.masterofchessstrategy.engine.games.tiger_goat.TigerGoatOutcome
+import com.masterofchessstrategy.games.tiger_goat.TigerGoatRecordedRound
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -112,6 +114,15 @@ internal class TigerGoatAutoSessionStore(private val database: MocsDatabase) {
             if (current != next) dao.upsert(next)
         }
         observed = next
+    }
+
+    suspend fun readCompletedRound() = gate.access(owner) {
+        val row = checkNotNull(observed)
+        check(dao.find(GameType.TIGER_AND_GOAT.code) == row)
+        val archive = TigerGoatAutoCheckpoint.from(row).archive
+        val outcome = withContext(Dispatchers.Default) { tigerGoatFormalOutcome(archive) }
+        val record = checkNotNull(completedTigerGoatRecord(archive, 0, outcome, StoredGameMode.AI_AUTO_PLAY))
+        TigerGoatRecordedRound.open(checkNotNull(record.toGameRecord()))
     }
 
     suspend fun saveHighlight() = gate.access(owner) {

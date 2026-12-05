@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatBoard
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatDisplayState
+import com.masterofchessstrategy.games.tiger_goat.TigerGoatRecordSteps
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatWinner
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatAutoCheckpoint
 import com.masterofchessstrategy.ui.ChineseChessSoundEffect
@@ -44,6 +45,7 @@ internal fun TigerGoatAutoRoute(model: TigerGoatAutoViewModel, onBack: () -> Uni
     val state by model.state.collectAsState()
     val retired by model.retired.collectAsState()
     val highlightMessage by model.highlightMessage.collectAsState()
+    val replay by model.replay.collectAsState()
     val stage by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val visible = stage.isAtLeast(Lifecycle.State.STARTED)
     LaunchedEffect(model, visible) { model.setVisible(visible) }
@@ -68,7 +70,17 @@ internal fun TigerGoatAutoRoute(model: TigerGoatAutoViewModel, onBack: () -> Uni
             }
         }
     }
-    BackHandler { leave() }
+    val round = replay?.getOrNull()?.takeUnless { retired }
+    BackHandler { if (round != null) model.closeReplay() else leave() }
+    if (round != null) {
+        Surface(Modifier.fillMaxSize().testTag("tiger_goat_auto_replay")) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
+                TextButton(model::closeReplay) { Text("返回演局") }
+                TigerGoatRecordSteps(round)
+            }
+        }
+        return
+    }
 
     Surface(Modifier.fillMaxSize().testTag("tiger_goat_auto_game")) {
         Column(Modifier.padding(12.dp)) {
@@ -98,6 +110,10 @@ internal fun TigerGoatAutoRoute(model: TigerGoatAutoViewModel, onBack: () -> Uni
                                 }
                             }
                             if (finished) {
+                                Button(model::openReplay, enabled = enabled,
+                                    modifier = Modifier.testTag("tiger_goat_auto_open_replay")) { Text("逐步复盘") }
+                                if (replay?.isFailure == true) Text("复盘无法读取，可重试",
+                                    color = MaterialTheme.colorScheme.error)
                                 Button(model::saveHighlight, enabled = enabled,
                                     modifier = Modifier.testTag("tiger_goat_auto_highlight")) { Text("收藏棋谱") }
                                 highlightMessage?.let { Text(it) }

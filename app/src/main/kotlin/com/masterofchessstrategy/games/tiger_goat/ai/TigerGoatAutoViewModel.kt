@@ -12,6 +12,7 @@ import com.masterofchessstrategy.games.tiger_goat.TigerGoatActionKind
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatAiPositionSnapshot
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatAiSearchCoordinator
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatAiSearchState
+import com.masterofchessstrategy.games.tiger_goat.TigerGoatRecordedRound
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatWinner
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatAutoSessionStore
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatStorageEpochGate
@@ -51,6 +52,8 @@ internal class TigerGoatAutoViewModel(database: MocsDatabase) : ViewModel(), Loc
     val state = player.state
     private val mutableHighlightMessage = MutableStateFlow<String?>(null)
     val highlightMessage = mutableHighlightMessage.asStateFlow()
+    private val mutableReplay = MutableStateFlow<Result<TigerGoatRecordedRound>?>(null)
+    val replay = mutableReplay.asStateFlow()
     private var visible = false
     private var operation: Job? = null
     private val leaving = MutableStateFlow(false)
@@ -64,8 +67,11 @@ internal class TigerGoatAutoViewModel(database: MocsDatabase) : ViewModel(), Loc
         viewModelScope.launch {
             while (!leaving.value) {
                 operate {
-                    tick(visible)
-                    if (state.value.board?.winner == TigerGoatWinner.NONE) mutableHighlightMessage.value = null
+                    if (mutableReplay.value?.isSuccess != true) tick(visible)
+                    if (state.value.board?.winner == TigerGoatWinner.NONE) {
+                        mutableHighlightMessage.value = null
+                        mutableReplay.value = null
+                    }
                 }
                 delay(if (visible) 50 else 250)
             }
@@ -81,6 +87,22 @@ internal class TigerGoatAutoViewModel(database: MocsDatabase) : ViewModel(), Loc
     fun changeRoundLimit(limit: Int) = operate { setControls(state.value.paused, state.value.speed, limit) }
 
     fun startNext() = operate { startNextSeries() }
+
+    fun openReplay() = operate {
+        val board = state.value.board ?: return@operate
+        if (board.winner == TigerGoatWinner.NONE || state.value.error != null) return@operate
+        mutableReplay.value = try {
+            Result.success(store.readCompletedRound())
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            Result.failure(failure)
+        } catch (failure: LinkageError) {
+            Result.failure(failure)
+        }
+    }
+
+    fun closeReplay() { mutableReplay.value = null }
 
     fun saveHighlight() = operate {
         val board = state.value.board ?: return@operate

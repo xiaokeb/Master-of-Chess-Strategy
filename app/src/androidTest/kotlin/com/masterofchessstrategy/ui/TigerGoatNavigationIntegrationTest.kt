@@ -254,6 +254,17 @@ class TigerGoatNavigationIntegrationTest {
             compose.onAllNodesWithTag("tiger_goat_auto_next").fetchSemanticsNodes().isNotEmpty()
         }
         saveImage("auto-series-limit")
+        compose.onNodeWithTag("tiger_goat_auto_open_replay").performScrollTo().performClick()
+        val replayStep = compose.onNodeWithTag("tiger_goat_record_step")
+        replayStep.performScrollTo().assertTextEquals("0 / ${last.acceptedMoveCount} 步")
+        compose.onNodeWithText("下一步").performScrollTo().performClick()
+        replayStep.assertTextEquals("1 / ${last.acceptedMoveCount} 步")
+        compose.onNodeWithText("终局").performScrollTo().performClick()
+        replayStep.assertTextEquals("${last.acceptedMoveCount} / ${last.acceptedMoveCount} 步")
+        saveImage("auto-series-replay")
+        compose.onNodeWithText("返回演局").performScrollTo().performClick()
+        assertEquals(last, row())
+        assertTrue(runBlocking { database.gameRecordDao().listAll().isEmpty() })
         val highlight = compose.onNodeWithTag("tiger_goat_auto_highlight")
         highlight.performScrollTo().performClick()
         compose.waitUntil(10_000) {
