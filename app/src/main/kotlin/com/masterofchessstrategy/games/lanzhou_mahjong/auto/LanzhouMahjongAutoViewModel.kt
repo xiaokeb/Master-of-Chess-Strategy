@@ -40,7 +40,7 @@ internal class LanzhouMahjongAutoViewModel(
     private var host = LanzhouMahjongAutoHost.STOPPED
     private var playback: LanzhouMahjongAutoPlayback? = null
     private var committed: LanzhouMahjongAutoCheckpoint? = null
-    private var nextRequested = false
+    private var nextDifficulty: Difficulty? = null
     private var pendingNext: LanzhouMahjongAutoCheckpoint? = null
 
     init {
@@ -64,14 +64,14 @@ internal class LanzhouMahjongAutoViewModel(
         wake.trySend(Unit)
     }
 
-    fun nextRound() {
-        if (stopped || state.value.failure != null || state.value.game?.finished != true) return
-        nextRequested = true
+    fun nextRound(difficulty: Difficulty) {
+        if (stopped || nextDifficulty != null || state.value.failure != null || state.value.game?.finished != true) return
+        nextDifficulty = difficulty
         wake.trySend(Unit)
     }
 
     fun finishedCheckpoint(): LanzhouMahjongAutoCheckpoint? =
-        committed?.takeIf { !stopped && !nextRequested && state.value.failure == null &&
+        committed?.takeIf { !stopped && nextDifficulty == null && state.value.failure == null &&
             state.value.game?.finished == true }
 
     fun finishedHistory(): ByteArray? = finishedCheckpoint()?.history()
@@ -85,14 +85,15 @@ internal class LanzhouMahjongAutoViewModel(
                 try {
                     val native = engine ?: LanzhouMahjongAutoEngine.create().also { engine = it }
                     val active = playback ?: open(native, store.loadOrCreate { newRound() })
-                    if (nextRequested) {
+                    val requested = nextDifficulty
+                    if (requested != null) {
                         val expected = checkNotNull(committed)
                         val dealer = active.state.value.board.outcome.nextDealer
-                        val next = pendingNext ?: withContext(Dispatchers.Default) { newRound(dealer, expected) }
+                        val next = pendingNext ?: withContext(Dispatchers.Default) { newRound(dealer, expected, requested) }
                             .also { pendingNext = it }
                         check(withContext(Dispatchers.Default) { store.startNext(expected, next) })
                         pendingNext = null
-                        nextRequested = false
+                        nextDifficulty = null
                         playback = null
                         open(native, next)
                         continue
@@ -138,8 +139,9 @@ internal class LanzhouMahjongAutoViewModel(
         }
     }
 
-    private fun newRound(dealer: Int = 0, previous: LanzhouMahjongAutoCheckpoint? = null) = LanzhouMahjongAutoCheckpoint(
-        UUID.randomUUID().toString(), previous?.difficulty ?: Difficulty.EASY, seed(), 0,
+    private fun newRound(dealer: Int = 0, previous: LanzhouMahjongAutoCheckpoint? = null,
+        difficulty: Difficulty = Difficulty.EASY) = LanzhouMahjongAutoCheckpoint(
+        UUID.randomUUID().toString(), difficulty, seed(), 0,
         previous?.controls ?: LanzhouMahjongAutoControls(), LanzhouMahjongAutoEngine.initial(seed(), dealer, 1),
     )
 

@@ -94,7 +94,7 @@ internal class RoomLanzhouMahjongAutoStore(
     suspend fun startNext(expected: LanzhouMahjongAutoCheckpoint, next: LanzhouMahjongAutoCheckpoint): Boolean {
         val before = LanzhouMahjongAutoRow.from(expected)
         val after = LanzhouMahjongAutoRow.from(next)
-        require(next.id != expected.id && next.revision == 0L && expected.difficulty == next.difficulty)
+        require(next.id != expected.id && next.revision == 0L)
         require(LanzhouMahjongNativeHistory.actionCount(after.history) == 0)
         val finish = LanzhouMahjongAutoEngine.create().use { it.project(before.history) }
         require(finish.phase == LanzhouMahjongPhase.WON || finish.phase == LanzhouMahjongPhase.EXHAUSTIVE_DRAW)

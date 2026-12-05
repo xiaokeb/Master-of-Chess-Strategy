@@ -1,0 +1,75 @@
+{
+  "evidence_root": ".build/lanzhou-auto-difficulty1",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/auto/LanzhouMahjongAutoRoute.kt",
+      "sha256": "ce0a14356df6c1ca89fe91e84c2fc9da2ce935c63f3083b5485c19858a408673"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/auto/LanzhouMahjongAutoViewModel.kt",
+      "sha256": "b365a741f989b9ba57348a145616e590ae49ccfb515d7e577b21e19dfdf602f3"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/auto/LanzhouMahjongAutoPlayback.kt",
+      "sha256": "286812632355f7b2a963736bff76df8866f7fc859034b32a030a7936cb28f096"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/auto/LanzhouMahjongAutoStorage.kt",
+      "sha256": "f6dd8c3628a1cc493296926c987e8d64e4801afff8a3dbbb05fa85319ba7efea"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/LanzhouMahjongProductionEntryInstrumentedTest.kt",
+      "sha256": "ec49f20603e76e4bc1fc010511fe347a5d32b1e773d7d0b343c79bab0399b64b"
+    }
+  ],
+  "evidence": [
+    {
+      "sha256": "288dd7a1f4e30ea7ac9bd50aa1b2d5832f2be6cd0489e6051f634775fb679f27",
+      "path": "build.log"
+    },
+    {
+      "sha256": "3e28ecd27668cc26b89060f04e5ebba99b451d4ac5161c3f0b9f07f256a27145",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "9debe6055e2b5d8696a822e24920eec61667024e322145acbc42cf9390d299bc",
+      "path": "pixel-difficulty/font-1.0/auto-02-next.png"
+    },
+    {
+      "sha256": "485c91c22fe55e0e7947c7c0e32066d5b8075f5abde9e689a6a72983cfaa03d7",
+      "path": "pixel-difficulty/font-1.0/entry.log"
+    },
+    {
+      "sha256": "92b2d0d76b16cfd879e05f32f6402ce46f7817d2716984ca38749f9c17ce1cf7",
+      "path": "pixel-difficulty/font-1.5/auto-02-next.png"
+    },
+    {
+      "sha256": "bfb6482dcc71555eb0703262015297ee55b4e97046db7e9832b00aba2a185755",
+      "path": "pixel-difficulty/font-1.5/entry.log"
+    },
+    {
+      "sha256": "d815446bd564d20c574a70a0acc69c0cfa11fca1361e0c8771cc46d2184dea4f",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongDecisionHistoryTest.xml"
+    }
+  ],
+  "feature_branch": "codex/lanzhou-auto-difficulty",
+  "test": {
+    "model": "Pixel_7_Pro",
+    "apks": {
+      "app-debug.apk": "ada405d8ea3616fe39fb8658edd71ee3d3274f7b4c90de1db6674a4dbd62c4d5",
+      "app-debug-androidTest.apk": "c7f10a32024d23b6d3742a08da1ac45fbd074073ff955eca183b4262c67527c1"
+    },
+    "instrumented_tests": 2,
+    "lint_errors": 0,
+    "lint_warnings": 25,
+    "font": "1.0",
+    "unit_tests": 6
+  },
+  "tag": "v0.1.0-lanzhou-auto-difficulty.1",
+  "base": "ca7a384a0cf85a4b8b2e7bd3dc6d5d87ba6aac1d",
+  "distribution": "source-only"
+}

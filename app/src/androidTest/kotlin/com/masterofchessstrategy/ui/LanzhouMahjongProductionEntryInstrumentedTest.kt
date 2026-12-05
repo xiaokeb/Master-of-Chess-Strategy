@@ -150,6 +150,13 @@ class LanzhouMahjongProductionEntryInstrumentedTest {
             assertEquals(savedAt, archive.page(0).single().savedAtEpochMillis)
         }
         capture("auto-01-terminal")
+        compose.onNodeWithTag("lanzhou_auto_difficulty").assertTextEquals("本盘难度：简单")
+        Difficulty.entries.forEach { difficulty ->
+            compose.onNodeWithTag("lanzhou_auto_next_difficulty_${difficulty.code}").performScrollTo().assertIsEnabled()
+        }
+        compose.onNodeWithTag("lanzhou_auto_next_difficulty_${Difficulty.HARD.code}")
+            .performScrollTo().performClick().assertIsSelected()
+        assertTrue(terminal.matches(checkNotNull(io { f.db.lanzhouMahjongAutoDao().find() })))
         val db = f.db.openHelper.writableDatabase
         db.execSQL("CREATE TRIGGER qa_next_insert BEFORE INSERT ON lanzhou_mahjong_auto BEGIN SELECT RAISE(ABORT, 'owned test'); END")
         db.execSQL("CREATE TRIGGER qa_next_update BEFORE UPDATE ON lanzhou_mahjong_auto BEGIN SELECT RAISE(ABORT, 'owned test'); END")
@@ -167,6 +174,7 @@ class LanzhouMahjongProductionEntryInstrumentedTest {
         assertEquals(0, LanzhouMahjongNativeHistory.actionCount(fresh.history))
         assertEquals(dealer, fresh.history[5].toInt())
         assertEquals(500, fresh.speedPermille)
+        assertEquals(Difficulty.HARD.code, fresh.difficultyCode)
         assertTrue(fresh.paused)
         val backup = f.repository()
         val snapshot = io { backup.export(900L) }
@@ -177,6 +185,7 @@ class LanzhouMahjongProductionEntryInstrumentedTest {
             assertTrue(runCatching { archive.save(fresh.checkpoint(), 300) }.isFailure)
         }
         compose.waitUntil(10_000) { compose.onAllNodesWithText("继续演局").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("lanzhou_auto_difficulty").performScrollTo().assertTextEquals("本盘难度：困难")
         capture("auto-02-next")
         compose.onNodeWithTag("lanzhou_auto_archive").performClick()
         val oldRound = compose.onNodeWithTag("lanzhou_auto_archive_open_${terminal.sessionId}")

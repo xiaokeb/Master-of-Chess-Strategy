@@ -35,9 +35,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.masterofchessstrategy.engine.LanzhouMahjongPhase
+import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.engine.LanzhouMahjongPublicView
 import com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongNativeHistory
 import com.masterofchessstrategy.games.lanzhou_mahjong.tileName
+import com.masterofchessstrategy.games.lanzhou_mahjong.difficultyName
 import com.masterofchessstrategy.ui.ChineseChessSoundEffect
 import com.masterofchessstrategy.ui.AutoPlaybackSpeedSlider
 import kotlinx.coroutines.CancellationException
@@ -121,9 +123,19 @@ internal fun LanzhouMahjongAutoRoute(
                 return@Column
             }
             val enabled = !page.retired && page.failure == null && !leaving && !savingArchive
+            Text("本盘难度：${difficultyName(game.difficulty)}", Modifier.testTag("lanzhou_auto_difficulty"))
             if (game.finished) {
+                var nextDifficulty by remember(game.difficulty) { mutableStateOf(game.difficulty) }
+                Text("下一盘难度")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button({ archiveMessage = null; model.nextRound() }, enabled = enabled,
+                    Difficulty.entries.forEach { difficulty ->
+                        FilterChip(nextDifficulty == difficulty, { nextDifficulty = difficulty },
+                            label = { Text(difficultyName(difficulty)) }, enabled = enabled,
+                            modifier = Modifier.testTag("lanzhou_auto_next_difficulty_${difficulty.code}"))
+                    }
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button({ archiveMessage = null; model.nextRound(nextDifficulty) }, enabled = enabled,
                         modifier = Modifier.testTag("lanzhou_auto_next")) { Text("下一盘") }
                     Button({ replay = model.finishedHistory() }, enabled = enabled,
                         modifier = Modifier.testTag("lanzhou_auto_replay")) { Text("复盘本盘") }

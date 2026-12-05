@@ -45,6 +45,7 @@ internal data class LanzhouMahjongAutoState(
     val board: LanzhouMahjongPublicView,
     val controls: LanzhouMahjongAutoControls,
     val revision: Long,
+    val difficulty: Difficulty,
 )
 
 internal enum class LanzhouMahjongAutoTick { WAITING, BUSY, INVALIDATED, FINISHED, NEEDS_SAVE, SAVED }
@@ -74,7 +75,7 @@ internal class LanzhouMahjongAutoPlayback(
         val sound: ChineseChessSoundCue? = null,
     )
     private val timing = MutableStateFlow(Timing(initial.controls))
-    private val mutableState = MutableStateFlow(LanzhouMahjongAutoState(initialView, initial.controls, initial.revision))
+    private val mutableState = MutableStateFlow(LanzhouMahjongAutoState(initialView, initial.controls, initial.revision, initial.difficulty))
     val state = mutableState.asStateFlow()
     private val operation = Mutex()
     private var committed = initial
@@ -140,7 +141,7 @@ internal class LanzhouMahjongAutoPlayback(
         if (!save(committed, next.checkpoint)) return LanzhouMahjongAutoTick.NEEDS_SAVE
         committed = next.checkpoint
         pending = null
-        mutableState.value = LanzhouMahjongAutoState(next.board, committed.controls, committed.revision)
+        mutableState.value = LanzhouMahjongAutoState(next.board, committed.controls, committed.revision, committed.difficulty)
         next.sound?.let(onSound)
         return LanzhouMahjongAutoTick.SAVED
     }
