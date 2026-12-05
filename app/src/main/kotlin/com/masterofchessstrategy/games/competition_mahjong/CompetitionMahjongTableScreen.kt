@@ -70,7 +70,7 @@ internal fun CompetitionMahjongTableScreen(
         BoxWithConstraints {
             val compact = maxWidth < 650.dp
             Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
+                modifier = Modifier.fillMaxSize().padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Row(
@@ -83,116 +83,121 @@ internal fun CompetitionMahjongTableScreen(
                         Text("国标麻将 · ${state.roundLabel}", style = MaterialTheme.typography.titleMedium)
                         Text("牌墙剩余 ${state.wallRemaining} 张", style = MaterialTheme.typography.bodySmall)
                     }
+                    selectedDiscard?.let { action ->
+                        Button(onClick = { selectedIndex = null; onAction(action.id) },
+                            modifier = Modifier.testTag("competition_mahjong_confirm_discard")) {
+                            Text("确认${action.label}")
+                        }
+                    }
                     if (onSettings != null) OutlinedButton(onClick = onSettings) { Text("设置") }
                 }
-                Text(state.status, style = MaterialTheme.typography.bodyMedium)
-                state.drawnTile?.let { tile ->
-                    Row(verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.testTag("competition_mahjong_drawn_tile")) {
-                        Text("新摸牌", style = MaterialTheme.typography.labelMedium)
-                        MahjongTile(tile, true)
-                    }
-                }
-                if (state.feedback != null) {
-                    Text(state.feedback, color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.testTag("competition_mahjong_feedback"))
-                }
-                if (state.claim != null) {
-                    Text(
-                        "${state.seats[state.claim.fromSeat].name} ${state.claim.description} " +
-                            competitionMahjongTileName(state.claim.tile),
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.testTag("competition_mahjong_claim"),
-                    )
-                }
-                SeatPanel(local, state.currentSeat == local.seat, true, compact, handTile = { index, tile ->
-                    if (state.actionsEnabled && tile in discards) {
-                        val selected = index == selectedIndex
-                        val shape = RoundedCornerShape(6.dp)
-                        Box(
-                            Modifier.size(48.dp)
-                                .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, shape)
-                                .selectable(selected = selected, role = Role.Button,
-                                    onClick = { selectedIndex = index.takeUnless { selected } })
-                                .testTag("competition_mahjong_hand_tile_$index"),
-                            contentAlignment = Alignment.Center,
-                        ) { MahjongTile(tile, true) }
-                    } else MahjongTile(tile, true)
-                })
-                selectedDiscard?.let { action ->
-                    Button(onClick = { selectedIndex = null; onAction(action.id) },
-                        modifier = Modifier.testTag("competition_mahjong_confirm_discard")) {
-                        Text("确认${action.label}")
-                    }
-                }
-                if (state.result != null) {
-                    ResultPanel(state.result)
-                } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
-                            .testTag("competition_mahjong_action_bar"),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        state.availableActions.forEach { action ->
-                            val enabled = state.actionsEnabled
-                            Button(
-                                onClick = { onAction(action.id) },
-                                enabled = enabled,
-                                modifier = Modifier.testTag("competition_mahjong_action_${action.id}"),
-                            ) { Text(action.label) }
-                        }
-                    }
-                }
-                SeatPanel(opposite, state.currentSeat == opposite.seat, false, compact)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                Column(
+                    modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    SeatPanel(left, state.currentSeat == left.seat, false, compact,
-                        modifier = Modifier.weight(1f))
-                    Card(modifier = Modifier.weight(if (compact) 0.8f else 1.4f)) {
-                        Column(
-                            modifier = Modifier.padding(12.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
+                    Text(state.status, style = MaterialTheme.typography.bodyMedium)
+                    state.drawnTile?.let { tile ->
+                        Row(verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.testTag("competition_mahjong_drawn_tile")) {
+                            Text("新摸牌", style = MaterialTheme.typography.labelMedium)
+                            MahjongTile(tile, true)
+                        }
+                    }
+                    if (state.feedback != null) {
+                        Text(state.feedback, color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.testTag("competition_mahjong_feedback"))
+                    }
+                    if (state.claim != null) {
+                        Text(
+                            "${state.seats[state.claim.fromSeat].name} ${state.claim.description} " +
+                                competitionMahjongTileName(state.claim.tile),
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.testTag("competition_mahjong_claim"),
+                        )
+                    }
+                    SeatPanel(local, state.currentSeat == local.seat, true, compact, handTile = { index, tile ->
+                        if (state.actionsEnabled && tile in discards) {
+                            val selected = index == selectedIndex
+                            val shape = RoundedCornerShape(6.dp)
+                            Box(
+                                Modifier.size(48.dp)
+                                    .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, shape)
+                                    .selectable(selected = selected, role = Role.Button,
+                                        onClick = { selectedIndex = index.takeUnless { selected } })
+                                    .testTag("competition_mahjong_hand_tile_$index"),
+                                contentAlignment = Alignment.Center,
+                            ) { MahjongTile(tile, true) }
+                        } else MahjongTile(tile, true)
+                    })
+                    if (state.result != null) {
+                        ResultPanel(state.result)
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                                .testTag("competition_mahjong_action_bar"),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Text("牌桌", style = MaterialTheme.typography.titleMedium)
-                            Text("庄家 ${state.seats[state.dealerSeat].name}")
-                            if (state.claim != null) {
-                                MahjongTile(state.claim.tile, faceUp = true)
+                            state.availableActions.forEach { action ->
+                                val enabled = state.actionsEnabled
+                                Button(
+                                    onClick = { onAction(action.id) },
+                                    enabled = enabled,
+                                    modifier = Modifier.testTag("competition_mahjong_action_${action.id}"),
+                                ) { Text(action.label) }
                             }
                         }
                     }
-                    SeatPanel(right, state.currentSeat == right.seat, false, compact,
-                        modifier = Modifier.weight(1f))
-                }
-                if (onUndo != null || onRestart != null || state.autoPlay.available) {
+                    SeatPanel(opposite, state.currentSeat == opposite.seat, false, compact)
                     Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (onUndo != null) OutlinedButton(onClick = onUndo, enabled = state.canUndo && !state.isBusy,
-                            modifier = Modifier.testTag("competition_mahjong_undo")) {
-                            Text("悔棋")
-                        }
-                        if (onRestart != null) OutlinedButton(onClick = onRestart, enabled = state.canRestart && !state.isBusy) {
-                            Text("重开")
-                        }
-                        if (state.autoPlay.available) {
-                            OutlinedButton(
-                                onClick = onToggleAutoPlay,
-                                enabled = state.autoPlay.controlsEnabled,
-                            ) { Text(if (state.autoPlay.running) "暂停AI" else "继续AI") }
-                            COMPETITION_MAHJONG_AUTO_SPEEDS.forEach { speed ->
-                                OutlinedButton(
-                                    onClick = { onAutoPlaySpeedChanged(speed) },
-                                    enabled = state.autoPlay.controlsEnabled &&
-                                        state.autoPlay.speed != speed,
-                                ) { Text("${speed}×") }
+                        SeatPanel(left, state.currentSeat == left.seat, false, compact,
+                            modifier = Modifier.weight(1f))
+                        Card(modifier = Modifier.weight(if (compact) 0.8f else 1.4f)) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Text("牌桌", style = MaterialTheme.typography.titleMedium)
+                                Text("庄家 ${state.seats[state.dealerSeat].name}")
+                                if (state.claim != null) {
+                                    MahjongTile(state.claim.tile, faceUp = true)
+                                }
                             }
-                            Text("其他三席 AI", modifier = Modifier.align(Alignment.CenterVertically),
-                                style = MaterialTheme.typography.labelSmall)
+                        }
+                        SeatPanel(right, state.currentSeat == right.seat, false, compact,
+                            modifier = Modifier.weight(1f))
+                    }
+                    if (onUndo != null || onRestart != null || state.autoPlay.available) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            if (onUndo != null) OutlinedButton(onClick = onUndo, enabled = state.canUndo && !state.isBusy,
+                                modifier = Modifier.testTag("competition_mahjong_undo")) {
+                                Text("悔棋")
+                            }
+                            if (onRestart != null) OutlinedButton(onClick = onRestart, enabled = state.canRestart && !state.isBusy) {
+                                Text("重开")
+                            }
+                            if (state.autoPlay.available) {
+                                OutlinedButton(
+                                    onClick = onToggleAutoPlay,
+                                    enabled = state.autoPlay.controlsEnabled,
+                                ) { Text(if (state.autoPlay.running) "暂停AI" else "继续AI") }
+                                COMPETITION_MAHJONG_AUTO_SPEEDS.forEach { speed ->
+                                    OutlinedButton(
+                                        onClick = { onAutoPlaySpeedChanged(speed) },
+                                        enabled = state.autoPlay.controlsEnabled &&
+                                            state.autoPlay.speed != speed,
+                                    ) { Text("${speed}×") }
+                                }
+                                Text("其他三席 AI", modifier = Modifier.align(Alignment.CenterVertically),
+                                    style = MaterialTheme.typography.labelSmall)
+                            }
                         }
                     }
                 }

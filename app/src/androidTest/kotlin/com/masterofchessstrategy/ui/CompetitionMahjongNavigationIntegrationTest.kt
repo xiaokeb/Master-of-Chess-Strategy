@@ -118,7 +118,7 @@ class CompetitionMahjongNavigationIntegrationTest {
         val owner = LocalDataWriterRegistry.forDatabase(database).snapshot()
             .filterIsInstance<CompetitionMahjongMatchPlayViewModel>().single()
         compose.waitUntil(15_000) { owner.state.value.canOperate }
-        compose.onNodeWithText("设置").performScrollTo().performClick()
+        compose.onNodeWithText("设置").assertIsDisplayed().performClick()
         clickReady("competition_mahjong_match_pause")
         compose.waitUntil(15_000) { owner.state.value.let { it.paused && it.canOperate } }
         compose.onNodeWithText("返回牌桌").performClick()
@@ -152,7 +152,7 @@ class CompetitionMahjongNavigationIntegrationTest {
         confirm.assertDoesNotExist()
         assertArrayEquals(start.engineRecord, activeMatch()?.engineRecord)
         selectedTile.performClick()
-        confirm.performScrollTo().assertIsDisplayed()
+        confirm.assertIsDisplayed()
         capture("formal-hand-discard")
 
         val sqlite = database.openHelper.writableDatabase
@@ -176,7 +176,7 @@ class CompetitionMahjongNavigationIntegrationTest {
             val frame = it.snapshot()
             assertEquals(chosen, frame.pendingTile ?: frame.seats[table.localSeat].discards.lastOrNull())
         }
-        compose.onNodeWithText("返回").performScrollTo().performClick()
+        compose.onNodeWithText("返回").assertIsDisplayed().performClick()
         waitForTag("competition_formal_summary")
         clickReady("competition_formal_play")
         waitForTag("competition_mahjong_table")
@@ -223,7 +223,7 @@ class CompetitionMahjongNavigationIntegrationTest {
         val owner = LocalDataWriterRegistry.forDatabase(database).snapshot()
             .filterIsInstance<CompetitionMahjongMatchPlayViewModel>().single()
         compose.waitUntil(20_000) { owner.state.value.canOperate }
-        compose.onNodeWithText("返回").performScrollTo().performClick()
+        compose.onNodeWithText("返回").assertIsDisplayed().performClick()
         waitForTag("competition_formal_summary")
         compose.waitUntil(5_000) { "releasing player piid:$id" in audio() }
         compose.onNodeWithText("返回").performScrollTo().performClick()
@@ -250,7 +250,7 @@ class CompetitionMahjongNavigationIntegrationTest {
         assertFalse(started(checkNotNull(reopened)))
         // A saved discard may reopen at a claim prompt. Start at the dealer's
         // first turn to exercise the same action under the new sound setting.
-        compose.onNodeWithText("设置").performScrollTo().performClick()
+        compose.onNodeWithText("设置").assertIsDisplayed().performClick()
         waitForTag("competition_mahjong_match_settings")
         compose.onNodeWithTag("competition_mahjong_match_confirm_new").assertIsDisplayed().assertIsEnabled()
             .performTouchInput { click() }
@@ -284,7 +284,7 @@ class CompetitionMahjongNavigationIntegrationTest {
         waitForTag("competition_mahjong_table")
         for ((level, expectedAllowance) in listOf(1 to 3, 2 to 1, 3 to 0)) {
             val before = checkNotNull(activeMatch()).config.matchId
-            compose.onNodeWithText("设置").performScrollTo().assertIsEnabled().performClick()
+            compose.onNodeWithText("设置").assertIsDisplayed().assertIsEnabled().performClick()
             waitForTag("competition_mahjong_match_settings")
             clickReady("competition_mahjong_match_level_$level")
             capture("growth-level-$level")

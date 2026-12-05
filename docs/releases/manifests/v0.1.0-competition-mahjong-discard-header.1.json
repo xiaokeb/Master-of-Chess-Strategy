@@ -1,0 +1,75 @@
+{
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "26e05b2809077cc3666d509d0271ae551c64e48e26559a376493b9add64a00c5"
+    },
+    {
+      "path": "lint-build.log",
+      "sha256": "8921d1838a276078e02ddc6d8e78ca49798d902ca5c7270dccb1fea53e562da0"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "80ef5d541d09eccf6b6c2641e4574d64a846caf82f60cce76f4bb691ed93ff9e"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/content.log",
+      "sha256": "6a2df6cdfb8803c7b41f4d076859d132e02847d22b6114b20f4130a8416dea38"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "c0345e336a8fe7310a85ac7ff3fd182f03873c520653aa5ab6208e1349f7e125"
+    },
+    {
+      "path": "pixel/font-1.0/formal-hand-discard.png",
+      "sha256": "9b6a5f16e91fa2771147c652d1c04b6a2d9be49db52cbe43f9566b3ddccd0ee9"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "d6bfac0e6a32831c7c05cc16fe82ebf0811fbe3a089ea5a7eac43b8532658240"
+    },
+    {
+      "path": "pixel/font-1.5/formal-hand-discard.png",
+      "sha256": "5c08dda3be62cc397a564de91f3e251797233a7d470f3899c4597c031326902c"
+    },
+    {
+      "path": "TEST-com.masterofchessst-25HNB3JS3TNQ0.games.competition_mahjong.match.play.CompetitionMahjongMatchPlayViewModelTest.xml",
+      "sha256": "d9166bc0d9433d113f04a636afd361f1de70e9334fa7f5cf6763454cb837fde3"
+    }
+  ],
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/CompetitionMahjongTableScreen.kt",
+      "sha256": "50b46ed504503781b639e5cf4dcc639d0c8dbac8ba1467f89cb6abc2afd41654"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/competition_mahjong/match/play/CompetitionMahjongMatchPlayContentTest.kt",
+      "sha256": "d4a1c1982bbfbfb275ae76bcf2e32fad7a686d6e48fbd6869b8131eb6650c605"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/CompetitionMahjongNavigationIntegrationTest.kt",
+      "sha256": "87b403e1536737d2387e66855e7b9051392c3399ba5b13325d2fa97484c9f5dc"
+    }
+  ],
+  "feature_branch": "codex/competition-mahjong-discard-header",
+  "tag": "v0.1.0-competition-mahjong-discard-header.1",
+  "base": "88871daba18e5d83e1529d61c143f102288ec965",
+  "evidence_root": ".build/cm-fixed-discard-header-final1",
+  "distribution": "source-only",
+  "test": {
+    "instrumented_tests": 3,
+    "unit_tests": 53,
+    "font": "1.0",
+    "lint_warnings": 25,
+    "apks": {
+      "app-debug.apk": "47ced6533ce967770c0d1fde0a1ad861292d1931d341221464227ab245348c5c",
+      "app-debug-androidTest.apk": "7bdf11a88640bc3233de8877ef5010188f938a9b0aab1d435dd2e3eb7a956224"
+    },
+    "lint_errors": 0,
+    "model": "Pixel_7_Pro"
+  }
+}

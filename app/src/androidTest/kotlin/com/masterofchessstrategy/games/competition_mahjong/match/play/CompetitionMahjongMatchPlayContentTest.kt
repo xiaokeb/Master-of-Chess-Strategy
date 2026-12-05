@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
@@ -77,7 +78,7 @@ class CompetitionMahjongMatchPlayContentTest {
             tile.performClick()
             confirm.assertDoesNotExist()
             tile.performClick()
-            confirm.performScrollTo().assertTextContains("确认${action.label}")
+            confirm.assertIsDisplayed().assertTextContains("确认${action.label}")
             val images = File(compose.activity.getExternalFilesDir(null), "competition-hand-discard-qa/${UUID.randomUUID()}")
             check(images.mkdirs())
             val capture = compose.onRoot().captureToImage().asAndroidBitmap()
