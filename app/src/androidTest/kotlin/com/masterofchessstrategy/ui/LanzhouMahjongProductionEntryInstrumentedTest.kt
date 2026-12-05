@@ -39,6 +39,7 @@ class LanzhouMahjongProductionEntryInstrumentedTest {
 
     @Test fun automaticSelfDrawShowsNativePayments() = verifyAutomaticWinSettlement(
         seed = 61, winnerSeat = 1, payerSeat = null, caption = "自摸", screenshot = "auto-03-selfdraw",
+        checkReplay = true,
     )
 
     @Test fun automaticDiscardWinShowsSevenPairsAndNativePayments() = verifyAutomaticWinSettlement(
@@ -62,6 +63,7 @@ class LanzhouMahjongProductionEntryInstrumentedTest {
         caption: String,
         screenshot: String,
         difficulty: Difficulty = Difficulty.EASY,
+        checkReplay: Boolean = false,
     ) = withApp { f ->
         val (terminal, view) = LanzhouMahjongAutoEngine.create().use { engine ->
             var history = LanzhouMahjongAutoEngine.initial(seed, 0, 1)
@@ -96,6 +98,25 @@ class LanzhouMahjongProductionEntryInstrumentedTest {
         }
         assertTrue(terminal.matches(checkNotNull(io { f.db.lanzhouMahjongAutoDao().find() })))
         capture(screenshot)
+        if (checkReplay) {
+            val total = checkNotNull(LanzhouMahjongNativeHistory.actionCount(terminal.history))
+            val step = compose.onNodeWithTag("lanzhou_auto_replay_step")
+            compose.onNodeWithTag("lanzhou_auto_replay").performScrollTo().performClick()
+            step.assertTextEquals("复盘 $total / $total 步")
+            compose.onNodeWithText("首步").performClick()
+            step.assertTextEquals("复盘 0 / $total 步")
+            compose.waitUntil(10_000) { compose.onAllNodesWithTag("lanzhou_auto_phase").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNode(settlement).assertDoesNotExist()
+            capture("auto-07-replay")
+            compose.onNodeWithText("下一步").performClick()
+            step.assertTextEquals("复盘 1 / $total 步")
+            compose.onNodeWithText("终盘").performClick()
+            compose.waitUntil(10_000) { compose.onAllNodes(settlement).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNode(hasAnyAncestor(settlement) and hasText(caption)).assertIsDisplayed()
+            compose.onNodeWithText("返回演局终盘").performClick()
+            compose.onNodeWithTag("lanzhou_auto_next").assertIsDisplayed()
+            assertTrue(terminal.matches(checkNotNull(io { f.db.lanzhouMahjongAutoDao().find() })))
+        }
     }
 
     @Test fun automaticNextRoundUsesNativeDealerAfterSaveRetry() = withApp { f ->

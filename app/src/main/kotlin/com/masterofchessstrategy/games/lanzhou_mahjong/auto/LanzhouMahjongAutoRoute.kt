@@ -21,6 +21,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -32,11 +35,14 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.masterofchessstrategy.engine.LanzhouMahjongPhase
 import com.masterofchessstrategy.engine.LanzhouMahjongPublicView
+import com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongNativeHistory
 import com.masterofchessstrategy.games.lanzhou_mahjong.tileName
 import com.masterofchessstrategy.ui.ChineseChessSoundEffect
 import com.masterofchessstrategy.ui.AutoPlaybackSpeedSlider
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 internal fun LanzhouMahjongAutoRoute(model: LanzhouMahjongAutoViewModel, onBack: () -> Unit, soundEnabled: Boolean) {
@@ -45,6 +51,7 @@ internal fun LanzhouMahjongAutoRoute(model: LanzhouMahjongAutoViewModel, onBack:
     val scope = rememberCoroutineScope()
     var leaving by remember { mutableStateOf(false) }
     var leaveFailed by remember { mutableStateOf(false) }
+    var replay by remember(model) { mutableStateOf<ByteArray?>(null) }
     LaunchedEffect(model, lifecycle) { model.setForeground(lifecycle.isAtLeast(Lifecycle.State.STARTED)) }
     ChineseChessSoundEffect(model.sounds, soundEnabled && !leaving && !page.retired &&
         lifecycle.isAtLeast(Lifecycle.State.STARTED))
@@ -66,6 +73,13 @@ internal fun LanzhouMahjongAutoRoute(model: LanzhouMahjongAutoViewModel, onBack:
         }
     }
     BackHandler(onBack = ::leave)
+    LaunchedEffect(page.retired) { if (page.retired) replay = null }
+    val history = replay
+    if (history != null && !page.retired) {
+        BackHandler { replay = null }
+        AutomaticMahjongReplay(history) { replay = null }
+        return
+    }
 
     Column(Modifier.fillMaxSize().testTag("lanzhou_auto_table")) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -87,7 +101,11 @@ internal fun LanzhouMahjongAutoRoute(model: LanzhouMahjongAutoViewModel, onBack:
             }
             val enabled = !page.retired && page.failure == null && !leaving
             if (game.finished) {
-                Button(model::nextRound, enabled = enabled, modifier = Modifier.testTag("lanzhou_auto_next")) { Text("下一盘") }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(model::nextRound, enabled = enabled, modifier = Modifier.testTag("lanzhou_auto_next")) { Text("下一盘") }
+                    Button({ replay = model.finishedHistory() }, enabled = enabled,
+                        modifier = Modifier.testTag("lanzhou_auto_replay")) { Text("复盘本盘") }
+                }
             } else {
                 val settings = game.controls
                 Button({ model.controls(settings.copy(paused = !settings.paused)) }, enabled = enabled,
@@ -103,6 +121,46 @@ internal fun LanzhouMahjongAutoRoute(model: LanzhouMahjongAutoViewModel, onBack:
                 }
             }
             AutomaticMahjongBoard(game.board, game.finished)
+        }
+    }
+}
+
+@Composable
+private fun AutomaticMahjongReplay(history: ByteArray, onBack: () -> Unit) {
+    val total = checkNotNull(LanzhouMahjongNativeHistory.actionCount(history))
+    var step by remember(history) { mutableIntStateOf(total) }
+    val requestedStep = step
+    val frame = key(history, requestedStep) {
+        produceState<Result<LanzhouMahjongPublicView>?>(null) {
+            value = try {
+                Result.success(withContext(Dispatchers.Default) {
+                    val prefix = if (requestedStep == total) history
+                        else checkNotNull(LanzhouMahjongNativeHistory.prefix(history, requestedStep))
+                    LanzhouMahjongAutoEngine.create().use { it.project(prefix) }
+                })
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Result.failure(error)
+            }
+        }.value
+    }
+    Column(Modifier.fillMaxSize().testTag("lanzhou_auto_replay_page")) {
+        FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onBack) { Text("返回演局终盘") }
+            TextButton({ step = 0 }, enabled = step > 0) { Text("首步") }
+            TextButton({ step-- }, enabled = step > 0) { Text("上一步") }
+            TextButton({ step++ }, enabled = step < total) { Text("下一步") }
+            TextButton({ step = total }, enabled = step < total) { Text("终盘") }
+        }
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("复盘 $step / $total 步", Modifier.testTag("lanzhou_auto_replay_step"))
+            when {
+                frame == null -> Text("正在恢复棋谱步骤…")
+                frame.isFailure -> Text("无法恢复此步", color = MaterialTheme.colorScheme.error)
+                else -> AutomaticMahjongBoard(frame.getOrThrow(), step == total)
+            }
         }
     }
 }
