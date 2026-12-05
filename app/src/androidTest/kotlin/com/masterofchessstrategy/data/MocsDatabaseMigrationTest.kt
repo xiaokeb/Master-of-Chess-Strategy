@@ -4,6 +4,7 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -16,6 +17,29 @@ class MocsDatabaseMigrationTest {
         InstrumentationRegistry.getInstrumentation(),
         MocsDatabase::class.java,
     )
+
+    @Test
+    fun migrateThirtyTwoToThirtyThreeKeepsTheLanzhouCheckpointWithSeriesOff() {
+        val name = "lanzhou-auto-series-migration"
+        val history = byteArrayOf(1, 2, 3)
+        helper.createDatabase(name, 32).use { db ->
+            db.execSQL(
+                "INSERT INTO lanzhou_mahjong_auto(slot,sessionId,difficultyCode,choiceSeed,revision,paused,speedPermille,history) " +
+                    "VALUES (0,'legacy-auto-series',0,7,2,1,1750,?)",
+                arrayOf(history),
+            )
+        }
+        helper.runMigrationsAndValidate(name, 33, true, MocsDatabase.MIGRATION_32_33).use { db ->
+            db.query("SELECT sessionId, speedPermille, history, seriesLimit, seriesRound FROM lanzhou_mahjong_auto").use {
+                check(it.moveToFirst())
+                assertEquals("legacy-auto-series", it.getString(0))
+                assertEquals(1_750, it.getInt(1))
+                assertArrayEquals(history, it.getBlob(2))
+                assertEquals(0, it.getInt(3))
+                assertEquals(1, it.getInt(4))
+            }
+        }
+    }
 
     @Test
     fun migrateThirtyOneToThirtyTwoPreservesLanzhouAutoSlotAndStartsWithEmptyArchive() {

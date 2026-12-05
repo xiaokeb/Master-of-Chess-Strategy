@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 internal data class LanzhouMahjongAutoPage(
     val game: LanzhouMahjongAutoState? = null,
@@ -59,7 +60,7 @@ internal class LanzhouMahjongAutoViewModel(
     }
 
     fun controls(value: LanzhouMahjongAutoControls) {
-        if (stopped || state.value.failure != null || state.value.game?.finished != false) return
+        if (stopped || nextDifficulty != null || state.value.failure != null || state.value.game == null) return
         playback?.setControls(value)
         wake.trySend(Unit)
     }
@@ -105,7 +106,12 @@ internal class LanzhouMahjongAutoViewModel(
                     } else {
                         val retrying = state.value.failure != null
                         mutableState.value = LanzhouMahjongAutoPage(active.state.value)
-                        if (!retrying && result in listOf(LanzhouMahjongAutoTick.WAITING, LanzhouMahjongAutoTick.FINISHED)) {
+                        if (!retrying && result == LanzhouMahjongAutoTick.FINISHED && canAutoContinue(active.state.value)) {
+                            val interrupted = withTimeoutOrNull(2_500) { wake.receive() }
+                            if (interrupted == null && !stopped && canAutoContinue(active.state.value)) {
+                                nextDifficulty = active.state.value.difficulty
+                            }
+                        } else if (!retrying && result in listOf(LanzhouMahjongAutoTick.WAITING, LanzhouMahjongAutoTick.FINISHED)) {
                             wake.receive()
                         }
                     }
@@ -119,6 +125,9 @@ internal class LanzhouMahjongAutoViewModel(
             engine?.close()
         }
     }
+
+    private fun canAutoContinue(game: LanzhouMahjongAutoState) = nextDifficulty == null &&
+        host == LanzhouMahjongAutoHost.FOREGROUND && game.controls.hasNextInSeries && !game.controls.paused
 
     private suspend fun showFailure(message: String) {
         mutableState.value = state.value.copy(failure = message)
@@ -142,7 +151,7 @@ internal class LanzhouMahjongAutoViewModel(
     private fun newRound(dealer: Int = 0, previous: LanzhouMahjongAutoCheckpoint? = null,
         difficulty: Difficulty = Difficulty.EASY) = LanzhouMahjongAutoCheckpoint(
         UUID.randomUUID().toString(), difficulty, seed(), 0,
-        previous?.controls ?: LanzhouMahjongAutoControls(), LanzhouMahjongAutoEngine.initial(seed(), dealer, 1),
+        previous?.controls?.forNextRound() ?: LanzhouMahjongAutoControls(), LanzhouMahjongAutoEngine.initial(seed(), dealer, 1),
     )
 
     private fun seed() = Random.nextLong() and Long.MAX_VALUE

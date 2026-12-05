@@ -82,7 +82,7 @@ import com.masterofchessstrategy.games.lanzhou_mahjong.settlement.LanzhouMahjong
         LanzhouMahjongFormalCreationRow::class,
         LanzhouMahjongTerminalReceiptRow::class,
     ],
-    version = 32,
+    version = 33,
     exportSchema = true,
 )
 internal abstract class MocsDatabase : RoomDatabase() {
@@ -634,6 +634,13 @@ internal abstract class MocsDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) = createLanzhouMahjongAutoArchiveTable(db)
         }
 
+        internal val MIGRATION_32_33 = object : Migration(32, 33) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE lanzhou_mahjong_auto ADD COLUMN seriesLimit INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE lanzhou_mahjong_auto ADD COLUMN seriesRound INTEGER NOT NULL DEFAULT 1")
+            }
+        }
+
         @Volatile
         private var instance: MocsDatabase? = null
 
@@ -676,6 +683,7 @@ internal abstract class MocsDatabase : RoomDatabase() {
                         MIGRATION_29_30,
                         MIGRATION_30_31,
                         MIGRATION_31_32,
+                        MIGRATION_32_33,
                     )
                     .build()
                     .also { instance = it }

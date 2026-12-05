@@ -208,6 +208,61 @@ class LanzhouMahjongProductionEntryInstrumentedTest {
         }
     }
 
+    @Test fun automaticSeriesWaitsForReplayRestoresFromBackupAndStopsAtTheLimit() = withApp { f ->
+        val difficulty = Difficulty.MEDIUM
+        fun terminal(dealer: Int): Pair<ByteArray, Int> = LanzhouMahjongAutoEngine.create().use { engine ->
+            var history = LanzhouMahjongAutoEngine.initial(25, dealer, 1)
+            for (seed in 7L..1_007L) {
+                val move = engine.next(history, difficulty, seed)
+                    ?: return@use history to engine.project(history).outcome.nextDealer
+                history = move.history
+            }
+            error("The native fixture did not finish")
+        }
+        val (history, nextDealer) = terminal(0)
+        val first = LanzhouMahjongAutoRow.from(LanzhouMahjongAutoCheckpoint("series-first", difficulty,
+            7L, 0L, LanzhouMahjongAutoControls(paused = true, speedPermille = 500), history))
+        val dao = f.db.lanzhouMahjongAutoDao()
+        fun row() = checkNotNull(io { dao.find() })
+        io {
+            f.db.lanzhouMahjongLearningProgressDao().upsert(LanzhouMahjongLearningProgressEntity(0, 2, 10, 11))
+            dao.insert(first)
+        }
+        enterMenu()
+        val open = compose.onNodeWithTag("lanzhou_mahjong_entry_auto")
+        open.performScrollTo().performClick()
+        compose.onNodeWithTag("lanzhou_auto_series_2").performScrollTo().performClick()
+        compose.waitUntil(10_000) { row().seriesLimit == 2 }
+        compose.onNodeWithTag("lanzhou_auto_pause").performScrollTo().performClick()
+        compose.onNodeWithTag("lanzhou_auto_replay").performScrollTo().performClick()
+        compose.onNodeWithTag("lanzhou_auto_replay_step").assertExists()
+        android.os.SystemClock.sleep(3_000)
+        assertEquals(first.sessionId, row().sessionId)
+        assertFalse(row().paused)
+        assertArrayEquals(history, row().history)
+        compose.onNodeWithText("返回演局终盘").performClick()
+        compose.waitUntil(15_000) { row().seriesRound == 2 }
+        val second = row()
+        assertNotEquals(first.sessionId, second.sessionId)
+        assertEquals(difficulty.code, second.difficultyCode)
+        assertEquals(nextDealer, second.history[5].toInt())
+        compose.onNodeWithTag("lanzhou_auto_back").performClick()
+        awaitMenu()
+        val backup = f.repository()
+        val snapshot = row()
+        io { backup.restore(backup.export(900L)) }
+        assertTrue(snapshot.matches(row()))
+        val (secondHistory, _) = terminal(nextDealer)
+        io { dao.upsert(snapshot.copy(paused = false, history = secondHistory)) }
+        open.performScrollTo().performClick()
+        compose.onNodeWithTag("lanzhou_auto_series_progress").performScrollTo().assertTextEquals("第 2 盘，共 2 盘")
+        compose.onNodeWithText("已达到连续演局上限").performScrollTo().assertIsDisplayed()
+        android.os.SystemClock.sleep(3_000)
+        assertEquals(second.sessionId, row().sessionId)
+        assertArrayEquals(secondHistory, row().history)
+        capture("auto-08-series")
+    }
+
     @Test fun automaticModeKeepsFormalPlayAndRestoresItsOwnRoomCheckpoint() = withApp { f ->
         io { f.db.lanzhouMahjongLearningProgressDao().upsert(LanzhouMahjongLearningProgressEntity(0, 2, 10, 11)) }
         enterMenu()

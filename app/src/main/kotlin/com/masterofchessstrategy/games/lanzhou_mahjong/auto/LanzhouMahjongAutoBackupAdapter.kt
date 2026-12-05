@@ -43,18 +43,25 @@ internal class LanzhouMahjongAutoBackupAdapter(
         }
     }
 
-    private fun encode(row: LanzhouMahjongAutoRow) = GameBackupRecord(descriptor.kind, listOf(
-        GameType.LANZHOU_MAHJONG.code.toString(), "1", row.sessionId, row.difficultyCode.toString(),
-        row.choiceSeed.toString(), row.revision.toString(), if (row.paused) "1" else "0",
-        row.speedPermille.toString(), Base64.encode(row.history),
-    ))
+    private fun encode(row: LanzhouMahjongAutoRow) = GameBackupRecord(descriptor.kind, buildList {
+        addAll(listOf(GameType.LANZHOU_MAHJONG.code.toString(), if (row.seriesLimit == 0) "1" else "2",
+            row.sessionId, row.difficultyCode.toString(), row.choiceSeed.toString(), row.revision.toString(),
+            if (row.paused) "1" else "0", row.speedPermille.toString(), Base64.encode(row.history)))
+        if (row.seriesLimit != 0) {
+            add(row.seriesLimit.toString())
+            add(row.seriesRound.toString())
+        }
+    })
 
     private fun decode(record: GameBackupRecord): LanzhouMahjongAutoRow {
         val fields = record.fields
         require(record.kind == descriptor.kind && record.encodedSizeBytes <= descriptor.maximumRecordBytes &&
-            fields.size == 9 && fields[0] == GameType.LANZHOU_MAHJONG.code.toString() && fields[1] == "1")
+            ((fields.size == 9 && fields[1] == "1") || (fields.size == 11 && fields[1] == "2")) &&
+            fields[0] == GameType.LANZHOU_MAHJONG.code.toString())
+        val series = fields.size == 11
         val row = LanzhouMahjongAutoRow(0, fields[2], fields[3].toInt(), fields[4].toLong(), fields[5].toLong(),
-            fields[6] == "1", fields[7].toInt(), Base64.decode(fields[8]))
+            fields[6] == "1", fields[7].toInt(), Base64.decode(fields[8]),
+            if (series) fields[9].toInt() else 0, if (series) fields[10].toInt() else 1)
         row.checkpoint()
         require(encode(row).fields == fields) { "兰州麻将自动演局备份编码无效" }
         return row

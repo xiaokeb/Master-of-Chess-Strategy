@@ -63,9 +63,9 @@ internal fun LanzhouMahjongAutoRoute(
     var showArchive by remember(model) { mutableStateOf(false) }
     var savingArchive by remember(model) { mutableStateOf(false) }
     var archiveMessage by remember(model) { mutableStateOf<String?>(null) }
-    LaunchedEffect(model, lifecycle) { model.setForeground(lifecycle.isAtLeast(Lifecycle.State.STARTED)) }
-    ChineseChessSoundEffect(model.sounds, soundEnabled && !leaving && !page.retired &&
-        lifecycle.isAtLeast(Lifecycle.State.STARTED))
+    val playing = lifecycle.isAtLeast(Lifecycle.State.STARTED) && replay == null && !showArchive && !savingArchive
+    LaunchedEffect(model, playing) { model.setForeground(playing) }
+    ChineseChessSoundEffect(model.sounds, soundEnabled && !leaving && !page.retired && playing)
 
     fun leave() {
         if (leaving) return
@@ -105,7 +105,7 @@ internal fun LanzhouMahjongAutoRoute(
     Column(Modifier.fillMaxSize().testTag("lanzhou_auto_table")) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("兰州麻将自动演局", style = MaterialTheme.typography.titleLarge)
-            TextButton({ showArchive = true }, enabled = !page.retired && !leaving && !savingArchive,
+            TextButton({ model.setForeground(false); showArchive = true }, enabled = !page.retired && !leaving && !savingArchive,
                 modifier = Modifier.testTag("lanzhou_auto_archive")) { Text("演局收藏") }
             TextButton(::leave, enabled = !leaving, modifier = Modifier.testTag("lanzhou_auto_back")) { Text("返回") }
         }
@@ -123,7 +123,30 @@ internal fun LanzhouMahjongAutoRoute(
                 return@Column
             }
             val enabled = !page.retired && page.failure == null && !leaving && !savingArchive
+            val settings = game.controls
             Text("本盘难度：${difficultyName(game.difficulty)}", Modifier.testTag("lanzhou_auto_difficulty"))
+            if (settings.seriesLimit > 0) {
+                Text("第 ${settings.seriesRound} 盘，共 ${settings.seriesLimit} 盘", Modifier.testTag("lanzhou_auto_series_progress"))
+                if (game.finished) Text(when {
+                    !settings.hasNextInSeries -> "已达到连续演局上限"
+                    settings.paused -> "自动续局已暂停"
+                    else -> "即将自动开始下一盘"
+                })
+            }
+            Text("连续演局")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(0, 2, 5, 10, 20).forEach { limit ->
+                    FilterChip(settings.seriesLimit == limit, onClick = {
+                        model.controls(settings.copy(seriesLimit = limit, seriesRound = if (limit == 0) 1 else settings.seriesRound))
+                    }, label = { Text(if (limit == 0) "关闭" else "$limit 盘") },
+                        enabled = enabled && (limit == 0 || limit >= settings.seriesRound),
+                        modifier = Modifier.testTag("lanzhou_auto_series_$limit"))
+                }
+            }
+            if (!game.finished || settings.hasNextInSeries) {
+                Button({ model.controls(settings.copy(paused = !settings.paused)) }, enabled = enabled,
+                    modifier = Modifier.testTag("lanzhou_auto_pause")) { Text(if (settings.paused) "继续演局" else "暂停演局") }
+            }
             if (game.finished) {
                 var nextDifficulty by remember(game.difficulty) { mutableStateOf(game.difficulty) }
                 Text("下一盘难度")
@@ -137,10 +160,11 @@ internal fun LanzhouMahjongAutoRoute(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button({ archiveMessage = null; model.nextRound(nextDifficulty) }, enabled = enabled,
                         modifier = Modifier.testTag("lanzhou_auto_next")) { Text("下一盘") }
-                    Button({ replay = model.finishedHistory() }, enabled = enabled,
+                    Button({ model.finishedHistory()?.let { model.setForeground(false); replay = it } }, enabled = enabled,
                         modifier = Modifier.testTag("lanzhou_auto_replay")) { Text("复盘本盘") }
                     Button(onClick = {
                         model.finishedCheckpoint()?.let { checkpoint ->
+                            model.setForeground(false)
                             savingArchive = true
                             scope.launch {
                                 try {
@@ -159,9 +183,6 @@ internal fun LanzhouMahjongAutoRoute(
                 }
                 archiveMessage?.let { Text(it) }
             } else {
-                val settings = game.controls
-                Button({ model.controls(settings.copy(paused = !settings.paused)) }, enabled = enabled,
-                    modifier = Modifier.testTag("lanzhou_auto_pause")) { Text(if (settings.paused) "继续演局" else "暂停演局") }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for ((speed, label) in speeds) {
                         FilterChip(settings.speedPermille == speed, { model.controls(settings.copy(speedPermille = speed)) },

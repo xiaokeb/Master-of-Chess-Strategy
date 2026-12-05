@@ -14,8 +14,21 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-internal data class LanzhouMahjongAutoControls(val paused: Boolean = true, val speedPermille: Int = 1_000) {
-    init { require(speedPermille in 500..4_000) }
+internal data class LanzhouMahjongAutoControls(
+    val paused: Boolean = true,
+    val speedPermille: Int = 1_000,
+    val seriesLimit: Int = 0,
+    val seriesRound: Int = 1,
+) {
+    init {
+        require(speedPermille in 500..4_000)
+        require(if (seriesLimit == 0) seriesRound == 1 else seriesLimit in 2..20 && seriesRound in 1..seriesLimit)
+    }
+
+    val hasNextInSeries: Boolean get() = seriesRound < seriesLimit
+
+    fun forNextRound() = if (hasNextInSeries) copy(seriesRound = seriesRound + 1)
+        else copy(seriesLimit = 0, seriesRound = 1)
 }
 
 internal enum class LanzhouMahjongAutoHost { STOPPED, FOREGROUND, AUTHORIZED_BACKGROUND }

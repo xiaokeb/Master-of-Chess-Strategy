@@ -22,6 +22,7 @@ import com.masterofchessstrategy.engine.games.tiger_goat.NativeTigerGoatSession
 import com.masterofchessstrategy.engine.games.tiger_goat.TigerGoatAction
 import com.masterofchessstrategy.engine.games.tiger_goat.TigerGoatActionKind
 import com.masterofchessstrategy.engine.games.tiger_goat.TigerGoatOutcome
+import com.masterofchessstrategy.engine.games.tiger_goat.TigerGoatPhase
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatBoardSpec
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatEdge
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatPoint
@@ -218,6 +219,75 @@ class TigerGoatNavigationIntegrationTest {
         pause.performScrollTo().performClick()
         compose.waitUntil(10_000) { (saved()?.acceptedMoveCount ?: 0) > paused.acceptedMoveCount }
         assertEquals(paused.sessionId, saved()!!.sessionId)
+    }
+
+    @Test fun automaticReplayShowsEachJumpInTheSameTigerTurn() {
+        val opening = TigerGoatAutoOpening.RING_RETURN
+        val checkpoint = NativeTigerGoatSession().use { native ->
+            opening.applyTo(native)
+            assertEquals(2, native.snapshot().actionCount)
+            assertEquals(0, native.apply(TigerGoatAction(TigerGoatActionKind.CAPTURE, 10, 12)))
+            val first = native.snapshot()
+            assertEquals(3, first.actionCount)
+            assertEquals(2, first.captured)
+            assertEquals(TigerGoatPhase.CAPTURE_CHAIN, first.phase)
+            assertEquals(setOf(10, 12), first.visited)
+            assertEquals(1, first.side)
+            assertEquals(0, native.apply(TigerGoatAction(TigerGoatActionKind.CAPTURE, 12, 2)))
+            val second = native.snapshot()
+            assertEquals(4, second.actionCount)
+            assertEquals(3, second.captured)
+            assertEquals(TigerGoatPhase.PLAY, second.phase)
+            assertTrue(second.visited.isEmpty())
+            assertEquals(2, second.side)
+            assertEquals(0, native.apply(TigerGoatAction(TigerGoatActionKind.RESIGN)))
+            TigerGoatAutoCheckpoint(
+                TigerGoatActiveArchive("auto-replay-capture-chain", native.serialize(), native.snapshot().actionCount, 100L),
+                opening = opening,
+            )
+        }
+        val terminal = checkpoint.toEntity()
+        runBlocking {
+            for (step in 0..3) TigerGoatTutorialProgress(database).complete(step)
+            database.activeGameDao().upsert(terminal)
+        }
+        compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("tiger_goat_choose_auto").performScrollTo().performClick()
+        awaitRecordNode(hasTestTag("tiger_goat_auto_open_replay"))
+        compose.onNodeWithTag("tiger_goat_auto_open_replay").performScrollTo().performClick()
+        val replayStep = compose.onNodeWithTag("tiger_goat_record_step")
+        val next = compose.onNodeWithText("下一步")
+        replayStep.performScrollTo().assertTextEquals("0 / 5 步")
+        repeat(2) { next.performScrollTo().performClick() }
+        awaitRecordNode(hasContentDescription("老虎，落点 10"))
+        replayStep.assertTextEquals("2 / 5 步")
+        next.performScrollTo().performClick()
+        awaitRecordNode(hasContentDescription("老虎，落点 12"))
+        replayStep.assertTextEquals("3 / 5 步")
+        compose.onNodeWithContentDescription("空点，落点 11").assertExists()
+        compose.onNodeWithContentDescription("羊，落点 7").assertExists()
+        compose.onNodeWithText("老虎可继续跳吃，也可结束本回合").assertExists()
+        saveImage("auto-replay-chain-first")
+        next.performScrollTo().performClick()
+        awaitRecordNode(hasContentDescription("老虎，落点 2"))
+        replayStep.assertTextEquals("4 / 5 步")
+        compose.onNodeWithContentDescription("空点，落点 7").assertExists()
+        compose.onNodeWithContentDescription("空点，落点 12").assertExists()
+        compose.onNodeWithText("羊放置一只，待摆 13 只").assertExists()
+        saveImage("auto-replay-chain-second")
+        next.performScrollTo().performClick()
+        replayStep.assertTextEquals("5 / 5 步")
+        awaitRecordNode(hasText("老虎获胜"))
+        compose.onNodeWithText("返回演局").performScrollTo().performClick()
+        runBlocking {
+            assertEquals(terminal, database.activeGameDao().find(GameType.TIGER_AND_GOAT.code))
+            assertTrue(database.gameRecordDao().listAll().isEmpty())
+        }
+    }
+
+    private fun awaitRecordNode(matcher: SemanticsMatcher) {
+        compose.waitUntil(10_000) { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test fun automaticSeriesReturnsToTheSameOpeningAndStopsAtItsLimit() {

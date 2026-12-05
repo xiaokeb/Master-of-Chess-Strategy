@@ -1,6 +1,7 @@
 package com.masterofchessstrategy.games.lanzhou_mahjong.auto
 
 import androidx.room.Dao
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Insert
 import androidx.room.PrimaryKey
@@ -23,12 +24,14 @@ data class LanzhouMahjongAutoRow(
     val paused: Boolean,
     val speedPermille: Int,
     val history: ByteArray,
+    @ColumnInfo(defaultValue = "0") val seriesLimit: Int = 0,
+    @ColumnInfo(defaultValue = "1") val seriesRound: Int = 1,
 ) {
     internal fun checkpoint(): LanzhouMahjongAutoCheckpoint {
         require(slot == 0 && sessionId.matches(Regex("[A-Za-z0-9_-]{1,64}")))
         requireNotNull(LanzhouMahjongNativeHistory.actionCount(history))
         return LanzhouMahjongAutoCheckpoint(sessionId, Difficulty.entries.single { it.code == difficultyCode },
-            choiceSeed, revision, LanzhouMahjongAutoControls(paused, speedPermille), history)
+            choiceSeed, revision, LanzhouMahjongAutoControls(paused, speedPermille, seriesLimit, seriesRound), history)
     }
 
     fun matches(other: LanzhouMahjongAutoRow): Boolean =
@@ -38,6 +41,7 @@ data class LanzhouMahjongAutoRow(
         internal fun from(checkpoint: LanzhouMahjongAutoCheckpoint) = LanzhouMahjongAutoRow(
             0, checkpoint.id, checkpoint.difficulty.code, checkpoint.choiceSeed, checkpoint.revision,
             checkpoint.controls.paused, checkpoint.controls.speedPermille, checkpoint.history(),
+            checkpoint.controls.seriesLimit, checkpoint.controls.seriesRound,
         )
     }
 }
@@ -95,6 +99,7 @@ internal class RoomLanzhouMahjongAutoStore(
         val before = LanzhouMahjongAutoRow.from(expected)
         val after = LanzhouMahjongAutoRow.from(next)
         require(next.id != expected.id && next.revision == 0L)
+        require(next.controls == expected.controls.forNextRound())
         require(LanzhouMahjongNativeHistory.actionCount(after.history) == 0)
         val finish = LanzhouMahjongAutoEngine.create().use { it.project(before.history) }
         require(finish.phase == LanzhouMahjongPhase.WON || finish.phase == LanzhouMahjongPhase.EXHAUSTIVE_DRAW)
