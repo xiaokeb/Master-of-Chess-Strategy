@@ -35,6 +35,7 @@ import com.masterofchessstrategy.games.tiger_goat.TigerGoatDisplayState
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatWinner
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatAutoCheckpoint
 import com.masterofchessstrategy.ui.ChineseChessSoundEffect
+import com.masterofchessstrategy.ui.AutoPlaybackSpeedSlider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -117,10 +118,13 @@ internal fun TigerGoatAutoRoute(model: TigerGoatAutoViewModel, onBack: () -> Uni
                                         modifier = Modifier.testTag("tiger_goat_auto_series_increase")) { Text("加一局") }
                                 }
                             }
-                            if (!finished) for ((speed, label) in playbackSpeeds) {
-                                FilterChip(selected = state.speed == speed, onClick = { model.changeSpeed(speed) },
-                                    label = { Text(label) }, enabled = enabled,
-                                    modifier = Modifier.testTag("tiger_goat_auto_speed_$speed"))
+                            if (!finished) {
+                                AutoPlaybackSpeedSlider(state.speed, enabled, "tiger_goat_auto_speed", model::changeSpeed)
+                                for ((speed, label) in playbackSpeeds) {
+                                    FilterChip(selected = state.speed == speed, onClick = { model.changeSpeed(speed) },
+                                        label = { Text(label) }, enabled = enabled,
+                                        modifier = Modifier.testTag("tiger_goat_auto_speed_$speed"))
+                                }
                             }
                         }
                         AutoPlayFeedback(state, retired, leaveFailed, model::retry)

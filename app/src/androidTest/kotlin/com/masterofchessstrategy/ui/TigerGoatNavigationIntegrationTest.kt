@@ -6,6 +6,7 @@ import android.os.Process
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
@@ -183,7 +184,6 @@ class TigerGoatNavigationIntegrationTest {
         val choose = compose.onNodeWithTag("tiger_goat_choose_auto")
         val pause = compose.onNodeWithTag("tiger_goat_auto_pause")
         val halfSpeed = compose.onNodeWithTag("tiger_goat_auto_speed_500")
-        val quick = compose.onNodeWithTag("tiger_goat_auto_speed_4000")
         runBlocking { for (step in 0..3) TigerGoatTutorialProgress(database).complete(step) }
         compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
         openModes()
@@ -202,8 +202,9 @@ class TigerGoatNavigationIntegrationTest {
         }
         pause.performScrollTo().performClick()
         compose.waitUntil(10_000) { saved()?.autoPlayPaused == true }
-        quick.performScrollTo().performClick()
-        compose.waitUntil(10_000) { saved()?.autoPlaySpeedPermille == 4_000 }
+        compose.onNodeWithTag("tiger_goat_auto_speed").performScrollTo()
+            .performSemanticsAction(SemanticsActions.SetProgress) { it(1.75f) }
+        compose.waitUntil(10_000) { saved()?.autoPlaySpeedPermille == 1_750 }
         val paused = checkNotNull(saved())
         saveImage("auto-paused")
         compose.onNodeWithTag("tiger_goat_auto_back").performClick()

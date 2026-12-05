@@ -5,6 +5,7 @@ import android.content.ContextWrapper
 import android.graphics.Bitmap
 import androidx.activity.compose.setContent
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.viewModelScope
@@ -101,6 +102,9 @@ class LanzhouMahjongProductionEntryInstrumentedTest {
         }
         toggle.performScrollTo().performClick()
         compose.waitUntil(10_000) { auto()?.paused == true }
+        compose.onNodeWithTag("lanzhou_auto_speed").performScrollTo()
+            .performSemanticsAction(SemanticsActions.SetProgress) { it(1.75f) }
+        compose.waitUntil(10_000) { auto()?.speedPermille == 1_750 }
         val paused = checkNotNull(auto())
         capture("auto-01-paused")
         compose.onNodeWithTag("lanzhou_auto_back").performClick()

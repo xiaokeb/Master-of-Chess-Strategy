@@ -34,6 +34,7 @@ import com.masterofchessstrategy.engine.LanzhouMahjongPhase
 import com.masterofchessstrategy.engine.LanzhouMahjongPublicView
 import com.masterofchessstrategy.games.lanzhou_mahjong.tileName
 import com.masterofchessstrategy.ui.ChineseChessSoundEffect
+import com.masterofchessstrategy.ui.AutoPlaybackSpeedSlider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -96,6 +97,9 @@ internal fun LanzhouMahjongAutoRoute(model: LanzhouMahjongAutoViewModel, onBack:
                         FilterChip(settings.speedPermille == speed, { model.controls(settings.copy(speedPermille = speed)) },
                             label = { Text(label) }, enabled = enabled, modifier = Modifier.testTag("lanzhou_auto_speed_$speed"))
                     }
+                }
+                AutoPlaybackSpeedSlider(settings.speedPermille, enabled, "lanzhou_auto_speed") { speed ->
+                    model.controls(settings.copy(speedPermille = speed))
                 }
             }
             AutomaticMahjongBoard(game.board, game.finished)

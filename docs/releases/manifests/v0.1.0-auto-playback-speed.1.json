@@ -1,0 +1,87 @@
+{
+  "base": "ab5329b279410898f33de3f09cac11ea61b6ddac",
+  "distribution": "source-only",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/AutoPlaybackSpeedSlider.kt",
+      "sha256": "3c1617cae750c38d7875134c7a0dc652f05e9c6d058c37ee4153fbb2240dd91a"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/ai/TigerGoatAutoRoute.kt",
+      "sha256": "3e45af972c805ba5665efc8672dd0be6538bc742b5213f6f250b16190bd3aee8"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/auto/LanzhouMahjongAutoRoute.kt",
+      "sha256": "ed8da3582ed772ec3072771c7600266a6e64c3923b8a4b3e03a358aa4dab08da"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/TigerGoatNavigationIntegrationTest.kt",
+      "sha256": "80fb651c39d4c920d498b1f908cd444c8f537ab22223c501c47917509a9f9978"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/LanzhouMahjongProductionEntryInstrumentedTest.kt",
+      "sha256": "fab83f4377a9a56da4331395ec7f1ae02d8fa6d3eb99d78ab93f1e3c10de28c3"
+    }
+  ],
+  "evidence_root": ".build/auto-speed1",
+  "test": {
+    "lint_warnings": 25,
+    "apks": {
+      "app-debug.apk": "58746d4b0593838edaffe03d9e1a958e8d9aaaab7431f11c3a239f5232b8ef70",
+      "app-debug-androidTest.apk": "939359b117e7cb3cbb4cc69dbc557d363f0341363ce5164a47ad036aea794904"
+    },
+    "font": "1.0",
+    "lint_errors": 0,
+    "instrumented_tests": 4,
+    "model": "Pixel_7_Pro",
+    "unit_tests": 36
+  },
+  "feature_branch": "codex/auto-playback-speed",
+  "tag": "v0.1.0-auto-playback-speed.1",
+  "evidence": [
+    {
+      "sha256": "6fc187382d2ef4c7eec4de33e2d9b0b582237eed7bcf7b472ccb98b9cccfd2df",
+      "path": "build.log"
+    },
+    {
+      "sha256": "a8256a76862bbe51dc8696f66eb713a66f816a9185595276f68f061f97bd3166",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "c0d71da85c286cdf87c6c9573a1b4e3c98827ccc536d6adb78600ddff3a0c14f",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "1e4482a08f0c4d49cab02dc68ebc08af3cf8ee723c44eb856bee85b0519ff43d",
+      "path": "pixel/font-1.0/lanzhou-mahjong.png"
+    },
+    {
+      "sha256": "c914a6e9226dc1f1f40d096492eaa387251783f479cb9f34036e3db57baef343",
+      "path": "pixel/font-1.0/tiger-goat.png"
+    },
+    {
+      "sha256": "c9fab8e3ea120a5e227a295dfda60fa6190e6fa27ee83c1f84a457a7530f1957",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "4ce3a57219a99aeaf79145f4101fec831755ad3affd5e931d121e3fa395b189a",
+      "path": "pixel/font-1.5/lanzhou-mahjong.png"
+    },
+    {
+      "sha256": "a7ae753676c435b9243b77e72ea741968a0e4e568523ae8fa46f46a651ac95cc",
+      "path": "pixel/font-1.5/tiger-goat.png"
+    },
+    {
+      "sha256": "efc93c586ed4c3803d5a459fd218cd581d771c5e34b1ce931f268e791adc5610",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongGameHostTest.xml"
+    },
+    {
+      "sha256": "9594ba336be88793847cf4435b800894f3f57b01f5a53524cf2b8b02c97d37d8",
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatAutoPlayTest.xml"
+    }
+  ]
+}
