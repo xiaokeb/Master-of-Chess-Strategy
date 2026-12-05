@@ -304,11 +304,14 @@ class CompetitionMahjongNavigationIntegrationTest {
             compose.waitUntil(15_000) {
                 owner.state.value.let { it.series.matchId == start.config.matchId && !it.busy && it.canOperate }
             }
-            val discard = hasText("出 ", substring = true) and hasClickAction() and isEnabled()
-            compose.waitUntil(10_000) { compose.onAllNodes(discard).fetchSemanticsNodes().isNotEmpty() }
-            // Bring the horizontal action row into the table's vertical viewport first.
-            compose.onNodeWithTag("competition_mahjong_action_bar").performScrollTo()
-            compose.onAllNodes(discard).onFirst().performScrollTo().assertIsDisplayed().performTouchInput { click() }
+            val table = checkNotNull(owner.state.value.table)
+            val tile = checkNotNull(table.availableActions.first { it.kind == CompetitionMahjongActionKind.DISCARD }.tile)
+            val tileIndex = checkNotNull(table.seats[table.localSeat].visibleHand).indexOf(tile)
+            assertTrue(tileIndex >= 0)
+            compose.onNodeWithTag("competition_mahjong_hand_tile_$tileIndex")
+                .performScrollTo().performClick().assertIsSelected()
+            assertArrayEquals(start.engineRecord, activeMatch()?.engineRecord)
+            compose.onNodeWithTag("competition_mahjong_confirm_discard").assertIsDisplayed().performClick()
             try {
                 compose.waitUntil(15_000) {
                     activeMatch()?.let { it.config == start.config && !it.engineRecord.contentEquals(start.engineRecord) } == true
@@ -322,6 +325,13 @@ class CompetitionMahjongNavigationIntegrationTest {
         assertEquals(0, master.assistance?.undoRemaining)
         assertEquals(0, master.assistance?.hintRemaining)
         capture("growth-master-table")
+        compose.onNodeWithText("返回").assertIsDisplayed().performClick()
+        waitForTag("competition_formal_summary")
+        clickReady("competition_formal_play")
+        waitForTag("competition_mahjong_table")
+        val reopened = checkNotNull(activeMatch())
+        assertEquals(master.config.matchId, reopened.config.matchId)
+        assertEquals(3, reopened.config.botLevel)
     }
 
     @Test fun legacyArchiveCanBeCancelledThenConfirmedWithoutDeletingOldMatch() {

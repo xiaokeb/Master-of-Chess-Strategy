@@ -1,0 +1,53 @@
+{
+  "tag": "v0.1.0-competition-mahjong-tier-hand-qa.1",
+  "base": "aa74139d1bb681f495b4d1bd22443b13623d78d2",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "ba17847f5e15a4303554220d744a8992b551a8f692be39e8af61f73996fbf78f"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "1e62b79871c500b76d22d0542f1a9cf0e2d388136c6bf90ee911b8618adb711d"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "98fde60af79de8c6770ea9cae44551e6718d812f3d67b895b29d9b7bddf982a6"
+    },
+    {
+      "path": "pixel/font-1.0/growth-master-table.png",
+      "sha256": "3f775f59cd97a0acaf9762e16cebb0e0a31f1b79731ce86d110f68d199a3ac73"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "22b9221a5b6d00c40a8cd44d81769c14fcf8e088e25b4a0c7d03f9ed7406ed4b"
+    },
+    {
+      "path": "pixel/font-1.5/growth-master-table.png",
+      "sha256": "3f8abc77395d2e0197eab654ae69fd2bd2bf91914f03c82fcc010a2601e90a4f"
+    }
+  ],
+  "evidence_root": ".build/cm-growth-hand1",
+  "test": {
+    "lint_errors": 0,
+    "instrumented_tests": 2,
+    "model": "Pixel_7_Pro",
+    "lint_warnings": 25,
+    "apks": {
+      "app-debug.apk": "ada405d8ea3616fe39fb8658edd71ee3d3274f7b4c90de1db6674a4dbd62c4d5",
+      "app-debug-androidTest.apk": "b220ae5e967d54d1f21d24ba1aaac53fe75acae4de576a11498b0a95f17e77d7"
+    },
+    "unit_tests": 0,
+    "font": "1.0"
+  },
+  "overlays": {
+    "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/CompetitionMahjongNavigationIntegrationTest.kt",
+    "sha256": "2ac2405541548e8f42778e39e4af67e31f9d78a04df55f3c3682ee7b475bc8bf"
+  },
+  "distribution": "source-only",
+  "feature_branch": "codex/competition-mahjong-tier-hand-qa"
+}
