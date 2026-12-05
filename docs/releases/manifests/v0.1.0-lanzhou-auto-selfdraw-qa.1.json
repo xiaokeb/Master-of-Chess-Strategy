@@ -1,0 +1,53 @@
+{
+  "test": {
+    "unit_tests": 0,
+    "instrumented_tests": 2,
+    "model": "Pixel_7_Pro",
+    "lint_warnings": 25,
+    "font": "1.0",
+    "lint_errors": 0,
+    "apks": {
+      "app-debug.apk": "69aa30a4d24b76c0877c600ab2aa8f509a8ea2ff59f3bc83b45c887d6dc12fb2",
+      "app-debug-androidTest.apk": "96b149a528ec1a2c0a19fb9f10232cab4e276207f3dc501996bf59da04d32a02"
+    }
+  },
+  "tag": "v0.1.0-lanzhou-auto-selfdraw-qa.1",
+  "overlays": {
+    "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/LanzhouMahjongProductionEntryInstrumentedTest.kt",
+    "sha256": "65d1aaaa277c23759de774ea87bbf75703dde9f838f565a8cf81fb565f976307"
+  },
+  "base": "a5faabf9c369b73ed31fa0551ca9e5fd8ec3644d",
+  "evidence": [
+    {
+      "sha256": "9deafb8412f78c474ce2024da46bfc5a3d4452d3503d01e1f591cf3002781bfc",
+      "path": "build.log"
+    },
+    {
+      "sha256": "6c1ed5040628c0d73e85c82375c9cf275914e5effade1161d39f0d96eab0c824",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "723b97b74e5f5f8945b7af735af255087b52c998bd6f956ad786595ba241cc1b",
+      "path": "pixel-selfdraw/font-1.0/auto-03-selfdraw.png"
+    },
+    {
+      "sha256": "9f417ab8a523ad91d2ee093b8779549233fe18df82f44481d2d5fbf0ae05d325",
+      "path": "pixel-selfdraw/font-1.0/entry.log"
+    },
+    {
+      "sha256": "ff63146685c9134a1da126d9559af1a34649307157c6e1c76542bba41fff4549",
+      "path": "pixel-selfdraw/font-1.5/auto-03-selfdraw.png"
+    },
+    {
+      "sha256": "29bc2899ca2a77266eeebb0edaa139b34ecffc279fbeaa82a5dd689e22bb59c2",
+      "path": "pixel-selfdraw/font-1.5/entry.log"
+    }
+  ],
+  "distribution": "source-only",
+  "feature_branch": "codex/lanzhou-auto-selfdraw-qa",
+  "evidence_root": ".build/lanzhou-auto-win-qa1"
+}

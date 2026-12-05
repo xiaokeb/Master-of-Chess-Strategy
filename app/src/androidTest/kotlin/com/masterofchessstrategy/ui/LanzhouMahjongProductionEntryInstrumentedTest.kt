@@ -37,6 +37,46 @@ import org.junit.Test
 class LanzhouMahjongProductionEntryInstrumentedTest {
     @get:Rule val compose = createAndroidComposeRule<GoLocalDataCheckActivity>()
 
+    @Test fun automaticSelfDrawShowsNativePayments() = withApp { f ->
+        val (terminal, view) = LanzhouMahjongAutoEngine.create().use { engine ->
+            (1L..64L).firstNotNullOf { roundSeed ->
+                var history = LanzhouMahjongAutoEngine.initial(roundSeed, 0, 1)
+                var actionSeed = 7L
+                while (true) {
+                    check(actionSeed <= 1_007) { "Automatic round $roundSeed did not finish" }
+                    val move = engine.next(history, Difficulty.EASY, actionSeed++) ?: break
+                    history = move.history
+                }
+                val board = engine.project(history)
+                val outcome = board.outcome
+                val matches = outcome.winnerSeat != null && !outcome.falseWin && outcome.payerSeat == null
+                if (matches) {
+                    val row = LanzhouMahjongAutoRow.from(LanzhouMahjongAutoCheckpoint(
+                        "auto-win", Difficulty.EASY, actionSeed, 12L,
+                        LanzhouMahjongAutoControls(paused = true), history,
+                    ))
+                    row to board
+                } else null
+            }
+        }
+        io {
+            f.db.lanzhouMahjongLearningProgressDao().upsert(LanzhouMahjongLearningProgressEntity(0, 2, 10, 11))
+            f.db.lanzhouMahjongAutoDao().insert(terminal)
+        }
+        enterMenu()
+        compose.onNodeWithTag("lanzhou_mahjong_entry_auto").performScrollTo().performClick()
+        val settlement = hasTestTag("lanzhou_auto_settlement")
+        compose.waitUntil(15_000) { compose.onAllNodes(settlement).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(settlement).performScrollTo().assertIsDisplayed()
+        compose.onNode(hasAnyAncestor(settlement) and hasText("自摸", substring = true)).assertIsDisplayed()
+        view.netScores.forEachIndexed { seat, score ->
+            val signedScore = if (score > 0) "+$score" else score.toString()
+            compose.onNode(hasAnyAncestor(settlement) and hasText("${seat + 1} 号席 $signedScore")).assertIsDisplayed()
+        }
+        assertTrue(terminal.matches(checkNotNull(io { f.db.lanzhouMahjongAutoDao().find() })))
+        capture("auto-03-selfdraw")
+    }
+
     @Test fun automaticNextRoundUsesNativeDealerAfterSaveRetry() = withApp { f ->
         var history = LanzhouMahjongAutoEngine.initial(25, 0, 1)
         var seed = 7L
