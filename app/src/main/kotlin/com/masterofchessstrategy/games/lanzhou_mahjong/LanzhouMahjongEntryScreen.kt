@@ -35,6 +35,7 @@ internal fun LanzhouMahjongEntryScreen(
     onRefresh: () -> Unit,
     onRecords: (() -> Unit)? = null,
     onAuto: (() -> Unit)? = null,
+    onEndgame: (() -> Unit)? = null,
 ) {
     var showStatistics by rememberSaveable { mutableStateOf(false) }
     Surface(Modifier.fillMaxSize().testTag("lanzhou_mahjong_entry")) {
@@ -42,6 +43,11 @@ internal fun LanzhouMahjongEntryScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onBack, modifier = Modifier.testTag("lanzhou_mahjong_entry_back")) { Text("返回") }
             Text("兰州麻将", style = MaterialTheme.typography.titleLarge)
+            if (onEndgame != null && !state.retired) {
+                OutlinedButton(onEndgame, modifier = Modifier.fillMaxWidth().testTag("lanzhou_mahjong_entry_endgame")) {
+                    Text("残局挑战")
+                }
+            }
             when {
                 state.retired -> Text(state.error ?: "请返回后重新进入兰州麻将")
                 state.loading -> Text("正在读取学习与对局进度…")

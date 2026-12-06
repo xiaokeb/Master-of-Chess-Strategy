@@ -1,0 +1,135 @@
+{
+  "base": "d57ab3029ead9f9a391b4e3ec18ee993ddd15584",
+  "feature_branch": "codex/lanzhou-endgame-mainline",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "3e58e5cbcf1012a6c2d29ab57068e29600eccdbc853fbd057f617168bcbe8cee"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "1e420a7847f139413ec61d500935d9813e9335bbd1e833bc8d817007cedfeb00"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "551f4423ade3c1ab11c6874d76c62da6fcac1a140d607f433096934e28f821c1"
+    },
+    {
+      "path": "pixel/font-1.0/lanzhou-endgame-catalog.png",
+      "sha256": "d80cd5a5e474907c91605553415ce78c656a8a40a3afedb6d6107c62ecee2f5c"
+    },
+    {
+      "path": "pixel/font-1.0/lanzhou-endgame-discard-win.png",
+      "sha256": "307e04da69395d10c3a3645e2febaf5d9e2c62710d02ce86ecd9696311b9cc07"
+    },
+    {
+      "path": "pixel/font-1.0/lanzhou-endgame-seven-pairs.png",
+      "sha256": "73fd3c14baa65364fd19efd88a762a98f7175ddce0762dc3cf36e8e9b78c3d1c"
+    },
+    {
+      "path": "pixel/font-1.0/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "ce58542db61fcf219fa280b185d891a353083180668c1d8c1fe6ebd6eaa18c2c"
+    },
+    {
+      "path": "pixel/font-1.5/lanzhou-endgame-catalog.png",
+      "sha256": "843208e0b5986cf54a58586ac270777dbc4cc0076183f397c7bd344a7a5bc837"
+    },
+    {
+      "path": "pixel/font-1.5/lanzhou-endgame-discard-win.png",
+      "sha256": "00670970349c256a0cf10e18d687b611d1bfa30c2cdc4babc1e372de46979394"
+    },
+    {
+      "path": "pixel/font-1.5/lanzhou-endgame-seven-pairs.png",
+      "sha256": "1d5d53b5e4a98a884ca84839655ff124fdaeb99e7cd9c16491031c2bd7248c00"
+    },
+    {
+      "path": "pixel/font-1.5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongLearningBackupAdapterTest.xml",
+      "sha256": "dac7501aa4df54a87a01d09485063ca709a1f823772493528acc950d06771302"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.data.RoomLanzhouMahjongLearningRepositoryTest.xml",
+      "sha256": "8d67c599ddc78ffa614659f686cdbd69ff9aece95991287b7fbc4bc15d70a3d7"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongLearningControllerTest.xml",
+      "sha256": "ffbfee200196d60cc750933a46fe6f228cb94d7ac81487ead27a260925bbec5c"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongLearningViewModelTest.xml",
+      "sha256": "9662bbf6d84a2e8a30b0b2eeee18a1cbfae93dc86cc10d5998627a820058db4a"
+    }
+  ],
+  "test": {
+    "apks": {
+      "app-debug.apk": "3115253016807764b07ab6a38914e71b72b7f169f4da08a86a8a0d9bd9e3512c",
+      "app-debug-androidTest.apk": "00569710489e7072281ddb364fdb05e4da2abf2b4fe54a97dcfb3546783f970a"
+    },
+    "model": "Pixel_7_Pro",
+    "lint_warnings": 25,
+    "unit_tests": 31,
+    "instrumented_tests": 5,
+    "restored_font": "1.0",
+    "runs": [
+      {
+        "selector": "com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameInstrumentedTest#productionMainlineRetainsTwoNativeWinsWithoutChangingLessonsOrMatches,com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameRulesInstrumentedTest,com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongLearningProductionInstrumentedTest#readyDrillRejectsHandChangesAndScoresNativeReadySelfDraw",
+        "count": 4,
+        "font": "1.0"
+      },
+      {
+        "selector": "com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameInstrumentedTest#productionMainlineRetainsTwoNativeWinsWithoutChangingLessonsOrMatches",
+        "count": 1,
+        "font": "1.5"
+      }
+    ],
+    "lint_errors": 0
+  },
+  "evidence_root": ".build/lanzhou-endgame-december1",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongLessonPractice.kt",
+      "sha256": "827b31aeb14a71ff5d320053ed97af2472c09dc9ad6b260c2cf165068fd15aeb"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongPracticeRound.kt",
+      "sha256": "3403243d9030a3209030f2087a65edccaf5c35c7a9239ec6d3eb5107a24da500"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongEntryScreen.kt",
+      "sha256": "97577da083d5d96cb327babe4fb49cd1c3dbad3fb5857fb1224760f031fc4ca0"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgame.kt",
+      "sha256": "b9ddc3d78256307fbd366cb26ef08361702e1f61cb5b1d298f01a05f4c172d83"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameProgress.kt",
+      "sha256": "4447a7d934de1078994319a5fb22438f5ac8782c0b1a4a0eca535cf48a264025"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameRoute.kt",
+      "sha256": "c69aae1df4ef155ca77580cfb1a27a2da38e806bd9507e41a12ae90083491c4f"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/LanzhouMahjongNavigationRoutes.kt",
+      "sha256": "e3f64781e468f3db850c784810e1d0ac68c67929667a4eb0db3da28024aa6755"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameInstrumentedTest.kt",
+      "sha256": "c44d500f00ca3f4b433df5acf1f3fb28641e2f5e5a27321050b352afa97f9158"
+    }
+  ],
+  "distribution": "source-only",
+  "tag": "v0.1.0-lanzhou-endgame-mainline.1"
+}

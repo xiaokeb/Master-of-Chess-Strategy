@@ -1,14 +1,11 @@
 package com.masterofchessstrategy.games.lanzhou_mahjong
 
-import com.masterofchessstrategy.engine.ActionResult
 import com.masterofchessstrategy.engine.LanzhouMahjongAction
 import com.masterofchessstrategy.engine.LanzhouMahjongActionKind
 import com.masterofchessstrategy.engine.LanzhouMahjongPhase
 import com.masterofchessstrategy.engine.LanzhouMahjongPublicView
-import com.masterofchessstrategy.engine.NativeLanzhouMahjongSession
-import com.masterofchessstrategy.engine.RestoreResult
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
+import com.masterofchessstrategy.games.lanzhou_mahjong.applyLanzhouPracticeAction as apply
+import com.masterofchessstrategy.games.lanzhou_mahjong.withLanzhouPracticeRound as withRound
 
 internal enum class LanzhouMahjongLessonDrill(
     val lessonId: String,
@@ -143,62 +140,28 @@ internal class LanzhouMahjongLessonPractice(private val drill: LanzhouMahjongLes
     private fun passThree(bytes: ByteArray, source: Int): ByteArray =
         (1..3).fold(bytes) { history, offset -> checkNotNull(apply(history, (source + offset) % 4, PASS)) }
 
-    private fun apply(bytes: ByteArray, seat: Int, action: LanzhouMahjongAction): ByteArray? =
-        withRound(bytes, seat) { session ->
-            if (action !in session.legalActions() || session.apply(action) != ActionResult.Accepted) null
-            else session.serialize()
-        }
-
     private fun snapshot(bytes: ByteArray): LanzhouMahjongPublicView = withRound(bytes, 0) { it.snapshot() }
-
-    private fun <T> withRound(bytes: ByteArray, seat: Int, run: (NativeLanzhouMahjongSession) -> T): T =
-        NativeLanzhouMahjongSession(0, viewerSeat = seat).use { session ->
-            check(session.restore(bytes) == RestoreResult.Restored)
-            run(session)
-        }
 
     private fun project(board: LanzhouMahjongPublicView, stage: LanzhouMahjongDrillStage, feedback: String?) =
         LanzhouMahjongDrillState(drill, stage, board.seats.first().concealedTiles.sorted(), board.netScores, feedback)
 
-    private fun initialHistory(): ByteArray {
-        val history = NativeLanzhouMahjongSession(0).use { it.serialize() }
-        check(history.size == 130 && LanzhouMahjongNativeHistory.actionCount(history) == 0)
-        val wall = IntArray(108) { -1 }
-        val copies = IntArray(27) { 4 }
-        fun place(index: Int, tile: Int) {
-            check(wall[index] == -1 && copies[tile] > 0)
-            wall[index] = tile
-            copies[tile]--
-        }
-        // The dealer receives one tile every four positions and one extra at 52.
-        drill.openingHand.forEachIndexed { index, tile -> place(4 * index, tile) }
+    private fun initialHistory(): ByteArray = fixedLanzhouPracticeRound(drill.openingHand, buildMap {
         when (drill) {
             LanzhouMahjongLessonDrill.MISSING_SUIT -> {
-                OTHER_DRAWS.forEachIndexed { index, tile -> place(53 + index, tile) }
-                place(56, drill.winTile)
+                OTHER_DRAWS.forEachIndexed { index, tile -> put(53 + index, tile) }
+                put(56, drill.winTile)
             }
-            LanzhouMahjongLessonDrill.CONCEALED_KONG -> place(wall.lastIndex, drill.winTile)
+            LanzhouMahjongLessonDrill.CONCEALED_KONG -> put(107, drill.winTile)
             LanzhouMahjongLessonDrill.READY -> {
                 OTHER_DRAWS.forEachIndexed { index, tile ->
-                    place(53 + index, tile)
-                    place(57 + index, tile)
+                    put(53 + index, tile)
+                    put(57 + index, tile)
                 }
-                place(56, READY_MISS)
-                place(60, drill.winTile)
+                put(56, READY_MISS)
+                put(60, drill.winTile)
             }
         }
-        var tile = 0
-        wall.indices.filter { wall[it] == -1 }.forEach { index ->
-            while (copies[tile] == 0) tile++
-            place(index, tile)
-        }
-        wall.forEachIndexed { index, value -> history[14 + index] = value.toByte() }
-        // The fixed wall replaces the generated wall in an empty LZMJ v2 record.
-        var checksum = 0x811c9dc5.toInt()
-        for (index in 0 until history.size - 4) checksum = (checksum xor (history[index].toInt() and 255)) * 16777619
-        ByteBuffer.wrap(history).order(ByteOrder.LITTLE_ENDIAN).putInt(history.size - 4, checksum)
-        return history
-    }
+    })
 
     private companion object {
         const val READY_MISS = 19

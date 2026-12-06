@@ -21,6 +21,7 @@ import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoAr
 import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoViewModel
 import com.masterofchessstrategy.games.lanzhou_mahjong.auto.RoomLanzhouMahjongAutoStore
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.*
+import com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameRoute
 import com.masterofchessstrategy.games.lanzhou_mahjong.settlement.LanzhouMahjongArchive
 import com.masterofchessstrategy.games.lanzhou_mahjong.settlement.LanzhouMahjongArchiveScreen
 import com.masterofchessstrategy.settings.LocalDataWriterRegistry
@@ -35,6 +36,11 @@ internal fun LanzhouMahjongEntryNavigationRoute(
 ) {
     val gate = remember(database) { LanzhouMahjongStorageEpochGate.forDatabase(database) }
     val epoch by gate.epoch.collectAsState()
+    var showEndgame by rememberSaveable(epoch) { mutableStateOf(false) }
+    if (showEndgame) {
+        LanzhouMahjongEndgameRoute(database, onBack = { showEndgame = false })
+        return
+    }
     var showAuto by rememberSaveable(epoch) { mutableStateOf(false) }
     var autoVisit by rememberSaveable { mutableIntStateOf(0) }
     if (showAuto) {
@@ -73,7 +79,8 @@ internal fun LanzhouMahjongEntryNavigationRoute(
     } else {
         BackHandler(onBack = back)
         LanzhouMahjongEntryScreen(state, onLearning, onResume, onNew, back, model::reload,
-            onRecords = { showRecords = true }, onAuto = { autoVisit++; showAuto = true })
+            onRecords = { showRecords = true }, onAuto = { autoVisit++; showAuto = true },
+            onEndgame = { showEndgame = true })
     }
 }
 
