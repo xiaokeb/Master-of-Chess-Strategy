@@ -150,6 +150,8 @@ private fun LanzhouMahjongDrillScreen(
 ) {
     var selectedIndex by remember(practice.drill, practice.stage) { mutableStateOf<Int?>(null) }
     val ready = !learning.isBusy && !learning.hasPendingSave
+    val choosing = practice.stage == LanzhouMahjongDrillStage.ChooseTile ||
+        practice.stage == LanzhouMahjongDrillStage.DiscardDrawnTile
     Surface(Modifier.fillMaxSize().testTag("lanzhou_mahjong_drill")) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -158,7 +160,7 @@ private fun LanzhouMahjongDrillScreen(
             Text(practice.drill.instruction)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 practice.hand.forEachIndexed { index, tile ->
-                    if (practice.stage == LanzhouMahjongDrillStage.ChooseTile) {
+                    if (choosing) {
                         FilterChip(selectedIndex == index, onClick = { selectedIndex = index },
                             label = { Text(tileName(tile)) }, enabled = ready,
                             modifier = Modifier.testTag("lanzhou_mahjong_drill_tile_$index"))
@@ -168,12 +170,21 @@ private fun LanzhouMahjongDrillScreen(
                 }
             }
             when (practice.stage) {
-                LanzhouMahjongDrillStage.ChooseTile -> {
+                LanzhouMahjongDrillStage.ChooseTile, LanzhouMahjongDrillStage.DiscardDrawnTile -> {
                     val tile = selectedIndex?.let(practice.hand::getOrNull)
-                    val verb = if (practice.drill == LanzhouMahjongLessonDrill.CONCEALED_KONG) "暗杠" else "打出"
+                    val actionLabel = when {
+                        practice.stage == LanzhouMahjongDrillStage.DiscardDrawnTile -> "打出"
+                        practice.drill == LanzhouMahjongLessonDrill.CONCEALED_KONG -> "暗杠"
+                        practice.drill == LanzhouMahjongLessonDrill.READY -> "报听"
+                        else -> "打出"
+                    }
                     Button({ tile?.let(onTile) }, enabled = ready && tile != null,
                         modifier = Modifier.testTag("lanzhou_mahjong_drill_choose")) {
-                        Text(tile?.let { "$verb${tileName(it)}" } ?: verb)
+                        Text(when {
+                            tile == null -> actionLabel
+                            actionLabel == "报听" -> "打出${tileName(tile)}并报听"
+                            else -> "$actionLabel${tileName(tile)}"
+                        })
                     }
                 }
                 LanzhouMahjongDrillStage.DeclareWin -> Button(onWin, enabled = ready,

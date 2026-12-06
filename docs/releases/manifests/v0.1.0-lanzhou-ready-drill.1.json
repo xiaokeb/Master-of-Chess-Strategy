@@ -1,0 +1,99 @@
+{
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongLessonPractice.kt",
+      "sha256": "75c4a3a8c159050412cd3b5d94433a8776737d7155a8421168098124bf0fc384"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongLearningScreen.kt",
+      "sha256": "9215606050e940e0f5d986409e5ec43262802a158ad63b135c582669aab0ccb8"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongLearningProductionInstrumentedTest.kt",
+      "sha256": "35a5f64f9786876ebe2bb4d0237cc5fc20515a149976ded251abd9a149492e37"
+    }
+  ],
+  "feature_branch": "codex/lanzhou-ready-drill",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "fc3bf86cf04b7c955880c4ace91b0133c120467c65403654d0ab9ba8f6717545"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "0a31cc12d599781952806878f10e13f32d0f83192b207ed0f0ac21becd8315d2"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/drill-01-missing-suit.png",
+      "sha256": "d3fdb16f07fc9ea84dd60f8439dfeb41cb09c3543e3e043cb26c909f126c2611"
+    },
+    {
+      "path": "pixel/font-1.0/drill-02-kong-replacement.png",
+      "sha256": "aa0a2af542a9ae51d33262a12251fd08ca0a33cf7e1db884424041315abe5d90"
+    },
+    {
+      "path": "pixel/font-1.0/drill-03-kong-win.png",
+      "sha256": "fc1236292254360a6ff217379822d17380429f997e322984ff629b2b8baafd8f"
+    },
+    {
+      "path": "pixel/font-1.0/drill-04-ready-lock.png",
+      "sha256": "34bb42c35194de76b5e14f0a93d2a80d4234e9c6198d8b6c20286270a2b0b243"
+    },
+    {
+      "path": "pixel/font-1.0/drill-05-ready-win.png",
+      "sha256": "0299172fc3b43fa26e88ffdb82f2f851b488eb9788a84392a481ccb9372d1fd9"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "19bde52287cf79f1e929e2d54ece8071255ffecdc53abe63b31e92b10cea14e4"
+    },
+    {
+      "path": "pixel/font-1.5/drill-04-ready-lock.png",
+      "sha256": "6ec66c6f401cde70e4555900fbd01116d929321ff02e3ca72992e3ada3b6623b"
+    },
+    {
+      "path": "pixel/font-1.5/drill-05-ready-win.png",
+      "sha256": "6e4e5859f48e54000479072858bd90113ff659abba3b1f5fda930f1235bbab77"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "c8e8832f8e2369b0b7861bfba70473be50483ed6c322585cce06713700c0cdc9"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongLearningBackupAdapterTest.xml",
+      "sha256": "ebf84dfc7c322d223759691637135516b37d7ab19f51ca3ea1104cd002d3e0da"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.data.RoomLanzhouMahjongLearningRepositoryTest.xml",
+      "sha256": "6c7cfa229beda4241e4f98cd39cfb490a8d67305b19e9e9d16e414ba7cd69d24"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongLearningControllerTest.xml",
+      "sha256": "282e36448c56c3b34998944bddd20c06e28f69ec5a125725a0954f80f3953e4e"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongLearningViewModelTest.xml",
+      "sha256": "1bfcb222ce8830f4c7f0cf36c144eb302324b74290d7e3552eb962fb005139a2"
+    }
+  ],
+  "tag": "v0.1.0-lanzhou-ready-drill.1",
+  "evidence_root": ".build/lanzhou-ready-drill2",
+  "distribution": "source-only",
+  "test": {
+    "apks": {
+      "app-debug.apk": "22a20f399cc77c44893568d41b8a25abeac072fd362398c3b629e0e9fb42da0e",
+      "app-debug-androidTest.apk": "4cf0a90ef34c2f8cf88e9b0a82056544e7c34b9baf99c6480fbc9183d0c15ae5"
+    },
+    "lint_errors": 0,
+    "unit_tests": 31,
+    "model": "Pixel_7_Pro",
+    "instrumented_tests": 4,
+    "lint_warnings": 25,
+    "restored_font": "1.0"
+  },
+  "base": "bd8db57f500693127adf65faa160a0049cb4afc3"
+}
