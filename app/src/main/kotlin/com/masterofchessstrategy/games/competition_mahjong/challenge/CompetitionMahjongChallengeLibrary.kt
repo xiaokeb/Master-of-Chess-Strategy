@@ -83,6 +83,7 @@ class CompetitionMahjongChallengeSession(
     private val lastWall = challenge.id == CompetitionMahjongPracticePosition.LAST_WALL_CLAIM_ID
     private val lastWallSelfDraw = challenge.id == CompetitionMahjongPracticePosition.LAST_WALL_SELF_DRAW_ID
     private val pungPriority = challenge.id == CompetitionMahjongPracticePosition.PUNG_PRIORITY_ID
+    private val winPriority = challenge.id == CompetitionMahjongPracticePosition.WIN_PRIORITY_ID
     private val responseTraining = CompetitionMahjongPracticePosition.isResponseTraining(challenge.id)
     private val initial = CompetitionMahjongChallengeState(challenge, visibleHand = Collections.unmodifiableList(hand.toList()),
         discardTraining = discardTraining,
@@ -90,12 +91,14 @@ class CompetitionMahjongChallengeSession(
             robbingKong -> CompetitionMahjongPracticePosition.ROB_KONG_TILE
             lastWall || lastWallSelfDraw -> CompetitionMahjongPracticePosition.LAST_WALL_TILE
             pungPriority -> CompetitionMahjongPracticePosition.PUNG_PRIORITY_TILE
+            winPriority -> CompetitionMahjongPracticePosition.WIN_PRIORITY_TILE
             else -> null
         },
         discardFromSeat = when {
             robbingKong -> CompetitionMahjongPracticePosition.ROB_KONG_PAYER
             lastWall -> CompetitionMahjongPracticePosition.LAST_WALL_PAYER
             pungPriority -> 0
+            winPriority -> CompetitionMahjongPracticePosition.WIN_PRIORITY_PAYER
             else -> null
         },
         flowers = Collections.unmodifiableList(flowers.toList()),
@@ -104,6 +107,7 @@ class CompetitionMahjongChallengeSession(
             lastWall -> "牌墙已空，请回应北家的弃牌。"
             lastWallSelfDraw -> "牌墙已空，请选择自摸或打出刚摸到的东风。"
             pungPriority -> "请选择吃牌或过牌。"
+            winPriority -> "请回应东家的弃牌。"
             challenge.id == CompetitionMahjongPracticePosition.ADDED_KONG_DRAW_ID -> "南家摸到第四张二万，可以把原碰加成杠。"
             challenge.id == CompetitionMahjongPracticePosition.EXPOSED_KONG_DRAW_ID -> "东家弃二万，请用手中的三张二万直明杠。"
             challenge.id == CompetitionMahjongPracticePosition.CONCEALED_KONG_DRAW_ID -> "请暗杠四张二万。"
@@ -191,6 +195,7 @@ class CompetitionMahjongChallengeSession(
         current = current.copy(attempts = current.attempts + 1,
             feedback = when {
                 robbingKong -> "过牌后，南家完成加杠并补牌。重新选择可练习抢杠和。"
+                winPriority -> "南家过牌后，西家碰东风并接手出牌。四席本盘分仍为 0。"
                 lastWallSelfDraw -> "打出东风后三家均过，本盘流局，四家均为 0 分。可以重新选择自摸。"
                 else -> "过牌后本盘流局，四家均为 0 分。重新选择可练习末张点和。"
             })
@@ -199,6 +204,7 @@ class CompetitionMahjongChallengeSession(
 
     private fun applyResponse(kind: CompetitionMahjongRoundActionKind) = when {
         robbingKong -> CompetitionMahjongPracticePosition.robKong(kind)
+        winPriority -> CompetitionMahjongPracticePosition.winPriority(kind)
         lastWallSelfDraw -> CompetitionMahjongPracticePosition.lastWallSelfDraw(kind)
         else -> CompetitionMahjongPracticePosition.lastWallClaim(kind)
     }
@@ -390,6 +396,12 @@ object CompetitionMahjongChallengeLibrary {
             listOf(choice("a", "吃一二三万"), choice("b", "过牌")), "a",
             "南家合法报吃。西家碰二万优先，由西家接手出牌。南家的暗牌保持原样。",
             emptySet(), sourceRuleSection = "3.6.7",
+        ),
+        CompetitionMahjongChallenge(
+            CompetitionMahjongPracticePosition.WIN_PRIORITY_ID, "和牌优先于碰牌",
+            CompetitionMahjongChallengeTheme.CONTEXT, CompetitionMahjongChallengeLevel.MASTER,
+            "你坐南家，东家打出东风，西家报碰。观察自己的手牌，选择点和或过牌。", emptyList(), "",
+            "南家以七对点和。和牌优先，西家的碰牌没有成立。", setOf(19), sourceRuleSection = "3.7.1",
         ),
     ))
 

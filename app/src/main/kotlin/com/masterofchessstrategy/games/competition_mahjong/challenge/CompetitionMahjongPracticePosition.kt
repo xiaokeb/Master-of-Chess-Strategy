@@ -43,6 +43,9 @@ internal object CompetitionMahjongPracticePosition {
     const val ADDED_KONG_DRAW_ID = "self-draw-after-added-kong"
     const val PUNG_PRIORITY_ID = "pung-outranks-chow"
     const val PUNG_PRIORITY_TILE = 1
+    const val WIN_PRIORITY_ID = "win-outranks-pung"
+    const val WIN_PRIORITY_TILE = 27
+    const val WIN_PRIORITY_PAYER = 0
     private const val KONG_TILE = 1
     const val NINE_GATES_PUZZLE_ID = "live-nine-gates-exclusion"
     const val ALL_GREEN_PUZZLE_ID = "live-all-green-half-flush"
@@ -107,7 +110,7 @@ internal object CompetitionMahjongPracticePosition {
 
     fun isDiscardTraining(id: String): Boolean = id in discards
     fun isResponseTraining(id: String): Boolean =
-        id == ROB_KONG_ID || id == LAST_WALL_CLAIM_ID || id == LAST_WALL_SELF_DRAW_ID
+        id == ROB_KONG_ID || id == LAST_WALL_CLAIM_ID || id == LAST_WALL_SELF_DRAW_ID || id == WIN_PRIORITY_ID
 
     fun isKongDrawTraining(id: String) =
         id == CONCEALED_KONG_DRAW_ID || id == EXPOSED_KONG_DRAW_ID || id == ADDED_KONG_DRAW_ID
@@ -153,6 +156,56 @@ internal object CompetitionMahjongPracticePosition {
                 result.seats[south].concealedTiles.sorted() == hand &&
                 result.seats.filter { it.seat != south }.all { it.concealedTiles.isEmpty() })
             hand
+        }
+    }
+
+    /** West has already claimed the discard for pung when the local South seat responds. */
+    fun winPriority(decision: CompetitionMahjongRoundActionKind? = null): WinningTurn {
+        val south = 1
+        val west = 2
+        val tile = WIN_PRIORITY_TILE
+        val hand = dealerHand.dropLast(1)
+        val southSlots = (4..7).toList() + (20..23) + (36..39) + 50
+        val scoring = CompetitionMahjongScoring.WMO_2021_KONGS
+        val fixed = southSlots.zip(hand) + listOf(49 to tile, 8 to tile, 9 to tile)
+        val journal = TrainingJournal().apply {
+            event(CompetitionMahjongRoundActionKind.DISCARD, WIN_PRIORITY_PAYER, tile)
+            event(CompetitionMahjongRoundActionKind.PUNG, west, tile)
+            event(CompetitionMahjongRoundActionKind.PASS, 3, tile)
+        }
+        return NativeCompetitionMahjongSession(0, viewerSeat = south, scoring = scoring).use { session ->
+            check(session.restore(withJournal(roundOpening(fixed, scoring), journal.bytes(), south)) == RestoreResult.Restored)
+            val opening = session.snapshot()
+            val win = CompetitionMahjongAction(CompetitionMahjongRoundActionKind.WIN, tile)
+            val pass = CompetitionMahjongAction(CompetitionMahjongRoundActionKind.PASS, tile)
+            check(opening.phase == CompetitionMahjongRoundPhase.CLAIM && opening.viewerSeat == south &&
+                opening.pendingSeat == WIN_PRIORITY_PAYER && opening.pendingTile == tile &&
+                opening.seats[west].melds.isEmpty() && opening.seats[south].concealedTiles.sorted() == hand &&
+                opening.seats.filter { it.seat != south }.all { it.concealedTiles.isEmpty() } &&
+                session.legalActions().toSet() == setOf(win, pass))
+            val turn = WinningTurn(hand, tile, WIN_PRIORITY_PAYER)
+            if (decision == null) return@use turn
+            require(decision == win.kind || decision == pass.kind)
+            val admission = session.apply(if (decision == win.kind) win else pass)
+            check(admission.accepted && !admission.falseWin)
+            val result = session.snapshot()
+            check(result.wallRemaining == opening.wallRemaining && result.seats[WIN_PRIORITY_PAYER].discards.isEmpty() &&
+                result.seats.filter { it.seat != south }.all { it.concealedTiles.isEmpty() })
+            if (decision == pass.kind) {
+                val meld = result.seats[west].melds.single()
+                check(result.phase == CompetitionMahjongRoundPhase.DISCARD && result.currentSeat == west &&
+                    result.winnerSeat == null && result.netScores.all { it == 0 } &&
+                    meld.kind == CompetitionMahjongMeldKind.PUNG && meld.fromSeat == WIN_PRIORITY_PAYER && meld.tile == tile)
+                turn
+            } else {
+                val fan = result.winningFan
+                val debit = fan.totalFan + 8
+                check(result.phase == CompetitionMahjongRoundPhase.WON && result.winnerSeat == south &&
+                    result.payerSeat == WIN_PRIORITY_PAYER && result.winningTile == tile && result.seats[west].melds.isEmpty() &&
+                    fan.qualifies && fan.entries.any { it.id == SEVEN_PAIRS && it.points == 24 } &&
+                    result.netScores == listOf(-debit, debit + 16, -8, -8))
+                turn.copy(totalFan = fan.totalFan, netScores = result.netScores)
+            }
         }
     }
 
