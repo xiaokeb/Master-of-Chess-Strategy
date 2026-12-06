@@ -70,6 +70,12 @@ internal object FangqiEndgameContent {
             red = points(1 to 1, 3 to 1, 1 to 3, 3 to 4, 5 to 6, 6 to 5),
             black = points(4 to 2, 6 to 6),
         ),
+        FangqiEndgame(
+            "lfq-endgame-double-square-01", "双成方留一子", "红先。一步新成两个方，依次吃两枚黑子，让剩下的黑子无路可走。",
+            FangqiEndgameTheme.CHOOSE_CAPTURE,
+            red = points(1 to 1, 3 to 1, 2 to 2, 3 to 2, 1 to 3, 2 to 3, 3 to 4, 6 to 5, 5 to 6),
+            black = points(5 to 0, 0 to 5, 6 to 6),
+        ),
     )
 
     fun requirePuzzle(id: String) = requireNotNull(puzzles.find { it.id == id }) { "未知方棋残局" }

@@ -16,7 +16,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.masterofchessstrategy.engine.GameResult
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiAction
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiPoint
+import com.masterofchessstrategy.engine.games.lanzhou_fangqi.NativeLanzhouFangqiSession
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningBackupAdapter
+import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningCatalog
+import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningProgressEntity
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.RoomFangqiLearningStore
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.withOwnedLanzhouDatabase
 import com.masterofchessstrategy.ui.GoLocalDataCheckActivity
@@ -44,7 +47,7 @@ class FangqiEndgameInstrumentedTest {
             compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
             val entry = compose.onNodeWithTag("lanzhou_fangqi_endgame")
             entry.performScrollTo().performClick()
-            awaitText("已通关 0 / 3")
+            awaitText("已通关 0 / 4")
             val daily = compose.onNodeWithTag("fangqi_endgame_daily")
             daily.performScrollTo().performClick()
             compose.waitUntil(15_000) {
@@ -62,7 +65,7 @@ class FangqiEndgameInstrumentedTest {
             assertEquals(2, firstRows.size)
             capture("fangqi-endgame-daily-clear")
             compose.onNodeWithTag("fangqi_endgame_back").performScrollTo().performClick()
-            awaitText("已通关 1 / 3")
+            awaitText("已通关 1 / 4")
             compose.onNodeWithTag("fangqi_endgame_leave").performScrollTo().performClick()
             entry.performScrollTo().performClick()
             daily.performScrollTo().performClick()
@@ -93,7 +96,7 @@ class FangqiEndgameInstrumentedTest {
             compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
             val entry = compose.onNodeWithTag("lanzhou_fangqi_endgame")
             entry.performScrollTo().performClick()
-            awaitText("已通关 0 / 3")
+            awaitText("已通关 0 / 4")
             val first = compose.onNodeWithTag("fangqi_endgame_lfq-endgame-seal-01")
             val second = compose.onNodeWithTag("fangqi_endgame_lfq-endgame-reform-01")
             val third = compose.onNodeWithTag("fangqi_endgame_lfq-endgame-capture-block-01")
@@ -156,10 +159,10 @@ class FangqiEndgameInstrumentedTest {
             capture("fangqi-endgame-capture-block-win")
             compose.onNodeWithTag("fangqi_endgame_back").performScrollTo().performClick()
             first.assertDoesNotExist()
-            awaitText("已通关 3 / 3")
+            awaitText("已通关 3 / 4")
             compose.onNodeWithTag("fangqi_endgame_leave").performScrollTo().performClick()
             entry.performScrollTo().performClick()
-            awaitText("已通关 3 / 3")
+            awaitText("已通关 3 / 4")
             allThemes.performScrollTo().performClick()
             first.performScrollTo().performClick()
             tap(0, 3)
@@ -174,6 +177,62 @@ class FangqiEndgameInstrumentedTest {
             assertEquals(rows, snapshot.rows)
             assertFalse(snapshot.tutorialComplete)
             assertTrue(snapshot.completedPractices.isEmpty())
+        } finally {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            compose.activityRule.scenario.close()
+            GoLocalDataCheckActivity.closeOwnedDatabase(databaseName)
+            assertTrue(context.deleteDatabase(databaseName))
+            assertTrue(legacyDirectory.delete())
+        }
+    }
+
+    @Test fun productionDoubleSquareUnlocksAndRequiresTwoDecisiveCaptures() = runBlocking {
+        val database = compose.activity.ownedDatabase
+        val databaseName = compose.activity.ownedDatabaseName
+        val legacyDirectory = compose.activity.ownedLegacyDirectory
+        try {
+            val dao = database.fangqiLearningProgressDao()
+            FangqiEndgameContent.puzzles.take(2).forEachIndexed { index, puzzle ->
+                dao.insert(FangqiLearningProgressEntity(FangqiLearningCatalog.endgameKey(puzzle.id),
+                    FangqiLearningCatalog.CONTENT_VERSION, index.toLong()))
+            }
+            compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
+            compose.onNodeWithTag("lanzhou_fangqi_endgame").performScrollTo().performClick()
+            awaitText("已通关 2 / 4")
+            val third = compose.onNodeWithTag("fangqi_endgame_lfq-endgame-capture-block-01")
+            val fourth = compose.onNodeWithTag("fangqi_endgame_lfq-endgame-double-square-01")
+            val back = compose.onNodeWithTag("fangqi_endgame_back")
+            fourth.performScrollTo().assertIsNotEnabled()
+            third.performScrollTo().performClick()
+            tap(3, 4)
+            tap(3, 3)
+            tap(4, 2)
+            awaitText("本题已通关")
+            back.performScrollTo().performClick()
+            fourth.performScrollTo().assertIsEnabled().performClick()
+            tap(3, 4)
+            tap(3, 3)
+            awaitText("红方待吃 2 子")
+            capture("fangqi-endgame-double-square-two")
+            tap(6, 6)
+            awaitText("红方待吃 1 子")
+            tap(0, 5)
+            awaitText("本回合未能获胜，请重试")
+            assertEquals(3, dao.readAll().size)
+
+            compose.onNodeWithTag("fangqi_endgame_restart").performScrollTo().performClick()
+            tap(3, 4)
+            tap(3, 3)
+            tap(0, 5)
+            awaitText("红方待吃 1 子")
+            assertEquals(3, dao.readAll().size)
+            capture("fangqi-endgame-double-square-one")
+            tap(5, 0)
+            awaitText("本题已通关")
+            assertEquals(4, dao.readAll().size)
+            capture("fangqi-endgame-double-square-win")
+            back.performScrollTo().performClick()
+            awaitText("已通关 4 / 4")
         } finally {
             val context = InstrumentationRegistry.getInstrumentation().targetContext
             compose.activityRule.scenario.close()
@@ -234,27 +293,64 @@ class FangqiEndgameAdmissionInstrumentedTest {
                 store.completeEndgame(captureBlock.id, captureBlockHistory).completedEndgames)
         }
 
-    private fun winningLine(puzzle: FangqiEndgame): Pair<List<FangqiAction>, ByteArray> = puzzle.open().use { session ->
+    @Test fun nativeDoubleSquareAcceptsBothWinningOrdersAndRejectsEarlyOrWrongClear() =
+        withOwnedLanzhouDatabase { fixture ->
+            val puzzles = FangqiEndgameContent.puzzles
+            val new = puzzles.last()
+            val move = FangqiAction.Move(FangqiPoint(3, 4), FangqiPoint(3, 3))
+            val mobileLeft = FangqiAction.Capture(FangqiPoint(0, 5))
+            val mobileTop = FangqiAction.Capture(FangqiPoint(5, 0))
+            val blocked = FangqiAction.Capture(FangqiPoint(6, 6))
+            val solved = winningLines(new).toMap()
+            val forward = listOf(move, mobileLeft, mobileTop)
+            val reverse = listOf(move, mobileTop, mobileLeft)
+            assertEquals(setOf(forward, reverse), solved.keys)
+            val store = RoomFangqiLearningStore(fixture.db, fixture.db.fangqiLearningProgressDao())
+            assertTrue(runCatching { store.completeEndgame(new.id, solved.getValue(forward)) }.exceptionOrNull() is IOException)
+            puzzles.dropLast(1).forEach { earlier ->
+                store.completeEndgame(earlier.id, winningLine(earlier).second)
+            }
+            new.open().use { session ->
+                assertTrue(session.apply(move).accepted)
+                assertEquals(2, session.snapshot().pendingCaptures)
+                assertTrue(session.apply(blocked).accepted)
+                assertEquals(1, session.snapshot().pendingCaptures)
+                assertTrue(runCatching { store.completeEndgame(new.id, session.serialize()) }.exceptionOrNull() is IOException)
+                assertTrue(session.apply(mobileLeft).accepted)
+                assertEquals(0, session.snapshot().pendingCaptures)
+                assertEquals(GameResult.ONGOING, session.snapshot().result)
+                assertTrue(runCatching { store.completeEndgame(new.id, session.serialize()) }.exceptionOrNull() is IOException)
+            }
+            assertEquals(3, store.load().completedEndgames.size)
+            val completed = store.completeEndgame(new.id, solved.getValue(forward))
+            assertEquals(puzzles.map { it.id }.toSet(), completed.completedEndgames)
+            assertEquals(completed.rows, store.completeEndgame(new.id, solved.getValue(reverse)).rows)
+        }
+
+    private fun winningLine(puzzle: FangqiEndgame) = winningLines(puzzle).single()
+
+    private fun winningLines(puzzle: FangqiEndgame): List<Pair<List<FangqiAction>, ByteArray>> = puzzle.open().use { session ->
         val before = session.serialize()
         session.legalActions().filterIsInstance<FangqiAction.Move>().flatMap { move ->
             assertTrue(session.restore(before))
             assertTrue(session.apply(move).accepted)
-            when (session.snapshot().result) {
-                GameResult.FIRST_PLAYER_WIN -> listOf(listOf(move) to session.serialize())
-                GameResult.SECOND_PLAYER_WIN, GameResult.DRAW -> emptyList()
-                GameResult.ONGOING -> {
-                    // The three seeds allow at most one capture per move. Explore each legal target.
-                    assertTrue(session.snapshot().pendingCaptures <= 1)
-                    val afterMove = session.serialize()
-                    session.legalActions().filterIsInstance<FangqiAction.Capture>().mapNotNull { capture ->
-                        assertTrue(session.restore(afterMove))
-                        assertTrue(session.apply(capture).accepted)
-                        if (session.snapshot().result == GameResult.FIRST_PLAYER_WIN) {
-                            listOf(move, capture) to session.serialize()
-                        } else null
-                    }
-                }
-            }
-        }.single()
+            finishingCaptures(session, listOf(move))
+        }
+    }
+
+    private fun finishingCaptures(
+        session: NativeLanzhouFangqiSession,
+        line: List<FangqiAction>,
+    ): List<Pair<List<FangqiAction>, ByteArray>> {
+        val snapshot = session.snapshot()
+        if (snapshot.result == GameResult.FIRST_PLAYER_WIN) return listOf(line to session.serialize())
+        if (snapshot.pendingCaptures == 0) return emptyList()
+        assertTrue(snapshot.pendingCaptures <= 2)
+        val before = session.serialize()
+        return session.legalActions().filterIsInstance<FangqiAction.Capture>().flatMap { capture ->
+            assertTrue(session.restore(before))
+            assertTrue(session.apply(capture).accepted)
+            finishingCaptures(session, line + capture)
+        }
     }
 }

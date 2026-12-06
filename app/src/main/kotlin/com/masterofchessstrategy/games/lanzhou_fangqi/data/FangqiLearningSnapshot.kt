@@ -9,7 +9,7 @@ import java.util.Collections
 /** Version 1 keeps stable keys for lessons, practices and the endgame mainline. */
 internal object FangqiLearningCatalog {
     const val CONTENT_VERSION = 1
-    const val MAX_ROWS = 15
+    const val MAX_ROWS = 16
     const val READ_LIMIT = MAX_ROWS + 1
     private const val DAILY_PREFIX = "daily:"
     private const val MILLISECONDS_PER_DAY = 86_400_000L

@@ -27,7 +27,7 @@ class FangqiLearningBackupAdapterTest {
         assertEquals(5, decoded.completedPractices.size)
         assertEquals(FangqiLearningCatalog.endgameIds.toSet(), decoded.completedEndgames)
         assertEquals("2", encoded.fields[1])
-        assertEquals(17, encoded.fields.size)
+        assertEquals(18, encoded.fields.size)
         assertEquals(encoded, adapter.encode(decoded))
     }
 
@@ -38,12 +38,17 @@ class FangqiLearningBackupAdapterTest {
         assertTrue(decoded.completedEndgames.isEmpty())
         assertNull(decoded.dailyEndgame)
         assertTrue(decoded.tutorialComplete)
-        val established = old + FangqiLearningCatalog.endgameIds.take(2).map {
+        val established = old + FangqiLearningCatalog.endgameIds.take(3).map {
             row(FangqiLearningCatalog.endgameKey(it))
         }
         val establishedWire = record(established)
-        assertEquals(16, establishedWire.fields.size)
-        assertEquals(FangqiLearningCatalog.endgameIds.take(2).toSet(), adapter.decode(establishedWire).completedEndgames)
+        assertEquals(17, establishedWire.fields.size)
+        assertEquals(FangqiLearningCatalog.endgameIds.take(3).toSet(), adapter.decode(establishedWire).completedEndgames)
+        val oldDaily = FangqiDailyEndgame(LocalDate.of(2026, 12, 6), FangqiLearningCatalog.endgameIds[2])
+        val oldDailyWire = record(established + FangqiLearningCatalog.dailyRow(oldDaily))
+        assertEquals(18, oldDailyWire.fields.size)
+        assertEquals(oldDaily, adapter.decode(oldDailyWire).dailyEndgame)
+        assertEquals(oldDailyWire, adapter.encode(adapter.decode(oldDailyWire)))
         assertThrows(IOException::class.java) {
             record(old + row(FangqiLearningCatalog.endgameKey(FangqiLearningCatalog.endgameIds.last())))
         }
@@ -53,12 +58,12 @@ class FangqiLearningBackupAdapterTest {
         val date = LocalDate.of(2026, 12, 6)
         val first = FangqiLearningCatalog.endgameIds.first()
         val second = FangqiLearningCatalog.endgameIds[1]
-        val choice = FangqiDailyEndgame(date, second)
+        val choice = FangqiDailyEndgame(date, FangqiLearningCatalog.endgameIds.last())
         val label = FangqiLearningCatalog.dailyRow(choice)
         val completed = FangqiLearningCatalog.keys.map { row(it) }
         val encoded = record(completed + label)
         assertEquals("2", encoded.fields[1])
-        assertEquals(18, encoded.fields.size)
+        assertEquals(19, encoded.fields.size)
         assertEquals(choice, adapter.decode(encoded).dailyEndgame)
         assertEquals(encoded, adapter.encode(adapter.decode(encoded)))
         assertThrows(IOException::class.java) { record(listOf(label)) }
@@ -66,7 +71,8 @@ class FangqiLearningBackupAdapterTest {
             record(listOf(FangqiLearningCatalog.dailyRow(FangqiDailyEndgame(date, first)).copy(completedAtEpochMillis = 1)))
         }
         assertThrows(IOException::class.java) {
-            record(listOf(row(FangqiLearningCatalog.endgameKey(first)), label,
+            record(listOf(row(FangqiLearningCatalog.endgameKey(first)),
+                FangqiLearningCatalog.dailyRow(FangqiDailyEndgame(date, second)),
                 FangqiLearningCatalog.dailyRow(FangqiDailyEndgame(date, first))))
         }
     }
@@ -121,7 +127,7 @@ class FangqiLearningBackupAdapterTest {
         val duplicate = valid.fields.toMutableList().also { it[6] = it[3] }
         val unsorted = valid.fields.take(3) + valid.fields.drop(6) + valid.fields.subList(3, 6)
         val unknown = valid.fields.toMutableList().also { it[3] = "practice:foreign" }
-        val tooMany = valid.fields.toMutableList().also { it[2] = "15" }
+        val tooMany = valid.fields.toMutableList().also { it[2] = "17" }
         for (fields in listOf(duplicate, unsorted, unknown, tooMany)) {
             assertThrows(Exception::class.java) { adapter.decode(GameBackupRecord(valid.kind, fields)) }
         }
