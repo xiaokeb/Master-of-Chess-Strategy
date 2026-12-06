@@ -159,6 +159,26 @@ class LanzhouMahjongEndgameBackupInstrumentedTest {
         assertArrayEquals(encode(2), old.readBytes())
     }
 
+    @Test fun publishedTwoPuzzleBackupUnlocksTheThirdAndExpandedProgressRoundTrips() = runBlocking {
+        val priorHex = "4c5a45500a310a646973636172642d77696e2c736576656e2d70616972730a66303162303762350a"
+        val priorBackup = ("MOCS-BACKUP|5\nCREATED|701\nLANZHOU_MAHJONG_ENDGAME|3|$priorHex\n" +
+            "SHA256|779fcda0ed451f14072973f2fc09b30c02f6423eedf2a218d04030aefbe315c0\n").toByteArray()
+        backup(target.db).restore(priorBackup)
+        val third = LanzhouMahjongEndgame.EXPOSED_KONG
+        val repository = progress(target.db)
+        val restored = repository.load()
+        assertTrue(restored.isOpen(third))
+        assertFalse(restored.isComplete(third))
+        assertArrayEquals(priorHex.hexToByteArray(), target.db.lanzhouMahjongEndgameProgressDao().readBoundedRows().single().payload)
+
+        assertEquals(3, repository.complete(third).completed)
+        val extended = backup(target.db).export(702)
+        backup(source.db).restore(extended)
+        assertTrue(progress(source.db).load().isComplete(third))
+        assertArrayEquals(encode(3), source.db.lanzhouMahjongEndgameProgressDao().readBoundedRows().single().payload)
+        assertEquals(lanzhouRecords(extended), lanzhouRecords(backup(source.db).export(702)))
+    }
+
     private suspend fun seedLesson(database: MocsDatabase, count: Int) =
         LanzhouMahjongLearningProgressEntity(0, 2, count, 77).also { database.lanzhouMahjongLearningProgressDao().upsert(it) }
 

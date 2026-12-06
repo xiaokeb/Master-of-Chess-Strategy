@@ -12,6 +12,7 @@ class LanzhouMahjongEndgameProgressCodecTest {
             "LZEP\n1\n\nab1d8471\n",
             "LZEP\n1\ndiscard-win\ne4c05f6a\n",
             "LZEP\n1\ndiscard-win,seven-pairs\nf01b07b5\n",
+            "LZEP\n1\ndiscard-win,seven-pairs,exposed-kong\n16d0c79b\n",
         )
         for ((count, original) in formats.withIndex()) {
             val bytes = original.toByteArray()

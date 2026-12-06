@@ -30,6 +30,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.masterofchessstrategy.data.MocsDatabase
+import com.masterofchessstrategy.engine.LanzhouMahjongActionKind
+import com.masterofchessstrategy.engine.LanzhouMahjongMeldKind
 import com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongTile
 import com.masterofchessstrategy.games.lanzhou_mahjong.tileName
 import kotlinx.coroutines.CancellationException
@@ -176,11 +178,13 @@ private fun LanzhouMahjongEndgamePlay(
             return
         }
         val board = attempt.board
-        val hand = board.seats.first().concealedTiles.sorted()
+        val local = board.seats.first()
+        val hand = local.concealedTiles.sorted()
         val turn = when (step) {
             LanzhouMahjongEndgameStep.Claim -> "东家回应南家弃牌"
             LanzhouMahjongEndgameStep.Discard -> "轮到东家出牌"
-            LanzhouMahjongEndgameStep.SelfDraw -> "轮到东家，已摸牌"
+            LanzhouMahjongEndgameStep.SelfDraw ->
+                if (attempt.replacementTile == null) "轮到东家，已摸牌" else "东家明杠后从牌墙尾补牌"
             else -> null
         }
         turn?.let {
@@ -190,6 +194,12 @@ private fun LanzhouMahjongEndgamePlay(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("南家弃牌")
                 LanzhouMahjongTile(checkNotNull(board.pendingTile), Modifier.testTag("lanzhou_mahjong_endgame_pending"))
+            }
+        }
+        if (step == LanzhouMahjongEndgameStep.SelfDraw) attempt.replacementTile?.let { tile ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("补到")
+                LanzhouMahjongTile(tile, Modifier.testTag("lanzhou_mahjong_endgame_replacement"))
             }
         }
         val choosing = step == LanzhouMahjongEndgameStep.Discard
@@ -203,6 +213,14 @@ private fun LanzhouMahjongEndgamePlay(
                             selected = choosing && index == selectedIndex,
                             onClick = if (choosing) ({ selectedIndex = index }) else null)
                     }
+                }
+                for (meld in local.melds) {
+                    val label = when (meld.kind) {
+                        LanzhouMahjongMeldKind.PUNG -> "东家碰牌"
+                        LanzhouMahjongMeldKind.EXPOSED_KONG -> "东家明杠"
+                        LanzhouMahjongMeldKind.CONCEALED_KONG -> "东家暗杠"
+                    }
+                    Text("$label ${tileName(meld.tile)}", Modifier.testTag("lanzhou_mahjong_endgame_local_meld"))
                 }
                 if (choosing) {
                     Text(selected?.let { "已选${tileName(it)}" } ?: "点选一张手牌，再确认弃牌。",
@@ -223,21 +241,37 @@ private fun LanzhouMahjongEndgamePlay(
         }
         when (step) {
             LanzhouMahjongEndgameStep.Claim -> {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button({ play { claim(true) } }, modifier = Modifier.testTag("lanzhou_mahjong_endgame_win")) { Text("胡牌") }
-                    OutlinedButton({ play { claim(false) } }, modifier = Modifier.testTag("lanzhou_mahjong_endgame_pass")) { Text("过") }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (action in attempt.claimActions) {
+                        val respond = { play { claim(action) } }
+                        when (action) {
+                            LanzhouMahjongActionKind.WIN -> Button(respond,
+                                modifier = Modifier.testTag("lanzhou_mahjong_endgame_win")) { Text("胡牌") }
+                            LanzhouMahjongActionKind.EXPOSED_KONG -> Button(respond,
+                                modifier = Modifier.testTag("lanzhou_mahjong_endgame_kong")) { Text("明杠") }
+                            LanzhouMahjongActionKind.PUNG -> OutlinedButton(respond,
+                                modifier = Modifier.testTag("lanzhou_mahjong_endgame_pung")) { Text("碰") }
+                            LanzhouMahjongActionKind.PASS -> OutlinedButton(respond,
+                                modifier = Modifier.testTag("lanzhou_mahjong_endgame_pass")) { Text("过") }
+                            else -> error("Unsupported endgame claim: $action")
+                        }
+                    }
                 }
             }
             LanzhouMahjongEndgameStep.Discard -> Unit
             LanzhouMahjongEndgameStep.SelfDraw -> {
+                if (attempt.replacementTile != null) EndgameScores(board.netScores, directions)
                 Button({ play { winFromDraw() } }, modifier = Modifier.testTag("lanzhou_mahjong_endgame_win")) { Text("自摸") }
             }
             LanzhouMahjongEndgameStep.Missed -> Text("本次未达成目标，可以重来。",
                 modifier = Modifier.testTag("lanzhou_mahjong_endgame_missed"))
             LanzhouMahjongEndgameStep.Won -> {
-                Text(if (board.outcome.sevenPairs) "七对自摸" else "南家点炮，东家胡牌")
-                Text(board.netScores.mapIndexed { seat, score -> "${directions[seat]} $score" }.joinToString(" · "),
-                    modifier = Modifier.testTag("lanzhou_mahjong_endgame_scores"))
+                Text(when {
+                    board.outcome.sevenPairs -> "七对自摸"
+                    board.outcome.kongDraw -> "明杠后自摸，杠上开花"
+                    else -> "南家点炮，东家胡牌"
+                })
+                EndgameScores(board.netScores, directions)
                 if (completed) Text("本题已通关", modifier = Modifier.testTag("lanzhou_mahjong_endgame_complete"))
                 else if (saveFailed) Button(onClick = { saveFailed = false; retry++ }) { Text("重试保存") }
                 else Text("正在保存通关进度…")
@@ -245,4 +279,10 @@ private fun LanzhouMahjongEndgamePlay(
             null -> Unit
         }
     }
+}
+
+@Composable
+private fun EndgameScores(scores: List<Long>, seats: List<String>) {
+    Text(scores.mapIndexed { seat, score -> "${seats[seat]} $score" }.joinToString(" · "),
+        modifier = Modifier.testTag("lanzhou_mahjong_endgame_scores"))
 }
