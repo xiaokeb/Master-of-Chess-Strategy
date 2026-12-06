@@ -41,6 +41,8 @@ internal object CompetitionMahjongPracticePosition {
     const val CONCEALED_KONG_DRAW_ID = "self-draw-after-concealed-kong"
     const val EXPOSED_KONG_DRAW_ID = "self-draw-after-exposed-kong"
     const val ADDED_KONG_DRAW_ID = "self-draw-after-added-kong"
+    const val PUNG_PRIORITY_ID = "pung-outranks-chow"
+    const val PUNG_PRIORITY_TILE = 1
     private const val KONG_TILE = 1
     const val NINE_GATES_PUZZLE_ID = "live-nine-gates-exclusion"
     const val ALL_GREEN_PUZZLE_ID = "live-all-green-half-flush"
@@ -109,6 +111,50 @@ internal object CompetitionMahjongPracticePosition {
 
     fun isKongDrawTraining(id: String) =
         id == CONCEALED_KONG_DRAW_ID || id == EXPOSED_KONG_DRAW_ID || id == ADDED_KONG_DRAW_ID
+
+    /** South responds to East's discard before West's competing pung is resolved. */
+    fun pungPriority(decision: CompetitionMahjongRoundActionKind? = null): List<Int> {
+        val south = 1
+        val west = 2
+        val tile = PUNG_PRIORITY_TILE
+        val hand = listOf(0, 2, 4, 7, 9, 13, 15, 18, 20, 23, 27, 28, 31)
+        val southSlots = (4..7).toList() + (20..23) + (36..39) + 50
+        val scoring = CompetitionMahjongScoring.WMO_2021_KONGS
+        val wall = roundOpening(southSlots.zip(hand) + listOf(49 to tile, 8 to tile, 9 to tile), scoring)
+        val journal = TrainingJournal().apply {
+            event(CompetitionMahjongRoundActionKind.DISCARD, 0, tile)
+            event(CompetitionMahjongRoundActionKind.PASS, 3, tile)
+        }
+        return NativeCompetitionMahjongSession(0, viewerSeat = south, scoring = scoring).use { session ->
+            val opening = withJournal(wall, journal.bytes(), south)
+            check(session.restore(opening) == RestoreResult.Restored)
+            val initial = session.snapshot()
+            val chow = CompetitionMahjongAction(CompetitionMahjongRoundActionKind.CHOW, tile, sequenceStart = 0)
+            val pass = CompetitionMahjongAction(CompetitionMahjongRoundActionKind.PASS, tile)
+            check(initial.phase == CompetitionMahjongRoundPhase.CLAIM && initial.pendingSeat == 0 &&
+                initial.pendingTile == tile && initial.seats[south].concealedTiles.sorted() == hand &&
+                initial.seats.filter { it.seat != south }.all { it.concealedTiles.isEmpty() } &&
+                session.legalActions().toSet() == setOf(chow, pass))
+            if (decision == null) return@use hand
+            require(decision == chow.kind || decision == pass.kind)
+            check(session.apply(if (decision == chow.kind) chow else pass).accepted)
+            val pending = session.snapshot()
+            check(pending.phase == CompetitionMahjongRoundPhase.CLAIM && pending.seats[south].melds.isEmpty())
+            val response = TrainingJournal().apply { event(CompetitionMahjongRoundActionKind.PUNG, west, tile) }
+            val recorded = session.serialize()
+            check(session.restore(withJournal(recorded.copyOfRange(12, recorded.size - 4), response.bytes(), south)) ==
+                RestoreResult.Restored)
+            val result = session.snapshot()
+            val meld = result.seats[west].melds.single()
+            check(result.phase == CompetitionMahjongRoundPhase.DISCARD && result.currentSeat == west &&
+                result.winnerSeat == null && result.netScores.all { it == 0 } && result.wallRemaining == initial.wallRemaining &&
+                result.seats[0].discards.isEmpty() && meld.kind == CompetitionMahjongMeldKind.PUNG &&
+                meld.tile == tile && meld.fromSeat == 0 && result.seats[south].melds.isEmpty() &&
+                result.seats[south].concealedTiles.sorted() == hand &&
+                result.seats.filter { it.seat != south }.all { it.concealedTiles.isEmpty() })
+            hand
+        }
+    }
 
     /** Replays the same wall for the opening, the declared kong and the final settlement. */
     fun kongDraw(id: String, declare: Boolean = false, settle: Boolean = false, holdForResponses: Boolean = false): WinningTurn {

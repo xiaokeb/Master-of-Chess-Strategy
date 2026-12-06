@@ -25,8 +25,12 @@ class CompetitionMahjongChallengeNavigationTest {
     private val database get() = compose.activity.ownedDatabase
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private val images by lazy {
-        File(context.getExternalFilesDir(null), "competition-challenge-navigation-qa/${UUID.randomUUID()}")
-            .apply { check(mkdirs()) }
+        val token = InstrumentationRegistry.getArguments().getString("mocsVisualToken")
+        val path = if (token == null) "competition-challenge-navigation-qa/${UUID.randomUUID()}" else {
+            require(token.matches(Regex("qa-[a-f0-9]{32}")))
+            "mocs-visual/$token"
+        }
+        File(context.getExternalFilesDir(null), path).apply { check(isDirectory || mkdirs()) }
     }
 
     @After fun cleanup() {
@@ -154,6 +158,42 @@ class CompetitionMahjongChallengeNavigationTest {
         assertEquals(prerequisites.toSet() + puzzleId, runBlocking { store.load().completedIds })
         assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
         capture("native-verified-fan")
+    }
+
+    @Test fun pungPriorityPassKeepsRoomProgressAndChowCompletesTheTraining() {
+        val id = CompetitionMahjongPracticePosition.PUNG_PRIORITY_ID
+        val store = RoomCompetitionMahjongChallengeProgress(database)
+        val preceding = CompetitionMahjongChallengeLibrary.challenges.takeWhile { it.id != id }.map { it.id }.toSet()
+        runBlocking {
+            preceding.forEach { store.complete(it) }
+            store.select(id)
+        }
+        compose.onNodeWithTag(HOME_COMPETITION_MAHJONG_TAG).performScrollTo().performClick()
+        val entry = compose.onNodeWithTag("competition_challenge_entry")
+        entry.performScrollTo().performClick()
+        waitFor("competition_mahjong_challenge_hand")
+        compose.onNodeWithText("东家弃牌 2万").performScrollTo().assertIsDisplayed()
+        val pass = compose.onNodeWithTag("competition_mahjong_challenge_choice_b").performScrollTo()
+        pass.assertIsEnabled()
+        capture("competition-mahjong-pung-choices")
+        pass.performClick()
+        val feedback = compose.onNodeWithTag("competition_mahjong_challenge_feedback")
+        waitFor("competition_mahjong_challenge_feedback")
+        feedback.performScrollTo().assertTextContains("西家碰二万并接手出牌", substring = true)
+        assertEquals(preceding, runBlocking { store.load().completedIds })
+        compose.onNodeWithTag("competition_mahjong_challenge_choice_a").performScrollTo().performClick()
+        waitFor("competition_mahjong_challenge_completed")
+        feedback.performScrollTo().assertTextContains("由西家接手出牌", substring = true)
+        val rewards = compose.onNodeWithTag("competition_mahjong_challenge_rewards")
+        rewards.performScrollTo().assertTextEquals("训练奖励 37 星 · 2450 分")
+        capture("competition-mahjong-pung-result")
+        assertEquals(preceding + id, runBlocking { store.load().completedIds })
+        assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        waitFor(COMPETITION_MAHJONG_MODES_TAG)
+        entry.performScrollTo().performClick()
+        waitFor("competition_mahjong_challenge_hand")
+        rewards.performScrollTo().assertTextEquals("训练奖励 37 星 · 2450 分")
     }
 
     @Test fun discardTrainingReplaysEveryChoiceAndSavesOnlyAfterConfirmedWin() = verifyDiscardExercise(

@@ -162,6 +162,8 @@ class CompetitionMahjongChallengeViewModel(
             CompetitionMahjongPracticePosition.isDiscardTraining(id) -> CompetitionMahjongPracticePosition.discardOpeningHand(id)
             CompetitionMahjongPracticePosition.isFalseWinReview(id) -> CompetitionMahjongPracticePosition.verifyFalseWin(id)
             id == CompetitionMahjongPracticePosition.ROB_KONG_ID -> CompetitionMahjongPracticePosition.robKong().hand
+            id == CompetitionMahjongPracticePosition.PUNG_PRIORITY_ID ->
+                CompetitionMahjongPracticePosition.pungPriority()
             id == CompetitionMahjongPracticePosition.PUZZLE_ID -> CompetitionMahjongPracticePosition.verifySevenPairs()
             id == CompetitionMahjongPracticePosition.NINE_GATES_PUZZLE_ID -> CompetitionMahjongPracticePosition.verifyNineGates()
             id == CompetitionMahjongPracticePosition.ALL_GREEN_PUZZLE_ID -> CompetitionMahjongPracticePosition.verifyAllGreen()

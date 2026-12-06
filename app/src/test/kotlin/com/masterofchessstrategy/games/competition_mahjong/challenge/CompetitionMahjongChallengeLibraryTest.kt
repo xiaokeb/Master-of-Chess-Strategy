@@ -10,19 +10,23 @@ import kotlin.random.Random
 class CompetitionMahjongChallengeLibraryTest {
     @Test fun catalogHasFourLevelsThemesAndTraceableOfficialFanIds() {
         val values = CompetitionMahjongChallengeLibrary.challenges
-        assertEquals(36, values.size)
+        assertEquals(37, values.size)
         assertEquals(values.size, values.map { it.id }.toSet().size)
         CompetitionMahjongChallengeLevel.entries.forEach { level ->
-            assertEquals(if (level == CompetitionMahjongChallengeLevel.MASTER) 27 else 3, values.count { it.level == level })
+            assertEquals(if (level == CompetitionMahjongChallengeLevel.MASTER) 28 else 3, values.count { it.level == level })
         }
         CompetitionMahjongChallengeTheme.entries.forEach { theme ->
             assertTrue(values.any { it.theme == theme })
         }
         values.forEach { challenge ->
             assertTrue(challenge.sourceFanIds.all { it in 1..81 })
-            if (CompetitionMahjongPracticePosition.isFalseWinReview(challenge.id))
-                assertEquals("3.11.6", challenge.sourceRuleSection)
-            else assertTrue(challenge.sourceFanIds.isNotEmpty())
+            when {
+                CompetitionMahjongPracticePosition.isFalseWinReview(challenge.id) ->
+                    assertEquals("3.11.6", challenge.sourceRuleSection)
+                challenge.id == CompetitionMahjongPracticePosition.PUNG_PRIORITY_ID ->
+                    assertEquals("3.6.7", challenge.sourceRuleSection)
+                else -> assertTrue(challenge.sourceFanIds.isNotEmpty())
+            }
             val expected = if (CompetitionMahjongPracticePosition.isDiscardTraining(challenge.id) ||
                 CompetitionMahjongPracticePosition.isResponseTraining(challenge.id) ||
                 CompetitionMahjongPracticePosition.isKongDrawTraining(challenge.id)) 0 else 1
@@ -84,7 +88,8 @@ class CompetitionMahjongChallengeLibraryTest {
             CompetitionMahjongPracticePosition.FULL_FLUSH_DISCARD_ID to 2130,
             CompetitionMahjongPracticePosition.MIXED_STRAIGHT_DISCARD_ID to 2210,
             CompetitionMahjongPracticePosition.REVERSIBLE_DISCARD_ID to 2290,
-            CompetitionMahjongPracticePosition.ALL_TYPES_DISCARD_ID to 2370)) {
+            CompetitionMahjongPracticePosition.ALL_TYPES_DISCARD_ID to 2370,
+            CompetitionMahjongPracticePosition.PUNG_PRIORITY_ID to 2450)) {
             assertTrue(progress.isUnlocked(id))
             progress = progress.complete(id)
             assertEquals(EndgameRewardTotals(progress.completedIds.size, progress.completedIds.size, points),

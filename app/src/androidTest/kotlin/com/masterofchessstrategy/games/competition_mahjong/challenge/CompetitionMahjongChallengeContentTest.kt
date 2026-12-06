@@ -70,6 +70,31 @@ class CompetitionMahjongChallengeContentTest {
         compose.onNodeWithTag("competition_mahjong_challenge_mode").assertTextContains("2026-10-15")
     }
 
+    @Test fun nativePungBeatsLocalChowAndPassingLeavesProgressUnchanged() {
+        val id = CompetitionMahjongPracticePosition.PUNG_PRIORITY_ID
+        val previousIds = CompetitionMahjongChallengeLibrary.challenges.takeWhile { it.id != id }.map { it.id }.toSet()
+        val repository = UiRepository(CompetitionMahjongChallengeProgress(previousIds, id))
+        val game = createGame(repository)
+        setContent(game, 1.5f)
+        awaitReady(game)
+
+        val hand = checkNotNull(game.state.value.exercise).visibleHand
+        assertEquals(13, hand.size)
+        compose.onNodeWithTag("competition_mahjong_challenge_choice_b").performScrollTo().performClick()
+        compose.waitUntil(5_000) { game.state.value.exercise?.attempts == 1 && game.state.value.canOperate }
+        compose.onNodeWithTag("competition_mahjong_challenge_feedback").assertTextContains("西家碰二万并接手出牌", substring = true)
+        assertEquals(0, repository.completeCalls)
+        assertEquals(previousIds, repository.progress.completedIds)
+
+        compose.onNodeWithTag("competition_mahjong_challenge_choice_a").performScrollTo().performClick()
+        compose.waitUntil(5_000) { id in game.state.value.completedIds && game.state.value.canOperate }
+        compose.onNodeWithTag("competition_mahjong_challenge_feedback").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("competition_mahjong_challenge_feedback").assertTextContains("由西家接手出牌", substring = true)
+        compose.onNodeWithTag("competition_mahjong_challenge_rewards").performScrollTo().assertTextContains("37 星 · 2450 分", substring = true)
+        assertEquals(hand, game.state.value.exercise!!.visibleHand)
+        assertEquals(1, repository.completeCalls)
+    }
+
     private fun createGame(repository: UiRepository): CompetitionMahjongChallengeViewModel {
         val owner = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         scope = owner
@@ -94,8 +119,9 @@ class CompetitionMahjongChallengeContentTest {
         compose.waitUntil(5_000) { game.state.value.canOperate }
     }
 
-    private class UiRepository : CompetitionMahjongChallengeProgressRepository {
-        var progress = CompetitionMahjongChallengeProgress()
+    private class UiRepository(
+        var progress: CompetitionMahjongChallengeProgress = CompetitionMahjongChallengeProgress(),
+    ) : CompetitionMahjongChallengeProgressRepository {
         var completeCalls = 0
         override suspend fun load() = progress
         override suspend fun select(id: String, mode: CompetitionMahjongChallengeMode) =
