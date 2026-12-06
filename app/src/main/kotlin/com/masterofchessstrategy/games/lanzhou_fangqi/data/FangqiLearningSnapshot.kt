@@ -1,13 +1,14 @@
 package com.masterofchessstrategy.games.lanzhou_fangqi.data
 
 import com.masterofchessstrategy.games.lanzhou_fangqi.LanzhouFangqiLearningContent
+import com.masterofchessstrategy.games.lanzhou_fangqi.endgame.FangqiEndgameContent
 import java.io.IOException
 import java.util.Collections
 
-/** Version 1 keeps stable keys for six lessons and the append-only practice catalog. */
+/** Version 1 keeps stable keys for lessons, practices and the endgame mainline. */
 internal object FangqiLearningCatalog {
     const val CONTENT_VERSION = 1
-    const val MAX_ROWS = 11
+    const val MAX_ROWS = 13
     const val READ_LIMIT = MAX_ROWS + 1
     private val expectedLessons = setOf("opening", "step", "square", "capture", "history", "finish")
     private val legacyPractices = setOf(
@@ -23,8 +24,10 @@ internal object FangqiLearningCatalog {
     val practiceIds: Set<String> = Collections.unmodifiableSet(
         LanzhouFangqiLearningContent.practices.map { it.id }.toSet(),
     )
+    val endgameIds: List<String> = Collections.unmodifiableList(FangqiEndgameContent.puzzles.map { it.id })
     val keys: Set<String> = Collections.unmodifiableSet(
-        (lessonIds.map { "lesson:$it" } + practiceIds.map { "practice:$it" }).toSet(),
+        (lessonIds.map { "lesson:$it" } + practiceIds.map { "practice:$it" } +
+            endgameIds.map { "endgame:$it" }).toSet(),
     )
 
     init {
@@ -43,6 +46,11 @@ internal object FangqiLearningCatalog {
         return "practice:$id"
     }
 
+    fun endgameKey(id: String): String {
+        require(id in endgameIds) { "未知方棋残局" }
+        return "endgame:$id"
+    }
+
     fun validate(row: FangqiLearningProgressEntity) {
         if (row.contentKey !in keys || row.contentVersion != CONTENT_VERSION || row.completedAtEpochMillis < 0) {
             throw IOException("方棋学习记录不兼容，原记录已保留")
@@ -55,6 +63,7 @@ internal class FangqiLearningSnapshot(rows: List<FangqiLearningProgressEntity>) 
     val rows: List<FangqiLearningProgressEntity>
     val completedLessons: Set<String>
     val completedPractices: Set<String>
+    val completedEndgames: Set<String>
     val tutorialComplete: Boolean
 
     init {
@@ -68,6 +77,11 @@ internal class FangqiLearningSnapshot(rows: List<FangqiLearningProgressEntity>) 
             .map { it.contentKey.removePrefix("lesson:") }.toSet())
         completedPractices = Collections.unmodifiableSet(owned.filter { it.contentKey.startsWith("practice:") }
             .map { it.contentKey.removePrefix("practice:") }.toSet())
+        completedEndgames = Collections.unmodifiableSet(owned.filter { it.contentKey.startsWith("endgame:") }
+            .map { it.contentKey.removePrefix("endgame:") }.toSet())
+        if (completedEndgames != FangqiLearningCatalog.endgameIds.take(completedEndgames.size).toSet()) {
+            throw IOException("方棋残局进度跳关，原记录已保留")
+        }
         tutorialComplete = completedLessons == FangqiLearningCatalog.lessonIds
     }
 }

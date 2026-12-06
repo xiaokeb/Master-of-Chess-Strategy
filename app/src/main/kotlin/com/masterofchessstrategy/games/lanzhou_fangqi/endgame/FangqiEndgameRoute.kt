@@ -1,0 +1,209 @@
+package com.masterofchessstrategy.games.lanzhou_fangqi.endgame
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.masterofchessstrategy.data.MocsDatabase
+import com.masterofchessstrategy.engine.GameResult
+import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSide
+import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiBoard
+import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiFeedback
+import com.masterofchessstrategy.games.lanzhou_fangqi.LanzhouFangqiInteraction
+import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningSnapshot
+import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiStorageEpochGate
+import com.masterofchessstrategy.games.lanzhou_fangqi.data.RoomFangqiLearningStore
+import kotlinx.coroutines.CancellationException
+
+@Composable
+internal fun FangqiEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
+    val gate = remember(database) { FangqiStorageEpochGate.forDatabase(database) }
+    val owner = remember(gate) { gate.captureOwner() }
+    val store = remember(database, owner) {
+        RoomFangqiLearningStore(database, database.fangqiLearningProgressDao(), gate, owner)
+    }
+    val epoch by gate.epoch.collectAsState()
+    val retired = epoch != owner.epoch
+    var progress by remember(store) { mutableStateOf<FangqiLearningSnapshot?>(null) }
+    var loadFailed by remember(store) { mutableStateOf(false) }
+    var loadAttempt by remember(store) { mutableIntStateOf(0) }
+    var selected by remember(store) { mutableStateOf<FangqiEndgame?>(null) }
+    var round by remember(store) { mutableIntStateOf(0) }
+    LaunchedEffect(store, loadAttempt, retired) {
+        if (!retired) {
+            try {
+                progress = store.load()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                loadFailed = true
+            }
+        }
+    }
+
+    val puzzle = selected
+    if (!retired && puzzle != null) {
+        key(store, puzzle.id, round) {
+            FangqiEndgameRound(
+                puzzle = puzzle,
+                completed = puzzle.id in checkNotNull(progress).completedEndgames,
+                onComplete = { bytes -> progress = store.completeEndgame(puzzle.id, bytes) },
+                onRestart = { round++ },
+                onList = { selected = null },
+            )
+        }
+    } else {
+        BackHandler(onBack = onBack)
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)
+                .testTag("fangqi_endgame_catalog"),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedButton(onBack, modifier = Modifier.testTag("fangqi_endgame_leave")) { Text("返回") }
+            Text("兰州方棋 · 残局挑战", style = MaterialTheme.typography.titleLarge)
+            val completed = progress?.completedEndgames
+            when {
+                retired -> Text("本地数据已替换，请返回后重新打开残局")
+                loadFailed -> {
+                    Text("暂时无法读取方棋残局进度")
+                    Button(onClick = {
+                        loadFailed = false
+                        loadAttempt++
+                    }) { Text("重试读取") }
+                }
+                completed == null -> Text("正在读取残局进度")
+                else -> {
+                    val puzzles = FangqiEndgameContent.puzzles
+                    Text("简单 · 主线")
+                    puzzles.forEachIndexed { index, entry ->
+                        val open = index <= completed.size
+                        val title = "${index + 1}. ${entry.title}"
+                        val caption = when {
+                            entry.id in completed -> "$title · 已通关"
+                            open -> title
+                            else -> "$title · 先完成上一关"
+                        }
+                        Button(
+                            onClick = { selected = entry },
+                            enabled = open,
+                            modifier = Modifier.testTag("fangqi_endgame_${entry.id}"),
+                        ) { Text(caption) }
+                    }
+                    Text("已通关 ${completed.size} / ${puzzles.size}")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FangqiEndgameRound(
+    puzzle: FangqiEndgame,
+    completed: Boolean,
+    onComplete: suspend (ByteArray) -> Unit,
+    onRestart: () -> Unit,
+    onList: () -> Unit,
+) {
+    val session = remember(puzzle) {
+        try {
+            puzzle.open()
+        } catch (_: Exception) {
+            null
+        } catch (_: LinkageError) {
+            null
+        }
+    }
+    if (session == null) {
+        BackHandler(onBack = onList)
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("暂时无法打开这道残局")
+            Button(onRestart) { Text("重试") }
+            OutlinedButton(onList) { Text("返回残局") }
+        }
+        return
+    }
+    val interaction = remember(session) { LanzhouFangqiInteraction(session, humanSide = FangqiSide.RED) }
+    DisposableEffect(interaction) {
+        onDispose {
+            interaction.seal()
+            session.close()
+        }
+    }
+    val state by interaction.state.collectAsState()
+    val snapshot = state.snapshot
+    val won = snapshot.result == GameResult.FIRST_PLAYER_WIN
+    val playable = snapshot.result == GameResult.ONGOING && snapshot.currentPlayer == FangqiSide.RED
+    var retry by remember(session) { mutableIntStateOf(0) }
+    var saveFailed by remember(session) { mutableStateOf(false) }
+    val saving = won && !completed && !saveFailed
+    LaunchedEffect(session, won, retry) {
+        if (won && !completed) {
+            try {
+                onComplete(session.serialize())
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                saveFailed = true
+            }
+        }
+    }
+    BackHandler { if (!saving) onList() }
+    val status = when {
+        won && completed -> "本题已通关"
+        saveFailed -> "通关进度保存失败"
+        saving -> "正在保存通关进度"
+        !playable -> "本回合未能获胜，请重试"
+        state.feedback == FangqiFeedback.SELECT_OWN -> "请先选一枚红子"
+        state.feedback == FangqiFeedback.SELECT_CAPTURE -> "请选择一枚可吃的黑子"
+        state.feedback != FangqiFeedback.NONE -> "这一步不能走"
+        snapshot.pendingCaptures > 0 -> "红方待吃 ${snapshot.pendingCaptures} 子"
+        else -> "红方行棋"
+    }
+    Row(
+        Modifier.fillMaxSize().padding(12.dp).testTag("fangqi_endgame_round"),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        FangqiBoard(state, if (playable) interaction::tap else null, Modifier.weight(1f).fillMaxHeight())
+        Column(
+            Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(puzzle.title, style = MaterialTheme.typography.titleLarge)
+            Text(puzzle.instruction)
+            Text(status, Modifier.testTag("fangqi_endgame_status"))
+            if (saveFailed) Button(onClick = {
+                saveFailed = false
+                retry++
+            },
+                modifier = Modifier.testTag("fangqi_endgame_retry_save")) { Text("重试保存") }
+            OutlinedButton(onRestart, enabled = !saving, modifier = Modifier.testTag("fangqi_endgame_restart")) {
+                Text("重来")
+            }
+            OutlinedButton(onList, enabled = !saving, modifier = Modifier.testTag("fangqi_endgame_back")) {
+                Text("返回残局")
+            }
+        }
+    }
+}

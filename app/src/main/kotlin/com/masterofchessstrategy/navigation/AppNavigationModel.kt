@@ -88,6 +88,7 @@ internal object AppDestination {
     const val COMPETITION_MAHJONG_CHALLENGE = "competition-mahjong/challenge"
     const val LANZHOU_FANGQI_GAME = "lanzhou-fangqi/game"
     const val LANZHOU_FANGQI_LEARNING = "lanzhou-fangqi/learning"
+    const val LANZHOU_FANGQI_ENDGAME = "lanzhou-fangqi/endgame"
     const val LANZHOU_FANGQI_AI_ENTRY = "lanzhou-fangqi/ai-entry"
     const val LANZHOU_FANGQI_SAVED_ID = "fangqiSavedIdHex"
     const val LANZHOU_FANGQI_FORMAL = "fangqiFormal"

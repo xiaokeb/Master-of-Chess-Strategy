@@ -3,6 +3,7 @@ package com.masterofchessstrategy.games.lanzhou_fangqi.data
 import androidx.room.RoomDatabase
 import androidx.room.withTransaction
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiStoredSession
+import com.masterofchessstrategy.games.lanzhou_fangqi.endgame.FangqiEndgameContent
 import java.io.IOException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -51,6 +52,15 @@ internal class RoomFangqiLearningStore internal constructor(
         return record(key) { verifier.verify(id, owned) }
     }
 
+    suspend fun completeEndgame(id: String, completeHistory: ByteArray): FangqiLearningSnapshot {
+        val puzzle = FangqiEndgameContent.requirePuzzle(id)
+        if (completeHistory.size > FangqiStoredSession.MAX_ENGINE_BYTES) {
+            throw IOException("方棋残局完整历史超限")
+        }
+        val owned = completeHistory.copyOf()
+        return record(FangqiLearningCatalog.endgameKey(id)) { puzzle.requireWin(owned) }
+    }
+
     private suspend fun record(key: String, admit: () -> Unit = {}): FangqiLearningSnapshot = gate.access(owner) {
         withContext(dispatcher) {
             currentCoroutineContext().ensureActive()
@@ -63,8 +73,8 @@ internal class RoomFangqiLearningStore internal constructor(
                 val expected = if (before.rows.any { it.contentKey == key }) before else {
                     val row = FangqiLearningProgressEntity(key, FangqiLearningCatalog.CONTENT_VERSION, clock())
                     FangqiLearningCatalog.validate(row)
-                    dao.insert(row)
-                    FangqiLearningSnapshot(before.rows + row)
+                    // Validate the next collection (including mainline order) before issuing an insert.
+                    FangqiLearningSnapshot(before.rows + row).also { dao.insert(row) }
                 }
                 currentCoroutineContext().ensureActive()
                 val readBack = FangqiLearningSnapshot(dao.readAll())

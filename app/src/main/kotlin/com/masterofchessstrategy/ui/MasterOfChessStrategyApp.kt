@@ -82,6 +82,7 @@ import com.masterofchessstrategy.data.RoomLastSelectionRepository
 import com.masterofchessstrategy.data.createProductionGameBackupRepository
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLocalStorage
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiStoredRecordRoute
+import com.masterofchessstrategy.games.lanzhou_fangqi.endgame.FangqiEndgameRoute
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatStoredRecordRoute
 import com.masterofchessstrategy.data.RoomMatchStatisticsRepository
 import com.masterofchessstrategy.data.RoomTutorialProgressRepository
@@ -458,6 +459,11 @@ internal fun MasterOfChessStrategyApp(database: MocsDatabase, goStorageOverride:
                             TraditionalMenuButtonStyle.OUTLINED,
                         ),
                         TraditionalGameMenuEntry(
+                            "fangqi_endgame", "兰州方棋残局", "lanzhou_fangqi_endgame",
+                            { navController.navigate(AppDestination.LANZHOU_FANGQI_ENDGAME) },
+                            TraditionalMenuButtonStyle.OUTLINED,
+                        ),
+                        TraditionalGameMenuEntry(
                             "tiger_goat_local", stringResource(R.string.tiger_goat_title), TIGER_GOAT_LOCAL_TAG,
                             { navController.navigate(AppDestination.TIGER_GOAT_LOCAL_GAME) },
                         ),
@@ -603,6 +609,9 @@ internal fun MasterOfChessStrategyApp(database: MocsDatabase, goStorageOverride:
             composable(AppDestination.LANZHOU_FANGQI_LEARNING) { entry ->
                 LanzhouFangqiLearningNavigationRoute(database, entry, gameWriters, fangqiStorage,
                     navController::popBackStack)
+            }
+            composable(AppDestination.LANZHOU_FANGQI_ENDGAME) {
+                FangqiEndgameRoute(database, navController::popBackStack)
             }
             composable(AppDestination.LANZHOU_FANGQI_AI_ENTRY) { entry ->
                 LanzhouFangqiAiEntryNavigationRoute(database, entry, gameWriters, fangqiStorage,
