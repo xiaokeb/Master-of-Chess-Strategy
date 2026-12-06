@@ -199,6 +199,12 @@ object GoEndgameLibrary {
             listOf(p(2, 4), p(3, 4), p(3, 5), p(5, 4), p(5, 3), p(0, 0), p(5, 5), p(1, 0),
                 p(6, 4), p(2, 0), p(4, 3), p(3, 0), p(4, 5), p(4, 0)),
             p(3, 3), captured = setOf(p(3, 4), p(5, 4)), maxBlackMoves = 2),
+        GoEndgamePuzzle("three-enclosed-exits", "三门收紧", GoEndgameTheme.CAPTURE, GoEndgameLevel.MASTER,
+            "黑先。中央白子有三个气点。观察白方应手，在三手内提掉标出的白子。",
+            "白棋的三个出口都在包围圈内。封住剩余气点后，标出的白子被提走。", 9,
+            listOf(p(4, 5), p(4, 4), p(3, 3), p(0, 0), p(3, 5), p(1, 0), p(2, 4), p(2, 0),
+                p(4, 2), p(3, 0), p(5, 3), p(4, 0), p(6, 4), p(5, 0), p(5, 5), p(6, 0)),
+            p(3, 4), captured = setOf(p(4, 4)), maxBlackMoves = 3),
     )
 
     init { require(puzzles.map { it.id }.toSet().size == puzzles.size) }

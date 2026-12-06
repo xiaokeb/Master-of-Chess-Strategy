@@ -1,0 +1,115 @@
+{
+  "distribution": "source-only",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoEndgameLibrary.kt",
+      "sha256": "8260de37a6424fd15459b20c694a619e5c5a8458227fcf399e78a0bab519a85b"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameLibraryTest.kt",
+      "sha256": "7e07e1d27ea11f9753c24a56ddb2f153107887c882824c9249644fc384c3c3dd"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameChallengesTest.kt",
+      "sha256": "a9d1787e3b0d56d6587970547f209d7790312d0893ce4db327e6bd2cb0e38783"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/go/GoEndgameNativeInstrumentedTest.kt",
+      "sha256": "f3aa8d1ba318dfbd76f10fa075ea070f18914876b43d6cf9bb061163f97d8eee"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoLessonPracticeNavigationTest.kt",
+      "sha256": "cbfbc3966271bbf064637bc2bbbdb3ec4f01dfef7893770370ade938e8b2ac58"
+    }
+  ],
+  "base": "216c619df683c18569b834b406e79a8218bdffda",
+  "evidence": [
+    {
+      "sha256": "2fce494154a563cdf35da1fb513470d4305eeeb360050a3722d85ac11d56ead3",
+      "path": "build.log"
+    },
+    {
+      "sha256": "200b7014b13338c33f43f48708bdabd274eb2fb79700a9a60320091792da5b9c",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "ae4a22fa398b74174fdb3d7f6865b3ede5993db268c9c739c4c4fc81a0d87eac",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "e1a06a70db6332a57afb196592624b79f146bc05bad6900becc0d692e8751bcb",
+      "path": "pixel/font-1.0/three-enclosed-exits-before-final.png"
+    },
+    {
+      "sha256": "7efc2906d23a6d4fce394dc0edbe51c019a3dcc6dd1c17a0591bc9dcd5272d0d",
+      "path": "pixel/font-1.0/three-enclosed-exits-completed.png"
+    },
+    {
+      "sha256": "d6b3a50cf85042445b61884aa747299e6028f69702393421e7ef1cb4a41d6068",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "9864454bd52668e3da30340f79a90380ce1611ec3cb8630c91130815b63ee0b7",
+      "path": "pixel/font-1.5/three-enclosed-exits-before-final.png"
+    },
+    {
+      "sha256": "28ffcd11d12112e14733136b1ee89219e7c7b022289c83dfa2fce6842f0165bc",
+      "path": "pixel/font-1.5/three-enclosed-exits-completed.png"
+    },
+    {
+      "sha256": "e332fe517a5f259c929d05736bcbd27433ec4641f09e31f2fcbc55e44028d397",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameChallengesTest.xml"
+    },
+    {
+      "sha256": "3f491a931905a860145518ca5c0d18efe47f223d7ff6e151fa57cebc3f17981b",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameLibraryTest.xml"
+    },
+    {
+      "sha256": "aab9c304286d8ea2ae13218f80bcfd66763fbd628b78fe0e9ca25428eaa24d05",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameProgressTest.xml"
+    },
+    {
+      "sha256": "994ca19d42562acbc0077a9fb39a640e55f245d599648ecc7b4401d12c7d5328",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameViewModelTest.xml"
+    }
+  ],
+  "test": {
+    "unit_tests": 41.0,
+    "runs": [
+      {
+        "tests": 2,
+        "font": "1.0",
+        "selectors": "com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#threeEnclosedExitsAwardsOnlyAfterTheThirdMoveAndKeepsThePriorPrefix,com.masterofchessstrategy.games.go.GoEndgameNativeInstrumentedTest#threeEnclosedExitsAcceptsEveryOpeningOrderButRejectsADistantMove"
+      },
+      {
+        "tests": 1,
+        "font": "1.5",
+        "selectors": "com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#threeEnclosedExitsAwardsOnlyAfterTheThirdMoveAndKeepsThePriorPrefix"
+      }
+    ],
+    "instrumented_tests": 3,
+    "restored_font": "1.0",
+    "model": "Pixel_7_Pro",
+    "lint_errors": 0,
+    "apks": {
+      "app-debug.apk": "6e4f917ef1202bcb7d05235318a1427d8a3811b233b1b3eecb3e20b3055eeda4",
+      "app-debug-androidTest.apk": "b5177bde483653ae15e7e4ff78a073fecf38985ee65108f6aa29ef50714b3730"
+    },
+    "lint_warnings": 25
+  },
+  "feature_branch": "codex/go-three-enclosed-exits",
+  "evidence_root": ".build/go-three-exits2",
+  "tag": "v0.1.0-go-three-enclosed-exits.1"
+}

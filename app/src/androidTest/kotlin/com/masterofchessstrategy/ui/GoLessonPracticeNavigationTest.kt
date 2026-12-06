@@ -587,6 +587,36 @@ class GoLessonPracticeNavigationTest {
         capture("bent-chain-completed")
     }
 
+    @Test fun threeEnclosedExitsAwardsOnlyAfterTheThirdMoveAndKeepsThePriorPrefix() {
+        val puzzle = checkNotNull(GoEndgameLibrary.puzzle("three-enclosed-exits"))
+        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val repository = RoomGoEndgameProgressRepository(database)
+        runBlocking {
+            preceding.forEach { repository.complete(it) }
+            repository.select(puzzle.id)
+        }
+        compose.onNodeWithTag(HOME_GO_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG).performScrollTo().performClick()
+        awaitTitle(puzzle.title)
+        val rewards = compose.onNodeWithTag("go_endgame_rewards")
+        rewards.performScrollTo().assertTextEquals("残局奖励 24 星 · 820 分")
+        for ((position, remaining) in listOf("3_4" to 2, "4_3" to 1)) {
+            compose.onNodeWithTag("go_intersection_$position").performClick()
+            compose.waitUntil(25_000) {
+                compose.onAllNodes(hasTestTag("go_endgame_feedback") and hasText("剩余 $remaining 手", substring = true))
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            assertEquals(preceding, runBlocking { repository.load().completedIds })
+        }
+        capture("three-enclosed-exits-before-final")
+        compose.onNodeWithTag("go_intersection_5_4").performClick()
+        awaitTag("go_endgame_completed")
+        rewards.performScrollTo().assertTextEquals("残局奖励 25 星 · 900 分")
+        assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
+        assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
+        capture("three-enclosed-exits-completed")
+    }
+
     @Test fun counterCaptureUnlocksDoubleConnectionAndAlternateAnswerPersists() {
         val puzzles = GoEndgameLibrary.puzzles
         val escape = checkNotNull(GoEndgameLibrary.puzzle("corner-counter-capture"))

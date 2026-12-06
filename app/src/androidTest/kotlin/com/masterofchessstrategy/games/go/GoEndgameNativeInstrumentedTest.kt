@@ -13,6 +13,35 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class GoEndgameNativeInstrumentedTest {
+    @Test fun threeEnclosedExitsAcceptsEveryOpeningOrderButRejectsADistantMove() {
+        val puzzle = checkNotNull(GoEndgameLibrary.puzzle("three-enclosed-exits"))
+        val plan = GoEndgameLibrary.open(puzzle)
+        val exits = listOf(BoardPosition(3, 4), BoardPosition(4, 3), BoardPosition(5, 4))
+        NativeGoEngine(puzzle.boardSize).use { native ->
+            assertEquals(RestoreResult.Restored, native.restore(plan.copyInitialBytes()))
+            assertEquals(exits.toSet(), goEndgameLiberties(native, goEndgameGroup(native, puzzle.captured.single())))
+        }
+        val proof = checkNotNull(plan.tacticalCapture).firstMoveProof
+        assertEquals(GoCaptureProofResult.PROVEN, proof.result)
+        assertTrue(proof.defenses > 50)
+        val session = GoEndgameSession(plan)
+        val initial = session.state()
+        val wrong = session.answer(BoardPosition(8, 8))
+        assertEquals(initial.stones, wrong.stones)
+        assertTrue(wrong.feedback.contains("剩余步数内完成"))
+        for (firstPoint in exits) {
+            session.reset()
+            val first = session.answer(firstPoint)
+            assertFalse(first.completed)
+            assertTrue(first.feedback.contains("剩余 2 手"))
+            val next = exits.filterNot { it == firstPoint }
+            val second = session.answer(next.first())
+            assertFalse(second.completed)
+            assertTrue(second.feedback.contains("剩余 1 手"))
+            assertTrue(session.answer(next.last()).completed)
+        }
+    }
+
     @Test fun threeAuthoredTwoMovePuzzlesProveEveryReplyAndCompleteViaTheCatalog() {
         val expected = listOf(
             Triple("sealed-interior-liberties", BoardPosition(5, 4), 64),
@@ -59,14 +88,19 @@ class GoEndgameNativeInstrumentedTest {
                         else -> BoardPosition(8, 7)
                     })
                 }
-                else -> {
+                3 -> {
                     assertFalse(first.completed)
                     assertTrue(first.feedback.contains("剩余 2 手"))
-                    val second = session.answer(BoardPosition(8, 7))
+                    val remaining = when (puzzle.id) {
+                        "three-enclosed-exits" -> listOf(BoardPosition(4, 3), BoardPosition(5, 4))
+                        else -> listOf(BoardPosition(8, 7), BoardPosition(7, 8))
+                    }
+                    val second = session.answer(remaining.first())
                     assertFalse(second.completed)
                     assertTrue(second.feedback.contains("剩余 1 手"))
-                    session.answer(BoardPosition(7, 8))
+                    session.answer(remaining.last())
                 }
+                else -> error("No verified continuation for ${puzzle.id}")
             }
             assertFalse(initial.completed); assertTrue(puzzle.id, solved.completed)
             puzzle.captured.forEach { assertEquals(GoStone.EMPTY.code,
