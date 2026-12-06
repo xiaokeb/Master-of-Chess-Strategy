@@ -2,11 +2,19 @@ package com.masterofchessstrategy.games.lanzhou_mahjong.endgame
 
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -14,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.platform.app.InstrumentationRegistry
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongLearningProgressEntity
 import com.masterofchessstrategy.ui.GoLocalDataCheckActivity
@@ -47,7 +56,13 @@ class LanzhouMahjongEndgameInstrumentedTest {
             capture("lanzhou-endgame-catalog")
 
             click("discard-win")
-            compose.onNodeWithText("南家打出3条").performScrollTo().assertIsDisplayed()
+            node("turn").performScrollTo().assertTextEquals("东家回应南家弃牌")
+            val pending = hasAnyAncestor(hasTestTag("lanzhou_mahjong_endgame_pending"))
+            compose.onNode(pending and hasText("3条")).performScrollTo().assertIsDisplayed()
+            node("hand_0").assertHasNoClickAction()
+            assertOnlyOpponentCounts()
+            node("pending").performScrollTo()
+            capture("lanzhou-endgame-public-discard")
             click("pass")
             node("missed").performScrollTo().assertIsDisplayed()
             assertEquals(0, repository.load().completed)
@@ -59,14 +74,24 @@ class LanzhouMahjongEndgameInstrumentedTest {
             click("back")
 
             click("seven-pairs")
+            node("turn").performScrollTo().assertTextEquals("轮到东家出牌")
             node("discard").performScrollTo().assertIsNotEnabled()
-            click("tile_0")
+            node("hand_1").performScrollTo().performTouchInput { click() }
+            node("hand_0").assertIsNotSelected()
+            node("hand_1").assertIsSelected()
+            node("selection").performScrollTo().assertTextEquals("已选1万")
+            node("discard").assertTextEquals("打出1万")
+            node("turn").assertTextEquals("轮到东家出牌")
+            capture("lanzhou-endgame-tile-selected")
             click("discard")
             node("missed").performScrollTo().assertIsDisplayed()
             assertEquals(1, repository.load().completed)
             click("replay")
-            click("tile_18")
+            node("hand_13").performScrollTo().performTouchInput { click() }
             click("discard")
+            node("turn").performScrollTo().assertTextEquals("轮到东家，已摸牌")
+            node("hand_13").assertHasNoClickAction()
+            assertOnlyOpponentCounts()
             click("win")
             awaitTag("complete")
             node("scores").performScrollTo().assertTextEquals("东家 12 · 南家 -4 · 西家 -4 · 北家 -4")
@@ -99,6 +124,14 @@ class LanzhouMahjongEndgameInstrumentedTest {
 
     private fun click(suffix: String) { node(suffix).performScrollTo().assertIsEnabled().performClick() }
 
+    private fun assertOnlyOpponentCounts() {
+        val opponents = hasAnyAncestor(hasTestTag("lanzhou_mahjong_endgame_opponents"))
+        compose.onAllNodes(opponents).assertCountEquals(3)
+        listOf("南家", "西家", "北家").forEachIndexed { index, seat ->
+            node("opponent_${index + 1}").performScrollTo().assertTextEquals("${seat}暗牌 13 张")
+        }
+    }
+
     private fun awaitTag(suffix: String) = compose.waitUntil(15_000) {
         compose.onAllNodesWithTag("lanzhou_mahjong_endgame_$suffix").fetchSemanticsNodes().isNotEmpty()
     }
@@ -125,6 +158,7 @@ class LanzhouMahjongEndgameRulesInstrumentedTest {
         val claimed = LanzhouMahjongEndgameAttempt(first).apply { claim(true) }
         assertEquals(LanzhouMahjongEndgameStep.Won, claimed.step)
         assertEquals(listOf(3L, -3L, 0L, 0L), claimed.board.netScores)
+        assertTrue(claimed.board.seats.drop(1).all { it.concealedTiles.isEmpty() })
 
         val second = LanzhouMahjongEndgame.SEVEN_PAIRS
         val discards = LanzhouMahjongEndgameAttempt(second).board.seats.first().concealedTiles.distinct()
@@ -133,6 +167,7 @@ class LanzhouMahjongEndgameRulesInstrumentedTest {
             if (result.step != LanzhouMahjongEndgameStep.Won) false else {
                 assertTrue(result.board.outcome.sevenPairs)
                 assertEquals(listOf(12L, -4L, -4L, -4L), result.board.netScores)
+                assertTrue(result.board.seats.drop(1).all { it.concealedTiles.isEmpty() })
                 true
             }
         }

@@ -146,7 +146,7 @@ internal fun LanzhouMahjongTableScreen(
                         Text("牌桌", style = MaterialTheme.typography.titleMedium)
                         view.pendingTile?.let { tile ->
                             Text("${seatName(view.pendingSeat ?: 0, viewerSeat)} 打出")
-                            Tile(tile)
+                            LanzhouMahjongTile(tile)
                         }
                     }
                 }
@@ -292,7 +292,7 @@ private fun SeatPanel(
                 Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                     seat.concealedTiles.sorted().forEachIndexed { index, tile ->
-                        Tile(tile, Modifier.testTag("lanzhou_mahjong_hand_$index"),
+                        LanzhouMahjongTile(tile, Modifier.testTag("lanzhou_mahjong_hand_$index"),
                             selected = index == selectedIndex,
                             enabled = handEnabled && tile in selectableTiles,
                             onClick = { onSelectTile(index) })
@@ -306,7 +306,7 @@ private fun SeatPanel(
 }
 
 @Composable
-private fun Tile(
+internal fun LanzhouMahjongTile(
     tile: Int,
     modifier: Modifier = Modifier,
     selected: Boolean = false,

@@ -6,11 +6,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -22,11 +23,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.masterofchessstrategy.data.MocsDatabase
+import com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongTile
 import com.masterofchessstrategy.games.lanzhou_mahjong.tileName
 import kotlinx.coroutines.CancellationException
 
@@ -114,7 +117,7 @@ private fun LanzhouMahjongEndgamePlay(
         }
     }
     var step by remember(attempt) { mutableStateOf(attempt?.step) }
-    var selectedTile by remember(attempt) { mutableStateOf<Int?>(null) }
+    var selectedIndex by remember(attempt) { mutableStateOf<Int?>(null) }
     var actionFailed by remember(attempt) { mutableStateOf(false) }
     var saveFailed by remember(attempt) { mutableStateOf(false) }
     var retry by remember(attempt) { mutableIntStateOf(0) }
@@ -163,39 +166,65 @@ private fun LanzhouMahjongEndgamePlay(
         }
         val board = attempt.board
         val hand = board.seats.first().concealedTiles.sorted()
-        if (step == LanzhouMahjongEndgameStep.Discard) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                hand.distinct().forEach { tile ->
-                    val count = hand.count { it == tile }
-                    FilterChip(selectedTile == tile, onClick = { selectedTile = tile },
-                        label = { Text(if (count == 1) tileName(tile) else "${tileName(tile)} × $count") },
-                        modifier = Modifier.testTag("lanzhou_mahjong_endgame_tile_$tile"))
+        val turn = when (step) {
+            LanzhouMahjongEndgameStep.Claim -> "东家回应南家弃牌"
+            LanzhouMahjongEndgameStep.Discard -> "轮到东家出牌"
+            LanzhouMahjongEndgameStep.SelfDraw -> "轮到东家，已摸牌"
+            else -> null
+        }
+        turn?.let {
+            Text(it, Modifier.testTag("lanzhou_mahjong_endgame_turn"), style = MaterialTheme.typography.titleMedium)
+        }
+        if (step == LanzhouMahjongEndgameStep.Claim) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("南家弃牌")
+                LanzhouMahjongTile(checkNotNull(board.pendingTile), Modifier.testTag("lanzhou_mahjong_endgame_pending"))
+            }
+        }
+        val choosing = step == LanzhouMahjongEndgameStep.Discard
+        val selected = selectedIndex?.let(hand::getOrNull)
+        Card(Modifier.fillMaxWidth().testTag("lanzhou_mahjong_endgame_hand")) {
+            Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("东家手牌 · ${hand.size} 张")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    hand.forEachIndexed { index, tile ->
+                        LanzhouMahjongTile(tile, Modifier.testTag("lanzhou_mahjong_endgame_hand_$index"),
+                            selected = choosing && index == selectedIndex,
+                            onClick = if (choosing) ({ selectedIndex = index }) else null)
+                    }
+                }
+                if (choosing) {
+                    Text(selected?.let { "已选${tileName(it)}" } ?: "点选一张手牌，再确认弃牌。",
+                        Modifier.testTag("lanzhou_mahjong_endgame_selection"))
+                    Button({ selected?.let { tile -> play { discardTile(tile) } } }, enabled = selected != null,
+                        modifier = Modifier.testTag("lanzhou_mahjong_endgame_discard")) {
+                        Text(selected?.let { "打出${tileName(it)}" } ?: "确认弃牌")
+                    }
                 }
             }
-        } else {
-            Text("东家手牌 ${hand.joinToString(" ", transform = ::tileName)}")
+        }
+        val directions = listOf("东家", "南家", "西家", "北家")
+        FlowRow(Modifier.testTag("lanzhou_mahjong_endgame_opponents"), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            for (seat in board.seats.drop(1)) {
+                Text("${directions[seat.seat]}暗牌 ${seat.concealedCount} 张",
+                    Modifier.testTag("lanzhou_mahjong_endgame_opponent_${seat.seat}"))
+            }
         }
         when (step) {
             LanzhouMahjongEndgameStep.Claim -> {
-                Text("南家打出${tileName(checkNotNull(board.pendingTile))}")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button({ play { claim(true) } }, modifier = Modifier.testTag("lanzhou_mahjong_endgame_win")) { Text("胡牌") }
                     OutlinedButton({ play { claim(false) } }, modifier = Modifier.testTag("lanzhou_mahjong_endgame_pass")) { Text("过") }
                 }
             }
-            LanzhouMahjongEndgameStep.Discard -> Button(
-                { selectedTile?.let { tile -> play { discardTile(tile) } } }, enabled = selectedTile != null,
-                modifier = Modifier.testTag("lanzhou_mahjong_endgame_discard"),
-            ) { Text(selectedTile?.let { "打出${tileName(it)}" } ?: "选择要打出的牌") }
+            LanzhouMahjongEndgameStep.Discard -> Unit
             LanzhouMahjongEndgameStep.SelfDraw -> {
-                Text("其余三席依次摸打。轮到东家，已摸牌。")
                 Button({ play { winFromDraw() } }, modifier = Modifier.testTag("lanzhou_mahjong_endgame_win")) { Text("自摸") }
             }
             LanzhouMahjongEndgameStep.Missed -> Text("本次未达成目标，可以重来。",
                 modifier = Modifier.testTag("lanzhou_mahjong_endgame_missed"))
             LanzhouMahjongEndgameStep.Won -> {
                 Text(if (board.outcome.sevenPairs) "七对自摸" else "南家点炮，东家胡牌")
-                val directions = listOf("东家", "南家", "西家", "北家")
                 Text(board.netScores.mapIndexed { seat, score -> "${directions[seat]} $score" }.joinToString(" · "),
                     modifier = Modifier.testTag("lanzhou_mahjong_endgame_scores"))
                 if (completed) Text("本题已通关", modifier = Modifier.testTag("lanzhou_mahjong_endgame_complete"))
