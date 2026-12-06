@@ -6,20 +6,29 @@ import android.os.SystemClock
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.Density
+import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.engine.NativeCompetitionMahjongAutoSession
 import com.masterofchessstrategy.games.competition_mahjong.match.policy.CompetitionMahjongPlayPolicy
 import com.masterofchessstrategy.games.competition_mahjong.match.policy.CompetitionMahjongUnlockProgress
+import com.masterofchessstrategy.games.competition_mahjong.auto.storage.RoomCompetitionMahjongAutoStore
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicLong
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Rule
@@ -102,7 +111,58 @@ class CompetitionMahjongAutoPlayContentTest {
         assertTrue(store.checkpoint!!.settings.paused)
     }
 
-    private fun createGame(store: UiStore, policy: CompetitionMahjongPlayPolicy,
+    @Test fun tableSpeedPersistsOneChangeWithoutAdvancingPausedNativePlay() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val writes = AtomicLong()
+        val db = Room.inMemoryDatabaseBuilder(context, MocsDatabase::class.java).build()
+        fun newStore() = RoomCompetitionMahjongAutoStore(db, 0, now = writes::incrementAndGet)
+        fun checkpoint() = runBlocking { checkNotNull(newStore().load(0)) }
+
+        try {
+            val active = createGame(newStore(), fullPolicy())
+            var visible by mutableStateOf(active)
+            compose.setContent {
+                val current = visible
+                MaterialTheme {
+                    key(current) { CompetitionMahjongAutoContent(current, {}, Modifier.safeDrawingPadding()) }
+                }
+            }
+            awaitTable()
+            compose.onNodeWithTag("competition_mahjong_auto_step").performScrollTo().assertIsEnabled().performClick()
+            compose.waitUntil(5_000) { active.state.value.playback.let { !it.busy && it.activity.eventsAfterOpening == 1 } }
+            val before = checkpoint()
+            val writesBefore = writes.get()
+
+            compose.onNodeWithTag("competition_mahjong_auto_table_speed").performScrollTo().assertIsEnabled()
+                .performSemanticsAction(SemanticsActions.SetProgress) { it(1.75f) }
+            compose.waitUntil(5_000) { active.state.value.playback.let { !it.busy && it.activity.settings.speed == 1.75f } }
+            compose.onNodeWithTag("competition_mahjong_auto_settings_dialog").assertDoesNotExist()
+            compose.onNodeWithText("演局速度 1.75×").performScrollTo().assertIsDisplayed()
+            captureCompetitionMahjongAuto("table-speed")
+            val saved = checkpoint()
+            assertEquals(writesBefore + 1, writes.get())
+            assertEquals(before.settings.copy(speed = 1.75f), saved.settings)
+            assertArrayEquals(before.engineRecord, saved.engineRecord)
+
+            closeSession()
+            val reopened = createGame(newStore(), fullPolicy())
+            compose.runOnUiThread { visible = reopened }
+            awaitTable()
+            assertEquals(saved.config.runId, reopened.state.value.playback.activity.runId)
+            assertEquals(1, reopened.state.value.playback.activity.eventsAfterOpening)
+            compose.onNodeWithText("演局速度 1.75×").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag("competition_mahjong_auto_toggle").performScrollTo().assertTextEquals("继续演局")
+            assertArrayEquals(saved.engineRecord, checkpoint().engineRecord)
+        } finally {
+            try {
+                closeSession()
+            } finally {
+                db.close()
+            }
+        }
+    }
+
+    private fun createGame(store: CompetitionMahjongAutoStore, policy: CompetitionMahjongPlayPolicy,
         initial: CompetitionMahjongAutoRunConfig = config(), openings: List<CompetitionMahjongAutoOpening> = emptyList()) =
         CompetitionMahjongAutoPlayViewModel(store, initial, policy, openings = openings).also { game = it }
 

@@ -33,10 +33,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.masterofchessstrategy.games.competition_mahjong.CompetitionMahjongTableScreen
 import com.masterofchessstrategy.games.competition_mahjong.auto.production.CompetitionMahjongAutoBackground
 import com.masterofchessstrategy.games.competition_mahjong.match.policy.CompetitionMahjongPlayPolicy
+import com.masterofchessstrategy.ui.AutoPlaybackSpeedSlider
 import com.masterofchessstrategy.ui.ChineseChessSoundEffect
 import kotlinx.coroutines.flow.filter
 import java.util.Locale
 import java.util.UUID
+import kotlin.math.roundToInt
 
 /** Production storage and qualification are supplied by the navigation owner. */
 @Composable
@@ -176,7 +178,14 @@ private fun AutoControls(state: CompetitionMahjongAutoPlayUiState, game: Competi
                         modifier = Modifier.testTag("competition_mahjong_auto_position"))
                     Text("已完成 ${activity.completedHands} / 16盘", modifier = Modifier.testTag("competition_mahjong_auto_progress"))
                     val seconds = activity.elapsedMillis / 1000
-                    Text("运行 ${seconds / 60}分${seconds % 60}秒 · ${String.format(Locale.ROOT, "%.2f", activity.settings.speed)}×")
+                    Text("运行 ${seconds / 60}分${seconds % 60}秒")
+                    activity.runId?.let { runId ->
+                        key(runId) {
+                            AutoPlaybackSpeedSlider((activity.settings.speed * 1_000).roundToInt(),
+                                enabled = !activity.closed && !activity.needsSave,
+                                tag = "competition_mahjong_auto_table_speed") { game.updateSpeed(runId, it) }
+                        }
+                    }
                     state.configuration?.let { config ->
                         Text("观察席：玩家${config.viewerPlayerId + 1}AI")
                         config.playerBotLevels.forEachIndexed { index, level ->

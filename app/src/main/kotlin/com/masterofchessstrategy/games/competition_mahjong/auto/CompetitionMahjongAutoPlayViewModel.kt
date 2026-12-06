@@ -149,6 +149,9 @@ class CompetitionMahjongAutoPlayViewModel(
     fun setHost(foreground: Boolean, backgroundAuthorized: Boolean = false) =
         scope.launch { playback.setHost(foreground, backgroundAuthorized) }
     fun updateSettings(value: CompetitionMahjongAutoSettings) = scope.launch { playback.updateSettings(value) }
+    internal fun updateSpeed(runId: String, permille: Int) {
+        scope.launch { playback.updateSpeed(runId, permille / 1_000f) }
+    }
     internal fun pauseForBackgroundStop(runId: String) { scope.launch { playback.pauseForBackgroundStop(runId) } }
     fun togglePlayback() = scope.launch {
         val current = playback.state.value

@@ -119,6 +119,29 @@ class CompetitionMahjongAutoPlaybackTest {
         } finally { harness.close() }
     }
 
+    @Test fun tableSpeedReplacesTheTimerAndMergesOnlyTheCurrentRunsSpeed() = runBlocking {
+        val initial = CompetitionMahjongAutoSettings(paused = false, stepDelayMillis = 700,
+            autoContinue = true, maxSeries = 3, backgroundEnabled = true)
+        val harness = PlaybackHarness(initial)
+        try {
+            harness.playback.setHost(true)
+            assertTrue(harness.playback.open())
+            val first = harness.timers.next()
+            val runId = harness.native.config.runId
+            val before = harness.native.store.writes
+            assertTrue(harness.playback.updateSpeed("previous-run", 4f))
+            assertEquals(before, harness.native.store.writes)
+            assertTrue(harness.playback.updateSpeed(runId, 1.75f))
+            assertTrue(first.signal.isCancelled)
+            assertEquals(400L, harness.timers.next().millis)
+            assertEquals(before + 1, harness.native.store.writes)
+            assertEquals(initial.copy(speed = 1.75f), harness.native.store.load(0)?.settings)
+            assertEquals(0, harness.native.active.advanceCalls)
+            assertTrue(harness.playback.updateSpeed(runId, 1.75f))
+            assertEquals(before + 1, harness.native.store.writes)
+        } finally { harness.close() }
+    }
+
     @Test fun grantedBackgroundUsesSlowerDelayAndReturningForegroundReschedules() = runBlocking {
         val harness = PlaybackHarness(CompetitionMahjongAutoSettings(paused = false, speed = 4f, backgroundEnabled = true))
         try {

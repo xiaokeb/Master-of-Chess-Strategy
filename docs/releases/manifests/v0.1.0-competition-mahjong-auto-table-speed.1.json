@@ -1,0 +1,119 @@
+{
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "6a8bcfa2297f22c2c9b28f7a4a41bd995902e0860e71f90c40aac712646de53b"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "d67a5f10208a9c14ab0920b7bcd7a5f9e66fc042e75e014a9fe2f9fcfe2ae6ab"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "3d7c2da45d62b22e129941dd82d91a7fccb8c0c40f44c2e6aa400a4c3858e4a3"
+    },
+    {
+      "path": "pixel/font-1.0/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.0/table-speed.png",
+      "sha256": "b165c3013a8df0f61a89d9da625af213fd63b538c93472b2d30a728e1decfeba"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "b40e7a0bc290734b24621ebff8df9dbf396726394a3fd5a3d3836b9e1a169ae5"
+    },
+    {
+      "path": "pixel/font-1.5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.5/table-speed.png",
+      "sha256": "ed43a6a26b96d0938757c3a1d7b6028b5e80f65aeaa95f61499a0e28f4809d6d"
+    },
+    {
+      "path": "pixel/landscape-font-1.5/entry.log",
+      "sha256": "cb544321b77aa1dffcae19cf9799b9f57e5ccafb238a87568466cc988e683b5a"
+    },
+    {
+      "path": "pixel/landscape-font-1.5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/landscape-font-1.5/table-speed.png",
+      "sha256": "8196b78f43027c2da37eff9b320a87493225e31429d5a8e94a623dc467bbbf1f"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.competition_mahjong.auto.CompetitionMahjongAutoPlaybackTest.xml",
+      "sha256": "939e4dee6343167c41956d1e4ae897cccefd11dd3723ca01483f157bbbe37f9b"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.competition_mahjong.auto.CompetitionMahjongAutoPlayViewModelTest.xml",
+      "sha256": "2914f8152dbad109f0f9263a6611f3006a3f416c0188e90676d14a0ee0192cdc"
+    }
+  ],
+  "tag": "v0.1.0-competition-mahjong-auto-table-speed.1",
+  "evidence_root": ".build/competition-december1",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/auto/CompetitionMahjongAutoPlayRoute.kt",
+      "sha256": "584163839d92593d586fa0324ac3f89ba8d4bf25e3bb1a857b4e7e2a03d5382f"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/auto/CompetitionMahjongAutoPlayViewModel.kt",
+      "sha256": "6b4623235b8d4e13000ba7d632ce9d380a64e4b77db7b522aa90c5e41a7b4cd4"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/auto/CompetitionMahjongAutoPlayback.kt",
+      "sha256": "e771b68e01bd18ca1a0d57a31335dbb377744691fe33ad731cf1e707d2bf16ec"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/competition_mahjong/auto/CompetitionMahjongAutoPlaybackTest.kt",
+      "sha256": "dfa56ac6ce818cbfc0e7f38f6652a967c7a930c6494972b394459b9311546210"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/competition_mahjong/auto/CompetitionMahjongAutoPlayContentTest.kt",
+      "sha256": "820151383cf807835dbc135b3156aacacde9bcfafd863858450cfa00f30d04a6"
+    }
+  ],
+  "distribution": "source-only",
+  "test": {
+    "runs": [
+      {
+        "selector": "com.masterofchessstrategy.games.competition_mahjong.auto.CompetitionMahjongAutoPlayContentTest#tableSpeedPersistsOneChangeWithoutAdvancingPausedNativePlay,com.masterofchessstrategy.games.competition_mahjong.auto.CompetitionMahjongAutoPlayContentTest#pausedObservationStepsAndUndoesOneRealNativeEventWithoutManualActions",
+        "count": 2,
+        "font": "1.0"
+      },
+      {
+        "selector": "com.masterofchessstrategy.games.competition_mahjong.auto.CompetitionMahjongAutoPlayContentTest#tableSpeedPersistsOneChangeWithoutAdvancingPausedNativePlay",
+        "count": 1,
+        "font": "1.5"
+      },
+      {
+        "screenshot_dimensions": "3120x1440",
+        "orientation": "landscape",
+        "count": 1,
+        "font": "1.5",
+        "restored_rotation": "free",
+        "selector": "com.masterofchessstrategy.games.competition_mahjong.auto.CompetitionMahjongAutoPlayContentTest#tableSpeedPersistsOneChangeWithoutAdvancingPausedNativePlay"
+      }
+    ],
+    "lint_warnings": 25,
+    "model": "Pixel_7_Pro",
+    "apks": {
+      "app-debug.apk": "43bec81c2c740570235de45ad9f0059e41f411e551ce98c7f39d69428f0664b8",
+      "app-debug-androidTest.apk": "fef97f3210a2ff0afadec470aa2179cad668c1b5292957fef0bb2ca28e414b61"
+    },
+    "restored_font": "1.0",
+    "unit_tests": 21,
+    "lint_errors": 0,
+    "instrumented_tests": 4
+  },
+  "base": "4d3282b36dd55a04231409b2547c3497942c3279",
+  "feature_branch": "codex/competition-mahjong-auto-table-speed"
+}

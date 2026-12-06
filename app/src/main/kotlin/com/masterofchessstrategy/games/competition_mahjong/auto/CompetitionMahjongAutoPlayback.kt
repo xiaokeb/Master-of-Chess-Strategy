@@ -46,6 +46,7 @@ class CompetitionMahjongAutoPlayback(
         data object Open : Operation
         data class Host(val foreground: Boolean, val backgroundAuthorized: Boolean) : Operation
         data class Settings(val value: CompetitionMahjongAutoSettings) : Operation
+        data class Speed(val runId: String, val multiplier: Float) : Operation
         data class StopBackground(val runId: String) : Operation
         data object Step : Operation
         data object Undo : Operation
@@ -157,6 +158,8 @@ class CompetitionMahjongAutoPlayback(
     suspend fun setHost(foreground: Boolean, backgroundAuthorized: Boolean = false): Boolean =
         submit(Operation.Host(foreground, backgroundAuthorized))
     suspend fun updateSettings(value: CompetitionMahjongAutoSettings): Boolean = submit(Operation.Settings(value))
+    internal suspend fun updateSpeed(runId: String, multiplier: Float): Boolean =
+        submit(Operation.Speed(runId, multiplier))
     internal suspend fun pauseForBackgroundStop(runId: String): Boolean = submit(Operation.StopBackground(runId))
     suspend fun step(): Boolean = submit(Operation.Step)
     suspend fun undo(): Boolean = submit(Operation.Undo)
@@ -178,6 +181,13 @@ class CompetitionMahjongAutoPlayback(
         Operation.Open -> controller.open().also { if (it) { halted = false; failure = null } }
         is Operation.Host -> { foreground = operation.foreground; backgroundAuthorized = operation.backgroundAuthorized; true }
         is Operation.Settings -> controller.updateSettings(operation.value).also { if (it) { halted = false; failure = null } }
+        is Operation.Speed -> {
+            val current = controller.state.value
+            // Merge with the latest preferences inside the owner queue, after any pending pause or save.
+            if (current.runId != operation.runId || current.closed || current.needsSave ||
+                current.settings.speed == operation.multiplier) true
+            else controller.updateSettings(current.settings.copy(speed = operation.multiplier))
+        }
         is Operation.StopBackground -> {
             val current = controller.state.value
             if (current.runId != operation.runId) true else {
