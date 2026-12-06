@@ -216,7 +216,7 @@ class GoLessonPracticeNavigationTest {
 
     @Test fun allLinkedExercisesUseTheActualProductionRulesAndReachTheirGoals() {
         val links = GoLearningLibrary.lessons.flatMap { GoLessonPracticeLink.forLesson(it.id) }
-        assertEquals(9, links.size)
+        assertEquals(10, links.size)
         links.forEach { link ->
             val puzzle = checkNotNull(GoEndgameLibrary.puzzle(link.puzzleId))
             val plan = GoEndgameLibrary.open(puzzle)
@@ -235,6 +235,39 @@ class GoLessonPracticeNavigationTest {
             }
         }
         assertTrue(runBlocking { database.goProgressDao().listAll().isEmpty() })
+        assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
+    }
+
+    @Test fun libertiesLessonOpensThirteenLineEdgeEscapeAndKeepsTheLessonProgress() {
+        val lesson = "寻找棋子的气"
+        val puzzle = checkNotNull(GoEndgameLibrary.puzzle("edge-escape-link"))
+        val learning = RoomGoLearningProgressRepository(database)
+        val endgames = RoomGoEndgameProgressRepository(database)
+        openLessons()
+        awaitLesson(lesson)
+        val prior = runBlocking { learning.load() }
+        val practice = compose.onNodeWithTag("go_lesson_practice_${puzzle.id}")
+        practice.performScrollTo().performClick()
+        awaitTag("go_endgame_practice_locked")
+        compose.onNodeWithTag("go_endgame_practice_locked").performScrollTo()
+            .assertTextContains(puzzle.title, substring = true)
+        capture("edge-escape-lesson-locked")
+        compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
+        awaitLesson(lesson)
+
+        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        runBlocking { preceding.forEach { endgames.complete(it) } }
+        practice.performScrollTo().performClick()
+        awaitTitle(puzzle.title)
+        compose.onNodeWithTag("go_endgame_source_lesson").performScrollTo().assertTextContains(lesson, substring = true)
+        compose.onNodeWithTag("go_intersection_0_7").performClick()
+        awaitTag("go_endgame_completed")
+        compose.waitUntil(15_000) { runBlocking { puzzle.id in endgames.load().completedIds } }
+        capture("edge-escape-lesson-completed")
+        compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
+        awaitLesson(lesson)
+        assertEquals(prior, runBlocking { learning.load() })
+        assertEquals(preceding + puzzle.id, runBlocking { endgames.load().completedIds })
         assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
     }
 

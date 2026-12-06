@@ -1,0 +1,95 @@
+{
+  "tag": "v0.1.0-go-edge-escape-lesson.1",
+  "evidence_root": ".build/go-edge-escape-lesson1",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "351c4a31c80578d48a1c17043a6b13f15b97030763c34b77a7bd59e90372b453"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "1d26b4e6c90efc8fc8f78c88070e5b314304cf0d7c747450f8864b13c75c3d31"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/edge-escape-lesson-completed.png",
+      "sha256": "bf393bbafe493a57b26331e5b9a8d9c939564d6b4efb7bcef299c6c1a6c42dee"
+    },
+    {
+      "path": "pixel/font-1.0/edge-escape-lesson-locked.png",
+      "sha256": "fc45223b598d600c33f85c8c7aafeda9f0ee2f4a6e5df261b270837aa257f14f"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "5098121b5b51b70565d84878f16df8e986806f98e9ca763e4c79d3bb6c70e211"
+    },
+    {
+      "path": "pixel/font-1.0/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.5/edge-escape-lesson-completed.png",
+      "sha256": "cd6cce853bcf3a355ed96dba3a767bd2055e2a5c31012310b85aaea5285c1651"
+    },
+    {
+      "path": "pixel/font-1.5/edge-escape-lesson-locked.png",
+      "sha256": "68841647d8b88f23e096423e72f5d1c893698eeb38918b1cbe9dcf04cd9a9b66"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "e77bb22f335629a31e78752d6aae2210e5685dba80d1d2d2fd73f8c89ee42296"
+    },
+    {
+      "path": "pixel/font-1.5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoLessonPracticeLinkTest.xml",
+      "sha256": "b406dfd5ecc97b654cf913326a8f00cfebdfcfdb27d5ce3bdc5aee254020f6a5"
+    }
+  ],
+  "feature_branch": "codex/go-edge-escape-lesson",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoLessonPracticeLink.kt",
+      "sha256": "5ac19e0b610716bb04d0cfef329d5f0de1033140838ef429d905daa5da792109"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoLessonPracticeLinkTest.kt",
+      "sha256": "9ca1d0aec4e9eb4ff5fce3513c860af6835b50391baa2e29b2c4134542d34832"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoLessonPracticeNavigationTest.kt",
+      "sha256": "86706ac4f5be6a6d20112c100d57c8524e0bc23eaf42edcbb3fbf75f1a853aa0"
+    }
+  ],
+  "test": {
+    "model": "Pixel_7_Pro",
+    "instrumented_tests": 3,
+    "unit_tests": 5,
+    "lint_warnings": 25,
+    "runs": [
+      {
+        "selectors": "com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#libertiesLessonOpensThirteenLineEdgeEscapeAndKeepsTheLessonProgress,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#allLinkedExercisesUseTheActualProductionRulesAndReachTheirGoals",
+        "font": "1.0",
+        "tests": 2
+      },
+      {
+        "selectors": "com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#libertiesLessonOpensThirteenLineEdgeEscapeAndKeepsTheLessonProgress",
+        "font": "1.5",
+        "tests": 1
+      }
+    ],
+    "apks": {
+      "app-debug.apk": "52a394459803ec9c981ff744cb9aac3c57dc15cee103f80908a6149121b64cce",
+      "app-debug-androidTest.apk": "2449995d135e8fd24691014d94d5d30582a0b9c401df62a51ade9c2f718d9ef8"
+    },
+    "restored_font": "1.0",
+    "lint_errors": 0
+  },
+  "base": "1220724b0690620dbb85a622c610d2739cedb76a",
+  "distribution": "source-only"
+}
