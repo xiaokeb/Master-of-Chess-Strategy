@@ -1,0 +1,68 @@
+{
+  "distribution": "source-only",
+  "overlays": [
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/FangqiAiProductionInstrumentedTest.kt",
+      "sha256": "205b69f183108a549d9f4e97c4d86b48acb43ed4af4e54fb08eeeecc03d124f5"
+    }
+  ],
+  "evidence": [
+    {
+      "sha256": "d3a7f3db154bd4a88dd4a3e810f29155fcf1fd10d91fdfa8d136b359982a1093",
+      "path": "build.log"
+    },
+    {
+      "sha256": "52192aab73b61971bb8d7cd5e3e6f5173bed9508f547298c826a8c4a2161563b",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "b9bca460cd039a7a06a4dc58835fb2ea6532d4ad97b9476cef208551d5c0e1e0",
+      "path": "pixel/font-1.0/automatic-standard-two-capture.png"
+    },
+    {
+      "sha256": "5d24b8adc0b87666cafb885dec9c803eebf5ba1aeebecd1b2d9eae9e4eebfcd1",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "eb8ec55a6c9bd731e300b67543a5dfaacb179f998d5e9d66d0a6ccf8b9bab60c",
+      "path": "pixel/font-1.5/automatic-standard-two-capture.png"
+    },
+    {
+      "sha256": "3f621734142ea422a1999aa78a9193490a2f8e1712e9a7044f0f905ef72732c3",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    }
+  ],
+  "evidence_root": ".build/fangqi-specific-replay1",
+  "test": {
+    "model": "Pixel_7_Pro",
+    "instrumented_tests": 2,
+    "apks": {
+      "app-debug.apk": "4411acd0af65010ec7c786ea8c52133bfc17503a605070815e4c213d16f38f4d",
+      "app-debug-androidTest.apk": "7f96a1863843c7b5bc8c539817409be2b5facbd1c5f6b6f4074e55e5c4416bc0"
+    },
+    "tested_fonts": [
+      "1.0",
+      "1.5"
+    ],
+    "selector": "com.masterofchessstrategy.ui.FangqiAiProductionInstrumentedTest#standardAutomaticReplayShowsBothCapturesAndResumesTheSeries",
+    "unit_tests": 0,
+    "lint_warnings": 25,
+    "restored_font": "1.0",
+    "lint_errors": 0
+  },
+  "base": "f2040b712741ec0e608a8f608a80d951db42822f",
+  "tag": "v0.1.0-fangqi-multicapture-replay.1",
+  "feature_branch": "codex/fangqi-multicapture-replay"
+}

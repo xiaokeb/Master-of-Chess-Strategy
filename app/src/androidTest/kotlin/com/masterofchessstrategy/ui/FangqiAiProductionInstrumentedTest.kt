@@ -40,27 +40,17 @@ class FangqiAiProductionInstrumentedTest {
     @get:Rule val compose = createAndroidComposeRule<GoLocalDataCheckActivity>()
     private val pictureRun = UUID.randomUUID().toString()
 
-    @Test fun automaticReplayShowsBothCapturesIndividuallyAfterOneMove() = withApp { f ->
-        // The native two-square fixture creates a unit square and a span-two square with the same move.
-        val seed = CharArray(49) { '0' }.apply {
-            listOf(0, 2, 14, 8, 9, 15, 23).forEach { this[it] = '1' }
-            this[40] = '2'
-            this[41] = '2'
-        }
-        val first = FangqiPoint(6, 5)
-        val second = FangqiPoint(5, 5)
-        val terminal = NativeLanzhouFangqiSession().use { native ->
-            assertTrue(native.restore("MOCS-LFQ|1|1|${String(seed)}|0|".toByteArray(Charsets.US_ASCII)))
-            assertTrue(native.apply(FangqiAction.Move(FangqiPoint(2, 3), FangqiPoint(2, 2))).accepted)
-            assertEquals(2, native.snapshot().pendingCaptures)
-            assertTrue(native.apply(FangqiAction.Capture(first)).accepted)
-            assertEquals(1, native.snapshot().pendingCaptures)
-            assertTrue(native.apply(FangqiAction.Capture(second)).accepted)
-            assertEquals(GameResult.FIRST_PLAYER_WIN, native.snapshot().result)
-            native.serialize()
-        }
-        assertEquals(3, FangqiSessionAdmission.inspectHistory(terminal))
-        val row = FangqiAutoEntity(0, "two-square-replay", 4L, 3, terminal, paused = true, speedPermille = 1_000)
+    @Test fun standardAutomaticReplayShowsBothCapturesAndResumesTheSeries() = withApp { f ->
+        // The project-authored standard game forms two squares on step 3 and captures on steps 4 and 5.
+        val terminal = InstrumentationRegistry.getInstrumentation().context.assets
+            .open("games/lanzhou_fangqi/ranked/standard-red-win.mocs-lfq").use { it.readBytes() }
+        val actionCount = FangqiSessionAdmission.inspectHistory(terminal)
+        assertEquals(50, actionCount)
+        val first = FangqiPoint(2, 0)
+        val second = FangqiPoint(2, 2)
+        val row = FangqiAutoEntity(0, "two-square-replay", 51L, actionCount, terminal,
+            paused = true, speedPermille = 500, seriesLimit = 2)
+        fun automatic() = runBlocking { f.db.fangqiAutoDao().active() }
         runBlocking {
             FangqiRankedRoomFixtures.start(f.db, "ranked-alongside-double-capture")
             f.db.fangqiAutoDao().insert(row)
@@ -75,7 +65,7 @@ class FangqiAiProductionInstrumentedTest {
 
         fun verifyFrame(step: Int, status: String, firstPiece: Int, secondPiece: Int) {
             compose.waitUntil(10_000) { compose.onAllNodesWithText(status).fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithTag("fangqi_record_step").assertTextEquals("$step / 3 步")
+            compose.onNodeWithTag("fangqi_record_step").assertTextEquals("$step / $actionCount 步")
             listOf(first to firstPiece, second to secondPiece).forEach { (point, piece) ->
                 val label = compose.activity.getString(
                     R.string.lanzhou_fangqi_point_label, point.x + 1, point.y + 1, compose.activity.getString(piece),
@@ -87,22 +77,41 @@ class FangqiAiProductionInstrumentedTest {
         val empty = R.string.lanzhou_fangqi_empty_point
         val next = compose.onNodeWithText("下一步")
         val previous = compose.onNodeWithText("上一步")
-        verifyFrame(0, "红方 行棋", black, black)
+        verifyFrame(0, "红方 行棋", black, empty)
         next.performScrollTo().performClick()
-        verifyFrame(1, "红方 待吃 2 子", black, black)
         next.performScrollTo().performClick()
-        verifyFrame(2, "红方 待吃 1 子", empty, black)
-        capture("automatic-double-capture")
+        verifyFrame(2, "红方 行棋", black, black)
         next.performScrollTo().performClick()
-        verifyFrame(3, "终局：红方获胜", empty, empty)
+        verifyFrame(3, "红方 待吃 2 子", black, black)
+        next.performScrollTo().performClick()
+        verifyFrame(4, "红方 待吃 1 子", empty, black)
+        capture("automatic-standard-two-capture")
+        next.performScrollTo().performClick()
+        verifyFrame(5, "黑方 行棋", empty, empty)
         previous.performScrollTo().performClick()
-        verifyFrame(2, "红方 待吃 1 子", empty, black)
-        runBlocking {
-            val saved = checkNotNull(f.db.fangqiAutoDao().active())
-            assertEquals(row.sessionId, saved.sessionId)
-            assertArrayEquals(terminal, saved.engineState)
-            assertNull(f.db.gameRecordDao().find(row.sessionId))
+        verifyFrame(4, "红方 待吃 1 子", empty, black)
+        compose.onNodeWithText("终局").performScrollTo().performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithText("终局：红方获胜").fetchSemanticsNodes().isNotEmpty()
         }
+        compose.onNodeWithTag("fangqi_record_step").assertTextEquals("$actionCount / $actionCount 步")
+
+        compose.onNodeWithText("返回演局").performScrollTo().performClick()
+        compose.onNodeWithTag("fangqi_auto_count").assertTextEquals("已走 $actionCount 步")
+        compose.onNodeWithText("续局已暂停").assertExists()
+        val saved = checkNotNull(automatic())
+        assertTrue(saved.paused)
+        assertEquals(row.sessionId, saved.sessionId)
+        assertEquals(row.revision, saved.revision)
+        assertArrayEquals(terminal, saved.engineState)
+
+        compose.onNodeWithTag("fangqi_auto_pause").performScrollTo().assertIsEnabled().performClick()
+        compose.waitUntil(10_000) { automatic()?.seriesRound == 2 }
+        val continued = checkNotNull(automatic())
+        assertNotEquals(row.sessionId, continued.sessionId)
+        assertEquals(2, continued.seriesLimit)
+        assertEquals(row.openingCode, continued.openingCode)
+        assertNull(runBlocking { f.db.gameRecordDao().find(row.sessionId) })
         assertEquals(ranked, f.active())
     }
 
