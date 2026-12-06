@@ -653,6 +653,40 @@ class GoLessonPracticeNavigationTest {
         capture("go-endgame-attempt-completed")
     }
 
+    @Test fun fourMoveEdgeChaseResumesAfterTheThirdMoveAndSavesTheFirstClear() {
+        val puzzle = checkNotNull(GoEndgameLibrary.puzzle("edge-four-move-chase"))
+        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val repository = RoomGoEndgameProgressRepository(database)
+        runBlocking {
+            preceding.forEach { repository.complete(it) }
+            repository.select(puzzle.id)
+        }
+        compose.onNodeWithTag(HOME_GO_TAG).performScrollTo().performClick()
+        val entry = compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG)
+        entry.performScrollTo().performClick()
+        awaitTitle(puzzle.title)
+        val points = listOf(puzzle.answer, BoardPosition(1, 5), BoardPosition(1, 6))
+        points.forEachIndexed { index, point ->
+            compose.onNodeWithTag("go_intersection_${point.x}_${point.y}").performClick()
+            compose.waitUntil(40_000) {
+                runBlocking { repository.load().blackMoves == points.take(index + 1) } &&
+                    compose.onAllNodesWithTag("go_endgame_pending_save").fetchSemanticsNodes().isEmpty()
+            }
+        }
+        assertEquals(preceding, runBlocking { repository.load().completedIds })
+        compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
+        entry.performScrollTo().performClick()
+        awaitTitle(puzzle.title)
+        compose.onNodeWithTag("go_endgame_feedback").performScrollTo().assertTextContains("剩余 1 手", substring = true)
+        capture("go-edge-chase-resumed")
+        compose.onNodeWithTag("go_intersection_0_7").performClick()
+        awaitTag("go_endgame_completed")
+        assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
+        assertTrue(runBlocking { repository.load().blackMoves.isEmpty() })
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 26 星 · 980 分")
+        capture("go-edge-chase-completed")
+    }
+
     @Test fun counterCaptureUnlocksDoubleConnectionAndAlternateAnswerPersists() {
         val puzzles = GoEndgameLibrary.puzzles
         val escape = checkNotNull(GoEndgameLibrary.puzzle("corner-counter-capture"))

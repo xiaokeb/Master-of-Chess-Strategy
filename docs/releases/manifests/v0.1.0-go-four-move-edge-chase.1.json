@@ -1,0 +1,115 @@
+{
+  "tag": "v0.1.0-go-four-move-edge-chase.1",
+  "evidence_root": ".build/go-edge-chase-december1",
+  "test": {
+    "instrumented_tests": 3,
+    "lint_errors": 0,
+    "runs": [
+      {
+        "tests": 2,
+        "selectors": "com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#fourMoveEdgeChaseResumesAfterTheThirdMoveAndSavesTheFirstClear,com.masterofchessstrategy.games.go.GoEndgameNativeInstrumentedTest#fourMoveEdgeChaseNeedsTheEntireLineAndRejectsPushingWhiteTheWrongWay",
+        "font": "1.0"
+      },
+      {
+        "tests": 1,
+        "selectors": "com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#fourMoveEdgeChaseResumesAfterTheThirdMoveAndSavesTheFirstClear",
+        "font": "1.5"
+      }
+    ],
+    "apks": {
+      "app-debug.apk": "ebd644326990e5faaaee273441d4f8c180d23d156d61ec67f6b72fac38adb2e8",
+      "app-debug-androidTest.apk": "06e3c1f43f51a6efcc4e126e3a24545fae8ed9a05913fe6e4ea3afc9af1b9962"
+    },
+    "lint_warnings": 25,
+    "model": "Pixel_7_Pro",
+    "unit_tests": 43.0,
+    "restored_font": "1.0"
+  },
+  "feature_branch": "codex/go-four-move-edge-chase",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoEndgameLibrary.kt",
+      "sha256": "9d578db8bd68a65a1e58b475e1bf4dedaa4752e02bf58757b0a70b5d408e924f"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameLibraryTest.kt",
+      "sha256": "5464a6b5ca9524ec717577ffeb6ec04bb8b25f63309c6eb72a9b9cf14cf1711d"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameChallengesTest.kt",
+      "sha256": "84e3405ae28ff95375f3c5f23ae0b859c92d3c23a09433f9774e73d4cf3a4c60"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/go/GoEndgameNativeInstrumentedTest.kt",
+      "sha256": "c8e57346e4f6ef2aca27109fbed856ec0490b468f83c8a3a2c6619068aa98241"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoLessonPracticeNavigationTest.kt",
+      "sha256": "f0f809f5f3ad0fe446473041682d47130cce3a2109f000766875e1f4e58cc76e"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "4cf568d1350056603644218d475fa657f4d48c0b37caf837e94c89db700efd00"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "a4fc1513bdf595615cb202735eaf6f4f55e33e8985787bdebc8dbff525f795f7"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "f25533c17bd5cfc871148ca39c728c025c2657adeff84643f2dd87dc08ef46a6"
+    },
+    {
+      "path": "pixel/font-1.0/go-edge-chase-completed.png",
+      "sha256": "3a92200f47467b39f497c128afbdc17c0d510d487bfed4c882b86398a76ad949"
+    },
+    {
+      "path": "pixel/font-1.0/go-edge-chase-resumed.png",
+      "sha256": "a71c66ab15dfb24d7eab63ea2400933c8991bfda154341ff4266302e12ddfec9"
+    },
+    {
+      "path": "pixel/font-1.0/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "46691e0aabcb69392063b1f273ae13a7dd2d7a1ad9cf4f1e06ebbafd86fc5e9d"
+    },
+    {
+      "path": "pixel/font-1.5/go-edge-chase-completed.png",
+      "sha256": "f72c31e60bbfb07310fad6b1bcc9b78fdc27c1729376555e84469426682dee8e"
+    },
+    {
+      "path": "pixel/font-1.5/go-edge-chase-resumed.png",
+      "sha256": "2fc23053c251360b06e4c06684307c3b569ad5f51ff395d7db0ea202b48d11fc"
+    },
+    {
+      "path": "pixel/font-1.5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameChallengesTest.xml",
+      "sha256": "0fb6a9158504de4c640912aa9c33675887849974b81e663caf302ad1cb5c04ed"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameLibraryTest.xml",
+      "sha256": "bab41cc16076f9cc167a140b6799db634130e234069d5ab2d70ee8130283c928"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameProgressTest.xml",
+      "sha256": "67d703ddeaeb0c39316311efe3ae39da946da57a79d86df026c9c6efbfeca99d"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameViewModelTest.xml",
+      "sha256": "1791e12fd578feae02965a2e6e847a27f85557bf7bc3dabd830c87b955c8c030"
+    }
+  ],
+  "distribution": "source-only",
+  "base": "712a4b5f8904613d20343eb623039e9c738f498a"
+}

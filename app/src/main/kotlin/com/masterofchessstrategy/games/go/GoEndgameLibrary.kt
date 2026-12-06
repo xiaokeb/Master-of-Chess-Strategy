@@ -205,6 +205,11 @@ object GoEndgameLibrary {
             listOf(p(4, 5), p(4, 4), p(3, 3), p(0, 0), p(3, 5), p(1, 0), p(2, 4), p(2, 0),
                 p(4, 2), p(3, 0), p(5, 3), p(4, 0), p(6, 4), p(5, 0), p(5, 5), p(6, 0)),
             p(3, 4), captured = setOf(p(4, 4)), maxBlackMoves = 3),
+        GoEndgamePuzzle("edge-four-move-chase", "沿边四手追提", GoEndgameTheme.CAPTURE, GoEndgameLevel.MASTER,
+            "黑先。左边白子可沿边延伸。封住它通向中央的出口，在四手内提掉标出的白子。",
+            "白棋沿边延伸时，黑棋封住向中央的出口，再收掉边上最后一口气。", 9,
+            listOf(p(1, 4), p(0, 4), p(1, 7), p(8, 0), p(5, 7), p(8, 1)),
+            p(0, 3), captured = setOf(p(0, 4)), maxBlackMoves = 4),
     )
 
     init { require(puzzles.map { it.id }.toSet().size == puzzles.size) }

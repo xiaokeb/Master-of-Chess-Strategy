@@ -12,7 +12,7 @@ class GoEndgameChallengesTest {
     @Test fun themeAndLevelFiltersPreserveMainlineOrderWithoutChangingUnlocks() {
         assertEquals(listOf(ids[0], ids[1], ids[4], ids[6], "corner-liberty-race", "shared-liberty-double-capture",
             "corner-ko-capture", "corner-snapback", "shared-liberty-triple-capture", "corner-bent-chain-capture",
-            "sealed-interior-liberties", "edge-extension-net", "shared-liberty-squeeze", "three-enclosed-exits"),
+            "sealed-interior-liberties", "edge-extension-net", "shared-liberty-squeeze", "three-enclosed-exits", "edge-four-move-chase"),
             GoEndgameChallenges.catalog(GoEndgameTheme.CAPTURE).map { it.id })
         assertEquals(listOf(ids[4], "corner-bent-chain-capture"),
             GoEndgameChallenges.catalog(GoEndgameTheme.CAPTURE, GoEndgameLevel.MEDIUM).map { it.id })
@@ -26,6 +26,8 @@ class GoEndgameChallengesTest {
             level = GoEndgameLevel.MASTER).map { it.id })
         val newChallengeUnlocked = GoEndgameProgress(ids.take(24).toSet())
         assertEquals("three-enclosed-exits", GoEndgameChallenges.available(newChallengeUnlocked,
+            GoEndgameTheme.CAPTURE, GoEndgameLevel.MASTER).last().id)
+        assertEquals("edge-four-move-chase", GoEndgameChallenges.available(newChallengeUnlocked.complete("three-enclosed-exits"),
             GoEndgameTheme.CAPTURE, GoEndgameLevel.MASTER).last().id)
         assertEquals(listOf(ids[0]), GoEndgameChallenges.available(GoEndgameProgress(), GoEndgameTheme.CAPTURE).map { it.id })
     }

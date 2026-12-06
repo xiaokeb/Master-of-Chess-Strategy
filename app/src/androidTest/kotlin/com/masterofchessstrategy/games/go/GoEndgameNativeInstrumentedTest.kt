@@ -13,6 +13,35 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class GoEndgameNativeInstrumentedTest {
+    @Test fun fourMoveEdgeChaseNeedsTheEntireLineAndRejectsPushingWhiteTheWrongWay() {
+        val puzzle = checkNotNull(GoEndgameLibrary.puzzle("edge-four-move-chase"))
+        val plan = GoEndgameLibrary.open(puzzle)
+        val tactic = checkNotNull(plan.tacticalCapture)
+        assertEquals(GoAction.Place(BoardPosition(0, 5)), tactic.firstMoveProof.defense)
+        assertTrue(tactic.firstMoveProof.defenses > 65)
+        val solver = GoCaptureSolver(tactic.puzzle)
+        NativeGoEngine(puzzle.boardSize).use { native ->
+            assertEquals(RestoreResult.Restored, native.restore(plan.copyInitialBytes()))
+            assertEquals(ActionResult.Accepted, native.apply(GoAction.Place(puzzle.answer)))
+            val short = solver.afterBlackMove(native.serialize(), 2)
+            assertEquals(GoCaptureProofResult.REFUTED, short.result)
+            assertEquals(GoAction.Place(BoardPosition(0, 5)), short.defense)
+            assertEquals(RestoreResult.Restored, native.restore(plan.copyInitialBytes()))
+            assertEquals(ActionResult.Accepted, native.apply(GoAction.Place(BoardPosition(0, 5))))
+            val wrong = solver.afterBlackMove(native.serialize(), 3)
+            assertEquals(GoCaptureProofResult.REFUTED, wrong.result)
+            assertEquals(GoAction.Place(BoardPosition(0, 3)), wrong.defense)
+        }
+        val session = GoEndgameSession(plan)
+        val moves = listOf(puzzle.answer, BoardPosition(1, 5), BoardPosition(1, 6), BoardPosition(0, 7))
+        moves.forEachIndexed { index, point ->
+            val state = session.answer(point)
+            assertEquals(index + 1, session.acceptedBlackMoves)
+            assertEquals(index == moves.lastIndex, state.completed)
+        }
+        assertEquals(GoStone.EMPTY.code, session.state().stones[4 * puzzle.boardSize])
+    }
+
     @Test fun threeEnclosedExitsAcceptsEveryOpeningOrderButRejectsADistantMove() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("three-enclosed-exits"))
         val plan = GoEndgameLibrary.open(puzzle)
@@ -99,6 +128,13 @@ class GoEndgameNativeInstrumentedTest {
                     assertFalse(second.completed)
                     assertTrue(second.feedback.contains("剩余 1 手"))
                     session.answer(remaining.last())
+                }
+                4 -> {
+                    assertFalse(first.completed)
+                    assertTrue(first.feedback.contains("剩余 3 手"))
+                    session.answer(BoardPosition(1, 5))
+                    session.answer(BoardPosition(1, 6))
+                    session.answer(BoardPosition(0, 7))
                 }
                 else -> error("No verified continuation for ${puzzle.id}")
             }
