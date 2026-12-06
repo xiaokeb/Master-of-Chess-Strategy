@@ -596,6 +596,36 @@ class GoLessonPracticeNavigationTest {
         assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
     }
 
+    @Test fun threeTwoMoveChallengesFinishInSequenceAndPersistRewards() {
+        val ids = listOf("sealed-interior-liberties", "edge-extension-net", "shared-liberty-squeeze")
+        val secondMoves = listOf("5_4", "0_6", "4_4")
+        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != ids.first() }.map { it.id }.toSet()
+        val repository = RoomGoEndgameProgressRepository(database)
+        runBlocking {
+            preceding.forEach { repository.complete(it) }
+            repository.select(ids.first())
+        }
+        compose.onNodeWithTag(HOME_GO_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG).performScrollTo().performClick()
+        ids.forEachIndexed { index, id ->
+            val puzzle = checkNotNull(GoEndgameLibrary.puzzle(id))
+            awaitTitle(puzzle.title)
+            compose.onNodeWithTag("go_intersection_${puzzle.answer.x}_${puzzle.answer.y}").performClick()
+            compose.waitUntil(15_000) {
+                compose.onAllNodes(hasTestTag("go_endgame_feedback") and hasText("剩余 1 手", substring = true))
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            assertEquals(preceding + ids.take(index), runBlocking { repository.load().completedIds })
+            if (id == "edge-extension-net") capture("edge-extension-defense")
+            compose.onNodeWithTag("go_intersection_${secondMoves[index]}").performClick()
+            awaitTag("go_endgame_completed")
+            if (index < ids.lastIndex) compose.onNodeWithText("下一关").performScrollTo().performClick()
+        }
+        assertEquals(preceding + ids, runBlocking { repository.load().completedIds })
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 24 星 · 820 分")
+        capture("two-move-challenges-complete")
+    }
+
     @Test fun firstClearRewardsReachProfileOnceAndSurviveRecreation() {
         compose.onNodeWithTag(HOME_GO_TAG).performScrollTo().performClick()
         compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG).performScrollTo().performClick()

@@ -112,7 +112,7 @@ class ChineseChessEndgameViewModelTest {
 
         viewModel.selectDifficulty(Difficulty.MEDIUM)
         assertEquals(
-            (1..13).map { "xq-medium-${it.toString().padStart(3, '0')}" },
+            (1..21).map { "xq-medium-${it.toString().padStart(3, '0')}" },
             viewModel.uiState.visibleEntries.map { it.level.id },
         )
         viewModel.complete("xq-medium-003", 2)
@@ -136,7 +136,7 @@ class ChineseChessEndgameViewModelTest {
         val starsBefore = viewModel.uiState.progress.totalStars
         val scoreBefore = viewModel.uiState.progress.totalScore
         // Each appended bonus level unlocks only its successor, without double rewards.
-        val appended = (10..13).map { "xq-medium-${it.toString().padStart(3, '0')}" }
+        val appended = (10..21).map { "xq-medium-${it.toString().padStart(3, '0')}" }
         appended.forEachIndexed { index, levelId ->
             assertTrue(viewModel.uiState.entries.entry(levelId).isUnlocked)
             appended.drop(index + 1).forEach { lockedId ->

@@ -1,0 +1,243 @@
+{
+  "format": "MOCS-XQ-REVIEW|1",
+  "base_sha256": "1551ce2a61002326edf15b17f5c3ab1c3e1740b03aedd15148749f0630db6f95",
+  "section_comment": "# Project-generated December mixed finish review batch.",
+  "curated": [
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-rook-cannon-seed-20261007.txt",
+      "source_sha256": "72bf3897d650f7f88f03f6b207f33ac9bd59e6f5d5a7127d3d2395416034f882",
+      "ordinal": 56,
+      "id": "xq-easy-019",
+      "difficulty": "easy",
+      "order": 19,
+      "title": "横兵封门",
+      "theme": "唯一一步杀",
+      "stars": 1,
+      "score": 10,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "横兵直接将军，车炮与盘上其余棋子构成封锁。"
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-rook-cannon-seed-20261007.txt",
+      "source_sha256": "72bf3897d650f7f88f03f6b207f33ac9bd59e6f5d5a7127d3d2395416034f882",
+      "ordinal": 15,
+      "id": "xq-easy-020",
+      "difficulty": "easy",
+      "order": 20,
+      "title": "直车取士",
+      "theme": "唯一一步杀",
+      "stars": 1,
+      "score": 10,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "车沿开放直线取士，同着封死将门。"
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-rook-cannon-seed-20261007.txt",
+      "source_sha256": "72bf3897d650f7f88f03f6b207f33ac9bd59e6f5d5a7127d3d2395416034f882",
+      "ordinal": 33,
+      "id": "xq-easy-021",
+      "difficulty": "easy",
+      "order": 21,
+      "title": "贴底车杀",
+      "theme": "唯一一步杀",
+      "stars": 1,
+      "score": 10,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "车直达底线，从侧方将军。剔除不影响原解的红兵，再以删后的完整局面证明。",
+      "drop_pieces": [
+        [
+          1,
+          4,
+          "RED",
+          "SOLDIER"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-rook-cannon-seed-20261007.txt",
+      "source_sha256": "72bf3897d650f7f88f03f6b207f33ac9bd59e6f5d5a7127d3d2395416034f882",
+      "ordinal": 17,
+      "id": "xq-easy-022",
+      "difficulty": "easy",
+      "order": 22,
+      "title": "横车扼线",
+      "theme": "唯一一步杀",
+      "stars": 1,
+      "score": 10,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "车横移占住将所在纵线，保留黑士作为场景的一部分。剔除不影响原解的红兵，再以删后的完整局面证明。",
+      "drop_pieces": [
+        [
+          7,
+          0,
+          "RED",
+          "SOLDIER"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 9,
+      "id": "xq-medium-014",
+      "difficulty": "medium",
+      "order": 14,
+      "title": "移帅出马",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "首着移帅，主变化中黑象应手后以马收束。剔除不影响原解的红兵，再以删后的完整局面证明。",
+      "drop_pieces": [
+        [
+          8,
+          3,
+          "RED",
+          "SOLDIER"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 21,
+      "id": "xq-medium-015",
+      "difficulty": "medium",
+      "order": 15,
+      "title": "跃马进兵",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "主变化由马起手，黑方补士后红兵前进一步。"
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 31,
+      "id": "xq-medium-016",
+      "difficulty": "medium",
+      "order": 16,
+      "title": "调炮引士",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "横炮起手，主变化黑士落宫后由马完成。剔除不影响原解的红兵，再以删后的完整局面证明。",
+      "drop_pieces": [
+        [
+          2,
+          0,
+          "RED",
+          "SOLDIER"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 34,
+      "id": "xq-medium-017",
+      "difficulty": "medium",
+      "order": 17,
+      "title": "跃马横炮",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "主变化由外马跃起，黑士应手后红炮横移。剔除不影响原解的红兵，再以删后的完整局面证明。",
+      "drop_pieces": [
+        [
+          8,
+          5,
+          "RED",
+          "SOLDIER"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 46,
+      "id": "xq-medium-018",
+      "difficulty": "medium",
+      "order": 18,
+      "title": "横炮接兵",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "主变化以炮横移开局，黑士应手后红兵横走。"
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 52,
+      "id": "xq-medium-019",
+      "difficulty": "medium",
+      "order": 19,
+      "title": "马移炮进",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "主变化中先移马，随后由同路炮横移完成。剔除不影响原解的红兵，再以删后的完整局面证明。",
+      "drop_pieces": [
+        [
+          6,
+          2,
+          "RED",
+          "SOLDIER"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 56,
+      "id": "xq-medium-020",
+      "difficulty": "medium",
+      "order": 20,
+      "title": "沉炮贴底",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "主变化是同一炮连续两着，黑方以象应手。剔除不影响原解的红兵，再以删后的完整局面证明。",
+      "drop_pieces": [
+        [
+          0,
+          6,
+          "RED",
+          "SOLDIER"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 60,
+      "id": "xq-medium-021",
+      "difficulty": "medium",
+      "order": 21,
+      "title": "进兵接马",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "红兵先直进，主变化中黑士应手后由马完成。"
+    }
+  ]
+}

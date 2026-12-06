@@ -18,15 +18,18 @@ PACK = ROOT / "app/src/main/assets/endgames/chinese_chess/endgames-v5.txt"
 REVIEW = ROOT / "config/games/xiangqi/reviews/2026-10-02-rook-horse.json"
 HORSE_REVIEW = ROOT / "config/games/xiangqi/reviews/2026-10-03-horse-cannon-curated.json"
 TRIM_REVIEW = ROOT / "config/games/xiangqi/reviews/2026-10-04-horse-cannon-trimmed.json"
+DECEMBER_REVIEW = ROOT / "config/games/xiangqi/reviews/2026-12-05-december-mixed-finish.json"
 SECTION = "\n# Project-generated rook/cannon and horse/cannon revision."
 HORSE_SECTION = "\n# Project-generated horse/cannon review batch."
 TRIM_SECTION = "\n# Project-generated horse/cannon trimmed review batch."
+DECEMBER_SECTION = "\n# Project-generated December mixed finish review batch."
 
 
 class PrepareXiangqiEndgamesTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.current = PACK.read_text(encoding="utf-8")
+        cls.thirty_five = cls.current.split(DECEMBER_SECTION, 1)[0]
         cls.previous = cls.current.split(TRIM_SECTION, 1)[0]
         cls.older = cls.previous.split(HORSE_SECTION, 1)[0]
         cls.base = cls.current.split(SECTION, 1)[0]
@@ -62,12 +65,19 @@ class PrepareXiangqiEndgamesTest(unittest.TestCase):
 
     def test_trimmed_preview_reproduces_current_pack_byte_for_byte(self) -> None:
         prepared, report = prepare_pack(self.previous, deepcopy(self.trim_review), ROOT)
-        self.assertEqual(self.current, prepared)
+        self.assertEqual(self.thirty_five, prepared)
         self.assertEqual(35, report["level_count"])
         self.assertEqual(
             "1551ce2a61002326edf15b17f5c3ab1c3e1740b03aedd15148749f0630db6f95",
             report["preview_sha256"],
         )
+
+    def test_december_preview_reproduces_current_pack_byte_for_byte(self) -> None:
+        review = json.loads(DECEMBER_REVIEW.read_text(encoding="utf-8"))
+        prepared, report = prepare_pack(self.thirty_five, review, ROOT)
+        self.assertEqual(self.current, prepared)
+        self.assertEqual(47, report["level_count"])
+        self.assertIn("xq-medium-021", report["curated_ids"])
 
     def test_explicit_piece_removal_reproves_the_transformed_puzzle(self) -> None:
         review = deepcopy(self.horse_review)
@@ -139,8 +149,8 @@ class PrepareXiangqiEndgamesTest(unittest.TestCase):
         review = deepcopy(self.review)
         review["base_sha256"] = hashlib.sha256(self.current.encode("utf-8")).hexdigest()
         review["curated"] = [review["curated"][0]]
-        review["curated"][0]["order"] = 19
-        review["curated"][0]["id"] = "xq-easy-019"
+        review["curated"][0]["order"] = 23
+        review["curated"][0]["id"] = "xq-easy-023"
         with self.assertRaisesRegex(AuditError, "candidate duplicates a released board"):
             prepare_pack(self.current, review, ROOT)
 

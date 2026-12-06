@@ -363,6 +363,18 @@ object CompetitionMahjongChallengeLibrary {
             CompetitionMahjongChallengeTheme.EXCLUSION, CompetitionMahjongChallengeLevel.MASTER,
             "你坐东家。请打一张牌，留下全是万子的四副顺子和一张将牌。其他三家依次摸切，一轮后由你摸牌。", "",
             "自摸九万成将，清一色计 24 番，缺一门与无字均不重复计。", setOf(22, 75, 76)),
+        challenge(CompetitionMahjongPracticePosition.MIXED_STRAIGHT_DISCARD_ID, "留三门顺子成花龙",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "你坐东家。打掉一张多余的字牌，保留一二三万、四五六条、七八九筒和南风单骑。", "",
+            "自摸南风成将，三门顺子连成一至九，花龙计 8 番。", setOf(39)),
+        challenge(CompetitionMahjongPracticePosition.REVERSIBLE_DISCARD_ID, "去掉万子后推不倒",
+            CompetitionMahjongChallengeTheme.EXCLUSION, CompetitionMahjongChallengeLevel.MASTER,
+            "你坐东家。请选择一张弃牌，保留可倒置的条、筒和白板，再留一张九条作将。", "",
+            "自摸九条成将，推不倒计 8 番，缺一门不重复计。", setOf(40, 75)),
+        challenge(CompetitionMahjongPracticePosition.ALL_TYPES_DISCARD_ID, "五门齐靠不求人达到起和",
+            CompetitionMahjongChallengeTheme.THRESHOLD, CompetitionMahjongChallengeLevel.MASTER,
+            "你坐东家。打一张牌，保留三门顺子、东风刻子和红中单骑，等待这一轮的摸牌。", "",
+            "自摸红中后，五门齐 6 番，不求人 4 番，已达到八番起和。", setOf(52, 56)),
     ))
 
     init {

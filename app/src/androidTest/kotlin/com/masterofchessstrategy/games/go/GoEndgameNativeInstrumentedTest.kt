@@ -13,6 +13,32 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class GoEndgameNativeInstrumentedTest {
+    @Test fun threeAuthoredTwoMovePuzzlesProveEveryReplyAndCompleteViaTheCatalog() {
+        val expected = listOf(
+            Triple("sealed-interior-liberties", BoardPosition(5, 4), 64),
+            Triple("edge-extension-net", BoardPosition(0, 6), 71),
+            Triple("shared-liberty-squeeze", BoardPosition(4, 4), 66),
+        )
+        for ((id, continuation, defenses) in expected) {
+            val puzzle = checkNotNull(GoEndgameLibrary.puzzle(id))
+            val plan = GoEndgameLibrary.open(puzzle)
+            val proof = checkNotNull(plan.tacticalCapture).firstMoveProof
+            assertEquals(id, GoCaptureProofResult.PROVEN, proof.result)
+            assertEquals(id, defenses, proof.defenses)
+            if (id == "edge-extension-net") {
+                assertEquals(GoAction.Place(BoardPosition(0, 5)), proof.defense)
+            }
+            val exercise = GoEndgameSession(plan)
+            val first = exercise.answer(puzzle.answer)
+            assertFalse(id, first.completed)
+            assertTrue(id, first.feedback.contains("剩余 1 手"))
+            assertTrue(id, puzzle.captured.all { first.stones[it.y * puzzle.boardSize + it.x] == GoStone.WHITE.code })
+            val solved = exercise.answer(continuation)
+            assertTrue(id, solved.completed)
+            assertEquals(id, 2, solved.attempts)
+            assertTrue(id, puzzle.captured.all { solved.stones[it.y * puzzle.boardSize + it.x] == GoStone.EMPTY.code })
+        }
+    }
     @Test fun allAuthoredSetupsAndAnswersRunThroughRealNativeRules() {
         for (puzzle in GoEndgameLibrary.puzzles) {
             val plan = GoEndgameLibrary.open(puzzle)
@@ -27,6 +53,9 @@ class GoEndgameNativeInstrumentedTest {
                     session.answer(when (puzzle.id) {
                         "corner-life-counter-capture" -> BoardPosition(2, 0)
                         "corner-snapback" -> puzzle.answer
+                        "sealed-interior-liberties" -> BoardPosition(5, 4)
+                        "edge-extension-net" -> BoardPosition(0, 6)
+                        "shared-liberty-squeeze" -> BoardPosition(4, 4)
                         else -> BoardPosition(8, 7)
                     })
                 }

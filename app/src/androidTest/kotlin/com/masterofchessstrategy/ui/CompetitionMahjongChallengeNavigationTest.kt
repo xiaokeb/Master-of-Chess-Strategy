@@ -352,6 +352,21 @@ class CompetitionMahjongChallengeNavigationTest {
         resultText = "清一色计 24 番", rewardText = "33 星 · 2130 分",
     )
 
+    @Test fun mixedStraightTrainingSettlesTheThreeSuitStraight() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.MIXED_STRAIGHT_DISCARD_ID, wrong = 0, correct = 29, draw = "南",
+        resultText = "花龙计 8 番", rewardText = "34 星 · 2210 分",
+    )
+
+    @Test fun reversibleTilesTrainingExcludesOneVoidedSuit() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.REVERSIBLE_DISCARD_ID, wrong = 33, correct = 0, draw = "9条",
+        resultText = "缺一门不重复计", rewardText = "35 星 · 2290 分",
+    )
+
+    @Test fun allTypesTrainingReachesEightFanWithConcealedSelfDraw() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.ALL_TYPES_DISCARD_ID, wrong = 0, correct = 29, draw = "中",
+        resultText = "五门齐 6 番，不求人 4 番", rewardText = "36 星 · 2370 分",
+    )
+
     @Test fun triplePungTrainingExcludesDoublePungsUnderCurrentScoring() {
         val id = CompetitionMahjongPracticePosition.TRIPLE_PUNG_DISCARD_ID
         val win = checkNotNull(CompetitionMahjongPracticePosition.playDiscard(31, id, settle = true))

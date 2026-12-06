@@ -46,8 +46,8 @@ class XiangqiEndgameRewardPersistenceTest {
     @Test
     fun addedLevelsAwardOnceAndKeepOriginalRecordsAfterDatabaseReopen() = runBlocking {
         TestDatabase().use { store ->
-            assertEquals(35, pack.levels.size)
-            assertEquals(19, NEW_IDS.size)
+            assertEquals(47, pack.levels.size)
+            assertEquals(12, NEW_IDS.size)
             val completions = NEW_IDS.map { id -> terminal(level(id)) }
             completions.forEach { completion ->
                 val reward = repository(store.database).complete(completion).endgame!!
@@ -90,7 +90,7 @@ class XiangqiEndgameRewardPersistenceTest {
                 it.difficulty in setOf(Difficulty.EASY, Difficulty.MEDIUM)
             }
             assertEquals(31, coveredLevels.size)
-            assertEquals(19, NEW_IDS.size)
+            assertEquals(12, NEW_IDS.size)
             val prerequisites = coveredLevels.filter { it.id !in NEW_IDS }
             assertEquals(12, prerequisites.size)
             prerequisites.forEach { repository(store.database).complete(terminal(it)) }
@@ -320,7 +320,7 @@ class XiangqiEndgameRewardPersistenceTest {
 
     private companion object {
         // All nineteen additions since the published sixteen-level seed pack.
-        val NEW_IDS = (11..18).map { "xq-easy-${it.toString().padStart(3, '0')}" } +
-            (3..13).map { "xq-medium-${it.toString().padStart(3, '0')}" }
+        val NEW_IDS = (19..22).map { "xq-easy-${it.toString().padStart(3, '0')}" } +
+            (14..21).map { "xq-medium-${it.toString().padStart(3, '0')}" }
     }
 }

@@ -1,0 +1,435 @@
+{
+  "base": "0bf62aa59606367bc714f09af21c7f36457388be",
+  "evidence_root": ".build/december-challenge-batch2",
+  "test": {
+    "lint_warnings": 25,
+    "model": "Pixel_7_Pro",
+    "lint_errors": 0,
+    "instrumented_tests": 22,
+    "unit_tests": 71,
+    "restored_font": "1.0",
+    "apks": {
+      "app-debug.apk": "e1ceef8bc1e4cde19e2175f193ca626d739cada55dfd7371ccc10c36c92e0446",
+      "app-debug-androidTest.apk": "acde6bd02a1c25350dee30bcab2085cb172a4db0cb2536e59aff7ecf25f1b17a"
+    }
+  },
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoEndgameLibrary.kt",
+      "sha256": "4751c3f079e30a17b7a770c28c5c763e105425992ef7d7c20078cb55b3cbed71"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/go/GoEndgameNativeInstrumentedTest.kt",
+      "sha256": "1f4131585e47a9ba7a20ef57c6245efcedcc16cd510ac2ccf494c8b2f218a585"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameLibraryTest.kt",
+      "sha256": "6399467a9d4fb6ce65256c81c6b5de483c3e964da1ea0d613d2b180e23bd1aa7"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameChallengesTest.kt",
+      "sha256": "9da02174838909194f5854bdeb011595577597f7b66a8b42b70172631ea4158b"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongPracticePosition.kt",
+      "sha256": "eb82ccab8073dd4e9e5592ca00cfea70bba0a0df600c91c4d1c290fc862a0be7"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeLibrary.kt",
+      "sha256": "801a6ecccb5d3af5e1dd37da683216c34ce47dfb38f9a8549964fbc973055c5b"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeLibraryTest.kt",
+      "sha256": "e9238fa7549d9a0d5456063eab2f1f986edfa26e860d8113371f2e3778b70ef4"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/CompetitionMahjongChallengeNavigationTest.kt",
+      "sha256": "0fec41b74c9e9fc2d38b2907e5dd11396e1c7192b54b2dac61ef0aa9e35d864f"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/endgame/ChineseChessEndgamePackInstrumentedTest.kt",
+      "sha256": "1c40a14adc9d9a41c3c44c21a2ef533845bf2b9aaa7e80d5492801f89937de18"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/xiangqi/XiangqiEndgameRewardPersistenceTest.kt",
+      "sha256": "05c0c1abdc045d6826c6ff7fcd3adf37a5e37876affbea49d76a6a787e30d229"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/xiangqi/XiangqiEndgameGameFlowInstrumentedTest.kt",
+      "sha256": "e144bdfab5efbf731b54aa000fc7b5cdb494a2f78b42ba4ce06f340ffd4b0cbe"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/endgame/ChineseChessEndgamePackTest.kt",
+      "sha256": "e60a5ffed95b9d3ba5bb4cc9af574d9bee4f1adcc982ee8d58a28c89a739ae5d"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/endgame/ChineseChessEndgameViewModelTest.kt",
+      "sha256": "d7c0e856d18089a5a70343c5eef725d8a8d9bdfeba4071a644820efb46226ef1"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoLessonPracticeNavigationTest.kt",
+      "sha256": "aafc2479f9bdf7248cc51f052da522daf0b3c99df19f0d616a56ce9b209bed5b"
+    },
+    {
+      "path": "app/src/main/assets/endgames/chinese_chess/endgames-v5.txt",
+      "sha256": "496de123ff8682baf9118e74dbab293cd2c71dc2604f4076c5ee13b87c2290bf"
+    },
+    {
+      "path": "content/manifests/chinese-chess-endgames-v5-december.md",
+      "sha256": "64644f0606be1e3b287b92ac591edeb759b5c44ae46b195fca4ed71c304d57ab"
+    }
+  ],
+  "feature_branch": "codex/december-challenge-batch",
+  "distribution": "source-only",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "ce192b4867cca8c5bfd690ff91b2bc95a90a96ce2374f8f4643a922a987184f3"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "4ac9dc16db62020e3b69afa1fdebb4957d32edd961cdbb37773fb952ab5f4caa"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "python-tests.log",
+      "sha256": "78e2d37baca2be30352cbd05d57b24be36b7b9bf2a8c8ba7c533c6485979c437"
+    },
+    {
+      "path": "release-content-v1.tsv",
+      "sha256": "ddf628db3e74ef84e432c077a1ed605bcaf1f79400762b7075c5480428f18967"
+    },
+    {
+      "path": "pixel/native-and-room.log",
+      "sha256": "558d0217449a582f24911c429e3059272d8188a942a756118a721af6b36c7689"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "4d4ace44890569cbfb6e514b1e645dec209b90d80cee30c20ddbef3639eb40b6"
+    },
+    {
+      "path": "pixel/font-1.0/0b06f2cd-b777-44ba-ba15-20525c88b8df/discard-next-draw.png",
+      "sha256": "71ad8ae285f0ef22b3a11b841847219b1ddf2fc15aaafeb7a221910ce5386a54"
+    },
+    {
+      "path": "pixel/font-1.0/0b06f2cd-b777-44ba-ba15-20525c88b8df/discard-rejected.png",
+      "sha256": "c45cb6acae9569b6c079609f8358de66698cc3e57fbbdcc5e14a293deb90b57c"
+    },
+    {
+      "path": "pixel/font-1.0/0b06f2cd-b777-44ba-ba15-20525c88b8df/discard-win.png",
+      "sha256": "38f248ac51b30e610294e6dadc5f47005a29df2ba1acecf0871d08f3414f773e"
+    },
+    {
+      "path": "pixel/font-1.0/5d149090-31d9-4f8b-8071-668502543ba5/edge-extension-defense.png",
+      "sha256": "b0bcd23c8b6b79170b9e3255241d4864ad6e5c8547fd417f55d53f7214b58b9f"
+    },
+    {
+      "path": "pixel/font-1.0/5d149090-31d9-4f8b-8071-668502543ba5/two-move-challenges-complete.png",
+      "sha256": "7a665d3fea64cb6ccae52410a29d8ac040ee9d324b36fc183f6da90dbc63aadb"
+    },
+    {
+      "path": "pixel/font-1.0/8bc83374-6596-418b-b1ea-aaf71cbc740a/discard-next-draw.png",
+      "sha256": "39318dba0024cfea9999291785b94dab2c39e6d7e30f396dcca5caf3f0de7eb3"
+    },
+    {
+      "path": "pixel/font-1.0/8bc83374-6596-418b-b1ea-aaf71cbc740a/discard-rejected.png",
+      "sha256": "bd143b69b5c9ae68b692b4d024ac6869d211b7917fc8505e4588fb5030a66c50"
+    },
+    {
+      "path": "pixel/font-1.0/8bc83374-6596-418b-b1ea-aaf71cbc740a/discard-win.png",
+      "sha256": "75d1ac2ab4dbaa3c3b4039aae72a895a5ad9eb2ea2d00901af353d9c8b704931"
+    },
+    {
+      "path": "pixel/font-1.0/9d20b302-6706-4b8c-b88e-0c0e874acc84/discard-next-draw.png",
+      "sha256": "f875a38ae91428dd45d9ecd7e54a8a7e6b7eab9bc1860821896e56dee4f35755"
+    },
+    {
+      "path": "pixel/font-1.0/9d20b302-6706-4b8c-b88e-0c0e874acc84/discard-rejected.png",
+      "sha256": "06614a63f5017743db3d03e85122d4683c2cf3a1b6575f5937d3686cd17d6136"
+    },
+    {
+      "path": "pixel/font-1.0/9d20b302-6706-4b8c-b88e-0c0e874acc84/discard-win.png",
+      "sha256": "1eb8f18c3040df266b99c1e960ec1567b5be95dc178b655c0dc3e2f0538f12e0"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-easy-019-initial.png",
+      "sha256": "7a01a8218b0868d6cdf3482c5b10d3a8ac18137e728a122895c473d3e92d13ba"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-easy-019-won.png",
+      "sha256": "fba9a80125da061a8200abcaa218e897c17dbd7c8eb2f3394c4a7bfd5e055981"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-easy-020-initial.png",
+      "sha256": "6a40ee1f1873765c3b55434ce03fff9aa8be8f73100ce143fc3763b54b443ba2"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-easy-020-won.png",
+      "sha256": "cc092dc6b6360304ff8d3e89c1edaa21799c017cd80448b872d9e49abeef3a07"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-easy-021-initial.png",
+      "sha256": "7b9464f5cce1d15d2e40e1d25364212072ec9db5824e8ba32631423b864edf76"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-easy-021-won.png",
+      "sha256": "2821cdf984a2da0c8b3339ee94c367e52a6cff2e1769d2b0538df9eed395e719"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-easy-022-initial.png",
+      "sha256": "7709468237b1e25dfd33490adcdafaefaaabce59c6fb1d972f43c862964aa3cc"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-easy-022-won.png",
+      "sha256": "c56c499dca69afa2c942cf09e890112df6099280d3fd46bddf6bedc227e46c05"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-medium-014-initial.png",
+      "sha256": "0ec92400578c2c1fc12d29a7a5184651214db068f03a89d90d7f29130390df7b"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-medium-014-won.png",
+      "sha256": "4c4fbc8806285364eedca9c3029b4c8a0ac141ad1da0b7b17d32f721132e5765"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-medium-015-initial.png",
+      "sha256": "ab0cae8ad2f58bfde004cd2703301d04162f4df98178c8b45ee031d2f0cbf483"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-medium-015-won.png",
+      "sha256": "bea758f43b8ae90c6df48a1ec7de01bf5714156e00dde83c25827bbc4c178b6a"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-medium-016-initial.png",
+      "sha256": "a5e86ebcc2e91a4b8a338d8d4932ed1fc397004d4a463e53ddf80306b5f475fc"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-medium-016-won.png",
+      "sha256": "7a32f94579bee94cd710ffb0fe53541602abbeb2e22197c6a7a0beb9e0158bc9"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-medium-017-initial.png",
+      "sha256": "4ea3510f5ee7e0ba9ce546d86439d284b016d2438481e090951eeb0b9c87c3ec"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-medium-017-won.png",
+      "sha256": "f9b7967ffec2a0aa4ac2c1515ced49ab2f3d61a160a82799007fb945085eea36"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-medium-018-initial.png",
+      "sha256": "917cab1c5bfe865a4a5612fcafd5f7403ec521ffd6639112b662a4ee2b138baf"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-medium-018-won.png",
+      "sha256": "3a48a0ca49d2711523d354863b77666f7377f2f61f58ce89e08bcfe4c018a70c"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-medium-019-initial.png",
+      "sha256": "d9ca782bef8d24f99cb92cd5ee058458ae960b02ae2495a804015762f02ba639"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-medium-019-won.png",
+      "sha256": "b1f7ca19f86c8a3e0e37e51d7999fa0cc2e432b92e13aaab01816b51e6aed0d9"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-medium-020-initial.png",
+      "sha256": "6c76a85a504d3c726d5e45691f9258c80e403e038d350eff5babcb28da40d823"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-medium-020-won.png",
+      "sha256": "deada54dd2b803df6277086df83e00f963f08587dd5809bd71325c56dba80100"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-medium-021-initial.png",
+      "sha256": "0fe835c52b46dd8a898cbda5218b6008daca29a46b64c99bf785222ae00d43e3"
+    },
+    {
+      "path": "pixel/font-1.0/xiangqi-endgame-visual-a55c13ca-cb0a-4c55-b544-7fc12606fb16/xq-medium-021-won.png",
+      "sha256": "92415e029e573bbdf9a9c17664fe85398af7bb728b31a396f59e5b1621339de5"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "d99eba5d061e0a9cc608a30bffe8c9f50f1f213b2df3663b41b51bb93ce67296"
+    },
+    {
+      "path": "pixel/font-1.5/1ddd6b75-9fa9-404b-ad77-11b02bf81d43/edge-extension-defense.png",
+      "sha256": "37c8b20a9dc8df25947096780fe25efbcf396d5337f37bb03a5763ec091afe52"
+    },
+    {
+      "path": "pixel/font-1.5/1ddd6b75-9fa9-404b-ad77-11b02bf81d43/two-move-challenges-complete.png",
+      "sha256": "c9193b0347446f6f069a444182716d5c41f1b15a2d5aed072d8f0c1bc16ea123"
+    },
+    {
+      "path": "pixel/font-1.5/60b48744-386a-42ac-a63a-816b0fb16cd6/discard-next-draw.png",
+      "sha256": "23a35a3090869af0640f09a0eddfd74f56f27866b7c46696a38080fc7baa4d78"
+    },
+    {
+      "path": "pixel/font-1.5/60b48744-386a-42ac-a63a-816b0fb16cd6/discard-rejected.png",
+      "sha256": "15ea33f7d038bcae0b888929054c83acd6e5813c007d60621341fa075322b6c9"
+    },
+    {
+      "path": "pixel/font-1.5/60b48744-386a-42ac-a63a-816b0fb16cd6/discard-win.png",
+      "sha256": "afbae796bbdb3d0a837579383a6d7541172be9ce7361e30c6fb63571816a4aee"
+    },
+    {
+      "path": "pixel/font-1.5/7c403981-b93a-4594-b75a-0d376934a6b2/discard-next-draw.png",
+      "sha256": "2e1260e89d625b3df62bf6bc9611d13103be8efe1c790132734133ea448a34df"
+    },
+    {
+      "path": "pixel/font-1.5/7c403981-b93a-4594-b75a-0d376934a6b2/discard-rejected.png",
+      "sha256": "3269d589e3ed96e80b087b6dd864257430897a1e9da87f807c128a2ad37a7fd3"
+    },
+    {
+      "path": "pixel/font-1.5/7c403981-b93a-4594-b75a-0d376934a6b2/discard-win.png",
+      "sha256": "dd115b098b96182d3503797266ece53044e07bbb8f5c5217b3bd35e71139a9a7"
+    },
+    {
+      "path": "pixel/font-1.5/e75984a6-4ef0-4cbd-a2a2-10eb9bc6ca41/discard-next-draw.png",
+      "sha256": "3eb0f7913f15cb3bc55db5ce13ca01fb1a408327f3a9ff53dbe290c5fc29e0c3"
+    },
+    {
+      "path": "pixel/font-1.5/e75984a6-4ef0-4cbd-a2a2-10eb9bc6ca41/discard-rejected.png",
+      "sha256": "8854565f01b9229f10db6cb89a76614561f4a0dd1dae2b304ccc2515a2aac757"
+    },
+    {
+      "path": "pixel/font-1.5/e75984a6-4ef0-4cbd-a2a2-10eb9bc6ca41/discard-win.png",
+      "sha256": "95c9597f2d3b5024aafee3d076e71b5dda352351f46a80e8628ee0e10aa8c271"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-easy-019-initial.png",
+      "sha256": "bbc9188bd41ac05c48d78a3e6da596cb71bc8b206708b31130a0fc6202370abf"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-easy-019-won.png",
+      "sha256": "92497341adfa29c41b1268b0ff497f816cfe48c7f570babfaa3a73b2444da7bd"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-easy-020-initial.png",
+      "sha256": "2257e5d86d340e388223b2c202bac152937101d44c792a1a20e4dbc186b46f33"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-easy-020-won.png",
+      "sha256": "a55b5e16bd4d39c6abfbce20e5700fc38bda9e509b21f6790ee1c18a5b47b829"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-easy-021-initial.png",
+      "sha256": "08a3fded2cb6f9ed5edd8878916493f6ab7cf377dd4fba32e7678be871eef096"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-easy-021-won.png",
+      "sha256": "624cc9400e2b770b3790ef256e66d6f6f7cce8c5d809e6a004d8615b29e1c568"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-easy-022-initial.png",
+      "sha256": "14c0c09a38c99f9aae3ee8cdcda13f824f011248a73dc5a23b84c36bb7e93215"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-easy-022-won.png",
+      "sha256": "7e4cabbd45c3f52b292c5cd1b3bf33da43d60d97d3d102768685c487b21ff298"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-medium-014-initial.png",
+      "sha256": "9c9638ec36c8a8aff367fb102623dbf763b79e5b95b519d7d3de8d82f487507f"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-medium-014-won.png",
+      "sha256": "c34958c6c3fb49b63aa22b88336468d1ceedb9e56f392c3a863c0fc4e9149559"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-medium-015-initial.png",
+      "sha256": "73afad7650f89263b7356cb3da6cc0fe2e808e59cfd369d8697f1096922e8350"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-medium-015-won.png",
+      "sha256": "299e7fd3f9f7122c5e685674092922dbca82861baadafbf34abdc139240c9622"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-medium-016-initial.png",
+      "sha256": "7f20ea503a11c4b7e66b8dc0de3585a77e2d9d4c731ff6f43480b2a6d5a51d6d"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-medium-016-won.png",
+      "sha256": "a17ff5c4f44c73545b6d9804f89fba5e5f6aec9e9ccaa84ede10c44a2707bcde"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-medium-017-initial.png",
+      "sha256": "12f841a073e967a33979057aad090feaf8fd99751fcfde3e1276b255c3baf853"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-medium-017-won.png",
+      "sha256": "7a0480910ebf917b6d0cbbdaafeb8ff5788a6dd386521b8119e6993ba50342f0"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-medium-018-initial.png",
+      "sha256": "fa20c63f83a8d242cfffd33b4cbde76cc1fd89208e1d6a4882d73582ab7d825f"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-medium-018-won.png",
+      "sha256": "52981c7bed9e0bbf35b58270e36c752b1378067e9373e840977312d295758703"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-medium-019-initial.png",
+      "sha256": "7233431ff6df4caff25bce894117e4ae8d24b911df950aa951f465b591eba24e"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-medium-019-won.png",
+      "sha256": "ca1d7222000e538221effdf8b7e1c5bd76455e8c2d1e7d4427ec958ed0d16cd4"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-medium-020-initial.png",
+      "sha256": "10d16efe0d0f3b252ea58a3d2532c2dc468cf0b2acfd8ad63a700ba85e3430c5"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-medium-020-won.png",
+      "sha256": "234833ddfdc74cf92712c319d480f312ab46dfd6dbc37587d5a8ffe1bf50baf8"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-medium-021-initial.png",
+      "sha256": "c97eef573f179195ec3b1904ef30ab2ef8c1f5bcb40487f3a33bd4fe747417f8"
+    },
+    {
+      "path": "pixel/font-1.5/xiangqi-endgame-visual-5ea63e1e-28a6-4d7a-999d-a22b3238ff66/xq-medium-021-won.png",
+      "sha256": "bf8cbf98930e9cbd1ce1736ab0f613519ec6f70c2a58a23dcd8145b267d8b887"
+    },
+    {
+      "path": "TEST-com.masterofchessstr-E07R487T4U5P4.games.competition_mahjong.challenge.CompetitionMahjongChallengeViewModelTest.xml",
+      "sha256": "b094834fa5c76bf584ae4fcbda74971c461551ed9913118eeefb22f7bb420c55"
+    },
+    {
+      "path": "TEST-com.masterofchessstrat-FU91LTSR2O05M.games.competition_mahjong.challenge.CompetitionMahjongChallengeLibraryTest.xml",
+      "sha256": "9adc0efc02a7dd155a9080aae44227c650e733cdf88802c30ca5e66b45d8f378"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.data.RoomEndgameProgressRepositoryTest.xml",
+      "sha256": "b2ea19414d8281fb9f2c10ab5e473be2c775f13d943054f48e70e9d41794c1d0"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.endgame.ChineseChessEndgamePackTest.xml",
+      "sha256": "ef6ea91b9c1716f76922bd1bd60c578b3c48e89a91e90048397fd6ea358783d0"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.endgame.ChineseChessEndgameViewModelTest.xml",
+      "sha256": "e0a9da1638ac7a9225e4b8a530b9d3ea8d232098dd3c618fe26b7fcbf764221c"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameChallengesTest.xml",
+      "sha256": "857ccce5fa273a7812bfe6eb3efa23355ae5b9fbeabce9ea71f26702b2f25cb8"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameLibraryTest.xml",
+      "sha256": "ad140a56678776777ee2fbcedd7281acf8585540382f92352760ff5b15099d3c"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameProgressTest.xml",
+      "sha256": "6e596f950c5927ae1dd0efdc1e78edf10fc0bb8bf5da70efd1047adf9a797ce1"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameViewModelTest.xml",
+      "sha256": "a7dd933ad790dc8c74ff842a7420c89fd3d84aac708d29cd0e9e01da2167060d"
+    }
+  ],
+  "tag": "v0.1.0-december-challenge-batch.1"
+}
