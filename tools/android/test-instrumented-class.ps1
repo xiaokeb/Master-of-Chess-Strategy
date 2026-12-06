@@ -46,11 +46,11 @@ $logPath = Join-Path $outputDirectory 'instrumentation.log'
 $errorPath = Join-Path $outputDirectory 'instrumentation.stderr.log'
 $instrumentArguments = @('-s', $DeviceSerial, 'shell', 'am', 'instrument', '-w', '-r',
     '-e', 'class', $testSelector, $runner)
-Write-Output "Running $testSelector; evidence: $outputDirectory"
-$process = Start-Process -FilePath $adbExecutable -ArgumentList $instrumentArguments -WindowStyle Hidden `
-    -RedirectStandardOutput $logPath -RedirectStandardError $errorPath -PassThru
-$process.WaitForExit()
-if ($process.ExitCode -ne 0) { throw "Instrumentation transport failed; inspect $outputDirectory" }
+Write-Output "Running $testSelector. Evidence: $outputDirectory"
+# A class run waits for ADB and can use the current command session.
+& $adbExecutable @instrumentArguments 1> $logPath 2> $errorPath
+$instrumentExitCode = $LASTEXITCODE
+if ($instrumentExitCode -ne 0) { throw "Instrumentation transport failed ($instrumentExitCode). Inspect $outputDirectory" }
 $log = Get-Content -LiteralPath $logPath -Raw
 Write-Output $log
 # am instrument can return exit code 0 for JUnit failures; require its receipt.
