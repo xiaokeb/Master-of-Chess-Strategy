@@ -31,6 +31,10 @@ internal class LanzhouMahjongLearningViewModel(
     fun reload() = launchOperation { controller.load() }
     fun selectLesson(index: Int) = launchOperation { controller.selectLesson(index) }
     fun submit(index: Int) = launchOperation { controller.submit(index) }
+    fun openDrill() = launchOperation { controller.openDrill() }
+    fun closeDrill() = launchOperation { controller.closeDrill() }
+    fun chooseDrillTile(tile: Int) = launchOperation { controller.chooseDrillTile(tile) }
+    fun declareDrillWin() = launchOperation { controller.declareDrillWin() }
     fun retrySave() = launchOperation { controller.retrySave() }
     private fun launchOperation(operation: suspend () -> Unit) {
         if (state.value.retired || job?.isActive == true) return

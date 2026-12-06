@@ -23,6 +23,7 @@ import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongLearni
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongLearningSnapshot
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongOwnedDatabaseFixture
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.RoomLanzhouMahjongLearningRepository
+import com.masterofchessstrategy.games.lanzhou_mahjong.data.toLearningEntity
 import java.io.File
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.Deferred
@@ -161,6 +162,115 @@ class LanzhouMahjongLearningProductionInstrumentedTest {
         }
     }
 
+    @Test fun missingSuitDrillUsesNativeDiscardAndRetriesTheSameCourseWrite() {
+        val before = LanzhouMahjongLearningSnapshot(2, 1, 1_000)
+        withPage(now = { 2_000 }, prepare = { fixture ->
+            io { RoomLanzhouMahjongLearningRepository(fixture.db).advance(LanzhouMahjongLearningAdvance(null, before)) }
+        }) { fixture, page ->
+            awaitReady(page, count = 1)
+            startDrill()
+            compose.onNodeWithTag("lanzhou_mahjong_drill_choose").performScrollTo().assertIsNotEnabled()
+            chooseDrillTile(0)
+            awaitDrill(page, LanzhouMahjongDrillStage.ChooseTile, "仍不能胡")
+            compose.onNodeWithTag("lanzhou_mahjong_drill_win").assertDoesNotExist()
+            assertEquals(before, io { RoomLanzhouMahjongLearningRepository(fixture.db).load() })
+
+            chooseDrillTile(13)
+            awaitDrill(page, LanzhouMahjongDrillStage.DeclareWin, "只剩两门")
+            assertEquals(setOf(0, 1), page.state.value.drill!!.hand.map { it / 9 }.toSet())
+            assertEquals(before, io { RoomLanzhouMahjongLearningRepository(fixture.db).load() })
+
+            val db = fixture.db.openHelper.writableDatabase
+            db.execSQL("CREATE TRIGGER reject_drill_insert BEFORE INSERT ON lanzhou_mahjong_learning_progress " +
+                "BEGIN SELECT RAISE(ABORT, 'owned drill QA'); END")
+            db.execSQL("CREATE TRIGGER reject_drill_update BEFORE UPDATE ON lanzhou_mahjong_learning_progress " +
+                "BEGIN SELECT RAISE(ABORT, 'owned drill QA'); END")
+            try {
+                compose.onNodeWithTag("lanzhou_mahjong_drill_win").performScrollTo().performClick()
+                awaitDrill(page, LanzhouMahjongDrillStage.Completed, "合法自摸")
+                assertTrue(page.state.value.hasPendingSave)
+                assertEquals(listOf(6L, -2L, -2L, -2L), page.state.value.drill!!.scores)
+                assertEquals(before, io { RoomLanzhouMahjongLearningRepository(fixture.db).load() })
+                compose.onNodeWithTag("lanzhou_mahjong_drill_complete").assertDoesNotExist()
+            } finally {
+                db.execSQL("DROP TRIGGER reject_drill_insert")
+                db.execSQL("DROP TRIGGER reject_drill_update")
+            }
+            compose.onNodeWithTag("lanzhou_mahjong_learning_retry").performScrollTo().performClick()
+            awaitReady(page, count = 2)
+            compose.onNodeWithTag("lanzhou_mahjong_drill_complete").performScrollTo().assertIsDisplayed()
+            captureDrill("drill-01-missing-suit")
+            assertEquals(LanzhouMahjongLearningSnapshot(2, 2, 2_000),
+                io { RoomLanzhouMahjongLearningRepository(fixture.db).load() })
+            compose.onNodeWithText("返回课程").performScrollTo().performClick()
+            compose.onNodeWithText("下一课").performScrollTo().assertIsEnabled()
+            assertTrue(io { fixture.db.matchOutcomeDao().listAll().isEmpty() })
+        }
+    }
+
+    @Test fun concealedKongDrillPaysNativeTransfersAndKeepsRepeatedCompletionIdempotent() {
+        val before = LanzhouMahjongLearningSnapshot(2, 4, 1_000)
+        withPage(now = { 2_000 }, prepare = { fixture ->
+            io { fixture.db.lanzhouMahjongLearningProgressDao().upsert(before.toLearningEntity()) }
+        }) { fixture, page ->
+            awaitReady(page, count = 4)
+            startDrill()
+            chooseDrillTile(4)
+            awaitDrill(page, LanzhouMahjongDrillStage.ChooseTile, "不能暗杠")
+            chooseDrillTile(0)
+            awaitDrill(page, LanzhouMahjongDrillStage.DeclareWin, "补到5条")
+            assertEquals(listOf(6L, -2L, -2L, -2L), page.state.value.drill!!.scores)
+            assertEquals(2, page.state.value.drill!!.hand.count { it == 13 })
+            assertEquals(before, io { RoomLanzhouMahjongLearningRepository(fixture.db).load() })
+            captureDrill("drill-02-kong-replacement")
+
+            compose.onNodeWithTag("lanzhou_mahjong_drill_win").performScrollTo().performClick()
+            awaitReady(page, count = 5)
+            awaitDrill(page, LanzhouMahjongDrillStage.Completed, "杠上开花")
+            assertEquals(listOf(18L, -6L, -6L, -6L), page.state.value.drill!!.scores)
+            captureDrill("drill-03-kong-win")
+            val saved = LanzhouMahjongLearningSnapshot(2, 5, 2_000)
+            assertEquals(saved, io { RoomLanzhouMahjongLearningRepository(fixture.db).load() })
+
+            compose.onNodeWithText("返回课程").performScrollTo().performClick()
+            startDrill()
+            chooseDrillTile(0)
+            awaitDrill(page, LanzhouMahjongDrillStage.DeclareWin, "补到5条")
+            compose.onNodeWithTag("lanzhou_mahjong_drill_win").performScrollTo().performClick()
+            awaitDrill(page, LanzhouMahjongDrillStage.Completed, "杠上开花")
+            assertEquals(saved, io { RoomLanzhouMahjongLearningRepository(fixture.db).load() })
+            assertTrue(io { fixture.db.matchOutcomeDao().listAll().isEmpty() })
+        }
+    }
+
+    private fun startDrill() {
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithTag("lanzhou_mahjong_drill_open").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("lanzhou_mahjong_drill_open").performScrollTo().assertIsEnabled().performClick()
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithTag("lanzhou_mahjong_drill").fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun chooseDrillTile(index: Int) {
+        compose.onNodeWithTag("lanzhou_mahjong_drill_tile_$index").performScrollTo().assertIsEnabled().performClick()
+        compose.onNodeWithTag("lanzhou_mahjong_drill_choose").performScrollTo().assertIsEnabled().performClick()
+    }
+
+    private fun awaitDrill(page: LanzhouMahjongLearningViewModel, stage: LanzhouMahjongDrillStage, text: String) =
+        compose.waitUntil(20_000) {
+            val state = page.state.value
+            val drill = state.drill
+            !state.isBusy && drill != null && drill.stage == stage && drill.feedback?.contains(text) == true
+        }
+
+    private fun captureDrill(name: String) {
+        if (InstrumentationRegistry.getArguments().getString("mocsVisualToken") != null) {
+            capture(visualDirectory(), name)
+        }
+    }
+
     private fun withPage(
         now: () -> Long,
         prepare: (LanzhouMahjongOwnedDatabaseFixture) -> Unit,
@@ -229,7 +339,7 @@ class LanzhouMahjongLearningProductionInstrumentedTest {
     }
 
     private fun capture(directory: File, name: String) {
-        require(name.matches(Regex("(?:learning-0[1-7]|restore-0[1-3])-[a-z-]+")))
+        require(name.matches(Regex("(?:learning-0[1-7]|restore-0[1-3]|drill-0[1-3])-[a-z-]+")))
         compose.waitForIdle()
         val target = File(directory, "$name.png")
         check(!target.exists()) { "Visual evidence must use a fresh token" }

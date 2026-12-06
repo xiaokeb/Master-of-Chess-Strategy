@@ -6,11 +6,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -44,9 +46,16 @@ internal fun LanzhouMahjongLearningRoute(viewModel: LanzhouMahjongLearningViewMo
             }
         }
     }
-    BackHandler(onBack = leave)
-    LanzhouMahjongLearningScreen(state, viewModel::selectLesson, viewModel::submit, viewModel::reload,
-        leave, viewModel::retrySave)
+    val drill = state.drill
+    if (drill != null && !state.retired) {
+        BackHandler { if (!state.isBusy) viewModel.closeDrill() }
+        LanzhouMahjongDrillScreen(drill, state, viewModel::chooseDrillTile, viewModel::declareDrillWin,
+            viewModel::closeDrill, viewModel::retrySave, viewModel::reload)
+    } else {
+        BackHandler(onBack = leave)
+        LanzhouMahjongLearningScreen(state, viewModel::selectLesson, viewModel::submit, viewModel::reload,
+            leave, viewModel::retrySave, viewModel::openDrill)
+    }
 }
 
 @Composable
@@ -57,6 +66,7 @@ internal fun LanzhouMahjongLearningScreen(
     onReload: () -> Unit,
     onBack: () -> Unit,
     onRetrySave: () -> Unit,
+    onOpenDrill: (() -> Unit)? = null,
 ) {
     Surface(Modifier.fillMaxSize().testTag("lanzhou_mahjong_learning")) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -88,6 +98,11 @@ internal fun LanzhouMahjongLearningScreen(
                 if (state.lesson.exampleHand.isNotEmpty()) {
                     Text("示例手牌：" + state.lesson.exampleHand.joinToString(" ", transform = ::tileName))
                 }
+                val drill = LanzhouMahjongLessonDrill.forLesson(state.lesson.id)
+                if (drill != null && onOpenDrill != null) {
+                    OutlinedButton(onOpenDrill, enabled = !state.isBusy && !state.hasPendingSave,
+                        modifier = Modifier.testTag("lanzhou_mahjong_drill_open")) { Text(drill.title) }
+                }
                 Text(state.lesson.question, style = MaterialTheme.typography.titleMedium)
                 state.lesson.options.forEachIndexed { index, option ->
                     Button({ onAnswer(index) }, enabled = !state.isBusy && !state.hasPendingSave,
@@ -118,6 +133,68 @@ internal fun LanzhouMahjongLearningScreen(
                         enabled = !state.isBusy && !state.hasPendingSave && state.lessonIndex < lessons.lastIndex &&
                             state.lessonIndex < state.completedCount) { Text("下一课") }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LanzhouMahjongDrillScreen(
+    practice: LanzhouMahjongDrillState,
+    learning: LanzhouMahjongLearningState,
+    onTile: (Int) -> Unit,
+    onWin: () -> Unit,
+    onBack: () -> Unit,
+    onRetrySave: () -> Unit,
+    onReload: () -> Unit,
+) {
+    var selectedIndex by remember(practice.drill, practice.stage) { mutableStateOf<Int?>(null) }
+    val ready = !learning.isBusy && !learning.hasPendingSave
+    Surface(Modifier.fillMaxSize().testTag("lanzhou_mahjong_drill")) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(onBack, enabled = !learning.isBusy) { Text("返回课程") }
+            Text(practice.drill.title, style = MaterialTheme.typography.titleLarge)
+            Text(practice.drill.instruction)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                practice.hand.forEachIndexed { index, tile ->
+                    if (practice.stage == LanzhouMahjongDrillStage.ChooseTile) {
+                        FilterChip(selectedIndex == index, onClick = { selectedIndex = index },
+                            label = { Text(tileName(tile)) }, enabled = ready,
+                            modifier = Modifier.testTag("lanzhou_mahjong_drill_tile_$index"))
+                    } else {
+                        Text(tileName(tile))
+                    }
+                }
+            }
+            when (practice.stage) {
+                LanzhouMahjongDrillStage.ChooseTile -> {
+                    val tile = selectedIndex?.let(practice.hand::getOrNull)
+                    val verb = if (practice.drill == LanzhouMahjongLessonDrill.CONCEALED_KONG) "暗杠" else "打出"
+                    Button({ tile?.let(onTile) }, enabled = ready && tile != null,
+                        modifier = Modifier.testTag("lanzhou_mahjong_drill_choose")) {
+                        Text(tile?.let { "$verb${tileName(it)}" } ?: verb)
+                    }
+                }
+                LanzhouMahjongDrillStage.DeclareWin -> Button(onWin, enabled = ready,
+                    modifier = Modifier.testTag("lanzhou_mahjong_drill_win")) { Text("胡牌") }
+                LanzhouMahjongDrillStage.Completed -> if (ready && learning.lessonIndex < learning.completedCount) {
+                    Text("本课已掌握", modifier = Modifier.testTag("lanzhou_mahjong_drill_complete"))
+                }
+            }
+            practice.feedback?.let { Text(it, modifier = Modifier.testTag("lanzhou_mahjong_drill_feedback")) }
+            if (practice.stage != LanzhouMahjongDrillStage.ChooseTile) {
+                Text(practice.scores.mapIndexed { seat, score -> "${seat + 1} 号席 $score" }.joinToString(" · "),
+                    modifier = Modifier.testTag("lanzhou_mahjong_drill_scores"))
+            }
+            if (learning.requiresReload || learning.hasPendingSave || learning.lessonIndex >= learning.completedCount) {
+                learning.feedback?.let { Text(it) }
+            }
+            if (learning.requiresReload) {
+                Button(onReload, enabled = !learning.isBusy) { Text("重新读取教程进度") }
+            } else if (learning.hasPendingSave) {
+                Button(onRetrySave, enabled = !learning.isBusy,
+                    modifier = Modifier.testTag("lanzhou_mahjong_learning_retry")) { Text("重试保存本题") }
             }
         }
     }

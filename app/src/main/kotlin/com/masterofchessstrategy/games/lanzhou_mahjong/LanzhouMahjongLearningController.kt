@@ -5,6 +5,7 @@ import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongLearni
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongLearningRepository
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongLearningSnapshot
 import com.masterofchessstrategy.settings.LocalDataWriterRetirement
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Deferred
@@ -35,6 +36,7 @@ internal data class LanzhouMahjongLearningState(
     val hasPendingSave: Boolean = false,
     val retired: Boolean = false,
     val requiresReload: Boolean = false,
+    val drill: LanzhouMahjongDrillState? = null,
 ) {
     val lesson: LanzhouMahjongLesson get() = LanzhouMahjongLearningLibrary.lessons[lessonIndex]
     val isCompleted: Boolean get() = completedCount == LanzhouMahjongLearningLibrary.lessons.size
@@ -54,6 +56,7 @@ internal class LanzhouMahjongLearningController(
     private val ownerEpoch = repository.ownerEpoch
     private var snapshot: LanzhouMahjongLearningSnapshot? = null
     private var pending: LanzhouMahjongLearningAdvance? = null
+    private var practice: LanzhouMahjongLessonPractice? = null
     private val mutableState = MutableStateFlow(LanzhouMahjongLearningState())
     val state: StateFlow<LanzhouMahjongLearningState> = mutableState.asStateFlow()
     @Volatile internal var lastFailure: Throwable? = null
@@ -68,6 +71,7 @@ internal class LanzhouMahjongLearningController(
             if (!currentOwner()) return@operate
             snapshot = loaded
             pending = null
+            practice = null
             val count = loaded?.completedCount ?: 0
             publish(LanzhouMahjongLearningState(loaded = true, isBusy = true,
                 lessonIndex = count.coerceAtMost(LanzhouMahjongLearningLibrary.lessons.lastIndex),
@@ -81,7 +85,7 @@ internal class LanzhouMahjongLearningController(
 
     suspend fun selectLesson(index: Int) = operate {
         val state = state.value
-        if (state.loaded && pending == null && index in 0..state.completedCount &&
+        if (state.loaded && pending == null && practice == null && index in 0..state.completedCount &&
             index in LanzhouMahjongLearningLibrary.lessons.indices) {
             publish(state.copy(lessonIndex = index, feedback = null))
         }
@@ -89,25 +93,77 @@ internal class LanzhouMahjongLearningController(
 
     suspend fun submit(answerIndex: Int) = operate {
         val state = state.value
-        if (!state.loaded || pending != null) return@operate
+        if (!state.loaded || pending != null || practice != null) return@operate
         val lesson = state.lesson
         if (answerIndex !in lesson.options.indices) return@operate
         if (answerIndex != lesson.answerIndex) {
             publish(state.copy(feedback = "再想一想：${lesson.explanation}"))
-        } else if (state.lessonIndex < state.completedCount) {
-            publish(state.copy(feedback = "答对了：${lesson.answerExplanation}"))
         } else {
-            try {
-                pending = LanzhouMahjongLearningAdvance(snapshot,
-                    LanzhouMahjongLearningSnapshot(LanzhouMahjongLearningLibrary.CONTENT_VERSION,
-                        state.completedCount + 1, maxOf(now(), snapshot?.updatedAtEpochMillis ?: 0)))
-                publish(state.copy(hasPendingSave = true))
-                savePending()
-            } catch (error: Exception) {
-                lastFailure = error
-                publish(state.copy(hasPendingSave = pending != null,
-                    feedback = "教程进度保存失败，请重试。当前进度尚未确认"))
+            completeLesson()
+        }
+    }
+
+    suspend fun openDrill() = operate {
+        val state = state.value
+        if (!state.loaded || pending != null) return@operate
+        val drill = LanzhouMahjongLessonDrill.forLesson(state.lesson.id) ?: return@operate
+        runDrillAction {
+            practice = LanzhouMahjongLessonPractice(drill)
+            publish(state.copy(drill = checkNotNull(practice).state, feedback = null))
+        }
+    }
+
+    suspend fun closeDrill() = operate {
+        practice = null
+        publish(state.value.copy(drill = null))
+    }
+
+    suspend fun chooseDrillTile(tile: Int) = operate {
+        if (pending != null) return@operate
+        val exercise = practice ?: return@operate
+        runDrillAction {
+            exercise.chooseTile(tile)
+            publish(state.value.copy(drill = exercise.state, feedback = null))
+        }
+    }
+
+    suspend fun declareDrillWin() = operate {
+        if (pending != null) return@operate
+        val exercise = practice ?: return@operate
+        runDrillAction {
+            if (exercise.declareWin()) {
+                publish(state.value.copy(drill = exercise.state))
+                completeLesson()
             }
+        }
+    }
+
+    private suspend fun runDrillAction(action: suspend () -> Unit) {
+        try {
+            action()
+        } catch (error: Throwable) {
+            if (error is CancellationException || (error !is Exception && error !is LinkageError)) throw error
+            lastFailure = error
+            publish(state.value.copy(feedback = "练习暂不可用，请重试或返回课程。"))
+        }
+    }
+
+    private suspend fun completeLesson() {
+        val state = state.value
+        if (state.lessonIndex < state.completedCount) {
+            publish(state.copy(feedback = "答对了：${state.lesson.answerExplanation}"))
+            return
+        }
+        try {
+            pending = LanzhouMahjongLearningAdvance(snapshot,
+                LanzhouMahjongLearningSnapshot(LanzhouMahjongLearningLibrary.CONTENT_VERSION,
+                    state.completedCount + 1, maxOf(now(), snapshot?.updatedAtEpochMillis ?: 0)))
+            publish(state.copy(hasPendingSave = true))
+            savePending()
+        } catch (error: Exception) {
+            lastFailure = error
+            publish(state.copy(hasPendingSave = pending != null,
+                feedback = "教程进度保存失败，请重试。当前进度尚未确认"))
         }
     }
 

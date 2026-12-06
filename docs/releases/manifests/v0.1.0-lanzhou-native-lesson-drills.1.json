@@ -1,0 +1,135 @@
+{
+  "tag": "v0.1.0-lanzhou-native-lesson-drills.1",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "f907213d1bec6b0ca7960a0cfa84698527eaed132a99aa21eba9d2a4461d7dfa"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "208fda4c00c3467a8fa0ed6401147b9d8d27077a072507ee2982669ff68a0633"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/drill-01-missing-suit.png",
+      "sha256": "d3fdb16f07fc9ea84dd60f8439dfeb41cb09c3543e3e043cb26c909f126c2611"
+    },
+    {
+      "path": "pixel/font-1.0/drill-02-kong-replacement.png",
+      "sha256": "aa0a2af542a9ae51d33262a12251fd08ca0a33cf7e1db884424041315abe5d90"
+    },
+    {
+      "path": "pixel/font-1.0/drill-03-kong-win.png",
+      "sha256": "fc1236292254360a6ff217379822d17380429f997e322984ff629b2b8baafd8f"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "54858100168b3a96b9032df3fc8fdbca43bb37baf46afcac55568aa8be9971fd"
+    },
+    {
+      "path": "pixel/font-1.0/learning-01-initial.png",
+      "sha256": "f4630cc4493c732dd0f95cc181065d03b25fa79680ee6a428e2757ff6fbb877a"
+    },
+    {
+      "path": "pixel/font-1.0/learning-02-failed.png",
+      "sha256": "6c8d6ff1f88b833a6b9ba33faf5e2dd16e5dedee9e4944be7d5d860ae27ce46d"
+    },
+    {
+      "path": "pixel/font-1.0/learning-03-retried.png",
+      "sha256": "240a31e97640eebf456b70ba0db3dc80a0fe6a460da180bebfb469231a2a739d"
+    },
+    {
+      "path": "pixel/font-1.0/learning-04-example-hand.png",
+      "sha256": "f6b7d423efc376ec06a79821b5882b24936b8529955aaa08d00746903f150a79"
+    },
+    {
+      "path": "pixel/font-1.0/learning-05-false-win.png",
+      "sha256": "5b2b295a1a73cd1a9206f01a59525b154530e8a59105b0bc00c51de68ed2e31f"
+    },
+    {
+      "path": "pixel/font-1.0/learning-06-complete.png",
+      "sha256": "13dcc834b9f6234ae0498181b0071938dd454d8ccb8c2ee61b1184f87045f96f"
+    },
+    {
+      "path": "pixel/font-1.0/learning-07-returned.png",
+      "sha256": "26e7e969610a8487b428fac81bbb79a7470026b892697729b5802a9e33394eff"
+    },
+    {
+      "path": "pixel/font-1.0/learning-metadata.json",
+      "sha256": "d9dfa6fa687dc6a46dd1c4652965e8a348e0ad21ae5680aad3691f59bbb4cf3d"
+    },
+    {
+      "path": "pixel/font-1.5/drill-01-missing-suit.png",
+      "sha256": "65f5ed5f234881b204f72f2e32cbf573884b7cb7c3862c38303c1d6cc7f237d9"
+    },
+    {
+      "path": "pixel/font-1.5/drill-02-kong-replacement.png",
+      "sha256": "9c54ad0081bf3f75bba04ab225c26900acd9baf1cf4d334fb2b5a7a06ee0dfb4"
+    },
+    {
+      "path": "pixel/font-1.5/drill-03-kong-win.png",
+      "sha256": "e8f834629dfe52da42ac245928cf4655dd1f9bb8a7ffbe9ec8bad733c570b6e7"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "f0a58c1d93baa64551b181a39fdf74d3ba5242ef33f92ca45aff1c681395ca78"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongLearningBackupAdapterTest.xml",
+      "sha256": "acc804f6157b21ef5aabc5160068fe8987d69715dc035155a7ae7c0efd855003"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.data.RoomLanzhouMahjongLearningRepositoryTest.xml",
+      "sha256": "baac644f69afd0a2077ba3cd2e9baa8f5f9f1d223f5e6327413b5c6d1e4bee8f"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongLearningControllerTest.xml",
+      "sha256": "221052cce0bdad902bfa8465d588ade99c91c30265b5c4ad04b69f2ad9caccdc"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongLearningViewModelTest.xml",
+      "sha256": "ceeb90802e33ce9b20b5782b52c71b538f7559b518e8928727a0dc51d3c2f61b"
+    }
+  ],
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongLessonPractice.kt",
+      "sha256": "0cda1fad0c7fe6fd04c57497d8546c4e4aa7ec2ece33180e869d380fce3c1d8c"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongLearningController.kt",
+      "sha256": "8e89d20ceb25cccc91c5e4dba3eba40b661a8962f6f2003dc9df5bf2f7a38323"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongLearningScreen.kt",
+      "sha256": "a2d56e15af8fbfd48e00b7ea4b662935d06d5a24e95409cb337291f4d900c1d0"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongLearningViewModel.kt",
+      "sha256": "38762273c2d88389eaae76922749c95453c044974445e8ccb68633e4283f927c"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongLearningProductionInstrumentedTest.kt",
+      "sha256": "e6996cca24b316615a34cad0c27bf2b425d2b3d7296179ea1e0332375ce09a94"
+    }
+  ],
+  "evidence_root": ".build/lanzhou-practice-drills1",
+  "test": {
+    "restored_font": "1.0",
+    "model": "Pixel_7_Pro",
+    "unit_tests": 31,
+    "lint_errors": 0,
+    "instrumented_tests": 5,
+    "apks": {
+      "app-debug.apk": "99400bcee25932a6268b9ffb3199d793f8c9e8604ae72febc03b87cf27b4316a",
+      "app-debug-androidTest.apk": "52dc4aba9df75c10dee2a5c604ab934d90e90ffd42991649eec95385f5a32eb6"
+    },
+    "lint_warnings": 25
+  },
+  "base": "7c42aa5d9495f1ea96c195329605a5aced5234a8",
+  "distribution": "source-only",
+  "feature_branch": "codex/lanzhou-native-lesson-drills"
+}
