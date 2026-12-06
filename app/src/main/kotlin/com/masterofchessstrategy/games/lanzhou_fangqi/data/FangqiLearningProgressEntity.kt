@@ -24,6 +24,9 @@ internal interface FangqiLearningProgressDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(row: FangqiLearningProgressEntity)
 
+    @Query("DELETE FROM fangqi_learning_progress WHERE contentKey = :key")
+    suspend fun delete(key: String): Int
+
     // For the future coordinated backup adapter, inside its enclosing transaction.
     @Query("DELETE FROM fangqi_learning_progress")
     suspend fun clearAll()

@@ -24,6 +24,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -38,7 +39,9 @@ import com.masterofchessstrategy.games.lanzhou_fangqi.LanzhouFangqiInteraction
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningSnapshot
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiStorageEpochGate
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.RoomFangqiLearningStore
+import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun FangqiEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
@@ -53,6 +56,10 @@ internal fun FangqiEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
     var loadFailed by remember(store) { mutableStateOf(false) }
     var loadAttempt by remember(store) { mutableIntStateOf(0) }
     var selected by remember(store) { mutableStateOf<FangqiEndgame?>(null) }
+    var dailyDate by remember(store) { mutableStateOf<LocalDate?>(null) }
+    var selectingDaily by remember(store) { mutableStateOf(false) }
+    var dailyFailed by remember(store) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     var round by remember(store) { mutableIntStateOf(0) }
     var theme by rememberSaveable { mutableStateOf<FangqiEndgameTheme?>(null) }
     LaunchedEffect(store, loadAttempt, retired) {
@@ -72,10 +79,14 @@ internal fun FangqiEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
         key(store, puzzle.id, round) {
             FangqiEndgameRound(
                 puzzle = puzzle,
+                dailyDate = dailyDate,
                 completed = puzzle.id in checkNotNull(progress).completedEndgames,
                 onComplete = { bytes -> progress = store.completeEndgame(puzzle.id, bytes) },
                 onRestart = { round++ },
-                onList = { selected = null },
+                onList = {
+                    selected = null
+                    dailyDate = null
+                },
             )
         }
     } else {
@@ -101,6 +112,32 @@ internal fun FangqiEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
                 else -> {
                     val puzzles = FangqiEndgameContent.puzzles
                     Text(if (theme == null) "简单 · 主线" else "简单 · 主题")
+                    OutlinedButton(
+                        onClick = {
+                            if (!selectingDaily) {
+                                selectingDaily = true
+                                dailyFailed = false
+                                scope.launch {
+                                    try {
+                                        val updated = store.selectDailyEndgame(LocalDate.now())
+                                        val choice = checkNotNull(updated.dailyEndgame)
+                                        progress = updated
+                                        dailyDate = choice.date
+                                        selected = FangqiEndgameContent.requirePuzzle(choice.puzzleId)
+                                    } catch (cancelled: CancellationException) {
+                                        throw cancelled
+                                    } catch (_: Exception) {
+                                        dailyFailed = true
+                                    } finally {
+                                        selectingDaily = false
+                                    }
+                                }
+                            }
+                        },
+                        enabled = !selectingDaily,
+                        modifier = Modifier.testTag("fangqi_endgame_daily"),
+                    ) { Text(if (selectingDaily) "正在打开每日挑战" else "每日挑战") }
+                    if (dailyFailed) Text("每日挑战打开失败，请重试", modifier = Modifier.testTag("fangqi_endgame_daily_error"))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(theme == null, onClick = { theme = null }, label = { Text("全部") },
                             modifier = Modifier.testTag("fangqi_endgame_theme_all"))
@@ -113,7 +150,7 @@ internal fun FangqiEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
                     val randomPool = visible.filter { it.index <= completed.size }
                     OutlinedButton(
                         onClick = { selected = randomPool.randomOrNull()?.value },
-                        enabled = randomPool.isNotEmpty(),
+                        enabled = !selectingDaily && randomPool.isNotEmpty(),
                         modifier = Modifier.testTag("fangqi_endgame_random"),
                     ) { Text(if (theme == null) "随机挑战" else "随机挑战此主题") }
                     visible.forEach { (index, entry) ->
@@ -126,7 +163,7 @@ internal fun FangqiEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
                         }
                         Button(
                             onClick = { selected = entry },
-                            enabled = open,
+                            enabled = !selectingDaily && open,
                             modifier = Modifier.testTag("fangqi_endgame_${entry.id}"),
                         ) { Text(caption) }
                     }
@@ -140,6 +177,7 @@ internal fun FangqiEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
 @Composable
 private fun FangqiEndgameRound(
     puzzle: FangqiEndgame,
+    dailyDate: LocalDate?,
     completed: Boolean,
     onComplete: suspend (ByteArray) -> Unit,
     onRestart: () -> Unit,
@@ -210,6 +248,7 @@ private fun FangqiEndgameRound(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(puzzle.title, style = MaterialTheme.typography.titleLarge)
+            if (dailyDate != null) Text("每日挑战 · $dailyDate", modifier = Modifier.testTag("fangqi_endgame_daily_date"))
             Text(puzzle.instruction)
             Text(status, Modifier.testTag("fangqi_endgame_status"))
             if (saveFailed) Button(onClick = {

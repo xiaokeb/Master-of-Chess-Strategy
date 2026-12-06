@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
@@ -22,6 +23,7 @@ import com.masterofchessstrategy.ui.GoLocalDataCheckActivity
 import com.masterofchessstrategy.ui.HOME_LANZHOU_TRADITIONAL_TAG
 import java.io.File
 import java.io.IOException
+import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,6 +33,55 @@ import org.junit.Test
 
 class FangqiEndgameInstrumentedTest {
     @get:Rule val compose = createAndroidComposeRule<GoLocalDataCheckActivity>()
+
+    @Test fun productionDailyKeepsTheFirstPuzzleAfterClearAndReentry() = runBlocking {
+        val database = compose.activity.ownedDatabase
+        val databaseName = compose.activity.ownedDatabaseName
+        val legacyDirectory = compose.activity.ownedLegacyDirectory
+        try {
+            val dao = database.fangqiLearningProgressDao()
+            val store = RoomFangqiLearningStore(database, dao)
+            compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
+            val entry = compose.onNodeWithTag("lanzhou_fangqi_endgame")
+            entry.performScrollTo().performClick()
+            awaitText("已通关 0 / 3")
+            val daily = compose.onNodeWithTag("fangqi_endgame_daily")
+            daily.performScrollTo().performClick()
+            compose.waitUntil(15_000) {
+                compose.onAllNodesWithTag("fangqi_endgame_daily_date").fetchSemanticsNodes().isNotEmpty()
+            }
+            val choice = checkNotNull(store.load().dailyEndgame)
+            assertEquals(LocalDate.now(), choice.date)
+            assertEquals("lfq-endgame-seal-01", choice.puzzleId)
+            awaitText("每日挑战 · ${choice.date}")
+            capture("fangqi-endgame-daily-start")
+            tap(0, 3)
+            tap(0, 2)
+            awaitText("本题已通关")
+            val firstRows = dao.readAll()
+            assertEquals(2, firstRows.size)
+            capture("fangqi-endgame-daily-clear")
+            compose.onNodeWithTag("fangqi_endgame_back").performScrollTo().performClick()
+            awaitText("已通关 1 / 3")
+            compose.onNodeWithTag("fangqi_endgame_leave").performScrollTo().performClick()
+            entry.performScrollTo().performClick()
+            daily.performScrollTo().performClick()
+            awaitText("封锁两枚黑子")
+            awaitText("每日挑战 · ${choice.date}")
+            tap(0, 3)
+            tap(0, 2)
+            awaitText("本题已通关")
+            assertEquals(firstRows, dao.readAll())
+            assertTrue(database.gameRecordDao().listAll().isEmpty())
+            assertTrue(database.matchOutcomeDao().listAll().isEmpty())
+        } finally {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            compose.activityRule.scenario.close()
+            GoLocalDataCheckActivity.closeOwnedDatabase(databaseName)
+            assertTrue(context.deleteDatabase(databaseName))
+            assertTrue(legacyDirectory.delete())
+        }
+    }
 
     @Test fun productionMainlineUnlocksWithNativeWinsAndKeepsFirstCompletionAfterReopen() = runBlocking {
         val database = compose.activity.ownedDatabase

@@ -5,6 +5,7 @@ import androidx.room.withTransaction
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiStoredSession
 import com.masterofchessstrategy.games.lanzhou_fangqi.endgame.FangqiEndgameContent
 import java.io.IOException
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -61,7 +62,32 @@ internal class RoomFangqiLearningStore internal constructor(
         return record(FangqiLearningCatalog.endgameKey(id)) { puzzle.requireWin(owned) }
     }
 
-    private suspend fun record(key: String, admit: () -> Unit = {}): FangqiLearningSnapshot = gate.access(owner) {
+    suspend fun selectDailyEndgame(date: LocalDate): FangqiLearningSnapshot = update { before ->
+        val choice = before.dailySelection(date)
+        if (choice == before.dailyEndgame) before else {
+            val previous = before.dailyEndgame?.let(FangqiLearningCatalog::dailyRow)
+            val row = FangqiLearningCatalog.dailyRow(choice)
+            val after = FangqiLearningSnapshot(before.rows.filterNot { it == previous } + row)
+            if (previous != null && dao.delete(previous.contentKey) != 1) {
+                throw IOException("方棋每日残局替换失败，原记录已保留")
+            }
+            dao.insert(row)
+            after
+        }
+    }
+
+    private suspend fun record(key: String, admit: () -> Unit = {}): FangqiLearningSnapshot = update(admit) { before ->
+        if (before.rows.any { it.contentKey == key }) before else {
+            val row = FangqiLearningProgressEntity(key, FangqiLearningCatalog.CONTENT_VERSION, clock())
+            // Validate the next collection (including mainline order) before issuing an insert.
+            FangqiLearningSnapshot(before.rows + row).also { dao.insert(row) }
+        }
+    }
+
+    private suspend fun update(
+        admit: () -> Unit = {},
+        change: suspend (FangqiLearningSnapshot) -> FangqiLearningSnapshot,
+    ): FangqiLearningSnapshot = gate.access(owner) {
         withContext(dispatcher) {
             currentCoroutineContext().ensureActive()
             admit()
@@ -69,13 +95,7 @@ internal class RoomFangqiLearningStore internal constructor(
             var committed: FangqiLearningSnapshot? = null
             transaction {
                 currentCoroutineContext().ensureActive()
-                val before = FangqiLearningSnapshot(dao.readAll())
-                val expected = if (before.rows.any { it.contentKey == key }) before else {
-                    val row = FangqiLearningProgressEntity(key, FangqiLearningCatalog.CONTENT_VERSION, clock())
-                    FangqiLearningCatalog.validate(row)
-                    // Validate the next collection (including mainline order) before issuing an insert.
-                    FangqiLearningSnapshot(before.rows + row).also { dao.insert(row) }
-                }
+                val expected = change(FangqiLearningSnapshot(dao.readAll()))
                 currentCoroutineContext().ensureActive()
                 val readBack = FangqiLearningSnapshot(dao.readAll())
                 if (readBack.rows != expected.rows) throw IOException("方棋学习写入读回不一致，保存已回滚")

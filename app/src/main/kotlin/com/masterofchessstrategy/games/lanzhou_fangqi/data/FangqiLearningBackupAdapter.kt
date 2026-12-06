@@ -60,7 +60,7 @@ internal class FangqiLearningBackupAdapter : GameBackupAdapter {
         val fields = record.fields
         require(fields[0] == GAME_CODE && fields[1] in listOf(LEGACY_FORMAT, EXTENDED_FORMAT)) { "方棋学习备份归属或版本无效" }
         val extended = fields[1] == EXTENDED_FORMAT
-        val count = integer(fields[2], FangqiLearningCatalog.keys.size.toLong()).toInt()
+        val count = integer(fields[2], FangqiLearningCatalog.MAX_ROWS.toLong()).toInt()
         val rowFieldCount = if (extended) count else 3 * count
         require(count >= 1 && fields.size == 3 + rowFieldCount) { "方棋学习备份记录数量不符" }
         val rows = (0 until count).map { index ->

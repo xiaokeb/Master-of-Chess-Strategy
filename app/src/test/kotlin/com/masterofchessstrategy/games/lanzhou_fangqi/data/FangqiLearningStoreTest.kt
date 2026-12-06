@@ -1,6 +1,7 @@
 package com.masterofchessstrategy.games.lanzhou_fangqi.data
 
 import java.io.IOException
+import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineStart
@@ -189,6 +190,29 @@ class FangqiLearningStoreTest {
         assertEquals(2, db.commits)
     }
 
+    @Test fun dailySelectionPersistsForTheDateAndReplacementRollsBackWithOtherRows() = runTest {
+        val db = Model()
+        val store = store(db, StandardTestDispatcher(testScheduler))
+        val date = LocalDate.ofEpochDay(21)
+        val initial = checkNotNull(store.selectDailyEndgame(date).dailyEndgame)
+        val first = FangqiLearningCatalog.endgameIds.first()
+        assertEquals(FangqiDailyEndgame(date, first), initial)
+        val completion = FangqiLearningProgressEntity(FangqiLearningCatalog.endgameKey(first), 1, 37L)
+        db.rows += completion
+        val expanded = store.selectDailyEndgame(date)
+        assertEquals(initial, expanded.dailyEndgame)
+        assertEquals(1, db.inserts)
+        val next = date.plusDays(2)
+        db.fault = "insert"
+        failure { store.selectDailyEndgame(next) }
+        assertEquals(expanded.rows, store.load().rows)
+        db.fault = null
+        val replacement = store.selectDailyEndgame(next)
+        assertEquals(FangqiDailyEndgame(next, FangqiLearningCatalog.endgameIds[1]), replacement.dailyEndgame)
+        assertEquals(completion, replacement.rows.single { it.contentKey == completion.contentKey })
+        assertEquals(2, replacement.rows.size)
+    }
+
     private fun store(
         db: Model,
         dispatcher: CoroutineDispatcher,
@@ -227,6 +251,7 @@ class FangqiLearningStoreTest {
                 rows.add(row); inserts++
                 if (fault == "insert") throw IOException("insert")
             }
+            override suspend fun delete(key: String): Int = if (rows.removeAll { it.contentKey == key }) 1 else 0
             override suspend fun clearAll() { rows.clear() }
         }
         suspend fun transaction(block: suspend () -> Unit) {

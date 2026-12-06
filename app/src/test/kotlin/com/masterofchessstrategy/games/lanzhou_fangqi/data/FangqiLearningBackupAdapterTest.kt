@@ -7,6 +7,7 @@ import com.masterofchessstrategy.data.GameBackupRecord
 import com.masterofchessstrategy.data.GameBackupRegistry
 import com.masterofchessstrategy.engine.GameType
 import java.io.IOException
+import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
@@ -35,6 +36,7 @@ class FangqiLearningBackupAdapterTest {
         val decoded = adapter.decode(record(old))
         assertEquals(11, decoded.rows.size)
         assertTrue(decoded.completedEndgames.isEmpty())
+        assertNull(decoded.dailyEndgame)
         assertTrue(decoded.tutorialComplete)
         val established = old + FangqiLearningCatalog.endgameIds.take(2).map {
             row(FangqiLearningCatalog.endgameKey(it))
@@ -44,6 +46,28 @@ class FangqiLearningBackupAdapterTest {
         assertEquals(FangqiLearningCatalog.endgameIds.take(2).toSet(), adapter.decode(establishedWire).completedEndgames)
         assertThrows(IOException::class.java) {
             record(old + row(FangqiLearningCatalog.endgameKey(FangqiLearningCatalog.endgameIds.last())))
+        }
+    }
+
+    @Test fun dailyChoiceRoundTripsWithAllProgressAndRejectsInvalidLabelsOrLockedPuzzles() {
+        val date = LocalDate.of(2026, 12, 6)
+        val first = FangqiLearningCatalog.endgameIds.first()
+        val second = FangqiLearningCatalog.endgameIds[1]
+        val choice = FangqiDailyEndgame(date, second)
+        val label = FangqiLearningCatalog.dailyRow(choice)
+        val completed = FangqiLearningCatalog.keys.map { row(it) }
+        val encoded = record(completed + label)
+        assertEquals("2", encoded.fields[1])
+        assertEquals(18, encoded.fields.size)
+        assertEquals(choice, adapter.decode(encoded).dailyEndgame)
+        assertEquals(encoded, adapter.encode(adapter.decode(encoded)))
+        assertThrows(IOException::class.java) { record(listOf(label)) }
+        assertThrows(IOException::class.java) {
+            record(listOf(FangqiLearningCatalog.dailyRow(FangqiDailyEndgame(date, first)).copy(completedAtEpochMillis = 1)))
+        }
+        assertThrows(IOException::class.java) {
+            record(listOf(row(FangqiLearningCatalog.endgameKey(first)), label,
+                FangqiLearningCatalog.dailyRow(FangqiDailyEndgame(date, first))))
         }
     }
 
@@ -143,6 +167,7 @@ class FangqiLearningBackupAdapterTest {
             check(rows.none { it.contentKey == row.contentKey })
             rows += row
         }
+        override suspend fun delete(key: String): Int = if (rows.removeAll { it.contentKey == key }) 1 else 0
         override suspend fun clearAll() { clears++; rows.clear() }
     }
 }

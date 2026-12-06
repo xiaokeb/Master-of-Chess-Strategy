@@ -1,0 +1,131 @@
+{
+  "evidence": [
+    {
+      "sha256": "fd591998a20ae3bd58547074a81871c69b4165927a0d6a38803ed05b911c72d9",
+      "path": "build.log"
+    },
+    {
+      "sha256": "f65b5b50a9ebede8fe1bda13f312790de4b1b19f643f847472b81c62ac1c15dc",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "d3adc8db3b6c679a96d335474f938500996bc13ec437a6fcf599a5167768501d",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "61f3615b52d1aa39799c8774db3201d0b07678bd54d449b6722e80ae223f313a",
+      "path": "pixel/font-1.0/fangqi-endgame-daily-clear.png"
+    },
+    {
+      "sha256": "1f636f079e15264b9fa1f633f25847a483ac6d1a4df237c02a0c645e88b84824",
+      "path": "pixel/font-1.0/fangqi-endgame-daily-start.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "d5d02b22c69bcefc618b240b3d995349b66cc3a64d0dd1ffa7db3cde3e2157f0",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "6e752eb09e0c84e9d24dbcd75bccdaee5cefdcda6399d9e1151e14fca58b1a17",
+      "path": "pixel/font-1.5/fangqi-endgame-daily-clear.png"
+    },
+    {
+      "sha256": "9e296f9abbf9d97a6075bd518a56181f2d8857f849529833c28493a818a3d9ae",
+      "path": "pixel/font-1.5/fangqi-endgame-daily-start.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "cd63de6618e0e95f16db0f86f1d6f155ee8e806b26d79d5368e8cdf84dd21746",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningBackupAdapterTest.xml"
+    },
+    {
+      "sha256": "c8474571843a29312e4c5cc46982b80646a37fcdf95335bf02cacefc22ce4cf5",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningPracticeAdmissionTest.xml"
+    },
+    {
+      "sha256": "ac2eaea917b01eee5f36a03af273d85d37403df73c600e1840725bab82019a62",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningStoreTest.xml"
+    },
+    {
+      "sha256": "164dafe47b88b71cce70fcdee06efd40874d4c8927dd96fe64236e72b2627986",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_fangqi.FangqiLearningViewModelTest.xml"
+    }
+  ],
+  "evidence_root": ".build/fangqi-daily-december1",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/data/FangqiLearningBackupAdapter.kt",
+      "sha256": "b876cb46d3a6e81a3f97c5194cf578ce47987bf1e52e7c1120a483a7051a428e"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/data/FangqiLearningProgressEntity.kt",
+      "sha256": "fb25c9d756c10b72f48dbf03e6f0cd31dc89571889773eb16fe4092ddca75263"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/data/FangqiLearningSnapshot.kt",
+      "sha256": "2e64da78769c85943b2eea7c1101c7c3a4ae81d30c34b62f9f16e37e11d2a53a"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/data/RoomFangqiLearningStore.kt",
+      "sha256": "d6d4438bb6d7bb7d8629cc2fa08ceb65f789dfc147a7d5e9d2d8025c533ac752"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/endgame/FangqiEndgameRoute.kt",
+      "sha256": "3f5eea378366c9910cdd5fe514c0d384b38f27be630e53a78547d6e8d168499b"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/data/FangqiLearningBackupAdapterTest.kt",
+      "sha256": "d7d737b3aa7be3aff979d6d3b84d54a86ec5ce4ed5730442e812ea7eafacb7f5"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/data/FangqiLearningStoreTest.kt",
+      "sha256": "244806722cc05f552f416e170286821368ed02e9c2ad1802574c2cc01b0fb73c"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/data/FangqiLearningRoomInstrumentedTest.kt",
+      "sha256": "2382f3aa93607147d4dadc906c864ff864029d9099bd0a51904914e054cb8568"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/endgame/FangqiEndgameInstrumentedTest.kt",
+      "sha256": "0a05055880ba7dfc0024ae2914742f990ccd6dd3594f067b3908a6287d49d080"
+    }
+  ],
+  "tag": "v0.1.0-fangqi-endgame-daily.1",
+  "base": "34d3cddfdcfbbc98d4baac9a78d567a56ce00671",
+  "feature_branch": "codex/fangqi-endgame-daily",
+  "test": {
+    "restored_font": "1.0",
+    "runs": [
+      {
+        "selector": "com.masterofchessstrategy.games.lanzhou_fangqi.endgame.FangqiEndgameInstrumentedTest#productionDailyKeepsTheFirstPuzzleAfterClearAndReentry,com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningRoomInstrumentedTest#dailyEndgameSurvivesReopenAndFullBackupWithoutChangingFirstClear",
+        "count": 2,
+        "font": "1.0"
+      },
+      {
+        "selector": "com.masterofchessstrategy.games.lanzhou_fangqi.endgame.FangqiEndgameInstrumentedTest#productionDailyKeepsTheFirstPuzzleAfterClearAndReentry",
+        "count": 1,
+        "font": "1.5"
+      }
+    ],
+    "apks": {
+      "app-debug.apk": "57827e7fcc32c45cd94f6475c5681ef4e76bda52945a9c9f010e2835fc6344d5",
+      "app-debug-androidTest.apk": "4cd4be4bdfedaa7f47668c7e24a461d03ac282f7579fc86f108c48582c89567f"
+    },
+    "model": "Pixel_7_Pro",
+    "lint_errors": 0,
+    "lint_warnings": 25,
+    "instrumented_tests": 3,
+    "unit_tests": 52
+  },
+  "distribution": "source-only"
+}

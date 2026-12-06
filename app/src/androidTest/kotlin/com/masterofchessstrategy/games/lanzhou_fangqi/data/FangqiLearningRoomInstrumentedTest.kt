@@ -10,12 +10,16 @@ import com.masterofchessstrategy.endgame.ChineseChessEndgamePackParser
 import com.masterofchessstrategy.engine.GameResult
 import com.masterofchessstrategy.engine.NativeChineseChessEngine
 import com.masterofchessstrategy.engine.RestoreResult
+import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiAction
+import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiPoint
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSide
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.NativeLanzhouFangqiSession
 import com.masterofchessstrategy.games.go.data.GoLocalStorage
 import com.masterofchessstrategy.games.lanzhou_fangqi.LanzhouFangqiLearningContent
+import com.masterofchessstrategy.games.lanzhou_fangqi.endgame.FangqiEndgameContent
 import java.io.File
 import java.io.IOException
+import java.time.LocalDate
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -84,6 +88,38 @@ class FangqiLearningRoomInstrumentedTest {
             assertTrue(runCatching { store.completePractice(practice.id, it.serialize()) }.isFailure)
         }
         assertEquals(original, store.load().rows)
+    }
+
+    @Test fun dailyEndgameSurvivesReopenAndFullBackupWithoutChangingFirstClear() = withFixture { f ->
+        val date = LocalDate.ofEpochDay(20_001)
+        val (first, second) = FangqiEndgameContent.puzzles
+        val store = f.store()
+        val choice = FangqiDailyEndgame(date, first.id)
+        assertEquals(choice, store.selectDailyEndgame(date).dailyEndgame)
+        val winning = first.open().use { session ->
+            assertTrue(session.apply(FangqiAction.Move(FangqiPoint(0, 3), FangqiPoint(0, 2))).accepted)
+            assertEquals(GameResult.FIRST_PLAYER_WIN, session.snapshot().result)
+            session.serialize()
+        }
+        val completed = store.completeEndgame(first.id, winning)
+        val firstClear = completed.rows.single { it.contentKey == FangqiLearningCatalog.endgameKey(first.id) }
+        f.reopen()
+        val reopened = f.store()
+        assertEquals(completed.rows, reopened.selectDailyEndgame(date).rows)
+        assertEquals(completed.rows, reopened.completeEndgame(first.id, winning).rows)
+
+        val repository = f.repository()
+        val backup = repository.export(710)
+        val next = date.plusDays(2)
+        val replaced = reopened.selectDailyEndgame(next)
+        assertEquals(FangqiDailyEndgame(next, second.id), replaced.dailyEndgame)
+        assertEquals(firstClear, replaced.rows.single { it.contentKey.startsWith("endgame:") })
+        repository.restore(backup)
+        val restored = f.store()
+        assertEquals(completed.rows, restored.load().rows)
+        assertEquals(choice, restored.selectDailyEndgame(date).dailyEndgame)
+        assertTrue(runCatching { reopened.selectDailyEndgame(next) }.exceptionOrNull() is IOException)
+        assertTrue(f.db.matchOutcomeDao().listAll().isEmpty())
     }
 
     @Test fun completeBackupRestoresFirstTimesRetiresOldWriterAndOldContainerClearsLearning() = withFixture { f ->
