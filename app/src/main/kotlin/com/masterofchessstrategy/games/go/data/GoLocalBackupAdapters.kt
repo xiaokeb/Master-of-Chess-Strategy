@@ -239,7 +239,16 @@ internal class GoProgressBackupAdapter : GoLocalBackupAdapter {
         decode(record)
     }
 
-    override fun prepareRestore(record: GameBackupRecord): PreparedGameBackup = PreparedGoProgressBackup(decode(record))
+    override fun prepareRestore(record: GameBackupRecord): PreparedGameBackup {
+        val rows = decode(record)
+        rows.firstOrNull { it.kindCode == GoProgressKind.ENDGAME.code }?.let { row ->
+            val progress = checkNotNull(GoEndgameProgressCodec.decode(row.payload))
+            if (progress.blackMoves.isNotEmpty()) openGoEndgameAttempt(
+                checkNotNull(GoEndgameLibrary.puzzle(progress.lastPuzzleId)), progress.blackMoves,
+            )
+        }
+        return PreparedGoProgressBackup(rows)
+    }
 
     private fun decode(record: GameBackupRecord): List<GoProgressEntity> {
         GoBackupWire.header(record, KIND, 6)

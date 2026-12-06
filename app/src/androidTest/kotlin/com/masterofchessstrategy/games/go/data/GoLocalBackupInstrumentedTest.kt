@@ -22,6 +22,35 @@ import java.util.UUID
 /** Actual Native admission and one Room replacement; no caller data or preferences are cleared. */
 @RunWith(AndroidJUnit4::class)
 class GoLocalBackupInstrumentedTest {
+    @Test fun partialEndgameRoundTripsAndInvalidMoveKeepsTheStoredBackup() = runBlocking {
+        withDatabase { database ->
+            val standard = registry()
+            val backup = repository(database, standard)
+            val puzzle = checkNotNull(GoEndgameLibrary.puzzle("two-corners-two-moves"))
+            val progress = RoomGoEndgameProgressRepository(database)
+            GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.forEach { progress.complete(it.id) }
+            val selected = progress.select(puzzle.id)
+            val saved = progress.changeAttempt(selected, puzzle.answer)
+            val original = backup.export(50)
+            progress.clear()
+            backup.restore(original)
+            assertEquals(saved.blackMoves, progress.load().blackMoves)
+            assertEquals(saved.completedIds, progress.load().completedIds)
+            val snapshot = LocalDataBackupCodec.decode(original, standard)
+            val forged = GoEndgameProgress(saved.completedIds, saved.lastPuzzleId, attemptVersion = saved.attemptVersion,
+                blackMoves = listOf(puzzle.setup.first()))
+            val records = snapshot.gameExtensions.map { record ->
+                if (record.kind != GoProgressBackupAdapter.KIND) record else {
+                    val fields = record.fields.toMutableList()
+                    fields[5] = GoEndgameProgressCodec.encode(forged).toHexString()
+                    GameBackupRecord(record.kind, fields)
+                }
+            }
+            rejects { backup.restore(LocalDataBackupCodec.encode(snapshot.copy(gameExtensions = records), standard)) }
+            assertArrayEquals(original, backup.export(50))
+        }
+    }
+
     @Test fun mixedCoreTigerCompetitionAndGoRoundTripAndCoreIdCollisionRejectsBeforeClear() = runBlocking {
         withDatabase { source -> withDatabase { target ->
             val identity = seed(source)

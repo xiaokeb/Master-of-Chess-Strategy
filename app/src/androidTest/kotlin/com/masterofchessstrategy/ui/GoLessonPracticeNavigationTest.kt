@@ -617,6 +617,42 @@ class GoLessonPracticeNavigationTest {
         capture("three-enclosed-exits-completed")
     }
 
+    @Test fun threeMoveEndgameReopensAtTheCommittedReplyAndAwardsOnce() {
+        val puzzle = checkNotNull(GoEndgameLibrary.puzzle("three-enclosed-exits"))
+        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val repository = RoomGoEndgameProgressRepository(database)
+        runBlocking {
+            preceding.forEach { repository.complete(it) }
+            repository.select(puzzle.id)
+        }
+        compose.onNodeWithTag(HOME_GO_TAG).performScrollTo().performClick()
+        val entry = compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG)
+        entry.performScrollTo().performClick()
+        awaitTitle(puzzle.title)
+        val points = listOf(BoardPosition(3, 4), BoardPosition(4, 3))
+        points.forEachIndexed { index, point ->
+            compose.onNodeWithTag("go_intersection_${point.x}_${point.y}").performClick()
+            compose.waitUntil(25_000) { runBlocking { repository.load().blackMoves == points.take(index + 1) } }
+            compose.waitUntil(15_000) {
+                compose.onAllNodesWithTag("go_endgame_pending_save").fetchSemanticsNodes().isEmpty()
+            }
+        }
+        compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
+        entry.performScrollTo().performClick()
+        awaitTitle(puzzle.title)
+        compose.onNodeWithTag("go_endgame_feedback").performScrollTo().assertTextContains("剩余 1 手", substring = true)
+        assertEquals(points, runBlocking { repository.load().blackMoves })
+        assertEquals(preceding, runBlocking { repository.load().completedIds })
+        capture("go-endgame-attempt-resumed")
+        compose.onNodeWithTag("go_intersection_5_4").performClick()
+        awaitTag("go_endgame_completed")
+        val saved = runBlocking { repository.load() }
+        assertTrue(saved.blackMoves.isEmpty())
+        assertEquals(preceding + puzzle.id, saved.completedIds)
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 25 星 · 900 分")
+        capture("go-endgame-attempt-completed")
+    }
+
     @Test fun counterCaptureUnlocksDoubleConnectionAndAlternateAnswerPersists() {
         val puzzles = GoEndgameLibrary.puzzles
         val escape = checkNotNull(GoEndgameLibrary.puzzle("corner-counter-capture"))

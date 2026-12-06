@@ -4,6 +4,22 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GoEndgameProgressTest {
+    @org.junit.Test fun v3RestoresTheAttemptAndRejectsAStaleMoveAfterReset() {
+        val puzzle = checkNotNull(GoEndgameLibrary.puzzle("two-corners-two-moves"))
+        val prefix = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val old = GoEndgameProgress(prefix, puzzle.id)
+        val next = old.changeAttempt(old, puzzle.answer) { size, _, _ -> GoEndgameLibraryTest.GridRules(size) }
+        val bytes = GoEndgameProgressCodec.encode(next)
+        assertTrue(bytes.toString(Charsets.UTF_8).startsWith("GEP1\n3\n"))
+        val decoded = checkNotNull(GoEndgameProgressCodec.decode(bytes))
+        assertEquals(listOf(puzzle.answer), decoded.blackMoves)
+        assertEquals(prefix, decoded.completedIds)
+        assertEquals(1L, decoded.attemptVersion)
+        val reset = decoded.changeAttempt(decoded, null)
+        assertTrue(reset.blackMoves.isEmpty())
+        assertEquals(2L, reset.attemptVersion)
+        assertThrows(GoEndgameAttemptChangedException::class.java) { reset.changeAttempt(old, puzzle.answer) }
+    }
     private val ids = GoEndgameLibrary.puzzles.map { it.id }
 
     @Test fun everyContiguousPrefixRoundTripsWithOnlyNextPuzzleUnlocked() {

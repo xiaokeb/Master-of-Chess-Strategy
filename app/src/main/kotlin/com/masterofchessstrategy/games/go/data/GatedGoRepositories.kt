@@ -1,6 +1,7 @@
 package com.masterofchessstrategy.games.go.data
 
 import com.masterofchessstrategy.data.LocalDataBackupRepository
+import com.masterofchessstrategy.engine.BoardPosition
 import com.masterofchessstrategy.games.go.*
 import java.time.LocalDate
 
@@ -41,6 +42,8 @@ internal class GatedGoEndgameRepository(
     override suspend fun select(id: String, mode: GoEndgameChallengeMode) = gate.access(ownerEpoch) { delegate.select(id, mode) }
     override suspend fun selectDaily(date: LocalDate, id: String) = gate.access(ownerEpoch) { delegate.selectDaily(date, id) }
     override suspend fun complete(id: String) = gate.access(ownerEpoch) { delegate.complete(id) }
+    override suspend fun changeAttempt(expected: GoEndgameProgress, point: BoardPosition?) =
+        gate.access(ownerEpoch) { delegate.changeAttempt(expected, point) }
 }
 
 /** GAI1 remains separate on disk, but its writes must respect the same replacement boundary. */

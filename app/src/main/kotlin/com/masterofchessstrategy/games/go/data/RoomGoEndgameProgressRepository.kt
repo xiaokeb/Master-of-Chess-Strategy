@@ -1,6 +1,7 @@
 package com.masterofchessstrategy.games.go.data
 
 import com.masterofchessstrategy.data.MocsDatabase
+import com.masterofchessstrategy.engine.BoardPosition
 import com.masterofchessstrategy.games.go.GoEndgameChallengeMode
 import com.masterofchessstrategy.games.go.GoEndgameProgress
 import com.masterofchessstrategy.games.go.GoEndgameProgressCodec
@@ -21,6 +22,8 @@ internal class RoomGoEndgameProgressRepository(
     override suspend fun select(id: String, mode: GoEndgameChallengeMode) = update { it.select(id, mode) }
     override suspend fun selectDaily(date: LocalDate, id: String) = update { it.selectDaily(date, id) }
     override suspend fun complete(id: String) = update { it.complete(id) }
+    override suspend fun changeAttempt(expected: GoEndgameProgress, point: BoardPosition?) =
+        update { it.changeAttempt(expected, point) }
     suspend fun clear() = access.clear()
 
     private suspend fun update(transform: (GoEndgameProgress) -> GoEndgameProgress): GoEndgameProgress =

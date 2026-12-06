@@ -264,9 +264,12 @@ class GoEndgameSession(
     private val tacticalCapture = plan.tacticalCapture?.let { GoTacticalCaptureSession(it, engineFactory) }
     private var lifeContinuation: ByteArray? = null
     private var state = initialState()
+    internal var acceptedBlackMoves = 0
+        private set
     fun state() = state.copy(stones = state.stones.toList(), trueEyes = state.trueEyes.toSet())
     fun reset(): GoEndgameState {
         lifeContinuation = null
+        acceptedBlackMoves = 0
         state = tacticalCapture?.reset()?.toEndgameState() ?: initialState()
         return state()
     }
@@ -274,7 +277,9 @@ class GoEndgameSession(
     fun answer(point: BoardPosition): GoEndgameState {
         if (state.completed) return state()
         tacticalCapture?.let {
-            state = it.answer(point).toEndgameState()
+            val result = it.answer(point)
+            acceptedBlackMoves = result.blackMoves
+            state = result.toEndgameState()
             return state()
         }
         val puzzle = plan.puzzle
@@ -308,6 +313,7 @@ class GoEndgameSession(
             !accepted -> state.copy(attempts = state.attempts + 1, feedback = "这手不符合当前围棋规则，题面保持不变。")
             defense != null -> {
                 lifeContinuation = defense
+                acceptedBlackMoves++
                 state.copy(stones = checkNotNull(stones), attempts = state.attempts + 1, lastMoveIndex = lastMove,
                     feedback = "白方已应手。剩余 1 手，请完成双眼。")
             }
@@ -319,9 +325,12 @@ class GoEndgameSession(
                 }
                 else -> "这手合法，但无法在剩余手数内完成双眼。"
             })
-            else -> state.copy(stones = checkNotNull(stones), completed = true,
-                attempts = state.attempts + 1, lastMoveIndex = lastMove,
-                feedback = puzzle.success, trueEyes = eyes)
+            else -> {
+                acceptedBlackMoves++
+                state.copy(stones = checkNotNull(stones), completed = true,
+                    attempts = state.attempts + 1, lastMoveIndex = lastMove,
+                    feedback = puzzle.success, trueEyes = eyes)
+            }
         }
         return state()
     }
@@ -344,6 +353,20 @@ class GoEndgameSession(
     private fun snapshot(engine: GoRuleEngine) = List(plan.puzzle.boardSize * plan.puzzle.boardSize) { index ->
         engine.stoneAt(BoardPosition(index % plan.puzzle.boardSize, index / plan.puzzle.boardSize)).code
     }
+}
+
+/** Restore each accepted black action and reconstruct its proven white reply. */
+internal fun openGoEndgameAttempt(
+    puzzle: GoEndgamePuzzle,
+    blackMoves: List<BoardPosition>,
+    engineFactory: (Int, Int, Int) -> GoRecordEngine = { size, komi, handicap -> NativeGoEngine(size, komi, handicap) },
+): GoEndgameSession {
+    val session = GoEndgameSession(GoEndgameLibrary.open(puzzle, engineFactory), engineFactory)
+    blackMoves.forEachIndexed { index, point ->
+        val result = session.answer(point)
+        require(!result.completed && session.acceptedBlackMoves == index + 1) { "围棋残局续解前缀无法重演" }
+    }
+    return session
 }
 
 internal fun goEndgameGoalReached(puzzle: GoEndgamePuzzle, engine: GoRuleEngine,

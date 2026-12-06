@@ -132,7 +132,10 @@ fun GoEndgameScreen(
                         Text(exercise.feedback, modifier = Modifier.testTag("go_endgame_feedback"))
                         if (exercise.completed && !state.needsSave) Text("本关完成", color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.testTag("go_endgame_completed"))
-                        if (state.needsSave) Text("本题已解，通关进度尚未保存。", modifier = Modifier.testTag("go_endgame_pending_save"))
+                        if (state.needsSave) Text(
+                            if (exercise.completed) "本题已解，通关进度尚未保存。" else "残局进度尚未保存。",
+                            modifier = Modifier.testTag("go_endgame_pending_save"),
+                        )
                         if (!exercise.completed && exercise.feedback != exercise.puzzle.instruction) Text(exercise.puzzle.instruction)
                         Text("尝试 ${exercise.attempts} 次")
                         Text(if (exercise.puzzle.id in state.completedIds) "首通奖励已计入"

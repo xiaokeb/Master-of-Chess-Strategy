@@ -185,8 +185,44 @@ class GoEndgameViewModelTest {
         } finally { store.clear(); runCurrent() }
     }
 
+    @Test fun multiMoveSaveRetriesWithoutRepeatingTheMoveAndResetClearsTheStoredAttempt() = runTest(dispatcher) {
+        val puzzle = checkNotNull(GoEndgameLibrary.puzzle("two-corners-two-moves"))
+        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val repository = Repository(GoEndgameProgress(preceding, puzzle.id)).apply { failAttempt = true }
+        val model = GoEndgameViewModel(repository, dispatcher, factory)
+        val owner = ViewModelStore().apply { put("qa", model) }
+        try {
+            runCurrent()
+            model.answer(puzzle.answer)
+            runCurrent()
+            assertTrue(model.state.value.needsSave)
+            assertTrue(repository.progress.blackMoves.isEmpty())
+            val unsaved = model.state.value.exercise
+            repository.failAttempt = false
+            model.retry()
+            runCurrent()
+            assertEquals(unsaved, model.state.value.exercise)
+            assertFalse(model.state.value.needsSave)
+            assertEquals(listOf(puzzle.answer), repository.progress.blackMoves)
+            assertEquals(preceding, repository.progress.completedIds)
+        } finally { owner.clear(); runCurrent() }
+
+        val loaded = GoEndgameViewModel(repository, dispatcher, factory)
+        val nextOwner = ViewModelStore().apply { put("qa", loaded) }
+        try {
+            runCurrent()
+            assertTrue(loaded.state.value.exercise!!.feedback.contains("剩余 1 手"))
+            loaded.reset()
+            runCurrent()
+            assertTrue(repository.progress.blackMoves.isEmpty())
+            assertEquals(0, loaded.state.value.exercise!!.attempts)
+            assertEquals(preceding, repository.progress.completedIds)
+        } finally { nextOwner.clear(); runCurrent() }
+    }
+
     private class Repository(var progress: GoEndgameProgress = GoEndgameProgress()) : GoEndgameProgressRepository {
         var failLoad = false; var failSelection = false; var failCompletion = false
+        var failAttempt = false
         var selections = 0; var completions = 0
         var completionGate: CompletableDeferred<Unit>? = null
         override suspend fun load(): GoEndgameProgress { if (failLoad) throw IOException(); return progress }
@@ -201,6 +237,11 @@ class GoEndgameViewModelTest {
         override suspend fun complete(id: String): GoEndgameProgress {
             completions++; completionGate?.await(); if (failCompletion) throw IOException()
             progress = progress.complete(id); return progress
+        }
+        override suspend fun changeAttempt(expected: GoEndgameProgress, point: BoardPosition?): GoEndgameProgress {
+            if (failAttempt) throw IOException()
+            progress = progress.changeAttempt(expected, point) { size, _, _ -> GoEndgameLibraryTest.GridRules(size) }
+            return progress
         }
     }
 }
