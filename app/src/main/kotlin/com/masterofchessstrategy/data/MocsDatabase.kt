@@ -48,6 +48,9 @@ import com.masterofchessstrategy.games.competition_mahjong.challenge.Competition
 import com.masterofchessstrategy.games.lanzhou_mahjong.settlement.LanzhouMahjongFormalCreationRow
 import com.masterofchessstrategy.games.lanzhou_mahjong.settlement.LanzhouMahjongSettlementDao
 import com.masterofchessstrategy.games.lanzhou_mahjong.settlement.LanzhouMahjongTerminalReceiptRow
+import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameProgressDao
+import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameProgressRow
+import com.masterofchessstrategy.games.tiger_goat.endgame.createTigerGoatEndgameProgressTable
 
 @Database(
     entities = [
@@ -81,8 +84,9 @@ import com.masterofchessstrategy.games.lanzhou_mahjong.settlement.LanzhouMahjong
         CompetitionMahjongChallengeProgressRow::class,
         LanzhouMahjongFormalCreationRow::class,
         LanzhouMahjongTerminalReceiptRow::class,
+        TigerGoatEndgameProgressRow::class,
     ],
-    version = 33,
+    version = 34,
     exportSchema = true,
 )
 internal abstract class MocsDatabase : RoomDatabase() {
@@ -130,6 +134,7 @@ internal abstract class MocsDatabase : RoomDatabase() {
     abstract fun fangqiAutoDao(): FangqiAutoDao
     abstract fun lanzhouMahjongAutoDao(): LanzhouMahjongAutoDao
     abstract fun lanzhouMahjongAutoArchiveDao(): LanzhouMahjongAutoArchiveDao
+    abstract fun tigerGoatEndgameProgressDao(): TigerGoatEndgameProgressDao
 
     companion object {
         internal val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -641,6 +646,10 @@ internal abstract class MocsDatabase : RoomDatabase() {
             }
         }
 
+        internal val MIGRATION_33_34 = object : Migration(33, 34) {
+            override fun migrate(db: SupportSQLiteDatabase) = createTigerGoatEndgameProgressTable(db)
+        }
+
         @Volatile
         private var instance: MocsDatabase? = null
 
@@ -684,6 +693,7 @@ internal abstract class MocsDatabase : RoomDatabase() {
                         MIGRATION_30_31,
                         MIGRATION_31_32,
                         MIGRATION_32_33,
+                        MIGRATION_33_34,
                     )
                     .build()
                     .also { instance = it }

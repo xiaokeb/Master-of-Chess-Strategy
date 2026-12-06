@@ -33,16 +33,21 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatBoard
+import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatStorageEpochGate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
 internal fun TigerGoatEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
     val context = LocalContext.current.applicationContext
-    val repository = remember(context, database) {
-        TigerGoatEndgameFileRepository(TigerGoatEndgameFileRepository.file(context, database))
+    val gate = remember(database) { TigerGoatStorageEpochGate.forDatabase(database) }
+    val epoch by gate.epoch.collectAsState()
+    key(epoch) {
+        val repository = remember(context, database) {
+            RoomTigerGoatEndgameProgressRepository(database, TigerGoatEndgameLegacySource.from(context, database))
+        }
+        TigerGoatEndgameRoute(repository, onBack)
     }
-    TigerGoatEndgameRoute(repository, onBack)
 }
 
 @Composable

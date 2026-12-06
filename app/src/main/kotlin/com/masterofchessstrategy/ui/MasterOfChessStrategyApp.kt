@@ -188,7 +188,7 @@ internal fun MasterOfChessStrategyApp(database: MocsDatabase, goStorageOverride:
         }
         val backupRepository = remember(database, endgamePack, goStorage, fangqiStorage) {
             createProductionGameBackupRepository(database, endgamePack, goStorage, fangqiStorage,
-                ::isValidChineseChessState)
+                context = context.applicationContext, validateEngineState = ::isValidChineseChessState)
         }
         val navigationFactory = remember(selectionRepository) {
             AppNavigationViewModel.factory(selectionRepository)

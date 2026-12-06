@@ -1,0 +1,147 @@
+{
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "09bfdc2479fd80ab6230d173f43b5b69a558605976ebb134a2941bc974f2e7ee"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "4fe88af54f21ce798bc879a0139367ec12bc782eac177898320e9bb4fe3a0647"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "34232a30e69b45e0a5a84e1432dca087e446c9e196e4d4af0ff8917326714111"
+    },
+    {
+      "path": "pixel/font-1.0/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.0/tiger-endgame-first-win.png",
+      "sha256": "235472c1a838f8b276f1a0b9e71111749c7892927eba5a8cbf554fa399a09fc9"
+    },
+    {
+      "path": "pixel/font-1.0/tiger-endgame-second-win.png",
+      "sha256": "607694e9c0662e129af667b6dbfc1b9dd7d51da14ab068630c0653f6d69f589c"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "f3f554e0d1ff0e02600b479d910efb30e35d43aee1446ad19f45241ab8ac48d0"
+    },
+    {
+      "path": "pixel/font-1.5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.5/tiger-endgame-first-win.png",
+      "sha256": "c54e0979148f2838569bdb4c9ca7d6420570fad7dca1975a9c6b5be2cc4876db"
+    },
+    {
+      "path": "pixel/font-1.5/tiger-endgame-second-win.png",
+      "sha256": "76cfbdb87da3519d0528091239586df45047fb2c50b9bbe6bbd86c7955b1a21a"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.data.GameBackupRegistryTest.xml",
+      "sha256": "63eb2c5182f1cddfb73237a75ca1fd046a43af922fa7bdf5fa46b1e2aae90bc1"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.data.GoBackupStorageInventoryTest.xml",
+      "sha256": "a685cbc43824ca28258441d1f0223b40ab4e5b7b935d943f5442d93be982fff0"
+    }
+  ],
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/endgame/TigerGoatEndgameProgress.kt",
+      "sha256": "e2f22286b78e5db516dff6023e5de63aa88c0d7eda8c02097dd0ac86252d5595"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/endgame/TigerGoatEndgameRoom.kt",
+      "sha256": "c6edcb4e14ef2bf7b8b65736974da9f451cab1a46ddc2b92b068900b704b3775"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/endgame/TigerGoatEndgameBackupAdapter.kt",
+      "sha256": "cab08b51ea76afc0ff870a72a67852dd00a8d4dbdccd3c468d8f020814181dc8"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/endgame/TigerGoatEndgameRoute.kt",
+      "sha256": "9fbe8b141a63f6e4de6b6b22e4da0a06ce803e78a87c464e74c4af7a1b23cb35"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/tiger_goat/TigerGoatEndgameInstrumentedTest.kt",
+      "sha256": "29855ec793c621f37f4b76b33c8b9264900f0e05f3160e5ee02c3eec24657474"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/tiger_goat/TigerGoatEndgameBackupInstrumentedTest.kt",
+      "sha256": "fcc2b10e2da56662ed0ab4f66c3d7cb1b57c148bb66bee88b91df477f3380b90"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/data/MocsDatabaseMigrationTest.kt",
+      "sha256": "2f499d80727c5f6121be8887e5653f46273d751e2e6e1312dbf997bb5370d433"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/data/MocsDatabase.kt",
+      "sha256": "9763667676fd47fa4deed7988b0a18a4386bdb26ebc788c773a3342a16e45acf"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/data/BackupStorageInventory.kt",
+      "sha256": "c0cae2f94a9b770352e35c58785c83b464aa25c5b56b59582bfa8b9109e88a90"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/data/BackupStorageInventoryDao.kt",
+      "sha256": "ddcb71616fbbdc422efb41b5ef6967eff3af3ea0fa671b9993facabfaeda7b0c"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/data/GameBackupAdapter.kt",
+      "sha256": "9bd34da9d08c6709405dc51a7956134937056ad9dd0f0430e5121cc5d67eda6c"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/data/LocalDataBackupRepository.kt",
+      "sha256": "e9b3a604243039dff203e22a0e59e457726a289fca0327ff6dfae55dae2e2989"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/data/ProductionGameBackupFactory.kt",
+      "sha256": "6694c3c801a7b5d85245263cbb14416f090d8302a80a75eae92c43ad5cfb7240"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/MasterOfChessStrategyApp.kt",
+      "sha256": "c1e17641c5b6a43ec99fae702980c27e3c17d017c48774d2b2efef707900f3af"
+    },
+    {
+      "path": "app/schemas/com.masterofchessstrategy.data.MocsDatabase/34.json",
+      "sha256": "86b776c9c6bfe26ae726fe7be12d8385058fb4c40e3cea349b8b53bc29479282"
+    }
+  ],
+  "tag": "v0.1.0-tiger-goat-endgame-backup.1",
+  "base": "e22539c39f1765f25ffd6c7a338b595e4d6f3a71",
+  "test": {
+    "lint_warnings": 25,
+    "instrumented_tests": 8,
+    "unit_tests": 28,
+    "lint_errors": 0,
+    "restored_font": "1.0",
+    "runs": [
+      {
+        "count": 7,
+        "selector": "com.masterofchessstrategy.games.tiger_goat.TigerGoatEndgameInstrumentedTest,com.masterofchessstrategy.games.tiger_goat.TigerGoatEndgameBackupInstrumentedTest,com.masterofchessstrategy.data.MocsDatabaseMigrationTest#migrateThirtyThreeToThirtyFourKeepsTigerTutorialAndStartsWithEmptyEndgameTable",
+        "font": "1.0"
+      },
+      {
+        "count": 1,
+        "selector": "com.masterofchessstrategy.games.tiger_goat.TigerGoatEndgameInstrumentedTest#productionMenuWinsBothPuzzlesWithoutChangingTheActiveMatch",
+        "font": "1.5"
+      }
+    ],
+    "apks": {
+      "app-debug.apk": "857ad7c5b4ce27a0b8241e9be74ff03ced4be24a97f514bc3380915e8051730c",
+      "app-debug-androidTest.apk": "aad10aeba7b61cb9f1c8eb2901bca25fded3491734a7ad873850f28bc641b3c1"
+    },
+    "model": "Pixel_7_Pro"
+  },
+  "evidence_root": ".build/tiger-backup-december2",
+  "feature_branch": "codex/tiger-goat-endgame-backup",
+  "distribution": "source-only"
+}

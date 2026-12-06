@@ -20,9 +20,11 @@ import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.data.TigerGoatActiveArchive
 import com.masterofchessstrategy.engine.GameType
 import com.masterofchessstrategy.engine.games.tiger_goat.NativeTigerGoatSession
-import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameFileRepository
+import com.masterofchessstrategy.games.tiger_goat.endgame.RoomTigerGoatEndgameProgressRepository
+import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameLegacySource
 import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameProgress
 import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgamePuzzle
+import com.masterofchessstrategy.games.tiger_goat.endgame.toRow
 import com.masterofchessstrategy.settings.LocalDataWriterRegistry
 import com.masterofchessstrategy.settings.awaitLocalDataWriters
 import com.masterofchessstrategy.ui.HOME_LANZHOU_TRADITIONAL_TAG
@@ -51,7 +53,7 @@ class TigerGoatEndgameInstrumentedTest {
     @Before fun prepare() {
         database = compose.activity.ownedDatabase
         databaseName = compose.activity.ownedDatabaseName
-        progressFile = TigerGoatEndgameFileRepository.file(context, database)
+        progressFile = TigerGoatEndgameLegacySource.file(context, database)
     }
 
     @After fun cleanup() {
@@ -83,25 +85,26 @@ class TigerGoatEndgameInstrumentedTest {
     @Test fun concurrentCompletionIsIdempotentAndCorruptProgressIsPreserved() = runBlocking {
         val first = TigerGoatEndgamePuzzle.FINAL_CAPTURE
         val second = TigerGoatEndgamePuzzle.CLOSE_ESCAPE
-        val repository = TigerGoatEndgameFileRepository(progressFile)
+        val repository = RoomTigerGoatEndgameProgressRepository(database, null)
+        val dao = database.tigerGoatEndgameProgressDao()
         assertEquals(TigerGoatEndgameProgress(), repository.load())
         assertTrue(runCatching { repository.complete(second) }.exceptionOrNull() is IllegalArgumentException)
-        assertFalse(progressFile.exists())
+        assertTrue(dao.listAll().isEmpty())
 
         val one = async { repository.complete(first) }
-        val duplicate = async { TigerGoatEndgameFileRepository(progressFile).complete(first) }
+        val duplicate = async { RoomTigerGoatEndgameProgressRepository(database, null).complete(first) }
         assertEquals(TigerGoatEndgameProgress(1), one.await())
         assertEquals(TigerGoatEndgameProgress(1), duplicate.await())
         assertEquals(TigerGoatEndgameProgress(2), repository.complete(second))
-        val committed = progressFile.readBytes()
+        val committed = dao.listAll().single().payload
         assertEquals(TigerGoatEndgameProgress(2), repository.complete(first))
-        assertArrayEquals(committed, progressFile.readBytes())
+        assertArrayEquals(committed, dao.listAll().single().payload)
 
         val corrupt = committed.copyOf().apply { this[lastIndex - 1] = 'x'.code.toByte() }
-        progressFile.writeBytes(corrupt)
+        dao.save(TigerGoatEndgameProgress(2).toRow().copy(payload = corrupt))
         assertTrue(runCatching { repository.load() }.exceptionOrNull() is IOException)
         assertTrue(runCatching { repository.complete(second) }.exceptionOrNull() is IOException)
-        assertArrayEquals(corrupt, progressFile.readBytes())
+        assertArrayEquals(corrupt, dao.listAll().single().payload)
     }
 
     @Test fun productionMenuWinsBothPuzzlesWithoutChangingTheActiveMatch() {
@@ -123,7 +126,7 @@ class TigerGoatEndgameInstrumentedTest {
         tap(6)
         tap(5)
         compose.onNodeWithTag("tiger_goat_endgame_missed").performScrollTo().assertIsDisplayed()
-        assertFalse(progressFile.exists())
+        assertTrue(runBlocking { database.tigerGoatEndgameProgressDao().listAll().isEmpty() })
         compose.onNodeWithText("重新挑战").performScrollTo().performClick()
         awaitTag("tiger_goat_board")
         tap(6)
@@ -137,13 +140,13 @@ class TigerGoatEndgameInstrumentedTest {
         entry.performScrollTo().performClick()
         awaitTag("tiger_goat_endgame_final-capture")
         compose.onNodeWithText("简单篇 · 已通关 1/2").assertIsDisplayed()
-        val committed = progressFile.readBytes()
+        val committed = runBlocking { database.tigerGoatEndgameProgressDao().listAll().single().payload }
         first.performScrollTo().performClick()
         awaitTag("tiger_goat_board")
         tap(6)
         tap(8)
         awaitTag(completion)
-        assertArrayEquals(committed, progressFile.readBytes())
+        assertArrayEquals(committed, runBlocking { database.tigerGoatEndgameProgressDao().listAll().single().payload })
         compose.onNodeWithText("返回关卡").performClick()
         second.performScrollTo().performClick()
         awaitTag("tiger_goat_board")
@@ -158,6 +161,7 @@ class TigerGoatEndgameInstrumentedTest {
             assertEquals(active, database.activeGameDao().find(GameType.TIGER_AND_GOAT.code))
             assertTrue(database.gameRecordDao().listAll().isEmpty())
         }
+        assertFalse(progressFile.exists())
     }
 
     private fun awaitTag(tag: String) = compose.waitUntil(10_000) {

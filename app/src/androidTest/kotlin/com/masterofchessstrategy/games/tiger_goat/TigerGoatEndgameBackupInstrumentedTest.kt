@@ -1,0 +1,176 @@
+package com.masterofchessstrategy.games.tiger_goat
+
+import androidx.room.Room
+import androidx.room.withTransaction
+import androidx.test.platform.app.InstrumentationRegistry
+import com.masterofchessstrategy.data.GameBackupRegistry
+import com.masterofchessstrategy.data.LocalDataBackupCodec
+import com.masterofchessstrategy.data.LocalDataSnapshot
+import com.masterofchessstrategy.data.MocsDatabase
+import com.masterofchessstrategy.data.TigerGoatActiveArchive
+import com.masterofchessstrategy.data.createProductionGameBackupRepository
+import com.masterofchessstrategy.data.sealGoLegacySourcesForRestore
+import com.masterofchessstrategy.endgame.ChineseChessEndgamePackParser
+import com.masterofchessstrategy.engine.GameType
+import com.masterofchessstrategy.engine.NativeChineseChessEngine
+import com.masterofchessstrategy.engine.RestoreResult
+import com.masterofchessstrategy.engine.games.tiger_goat.NativeTigerGoatSession
+import com.masterofchessstrategy.games.go.data.GoLocalStorage
+import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLocalStorage
+import com.masterofchessstrategy.games.tiger_goat.endgame.RoomTigerGoatEndgameProgressRepository
+import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameLegacySource
+import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameProgress
+import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameProgressCodec
+import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgamePuzzle
+import java.io.File
+import java.security.MessageDigest
+import java.util.UUID
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+/** Starts from published file bytes and exercises the production whole-backup factory on owned databases. */
+class TigerGoatEndgameBackupInstrumentedTest {
+    private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
+    private val sourceName = "tiger-endgame-source-${UUID.randomUUID()}.db"
+    private val targetName = "tiger-endgame-target-${UUID.randomUUID()}.db"
+    private lateinit var source: MocsDatabase
+    private lateinit var target: MocsDatabase
+
+    @Before fun prepare() {
+        source = open(sourceName)
+        target = open(targetName)
+        runBlocking {
+            for (database in listOf(source, target)) {
+                database.withTransaction { database.localDataMigrationDao().sealGoLegacySourcesForRestore() }
+            }
+        }
+    }
+
+    @After fun cleanup() {
+        listOf(source to sourceName, target to targetName).forEach { (database, name) ->
+            val path = legacyFile(database)
+            database.close()
+            context.deleteDatabase(name)
+            for (variant in listOf(path, File(path.path + ".bak"), File(path.path + ".new"))) variant.delete()
+        }
+    }
+
+    @Test fun unopenedLegacyProgressIsExportedAndRestoredWithTheActiveGameAndTutorial() = runBlocking {
+        val committed = encoded(1)
+        val newerUncommitted = encoded(2)
+        val oldSource = legacyFile(source)
+        val recovered = File(oldSource.path + ".bak").apply { writeBytes(committed) }
+        val interrupted = File(oldSource.path + ".new").apply { writeBytes(newerUncommitted) }
+        oldSource.writeBytes(newerUncommitted)
+        val oldTarget = legacyFile(target).apply { writeBytes(newerUncommitted) }
+        val original = activeRow("tiger-endgame-source")
+        source.activeGameDao().upsert(original)
+        TigerGoatTutorialProgress(source).complete(0)
+
+        val export = backup(source).export(20)
+        assertTrue(export.toString(Charsets.UTF_8).contains("TIGER_GOAT_ENDGAME|5|${committed.toHexString()}\n"))
+        assertArrayEquals(committed, source.tigerGoatEndgameProgressDao().listAll().single().payload)
+        assertArrayEquals(committed, recovered.readBytes())
+        assertArrayEquals(newerUncommitted, interrupted.readBytes())
+        assertArrayEquals(newerUncommitted, oldSource.readBytes())
+
+        val obsoleteOwner = progress(target)
+        backup(target).restore(export)
+        assertTrue(runCatching { obsoleteOwner.complete(TigerGoatEndgamePuzzle.CLOSE_ESCAPE) }.isFailure)
+        target.close()
+        target = open(targetName)
+        assertEquals(TigerGoatEndgameProgress(1), progress(target).load())
+        assertEquals(original, target.activeGameDao().find(GameType.TIGER_AND_GOAT.code))
+        assertEquals(source.tutorialProgressDao().find(5), target.tutorialProgressDao().find(5))
+        assertArrayEquals(newerUncommitted, oldTarget.readBytes())
+        // Other game adapters may materialize their default rows during a restore.
+        val prefixes = listOf("TIGER_GOAT_ENDGAME|5|", "TIGER_GOAT_ACTIVE|5|", "TUTORIAL|5|")
+        fun tigerRecords(bytes: ByteArray) = bytes.toString(Charsets.UTF_8).lineSequence()
+            .filter { line -> prefixes.any(line::startsWith) }.toList()
+        assertEquals(prefixes.size, tigerRecords(export).size)
+        assertEquals(tigerRecords(export), tigerRecords(backup(target).export(20)))
+    }
+
+    @Test fun malformedPayloadAndInjectedRestoreFailurePreserveStoredStates() = runBlocking {
+        progress(source).complete(TigerGoatEndgamePuzzle.FINAL_CAPTURE)
+        val replacement = activeRow("tiger-endgame-replacement")
+        source.activeGameDao().upsert(replacement)
+        val old = activeRow("tiger-endgame-kept")
+        target.activeGameDao().upsert(old)
+        progress(target).complete(TigerGoatEndgamePuzzle.FINAL_CAPTURE)
+        progress(target).complete(TigerGoatEndgamePuzzle.CLOSE_ESCAPE)
+        TigerGoatTutorialProgress(target).complete(0)
+        val before = backup(target).export(40)
+        val valid = backup(source).export(21)
+        val malformed = replaceEndgamePayload(valid, "TGEP\n1\nclose-escape\n${crc("TGEP\n1\nclose-escape\n")}\n")
+        assertTrue(runCatching { backup(target).restore(malformed) }.isFailure)
+        assertArrayEquals(before, backup(target).export(40))
+
+        injectProgressWriteFailure(target)
+        val failure = runCatching { backup(target).restore(valid) }.exceptionOrNull()
+        assertTrue(generateSequence(failure) { it.cause }.any { it.message?.contains(FAILURE) == true })
+        assertArrayEquals(before, backup(target).export(40))
+        assertEquals(old, target.activeGameDao().find(GameType.TIGER_AND_GOAT.code))
+    }
+
+    @Test fun oldBackupClearsProgressAndFailedRestoreDoesNotSealAnUnreadLegacyFile() = runBlocking {
+        val legacyBytes = encoded(2)
+        val old = legacyFile(target).apply { writeBytes(legacyBytes) }
+        progress(source).complete(TigerGoatEndgamePuzzle.FINAL_CAPTURE)
+        injectProgressWriteFailure(target)
+        val failure = runCatching { backup(target).restore(backup(source).export(33)) }.exceptionOrNull()
+        assertTrue(generateSequence(failure) { it.cause }.any { it.message?.contains(FAILURE) == true })
+        assertTrue(target.tigerGoatEndgameProgressDao().listAll().isEmpty())
+        assertNull(target.localDataMigrationDao().find("tiger-goat-legacy-endgame-progress"))
+        assertArrayEquals(legacyBytes, old.readBytes())
+
+        val legacyContainer = LocalDataBackupCodec.encode(LocalDataSnapshot(12), GameBackupRegistry(emptyList()))
+        assertTrue(legacyContainer.toString(Charsets.UTF_8).startsWith("MOCS-BACKUP|4\n"))
+        backup(target).restore(legacyContainer)
+        assertEquals(TigerGoatEndgameProgress(), progress(target).load())
+        assertArrayEquals(legacyBytes, old.readBytes())
+        assertFalse(backup(target).export(34).toString(Charsets.UTF_8).contains("TIGER_GOAT_ENDGAME|"))
+    }
+
+    private fun crc(payload: String): String = java.util.zip.CRC32().apply {
+        update(payload.toByteArray(Charsets.UTF_8))
+    }.value.toString(16).padStart(8, '0')
+
+    private fun replaceEndgamePayload(original: ByteArray, replacement: String): ByteArray {
+        val body = original.toString(Charsets.UTF_8).lineSequence().filter { it.isNotEmpty() && !it.startsWith("SHA256|") }
+            .map { if (it.startsWith("TIGER_GOAT_ENDGAME|")) "TIGER_GOAT_ENDGAME|5|${replacement.toByteArray().toHexString()}" else it }
+            .joinToString("\n", postfix = "\n").toByteArray()
+        val hash = MessageDigest.getInstance("SHA-256").digest(body).toHexString()
+        return body + "SHA256|$hash\n".toByteArray()
+    }
+
+    private fun backup(database: MocsDatabase) = createProductionGameBackupRepository(
+        database, ChineseChessEndgamePackParser.loadBundled(context.assets), GoLocalStorage(database, context),
+        FangqiLocalStorage.forDatabase(database),
+        context = context,
+        validateEngineState = { bytes -> NativeChineseChessEngine().use { it.restore(bytes) == RestoreResult.Restored } },
+    )
+
+    private fun open(name: String) = Room.databaseBuilder(context, MocsDatabase::class.java, name).build()
+    private fun legacyFile(database: MocsDatabase) = TigerGoatEndgameLegacySource.file(context, database)
+    private fun progress(database: MocsDatabase) = RoomTigerGoatEndgameProgressRepository(database,
+        TigerGoatEndgameLegacySource.from(context, database))
+    private fun encoded(count: Int) = TigerGoatEndgameProgressCodec.encode(TigerGoatEndgameProgress(count))
+    private fun activeRow(id: String) = NativeTigerGoatSession().use { native ->
+        TigerGoatActiveArchive(id, native.serialize(), native.snapshot().actionCount, 9L).toEntity()
+    }
+
+    private fun injectProgressWriteFailure(database: MocsDatabase) {
+        database.openHelper.writableDatabase.execSQL("CREATE TRIGGER abort_tiger_endgame_restore " +
+            "BEFORE INSERT ON tiger_goat_endgame_progress BEGIN SELECT RAISE(ABORT, '$FAILURE'); END")
+    }
+
+    private companion object { const val FAILURE = "injected-tiger-endgame-restore-failure" }
+}

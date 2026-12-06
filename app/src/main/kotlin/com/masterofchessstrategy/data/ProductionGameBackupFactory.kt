@@ -1,5 +1,6 @@
 package com.masterofchessstrategy.data
 
+import android.content.Context
 import com.masterofchessstrategy.endgame.ChineseChessEndgamePack
 import com.masterofchessstrategy.games.competition_mahjong.auto.storage.CompetitionMahjongAutoBackupAdapter
 import com.masterofchessstrategy.games.competition_mahjong.challenge.CompetitionMahjongChallengeBackupAdapter
@@ -24,6 +25,8 @@ import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatBackupAdapter
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatCompletedBackupAdapter
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatCoordinatedBackupRepository
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatStorageEpochGate
+import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameBackupAdapter
+import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameLegacySource
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongBackupAdapter
 import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoBackupAdapter
 import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoArchiveBackupAdapter
@@ -39,6 +42,7 @@ internal fun createProductionGameBackupRepository(
     endgamePack: ChineseChessEndgamePack,
     goStorage: GoLocalStorage,
     fangqiStorage: FangqiLocalStorage,
+    context: Context? = null,
     validateEngineState: (ByteArray) -> Boolean,
 ): LocalDataBackupRepository {
     require(goStorage.gate === GoStorageEpochGate.forDatabase(database)) { "围棋备份门禁与数据库不匹配" }
@@ -49,6 +53,7 @@ internal fun createProductionGameBackupRepository(
                 RoomLocalDataBackupRepository(
                     database, endgamePack, validateEngineState,
                     GameBackupRegistry(listOf(TigerGoatBackupAdapter(), TigerGoatCompletedBackupAdapter(),
+                        TigerGoatEndgameBackupAdapter(context?.let { TigerGoatEndgameLegacySource.from(it, database) }),
                         CompetitionMahjongBackupAdapter(),
                         FangqiBackupAdapter(), FangqiAutoBackupAdapter(), FangqiLearningBackupAdapter(), FangqiRankedStartBackupAdapter(),
                         FangqiRankedSettlementBackupAdapter(), FangqiRecordBackupAdapter(), LanzhouMahjongBackupAdapter(),

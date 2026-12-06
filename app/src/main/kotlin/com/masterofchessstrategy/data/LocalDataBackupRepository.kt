@@ -14,6 +14,7 @@ import com.masterofchessstrategy.games.competition_mahjong.auto.storage.Competit
 import com.masterofchessstrategy.games.competition_mahjong.challenge.readCompetitionChallengeProgress
 import com.masterofchessstrategy.games.competition_mahjong.data.CompetitionMahjongFormalBackupAdapter
 import com.masterofchessstrategy.games.competition_mahjong.learning.CompetitionMahjongLearningBackupAdapter
+import com.masterofchessstrategy.games.tiger_goat.endgame.sealTigerGoatEndgameLegacyForRestore
 
 internal data class LocalDataRestoreSummary(
     val activeSessionCount: Int,
@@ -140,6 +141,7 @@ internal class RoomLocalDataBackupRepository(
             // A pre-migration/Go-free backup must not resurrect data from any old disk source.
             // These tombstones share this transaction and survive only a successful replacement.
             database.localDataMigrationDao().sealGoLegacySourcesForRestore()
+            database.sealTigerGoatEndgameLegacyForRestore()
             preparedGames.forEach { it.write(database) }
             snapshot.activeSessions.forEach { sessionRepository.save(it) }
             snapshot.lastSelections.forEach { selectionRepository.save(it) }
@@ -210,6 +212,7 @@ internal class RoomLocalDataBackupRepository(
         database.goRecordSourceDao().deleteAll()
         database.goProgressDao().deleteAll()
         database.fangqiLearningProgressDao().clearAll()
+        database.tigerGoatEndgameProgressDao().deleteAll()
         database.fangqiAutoDao().clear()
         database.lanzhouMahjongLearningProgressDao().deleteAll()
         database.lanzhouMahjongAutoDao().deleteAll()
