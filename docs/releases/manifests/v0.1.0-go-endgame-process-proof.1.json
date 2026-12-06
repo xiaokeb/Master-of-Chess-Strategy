@@ -1,0 +1,61 @@
+{
+  "base": "2b699b80118e2424e0b9817b07ae7760ca0559a9",
+  "evidence": [
+    {
+      "sha256": "f41ecbc3c18a003dc6f3476cd65f470ff3742384312d2605ddca0eb945642f1e",
+      "path": "build.log"
+    },
+    {
+      "sha256": "f06c259b8f62f672e3679e5935f0f751a3a9cf4b935c8da64c8348f6932e5385",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "158310c2de7d7595d43d63e5a768ef0e21ae43af1da05561fc32538ed9f887f3",
+      "path": "pixel/identity.txt"
+    },
+    {
+      "sha256": "9dfe80a11d9c1b01f3d6ccc7fbc05b8636b0fd28b7375f904f75eb1794dc2298",
+      "path": "pixel/interrupted-instrumentation.log"
+    },
+    {
+      "sha256": "c13692cb8879742b8279a41904e3e44bd59167951b68dcc87651859b0bb2bc7b",
+      "path": "pixel/restored-instrumentation.log"
+    }
+  ],
+  "feature_branch": "codex/go-endgame-process-proof",
+  "evidence_root": ".build/go-process-december1",
+  "test": {
+    "unit_tests": 0,
+    "lint_warnings": 25,
+    "apks": {
+      "app-debug.apk": "fbeb8f34572c0d27d8b62d333d3e0a1683a4cad9e57d0fc517229a7fbe1b3bac",
+      "app-debug-androidTest.apk": "3978b6901ccf450158948a9495b9418f480adf7a76db2a9a70f284bae47027ba"
+    },
+    "restore": "com.masterofchessstrategy.ui.GoEndgameProcessRestartTest#reopenCheckpointAfterProcessDeath",
+    "lint_errors": 0,
+    "verified_interruption": 1,
+    "model": "Pixel_7_Pro",
+    "instrumented_tests": 1,
+    "stage": "com.masterofchessstrategy.ui.GoEndgameProcessRestartTest#saveAndWaitForProcessDeath"
+  },
+  "overlays": [
+    {
+      "path": "app/src/debug/kotlin/com/masterofchessstrategy/ui/GoLocalDataCheckActivity.kt",
+      "sha256": "732aec0c19dd5f1188c3c801c80c518544701b2292a57af36e4e07e012e745ef"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoEndgameProcessRestartTest.kt",
+      "sha256": "273657ee0d1c3f6552d9a85b334aa899de8a6eb10b9fc173772d49b90663ddf6"
+    },
+    {
+      "path": "tools/android/go/test-endgame-process-restart.ps1",
+      "sha256": "6369c077ad3c7048df86aa99925f6fa03f3402183ea9199888e1caf2fa0f2da2"
+    }
+  ],
+  "tag": "v0.1.0-go-endgame-process-proof.1",
+  "distribution": "source-only"
+}

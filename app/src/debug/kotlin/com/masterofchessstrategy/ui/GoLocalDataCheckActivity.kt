@@ -23,7 +23,8 @@ class GoLocalDataCheckActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        ownedDatabaseName = savedInstanceState?.getString(NAME_KEY) ?: "go-local-ui-${UUID.randomUUID()}.db"
+        ownedDatabaseName = savedInstanceState?.getString(OWNED_DATABASE)
+            ?: intent.getStringExtra(OWNED_DATABASE) ?: "go-local-ui-${UUID.randomUUID()}.db"
         require(ownedDatabaseName.matches(Regex("^go-local-ui-[0-9a-f-]{36}\\.db$")))
         ownedDatabase = synchronized(databases) {
             databases.getOrPut(ownedDatabaseName) {
@@ -46,12 +47,12 @@ class GoLocalDataCheckActivity : ComponentActivity() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        outState.putString(NAME_KEY, ownedDatabaseName)
+        outState.putString(OWNED_DATABASE, ownedDatabaseName)
         super.onSaveInstanceState(outState)
     }
 
     companion object {
-        private const val NAME_KEY = "go-local-owned-db"
+        internal const val OWNED_DATABASE = "go-local-owned-db"
         private val databases = mutableMapOf<String, MocsDatabase>()
         internal fun closeOwnedDatabase(name: String) {
             synchronized(databases) { databases.remove(name) }?.close()
