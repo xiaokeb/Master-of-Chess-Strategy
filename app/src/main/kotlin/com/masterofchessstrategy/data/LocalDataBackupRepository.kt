@@ -14,6 +14,7 @@ import com.masterofchessstrategy.games.competition_mahjong.auto.storage.Competit
 import com.masterofchessstrategy.games.competition_mahjong.challenge.readCompetitionChallengeProgress
 import com.masterofchessstrategy.games.competition_mahjong.data.CompetitionMahjongFormalBackupAdapter
 import com.masterofchessstrategy.games.competition_mahjong.learning.CompetitionMahjongLearningBackupAdapter
+import com.masterofchessstrategy.games.lanzhou_mahjong.endgame.sealLanzhouMahjongEndgameLegacyForRestore
 import com.masterofchessstrategy.games.tiger_goat.endgame.sealTigerGoatEndgameLegacyForRestore
 
 internal data class LocalDataRestoreSummary(
@@ -142,6 +143,7 @@ internal class RoomLocalDataBackupRepository(
             // These tombstones share this transaction and survive only a successful replacement.
             database.localDataMigrationDao().sealGoLegacySourcesForRestore()
             database.sealTigerGoatEndgameLegacyForRestore()
+            database.sealLanzhouMahjongEndgameLegacyForRestore()
             preparedGames.forEach { it.write(database) }
             snapshot.activeSessions.forEach { sessionRepository.save(it) }
             snapshot.lastSelections.forEach { selectionRepository.save(it) }
@@ -213,6 +215,7 @@ internal class RoomLocalDataBackupRepository(
         database.goProgressDao().deleteAll()
         database.fangqiLearningProgressDao().clearAll()
         database.tigerGoatEndgameProgressDao().deleteAll()
+        database.lanzhouMahjongEndgameProgressDao().deleteAll()
         database.fangqiAutoDao().clear()
         database.lanzhouMahjongLearningProgressDao().deleteAll()
         database.lanzhouMahjongAutoDao().deleteAll()

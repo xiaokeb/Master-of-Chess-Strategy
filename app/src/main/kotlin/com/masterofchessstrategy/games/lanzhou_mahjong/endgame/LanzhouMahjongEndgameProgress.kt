@@ -1,17 +1,15 @@
 package com.masterofchessstrategy.games.lanzhou_mahjong.endgame
 
 import android.content.Context
-import android.util.AtomicFile
 import com.masterofchessstrategy.data.MocsDatabase
 import java.io.DataInputStream
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.security.MessageDigest
 import java.util.zip.CRC32
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 internal data class LanzhouMahjongEndgameProgress(val completed: Int = 0) {
@@ -19,62 +17,68 @@ internal data class LanzhouMahjongEndgameProgress(val completed: Int = 0) {
 
     fun isOpen(puzzle: LanzhouMahjongEndgame) = puzzle.ordinal <= completed
     fun isComplete(puzzle: LanzhouMahjongEndgame) = puzzle.ordinal < completed
+
+    fun complete(puzzle: LanzhouMahjongEndgame): LanzhouMahjongEndgameProgress {
+        require(isOpen(puzzle))
+        return if (isComplete(puzzle)) this else LanzhouMahjongEndgameProgress(completed + 1)
+    }
 }
 
-internal class LanzhouMahjongEndgameProgressFile(internal val file: File) {
-    private val atomic = AtomicFile(file)
+internal interface LanzhouMahjongEndgameProgressRepository {
+    suspend fun load(): LanzhouMahjongEndgameProgress
+    suspend fun complete(puzzle: LanzhouMahjongEndgame): LanzhouMahjongEndgameProgress
+}
 
-    suspend fun load() = withContext(Dispatchers.IO) { lock.withLock { read() } }
+internal object LanzhouMahjongEndgameProgressCodec {
+    const val MAX_BYTES = 1_024
 
-    suspend fun complete(puzzle: LanzhouMahjongEndgame): LanzhouMahjongEndgameProgress = withContext(Dispatchers.IO) {
-        lock.withLock {
-            val current = read()
-            require(current.isOpen(puzzle))
-            if (current.isComplete(puzzle)) return@withLock current
-            val updated = LanzhouMahjongEndgameProgress(current.completed + 1)
-            val output = atomic.startWrite()
-            try {
-                output.write(encode(updated))
-                atomic.finishWrite(output)
-            } catch (failure: Exception) {
-                atomic.failWrite(output)
-                throw failure
-            }
-            if (read() != updated) throw IOException("残局通关进度写入校验失败")
-            updated
-        }
-    }
-
-    private fun read(): LanzhouMahjongEndgameProgress {
-        val bytes = try {
-            atomic.openRead().use { input ->
-                val size = input.channel.size()
-                if (size !in 1..1_024L) throw IOException("残局进度文件大小无效")
-                ByteArray(size.toInt()).also { DataInputStream(input).readFully(it) }
-            }
-        } catch (failure: FileNotFoundException) {
-            if (file.exists() || File(file.path + ".bak").exists()) throw failure
-            return LanzhouMahjongEndgameProgress()
-        }
-        // Accept canonical prefixes only, including the original IDs and checksum.
-        return (0..LanzhouMahjongEndgame.entries.size).asSequence().map(::LanzhouMahjongEndgameProgress)
-            .firstOrNull { encode(it).contentEquals(bytes) } ?: throw IOException("残局进度损坏或版本不兼容")
-    }
-
-    private fun encode(progress: LanzhouMahjongEndgameProgress): ByteArray {
+    fun encode(progress: LanzhouMahjongEndgameProgress): ByteArray {
         val ids = LanzhouMahjongEndgame.entries.take(progress.completed).joinToString(",") { it.id }
         val body = "LZEP\n1\n$ids\n"
         val crc = CRC32().apply { update(body.toByteArray(Charsets.UTF_8)) }.value
         return "$body${crc.toString(16).padStart(8, '0')}\n".toByteArray(Charsets.UTF_8)
     }
 
-    companion object {
-        private val lock = Mutex()
+    fun decode(bytes: ByteArray): LanzhouMahjongEndgameProgress {
+        if (bytes.isEmpty() || bytes.size > MAX_BYTES) throw IOException("兰州麻将残局进度文件大小无效")
+        val ids = bytes.toString(Charsets.UTF_8).lineSequence().drop(2).firstOrNull().orEmpty()
+        val count = if (ids.isEmpty()) 0 else ids.count { it == ',' } + 1
+        if (count > LanzhouMahjongEndgame.entries.size) throw IOException("兰州麻将残局进度超出关卡范围")
+        val progress = LanzhouMahjongEndgameProgress(count)
+        if (!encode(progress).contentEquals(bytes)) throw IOException("残局进度损坏或版本不兼容")
+        return progress
+    }
+}
 
-        fun open(context: Context, database: MocsDatabase): LanzhouMahjongEndgameProgressFile {
+/** Reads the committed generation of the published AtomicFile without renaming or removing any file. */
+internal class LanzhouMahjongEndgameLegacySource(private val file: File) {
+    suspend fun readCommitted(): LanzhouMahjongEndgameProgress? = withContext(Dispatchers.IO) {
+        val backup = File(file.path + ".bak")
+        val committed = if (backup.exists()) backup else file
+        val bytes = try {
+            FileInputStream(committed).use { readLanzhouMahjongProgressBytes(it) }
+        } catch (failure: FileNotFoundException) {
+            if (committed.exists()) throw failure
+            return@withContext null
+        }
+        LanzhouMahjongEndgameProgressCodec.decode(bytes)
+    }
+
+    companion object {
+        fun from(context: Context, database: MocsDatabase) = LanzhouMahjongEndgameLegacySource(file(context, database))
+
+        fun file(context: Context, database: MocsDatabase): File {
             val name = requireNotNull(database.openHelper.databaseName)
             val namespace = MessageDigest.getInstance("SHA-256").digest(name.toByteArray(Charsets.UTF_8)).toHexString()
-            return LanzhouMahjongEndgameProgressFile(context.getFileStreamPath("lanzhou-mahjong-endgame-$namespace.bin"))
+            return context.getFileStreamPath("lanzhou-mahjong-endgame-$namespace.bin")
         }
     }
+}
+
+private fun readLanzhouMahjongProgressBytes(input: FileInputStream): ByteArray {
+    val size = input.channel.size()
+    if (size !in 1..LanzhouMahjongEndgameProgressCodec.MAX_BYTES.toLong()) {
+        throw IOException("兰州麻将残局进度文件大小无效")
+    }
+    return ByteArray(size.toInt()).also { DataInputStream(input).readFully(it) }
 }

@@ -41,6 +41,9 @@ internal interface BackupStorageInventoryDao {
     @Query("SELECT CASE WHEN slot = 0 THEN 5 ELSE -1 END FROM tiger_goat_endgame_progress ORDER BY slot LIMIT 2")
     suspend fun tigerGoatEndgameGameTypeCodes(): List<Int>
 
+    @Query("SELECT CASE WHEN slot = 0 THEN 3 ELSE -1 END FROM lanzhou_mahjong_endgame_progress ORDER BY slot LIMIT 2")
+    suspend fun lanzhouMahjongEndgameGameTypeCodes(): List<Int>
+
     @Query("SELECT 3 WHERE EXISTS (SELECT 1 FROM lanzhou_mahjong_auto_archive)")
     suspend fun lanzhouMahjongAutoArchiveGameTypeCodes(): List<Int>
 

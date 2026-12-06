@@ -25,14 +25,16 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.platform.app.InstrumentationRegistry
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongLearningProgressEntity
+import com.masterofchessstrategy.games.lanzhou_mahjong.data.withOwnedLanzhouDatabase
 import com.masterofchessstrategy.ui.GoLocalDataCheckActivity
 import java.io.File
 import java.io.IOException
-import java.util.UUID
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -45,7 +47,10 @@ class LanzhouMahjongEndgameInstrumentedTest {
         val database = compose.activity.ownedDatabase
         val name = compose.activity.ownedDatabaseName
         val legacy = compose.activity.ownedLegacyDirectory
-        val repository = LanzhouMahjongEndgameProgressFile.open(context, database)
+        val legacyFile = LanzhouMahjongEndgameLegacySource.file(context, database)
+        val dao = database.lanzhouMahjongEndgameProgressDao()
+        val repository = RoomLanzhouMahjongEndgameProgressRepository(database, dao,
+            LanzhouMahjongEndgameLegacySource(legacyFile))
         val lesson = LanzhouMahjongLearningProgressEntity(0, 2, 2, 700)
         try {
             database.lanzhouMahjongLearningProgressDao().upsert(lesson)
@@ -96,7 +101,7 @@ class LanzhouMahjongEndgameInstrumentedTest {
             awaitTag("complete")
             node("scores").performScrollTo().assertTextEquals("东家 12 · 南家 -4 · 西家 -4 · 北家 -4")
             capture("lanzhou-endgame-seven-pairs")
-            val saved = repository.file.readBytes()
+            val saved = dao.readBoundedRows().single().payload
 
             click("back")
             compose.onNodeWithText("返回").performScrollTo().performClick()
@@ -106,7 +111,8 @@ class LanzhouMahjongEndgameInstrumentedTest {
             click("discard-win")
             click("win")
             awaitTag("complete")
-            assertArrayEquals(saved, repository.file.readBytes())
+            assertArrayEquals(saved, dao.readBoundedRows().single().payload)
+            assertFalse(legacyFile.exists())
             assertEquals(listOf(lesson), database.lanzhouMahjongLearningProgressDao().readBoundedRows())
             assertTrue(database.gameRecordDao().listAll().isEmpty())
             assertTrue(database.matchOutcomeDao().listAll().isEmpty())
@@ -116,7 +122,7 @@ class LanzhouMahjongEndgameInstrumentedTest {
             GoLocalDataCheckActivity.closeOwnedDatabase(name)
             assertTrue(context.deleteDatabase(name))
             assertTrue(legacy.delete())
-            repository.file.delete()
+            legacyFile.delete()
         }
     }
 
@@ -174,29 +180,27 @@ class LanzhouMahjongEndgameRulesInstrumentedTest {
         assertEquals(listOf(18), winners)
     }
 
-    @Test fun concurrentFirstCompletionIsIdempotentAndCorruptDataSurvives() = runBlocking {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val file = File(context.cacheDir, "lanzhou-endgame-qa-${UUID.randomUUID()}.bin")
-        val repository = LanzhouMahjongEndgameProgressFile(file)
+    @Test fun concurrentFirstCompletionIsIdempotentAndCorruptRoomDataSurvives() = withOwnedLanzhouDatabase { fixture ->
+        val database = fixture.db
+        val dao = database.lanzhouMahjongEndgameProgressDao()
+        val repository = RoomLanzhouMahjongEndgameProgressRepository(database, dao, legacy = null)
         val (first, second) = LanzhouMahjongEndgame.entries
-        try {
-            assertEquals(0, repository.load().completed)
-            assertTrue(runCatching { repository.complete(second) }.exceptionOrNull() is IllegalArgumentException)
+        assertEquals(0, repository.load().completed)
+        assertTrue(runCatching { repository.complete(second) }.exceptionOrNull() is IllegalArgumentException)
+        coroutineScope {
             val one = async { repository.complete(first) }
-            val duplicate = async { LanzhouMahjongEndgameProgressFile(file).complete(first) }
+            val duplicate = async { RoomLanzhouMahjongEndgameProgressRepository(database, dao, legacy = null).complete(first) }
             assertEquals(1, one.await().completed)
             assertEquals(1, duplicate.await().completed)
-            assertEquals(2, repository.complete(second).completed)
-            val bytes = file.readBytes()
-            assertEquals(2, repository.complete(first).completed)
-            assertArrayEquals(bytes, file.readBytes())
-            val damaged = bytes.copyOf().apply { this[lastIndex] = 0 }
-            file.writeBytes(damaged)
-            assertTrue(runCatching { repository.load() }.exceptionOrNull() is IOException)
-            assertTrue(runCatching { repository.complete(second) }.exceptionOrNull() is IOException)
-            assertArrayEquals(damaged, file.readBytes())
-        } finally {
-            file.delete()
         }
+        assertEquals(2, repository.complete(second).completed)
+        val committed = dao.readBoundedRows().single()
+        assertEquals(2, repository.complete(first).completed)
+        assertArrayEquals(committed.payload, dao.readBoundedRows().single().payload)
+        val damaged = committed.payload.copyOf().apply { this[lastIndex] = 0 }
+        dao.save(committed.copy(payload = damaged))
+        assertTrue(runCatching { repository.load() }.exceptionOrNull() is IOException)
+        assertTrue(runCatching { repository.complete(second) }.exceptionOrNull() is IOException)
+        assertArrayEquals(damaged, dao.readBoundedRows().single().payload)
     }
 }

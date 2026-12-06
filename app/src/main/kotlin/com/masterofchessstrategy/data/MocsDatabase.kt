@@ -37,6 +37,9 @@ import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoRo
 import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoArchiveDao
 import com.masterofchessstrategy.games.lanzhou_mahjong.auto.LanzhouMahjongAutoArchiveRow
 import com.masterofchessstrategy.games.lanzhou_mahjong.auto.createLanzhouMahjongAutoArchiveTable
+import com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameProgressDao
+import com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameProgressRow
+import com.masterofchessstrategy.games.lanzhou_mahjong.endgame.createLanzhouMahjongEndgameProgressTable
 import com.masterofchessstrategy.games.competition_mahjong.match.storage.room.CompetitionMahjongFormalRoomRow
 import com.masterofchessstrategy.games.competition_mahjong.match.storage.room.CompetitionMahjongFormalRoomDao
 import com.masterofchessstrategy.games.competition_mahjong.learning.CompetitionMahjongLearningProofRow
@@ -85,8 +88,9 @@ import com.masterofchessstrategy.games.tiger_goat.endgame.createTigerGoatEndgame
         LanzhouMahjongFormalCreationRow::class,
         LanzhouMahjongTerminalReceiptRow::class,
         TigerGoatEndgameProgressRow::class,
+        LanzhouMahjongEndgameProgressRow::class,
     ],
-    version = 34,
+    version = 35,
     exportSchema = true,
 )
 internal abstract class MocsDatabase : RoomDatabase() {
@@ -135,6 +139,7 @@ internal abstract class MocsDatabase : RoomDatabase() {
     abstract fun lanzhouMahjongAutoDao(): LanzhouMahjongAutoDao
     abstract fun lanzhouMahjongAutoArchiveDao(): LanzhouMahjongAutoArchiveDao
     abstract fun tigerGoatEndgameProgressDao(): TigerGoatEndgameProgressDao
+    abstract fun lanzhouMahjongEndgameProgressDao(): LanzhouMahjongEndgameProgressDao
 
     companion object {
         internal val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -650,6 +655,10 @@ internal abstract class MocsDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) = createTigerGoatEndgameProgressTable(db)
         }
 
+        internal val MIGRATION_34_35 = object : Migration(34, 35) {
+            override fun migrate(db: SupportSQLiteDatabase) = createLanzhouMahjongEndgameProgressTable(db)
+        }
+
         @Volatile
         private var instance: MocsDatabase? = null
 
@@ -694,6 +703,7 @@ internal abstract class MocsDatabase : RoomDatabase() {
                         MIGRATION_31_32,
                         MIGRATION_32_33,
                         MIGRATION_33_34,
+                        MIGRATION_34_35,
                     )
                     .build()
                     .also { instance = it }

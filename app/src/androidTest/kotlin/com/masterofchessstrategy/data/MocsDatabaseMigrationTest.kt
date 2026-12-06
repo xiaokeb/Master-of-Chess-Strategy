@@ -19,6 +19,26 @@ class MocsDatabaseMigrationTest {
     )
 
     @Test
+    fun migrateThirtyFourToThirtyFiveKeepsLanzhouLessonsAndStartsWithEmptyEndgameTable() {
+        val name = "lanzhou-mahjong-endgame-migration"
+        helper.createDatabase(name, 34).use { db ->
+            db.execSQL("INSERT INTO lanzhou_mahjong_learning_progress" +
+                "(singletonId,contentVersion,completedCount,updatedAtEpochMillis) VALUES (0,2,5,1234)")
+        }
+        helper.runMigrationsAndValidate(name, 35, true, MocsDatabase.MIGRATION_34_35).use { db ->
+            db.query("SELECT count(*) FROM lanzhou_mahjong_endgame_progress").use {
+                check(it.moveToFirst())
+                assertEquals(0, it.getInt(0))
+            }
+            db.query("SELECT completedCount, updatedAtEpochMillis FROM lanzhou_mahjong_learning_progress").use {
+                check(it.moveToFirst())
+                assertEquals(5, it.getInt(0))
+                assertEquals(1234L, it.getLong(1))
+            }
+        }
+    }
+
+    @Test
     fun migrateThirtyThreeToThirtyFourKeepsTigerTutorialAndStartsWithEmptyEndgameTable() {
         val name = "tiger-goat-endgame-migration"
         helper.createDatabase(name, 33).use { db ->

@@ -17,6 +17,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -36,18 +37,27 @@ import kotlinx.coroutines.CancellationException
 @Composable
 internal fun LanzhouMahjongEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
     val context = LocalContext.current.applicationContext
-    val repository = remember(context, database) { LanzhouMahjongEndgameProgressFile.open(context, database) }
-    LanzhouMahjongEndgameContent(repository, onBack)
+    val repository = remember(context, database) {
+        RoomLanzhouMahjongEndgameProgressRepository(database, database.lanzhouMahjongEndgameProgressDao(),
+            LanzhouMahjongEndgameLegacySource.from(context, database))
+    }
+    val epoch by repository.epoch.collectAsState()
+    LanzhouMahjongEndgameContent(repository, epoch != repository.ownerEpoch, onBack)
 }
 
 @Composable
-internal fun LanzhouMahjongEndgameContent(repository: LanzhouMahjongEndgameProgressFile, onBack: () -> Unit) {
+private fun LanzhouMahjongEndgameContent(
+    repository: LanzhouMahjongEndgameProgressRepository,
+    retired: Boolean,
+    onBack: () -> Unit,
+) {
     var progress by remember(repository) { mutableStateOf<LanzhouMahjongEndgameProgress?>(null) }
     var loadFailed by remember(repository) { mutableStateOf(false) }
     var reload by remember(repository) { mutableIntStateOf(0) }
     var selected by remember(repository) { mutableStateOf<LanzhouMahjongEndgame?>(null) }
     var attempt by remember(repository) { mutableIntStateOf(0) }
-    LaunchedEffect(repository, reload) {
+    LaunchedEffect(repository, reload, retired) {
+        if (retired) return@LaunchedEffect
         loadFailed = false
         try {
             progress = repository.load()
@@ -60,7 +70,7 @@ internal fun LanzhouMahjongEndgameContent(repository: LanzhouMahjongEndgameProgr
 
     val puzzle = selected
     val ready = progress
-    if (puzzle != null && ready != null) {
+    if (!retired && puzzle != null && ready != null) {
         key(repository, puzzle, attempt) {
             LanzhouMahjongEndgamePlay(puzzle, ready.isComplete(puzzle),
                 onComplete = { progress = repository.complete(puzzle) }, onReplay = { attempt++ }, onList = { selected = null })
@@ -76,6 +86,7 @@ internal fun LanzhouMahjongEndgameContent(repository: LanzhouMahjongEndgameProgr
         OutlinedButton(onBack) { Text("返回") }
         Text("兰州麻将 · 残局挑战", style = MaterialTheme.typography.titleLarge)
         when {
+            retired -> Text("本地数据已替换，请返回后重新打开残局。")
             loadFailed -> {
                 Text("残局进度无法读取，原记录已保留。", color = MaterialTheme.colorScheme.error)
                 Button(onClick = { reload++ }) { Text("重试读取") }

@@ -34,6 +34,8 @@ import com.masterofchessstrategy.engine.GameType
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongCoordinatedBackupRepository
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongStorageEpochGate
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongLearningBackupAdapter
+import com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameBackupAdapter
+import com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameLegacySource
 import com.masterofchessstrategy.games.lanzhou_mahjong.settlement.LanzhouMahjongSettlementBackupAdapter
 
 /** The app and integration tests use the same complete adapter/gate composition. */
@@ -58,6 +60,11 @@ internal fun createProductionGameBackupRepository(
                         FangqiBackupAdapter(), FangqiAutoBackupAdapter(), FangqiLearningBackupAdapter(), FangqiRankedStartBackupAdapter(),
                         FangqiRankedSettlementBackupAdapter(), FangqiRecordBackupAdapter(), LanzhouMahjongBackupAdapter(),
                         LanzhouMahjongLearningBackupAdapter(), LanzhouMahjongSettlementBackupAdapter(),
+                        LanzhouMahjongEndgameBackupAdapter(
+                            BackupStorageSlot(BackupStorageTable.LANZHOU_MAHJONG_ENDGAME, GameType.LANZHOU_MAHJONG),
+                            MocsDatabase::lanzhouMahjongEndgameProgressDao,
+                            context?.let { LanzhouMahjongEndgameLegacySource.from(it, database) },
+                        ),
                         LanzhouMahjongAutoBackupAdapter(
                             BackupStorageSlot(BackupStorageTable.LANZHOU_MAHJONG_AUTO, GameType.LANZHOU_MAHJONG),
                             MocsDatabase::lanzhouMahjongAutoDao,

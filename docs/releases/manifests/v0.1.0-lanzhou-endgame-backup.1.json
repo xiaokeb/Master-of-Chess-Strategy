@@ -1,0 +1,159 @@
+{
+  "base": "4bd3745d2797623736dc4417b42aaf770cd3d02c",
+  "evidence": [
+    {
+      "sha256": "e1df54bcb26d6bc40448044ceff43ade79f78357e03e892fb9298d5e94808f1d",
+      "path": "build.log"
+    },
+    {
+      "sha256": "cc2b6e6079b5efdf59272d6df12010374a605c59f3894e8d8a6511bc7b57cbe1",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "1c80e9884b32aa0ee80a6b7aeeb8fee5ef87828339ae586a51ba036fd7161143",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "d80cd5a5e474907c91605553415ce78c656a8a40a3afedb6d6107c62ecee2f5c",
+      "path": "pixel/font-1.0/lanzhou-endgame-catalog.png"
+    },
+    {
+      "sha256": "aeb891787ec8b273af40b5f2591eedf846381093f43d528a0db574443de449ae",
+      "path": "pixel/font-1.0/lanzhou-endgame-discard-win.png"
+    },
+    {
+      "sha256": "fa51a0c2c1e23e4a1eb014fef9daef565a29d973134d6e3770f57abd5b5c3b95",
+      "path": "pixel/font-1.0/lanzhou-endgame-seven-pairs.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "83ad60f0f06eabd42815a8404245a0c1f1fe0f0e066e2b619005b8ec7bcd9055",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "843208e0b5986cf54a58586ac270777dbc4cc0076183f397c7bd344a7a5bc837",
+      "path": "pixel/font-1.5/lanzhou-endgame-catalog.png"
+    },
+    {
+      "sha256": "3e71c221ae6bf4b191f8a4a08a864e977c053b7683cd46ec5c30e0c4f3b944b9",
+      "path": "pixel/font-1.5/lanzhou-endgame-discard-win.png"
+    },
+    {
+      "sha256": "a8a7ed981b78b640fdd3bbd1923e90f6637ba21cf6fd272c365a9a66e245ee8b",
+      "path": "pixel/font-1.5/lanzhou-endgame-seven-pairs.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "3b5ec5f1da5f6d954fd0efdcb9a81b271d2669ddaf08055690cf3198a0648c4b",
+      "path": "TEST-com.masterofchessstrategy.data.GameBackupRegistryTest.xml"
+    },
+    {
+      "sha256": "25adb4c9be2d613e866b87b00b2cab22414b99fc2232dffc2731362d8c31e21d",
+      "path": "TEST-com.masterofchessstrategy.data.GoBackupStorageInventoryTest.xml"
+    },
+    {
+      "sha256": "d9233dd773bae25d7c25370d1bfee03376a846a23fb232d51249d6244dade110",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameProgressCodecTest.xml"
+    }
+  ],
+  "tag": "v0.1.0-lanzhou-endgame-backup.1",
+  "test": {
+    "runs": [
+      {
+        "selector": "com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameInstrumentedTest#productionMainlineRetainsTwoNativeWinsWithoutChangingLessonsOrMatches,com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameRulesInstrumentedTest#nativeChecksEveryDistinctSevenPairsDiscardAndBothDiscardClaimChoices,com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameBackupInstrumentedTest,com.masterofchessstrategy.data.MocsDatabaseMigrationTest#migrateThirtyFourToThirtyFiveKeepsLanzhouLessonsAndStartsWithEmptyEndgameTable",
+        "count": 7,
+        "font": "1.0"
+      },
+      {
+        "selector": "com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameInstrumentedTest#productionMainlineRetainsTwoNativeWinsWithoutChangingLessonsOrMatches",
+        "count": 1,
+        "font": "1.5"
+      }
+    ],
+    "apks": {
+      "app-debug.apk": "f3bbd85fccbdbae37dafb789f285748ad51b41133c43dcbb6139792189c69e5c",
+      "app-debug-androidTest.apk": "f69939cb3fb942db18f8db8684afeab52f8abc48adf1ea356b8f69bdd218c299"
+    },
+    "instrumented_tests": 8,
+    "lint_warnings": 25,
+    "unit_tests": 30,
+    "restored_font": "1.0",
+    "lint_errors": 0,
+    "model": "Pixel_7_Pro"
+  },
+  "evidence_root": ".build/lanzhou-backup-december1",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameProgress.kt",
+      "sha256": "ea1f3f1b609e0163d33a537034f2755ea383b43ac3c8dd8ba0d436d8761b40d2"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameRoom.kt",
+      "sha256": "b2f74245709d6787179d86ee6a349d948db391c8fd7b47a3e60fc114a2c39512"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameBackupAdapter.kt",
+      "sha256": "635ec84232d77825bca9a5fdfaedd608c72cff241a7f0ef49bed323b9d741787"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameRoute.kt",
+      "sha256": "9def729205e0f2c88a5166f66dcdf90a6df62afcff5643e2fd173f13562b5482"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameProgressCodecTest.kt",
+      "sha256": "609489e900cb7731dead97a3b7f787cbc565d88ae3ae7959adc3438ad38061fe"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameInstrumentedTest.kt",
+      "sha256": "61643edfb54a5401ec8532661058510c84b5152a599d1755fcc3378ed43b3a35"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameBackupInstrumentedTest.kt",
+      "sha256": "e74a2308df69c2d4846d37ac3691ae54e459617e2986063748067d1c05b454b6"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/data/MocsDatabaseMigrationTest.kt",
+      "sha256": "8196acb7b8a78e14add12e5595f80d42fd300c0e4d74c6f094040beaecd05ec6"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/data/MocsDatabase.kt",
+      "sha256": "0392b7f6b37fe28d280c823eab1b9938dc1bb209b567394d4dd5b1d298adf2cf"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/data/BackupStorageInventory.kt",
+      "sha256": "990fed5939d2d327f5530f364a6d03c654f8cbef306ea8404268d4b840a46688"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/data/BackupStorageInventoryDao.kt",
+      "sha256": "2c59292932ead66611b7796a1fd2362307e7348a19f749b3e025a48c5ec80b73"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/data/GameBackupAdapter.kt",
+      "sha256": "207e0a55bf6f40d1ed6081a30d134154b4d9da43627de0f2aa77ead6da4f1f50"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/data/LocalDataBackupRepository.kt",
+      "sha256": "c7c029af82d694c26c5017c54054c217e962286628e849e62667293fdfd239c1"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/data/ProductionGameBackupFactory.kt",
+      "sha256": "5534a502ae1d2de6855e4e452b7b2b0eb9b529301166bf06acd197fe8eb2a9e6"
+    },
+    {
+      "sha256": "73d366d9ceb57b7c5d56e1bd720fdb0b0863366298d47494a0465f7b1ad9cee9",
+      "path": "app/schemas/com.masterofchessstrategy.data.MocsDatabase/35.json"
+    }
+  ],
+  "feature_branch": "codex/lanzhou-endgame-backup",
+  "distribution": "source-only"
+}
