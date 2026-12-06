@@ -3,6 +3,7 @@ package com.masterofchessstrategy.games.lanzhou_fangqi.endgame
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -22,6 +24,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -51,6 +54,7 @@ internal fun FangqiEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
     var loadAttempt by remember(store) { mutableIntStateOf(0) }
     var selected by remember(store) { mutableStateOf<FangqiEndgame?>(null) }
     var round by remember(store) { mutableIntStateOf(0) }
+    var theme by rememberSaveable { mutableStateOf<FangqiEndgameTheme?>(null) }
     LaunchedEffect(store, loadAttempt, retired) {
         if (!retired) {
             try {
@@ -96,8 +100,23 @@ internal fun FangqiEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
                 completed == null -> Text("正在读取残局进度")
                 else -> {
                     val puzzles = FangqiEndgameContent.puzzles
-                    Text("简单 · 主线")
-                    puzzles.forEachIndexed { index, entry ->
+                    Text(if (theme == null) "简单 · 主线" else "简单 · 主题")
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(theme == null, onClick = { theme = null }, label = { Text("全部") },
+                            modifier = Modifier.testTag("fangqi_endgame_theme_all"))
+                        FangqiEndgameTheme.entries.forEach { candidate ->
+                            FilterChip(theme == candidate, onClick = { theme = candidate }, label = { Text(candidate.title) },
+                                modifier = Modifier.testTag("fangqi_endgame_theme_${candidate.name.lowercase()}"))
+                        }
+                    }
+                    val visible = puzzles.withIndex().filter { theme == null || it.value.theme == theme }
+                    val randomPool = visible.filter { it.index <= completed.size }
+                    OutlinedButton(
+                        onClick = { selected = randomPool.randomOrNull()?.value },
+                        enabled = randomPool.isNotEmpty(),
+                        modifier = Modifier.testTag("fangqi_endgame_random"),
+                    ) { Text(if (theme == null) "随机挑战" else "随机挑战此主题") }
+                    visible.forEach { (index, entry) ->
                         val open = index <= completed.size
                         val title = "${index + 1}. ${entry.title}"
                         val caption = when {

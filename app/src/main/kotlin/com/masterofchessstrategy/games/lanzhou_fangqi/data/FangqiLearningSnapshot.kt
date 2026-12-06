@@ -8,7 +8,7 @@ import java.util.Collections
 /** Version 1 keeps stable keys for lessons, practices and the endgame mainline. */
 internal object FangqiLearningCatalog {
     const val CONTENT_VERSION = 1
-    const val MAX_ROWS = 13
+    const val MAX_ROWS = 14
     const val READ_LIMIT = MAX_ROWS + 1
     private val expectedLessons = setOf("opening", "step", "square", "capture", "history", "finish")
     private val legacyPractices = setOf(

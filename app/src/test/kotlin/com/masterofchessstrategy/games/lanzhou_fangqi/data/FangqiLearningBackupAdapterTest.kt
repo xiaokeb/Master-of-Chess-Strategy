@@ -26,7 +26,7 @@ class FangqiLearningBackupAdapterTest {
         assertEquals(5, decoded.completedPractices.size)
         assertEquals(FangqiLearningCatalog.endgameIds.toSet(), decoded.completedEndgames)
         assertEquals("2", encoded.fields[1])
-        assertEquals(16, encoded.fields.size)
+        assertEquals(17, encoded.fields.size)
         assertEquals(encoded, adapter.encode(decoded))
     }
 
@@ -36,6 +36,12 @@ class FangqiLearningBackupAdapterTest {
         assertEquals(11, decoded.rows.size)
         assertTrue(decoded.completedEndgames.isEmpty())
         assertTrue(decoded.tutorialComplete)
+        val established = old + FangqiLearningCatalog.endgameIds.take(2).map {
+            row(FangqiLearningCatalog.endgameKey(it))
+        }
+        val establishedWire = record(established)
+        assertEquals(16, establishedWire.fields.size)
+        assertEquals(FangqiLearningCatalog.endgameIds.take(2).toSet(), adapter.decode(establishedWire).completedEndgames)
         assertThrows(IOException::class.java) {
             record(old + row(FangqiLearningCatalog.endgameKey(FangqiLearningCatalog.endgameIds.last())))
         }
@@ -91,7 +97,7 @@ class FangqiLearningBackupAdapterTest {
         val duplicate = valid.fields.toMutableList().also { it[6] = it[3] }
         val unsorted = valid.fields.take(3) + valid.fields.drop(6) + valid.fields.subList(3, 6)
         val unknown = valid.fields.toMutableList().also { it[3] = "practice:foreign" }
-        val tooMany = valid.fields.toMutableList().also { it[2] = "14" }
+        val tooMany = valid.fields.toMutableList().also { it[2] = "15" }
         for (fields in listOf(duplicate, unsorted, unknown, tooMany)) {
             assertThrows(Exception::class.java) { adapter.decode(GameBackupRecord(valid.kind, fields)) }
         }
