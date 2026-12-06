@@ -6,27 +6,36 @@ import com.masterofchessstrategy.games.tiger_goat.TigerGoatGameController
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatPhase
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatWinner
 
+internal enum class TigerGoatEndgameTheme(val label: String) {
+    TIGER_CAPTURE("虎方跳吃"),
+    GOAT_BLOCKADE("羊方围堵"),
+}
+
 /** Original static positions encoded as native MOCT v2 seeds with no move history. */
 internal enum class TigerGoatEndgamePuzzle(
     val id: String,
     val title: String,
     val goal: String,
     val winner: TigerGoatWinner,
+    val theme: TigerGoatEndgameTheme,
     private val seed: String,
     val maxActions: Int = 1,
 ) {
     FINAL_CAPTURE(
         "final-capture", "一跳制胜", "虎先，一步跳吃让剩余羊少于八只。", TigerGoatWinner.TIGER,
+        TigerGoatEndgameTheme.TIGER_CAPTURE,
         // Tigers: 6,14. Goats: 7,20,21,22,23,24,28,36. No reserve.
         "4d4f435402010101000e00000000000001020000000000000100000000000202020202000000020000000000000002000085db95a1",
     ),
     CLOSE_ESCAPE(
         "close-escape", "封住退路", "羊先，一步封住两只虎的所有走步和跳吃。", TigerGoatWinner.GOAT,
+        TigerGoatEndgameTheme.GOAT_BLOCKADE,
         // Tigers: 0,4. Goats: 1,2,3,5,8,9,10,25. No reserve.
         "4d4f435402010102000e010202020102000002020200000000000000000000000000000200000000000000000000000000de31d95a",
     ),
     TURNING_DOUBLE_CAPTURE(
         "turning-double-capture", "转向双跳", "虎先，同一只虎在本回合连续跳吃两只羊并获胜。", TigerGoatWinner.TIGER,
+        TigerGoatEndgameTheme.TIGER_CAPTURE,
         // Tigers: 6,20. Goats: 7,10,12,13,17,21,26,30,34. No reserve.
         "4d4f435402010101000d00000000000001020000020002020000000200000102000000000200000002000000020000000048ba5d09",
         maxActions = 2,
@@ -46,6 +55,12 @@ internal enum class TigerGoatEndgamePuzzle(
             throw failure
         }
     }
+}
+
+internal object TigerGoatEndgameChallenges {
+    fun catalog(theme: TigerGoatEndgameTheme?) = TigerGoatEndgamePuzzle.entries.filter { theme == null || it.theme == theme }
+
+    fun randomPool(catalog: List<TigerGoatEndgamePuzzle>, progress: TigerGoatEndgameProgress) = catalog.filter(progress::isOpen)
 }
 
 internal enum class TigerGoatEndgameResult { PLAYING, SOLVED, MISSED }

@@ -3,6 +3,7 @@ package com.masterofchessstrategy.games.tiger_goat.endgame
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,6 +56,7 @@ internal fun TigerGoatEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
 @Composable
 internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepository, onBack: () -> Unit) {
     var selection by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedTheme by rememberSaveable { mutableStateOf<String?>(null) }
     var progress by remember(repository) { mutableStateOf<TigerGoatEndgameProgress?>(null) }
     var loadingFailed by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
@@ -99,7 +102,24 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text("简单篇 · 已通关 ${loaded.completed}/${TigerGoatEndgamePuzzle.entries.size}")
-                    for (level in TigerGoatEndgamePuzzle.entries) {
+                    val theme = TigerGoatEndgameTheme.entries.firstOrNull { it.name == selectedTheme }
+                    val catalog = TigerGoatEndgameChallenges.catalog(theme)
+                    val randomPool = TigerGoatEndgameChallenges.randomPool(catalog, loaded)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(selected = theme == null, onClick = { selectedTheme = null },
+                            label = { Text("全部主题") }, modifier = Modifier.testTag("tiger_goat_endgame_theme_all"))
+                        for (option in TigerGoatEndgameTheme.entries) {
+                            FilterChip(selected = theme == option, onClick = { selectedTheme = option.name },
+                                label = { Text(option.label) },
+                                modifier = Modifier.testTag("tiger_goat_endgame_theme_${option.name}"))
+                        }
+                    }
+                    Button(onClick = { randomPool.randomOrNull()?.let { selection = it.id } },
+                        enabled = randomPool.isNotEmpty(), modifier = Modifier.testTag("tiger_goat_endgame_random")) {
+                        Text("随机挑战")
+                    }
+                    if (randomPool.isEmpty()) Text("当前主题暂无已解锁关卡。")
+                    for (level in catalog) {
                         val status = when {
                             loaded.isComplete(level) -> " · 已通关"
                             !loaded.isOpen(level) -> " · 完成上一关后解锁"

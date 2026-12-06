@@ -4,7 +4,9 @@ import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -256,6 +258,71 @@ class TigerGoatEndgameInstrumentedTest {
         compose.onNodeWithText("返回关卡").performClick()
         compose.onNodeWithText("简单篇 · 已通关 3/3").assertIsDisplayed()
         assertEquals(TigerGoatEndgameProgress(3), runBlocking { repository.load() })
+    }
+
+    @Test fun themedRandomUsesUnlockedCatalogAndReplaysInProduction() {
+        val repository = RoomTigerGoatEndgameProgressRepository(database, null)
+        val tiger = compose.onNodeWithTag("tiger_goat_endgame_theme_TIGER_CAPTURE")
+        val goat = compose.onNodeWithTag("tiger_goat_endgame_theme_GOAT_BLOCKADE")
+        val all = compose.onNodeWithTag("tiger_goat_endgame_theme_all")
+        val first = compose.onNodeWithTag("tiger_goat_endgame_final-capture")
+        val second = compose.onNodeWithTag("tiger_goat_endgame_close-escape")
+        val third = compose.onNodeWithTag("tiger_goat_endgame_turning-double-capture")
+        val random = compose.onNodeWithTag("tiger_goat_endgame_random")
+
+        compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("tiger_goat_modes_endgame").performScrollTo().performClick()
+        awaitTag("tiger_goat_endgame_random")
+        all.assertIsSelected()
+        goat.performScrollTo().performClick()
+        goat.assertIsSelected()
+        first.assertDoesNotExist()
+        third.assertDoesNotExist()
+        second.performScrollTo().assertIsNotEnabled()
+        random.performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("当前主题暂无已解锁关卡。").performScrollTo().assertIsDisplayed()
+        capture("tiger-endgame-themed-random-empty")
+
+        tiger.performScrollTo().performClick()
+        tiger.assertIsSelected()
+        compose.onNodeWithText("1. 一跳制胜").assertExists()
+        compose.onNodeWithText("3. 转向双跳 · 完成上一关后解锁").assertExists()
+        second.assertDoesNotExist()
+        third.assertIsNotEnabled()
+        fun winFirstFromRandom() {
+            random.performScrollTo().assertIsEnabled().performClick()
+            awaitTag("tiger_goat_board")
+            compose.onNodeWithText("一跳制胜").assertIsDisplayed()
+            tap(6)
+            tap(8)
+            awaitTag("tiger_goat_endgame_completed")
+            compose.onNodeWithText("返回关卡").performClick()
+            tiger.assertIsSelected()
+            second.assertDoesNotExist()
+        }
+        winFirstFromRandom()
+        assertEquals(TigerGoatEndgameProgress(1), runBlocking { repository.load() })
+        val firstClear = runBlocking { database.tigerGoatEndgameProgressDao().listAll().single().payload }
+        winFirstFromRandom()
+        assertArrayEquals(firstClear, runBlocking { database.tigerGoatEndgameProgressDao().listAll().single().payload })
+
+        goat.performScrollTo().performClick()
+        random.performScrollTo().assertIsEnabled().performClick()
+        awaitTag("tiger_goat_board")
+        compose.onNodeWithText("封住退路").assertIsDisplayed()
+        tap(8)
+        tap(14)
+        awaitTag("tiger_goat_endgame_completed")
+        compose.onNodeWithText("返回关卡").performClick()
+        goat.assertIsSelected()
+        assertEquals(TigerGoatEndgameProgress(2), runBlocking { repository.load() })
+        tiger.performScrollTo().performClick()
+        third.performScrollTo().assertIsEnabled()
+        capture("tiger-endgame-themed-random-open")
+        all.performScrollTo().performClick()
+        all.assertIsSelected()
+        second.assertExists()
     }
 
     private fun awaitTag(tag: String) = compose.waitUntil(10_000) {
