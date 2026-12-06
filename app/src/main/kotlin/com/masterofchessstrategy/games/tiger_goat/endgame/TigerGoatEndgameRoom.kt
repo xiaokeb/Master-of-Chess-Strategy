@@ -11,6 +11,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.masterofchessstrategy.data.LocalDataMigrationEntity
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatStorageEpochGate
+import java.time.LocalDate
 
 @Entity(tableName = "tiger_goat_endgame_progress")
 internal data class TigerGoatEndgameProgressRow(@PrimaryKey val slot: Int, val payload: ByteArray)
@@ -43,10 +44,14 @@ internal class RoomTigerGoatEndgameProgressRepository(
         database.withTransaction { readOrImportTigerGoatEndgameProgress(database, legacy) ?: TigerGoatEndgameProgress() }
     }
 
-    override suspend fun complete(puzzle: TigerGoatEndgamePuzzle) = gate.access(owner) {
+    override suspend fun complete(puzzle: TigerGoatEndgamePuzzle) = update { it.complete(puzzle) }
+
+    override suspend fun selectDaily(date: LocalDate) = update { it.selectDaily(date) }
+
+    private suspend fun update(transform: (TigerGoatEndgameProgress) -> TigerGoatEndgameProgress) = gate.access(owner) {
         database.withTransaction {
             val current = readOrImportTigerGoatEndgameProgress(database, legacy) ?: TigerGoatEndgameProgress()
-            val next = current.complete(puzzle)
+            val next = transform(current)
             if (next != current) database.tigerGoatEndgameProgressDao().save(next.toRow())
             next
         }
@@ -65,7 +70,7 @@ internal suspend fun readOrImportTigerGoatEndgameProgress(
     require(rows.size <= 1 && rows.all { it.slot == 0 }) { "虎羊棋残局进度存储位无效" }
     rows.singleOrNull()?.let { return TigerGoatEndgameProgressCodec.decode(it.payload) }
     if (legacy == null || database.isTigerGoatEndgameLegacySealed()) return null
-    val adopted = legacy.readCommitted()?.takeIf { it.completed != 0 }
+    val adopted = legacy.readCommitted()?.takeIf { it.hasData }
     adopted?.let { database.tigerGoatEndgameProgressDao().save(it.toRow()) }
     database.sealTigerGoatEndgameLegacyForRestore()
     return adopted

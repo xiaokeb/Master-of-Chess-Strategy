@@ -15,7 +15,7 @@ internal class TigerGoatEndgameBackupAdapter(private val legacy: TigerGoatEndgam
 
     override suspend fun read(database: MocsDatabase): List<GameBackupRecord> {
         val progress = readOrImportTigerGoatEndgameProgress(database, legacy) ?: return emptyList()
-        require(progress.completed > 0) { "虎羊棋残局空进度不可存为记录" }
+        require(progress.hasData) { "虎羊棋残局空进度不可存为记录" }
         return listOf(GameBackupRecord(KIND,
             listOf(GAME_CODE, TigerGoatEndgameProgressCodec.encode(progress).toHexString())))
     }
@@ -42,7 +42,7 @@ internal class TigerGoatEndgameBackupAdapter(private val legacy: TigerGoatEndgam
         val hex = record.fields[1]
         require(hex.length in 2..2 * TigerGoatEndgameProgressCodec.MAX_BYTES && hex.length % 2 == 0 &&
             hex.all { it in '0'..'9' || it in 'a'..'f' })
-        return TigerGoatEndgameProgressCodec.decode(hex.hexToByteArray()).also { require(it.completed > 0) }
+        return TigerGoatEndgameProgressCodec.decode(hex.hexToByteArray()).also { require(it.hasData) }
     }
 
     companion object {

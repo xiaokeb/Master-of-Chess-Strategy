@@ -35,6 +35,7 @@ import com.masterofchessstrategy.ui.TIGER_GOAT_LOCAL_TAG
 import com.masterofchessstrategy.ui.TigerGoatNavigationCheckActivity
 import java.io.File
 import java.io.IOException
+import java.time.LocalDate
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -323,6 +324,39 @@ class TigerGoatEndgameInstrumentedTest {
         all.performScrollTo().performClick()
         all.assertIsSelected()
         second.assertExists()
+    }
+
+    @Test fun dailyOpensOutsideThemeAndSharesTheNativeFirstClear() {
+        val repository = RoomTigerGoatEndgameProgressRepository(database, null)
+        compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("tiger_goat_modes_endgame").performScrollTo().performClick()
+        awaitTag("tiger_goat_endgame_theme_GOAT_BLOCKADE")
+        val filter = compose.onNodeWithTag("tiger_goat_endgame_theme_GOAT_BLOCKADE")
+        filter.performScrollTo().performClick()
+        compose.onNodeWithTag("tiger_goat_endgame_random").performScrollTo().assertIsNotEnabled()
+        val today = LocalDate.now()
+        compose.onNodeWithTag("tiger_goat_endgame_daily").performScrollTo().assertIsEnabled().performClick()
+        awaitTag("tiger_goat_board")
+        compose.onNodeWithText("一跳制胜").assertIsDisplayed()
+        val opened = runBlocking { repository.load() }
+        val choice = checkNotNull(opened.daily)
+        assertEquals(0, opened.completed)
+        assertEquals(TigerGoatEndgamePuzzle.FINAL_CAPTURE, choice.puzzle)
+        assertTrue(choice.date in today..LocalDate.now())
+        compose.onNodeWithText("每日挑战 · ${choice.date}").performScrollTo().assertIsDisplayed()
+        capture("tiger-endgame-daily-open")
+
+        tap(6)
+        tap(8)
+        awaitTag("tiger_goat_endgame_completed")
+        compose.onNodeWithTag("tiger_goat_endgame_completed").performScrollTo().assertIsDisplayed()
+        capture("tiger-endgame-daily-win")
+        assertEquals(opened.copy(completed = 1), runBlocking { repository.load() })
+        compose.onNodeWithText("返回关卡").performClick()
+        filter.assertIsSelected()
+        compose.onNodeWithTag("tiger_goat_endgame_close-escape").performScrollTo().assertIsEnabled()
+        compose.onNodeWithText("简单篇 · 已通关 1/3").performScrollTo().assertIsDisplayed()
     }
 
     private fun awaitTag(tag: String) = compose.waitUntil(10_000) {

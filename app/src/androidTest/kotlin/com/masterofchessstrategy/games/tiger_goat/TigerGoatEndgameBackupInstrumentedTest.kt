@@ -18,12 +18,15 @@ import com.masterofchessstrategy.engine.games.tiger_goat.NativeTigerGoatSession
 import com.masterofchessstrategy.games.go.data.GoLocalStorage
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLocalStorage
 import com.masterofchessstrategy.games.tiger_goat.endgame.RoomTigerGoatEndgameProgressRepository
+import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatDailyEndgame
 import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameLegacySource
 import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameProgress
 import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameProgressCodec
 import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgamePuzzle
 import java.io.File
+import java.io.IOException
 import java.security.MessageDigest
+import java.time.LocalDate
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -141,6 +144,7 @@ class TigerGoatEndgameBackupInstrumentedTest {
         val oldProgressHex = "544745500a310a66696e616c2d636170747572652c636c6f73652d6573636170650a34636335623538390a"
         val oldBackup = ("MOCS-BACKUP|5\nCREATED|10\nTIGER_GOAT_ENDGAME|5|$oldProgressHex\n" +
             "SHA256|c7ed9c846f2595231cf2bb7eda811fe2764425b82b31b67804ad9affe5400470\n").toByteArray()
+        progress(target).selectDaily(LocalDate.of(2026, 12, 6))
         backup(target).restore(oldBackup)
         val third = TigerGoatEndgamePuzzle.TURNING_DOUBLE_CAPTURE
         val prior = progress(target).load()
@@ -155,6 +159,56 @@ class TigerGoatEndgameBackupInstrumentedTest {
         assertEquals(TigerGoatEndgameProgress(3), progress(source).load())
         assertTrue(progress(source).load().isComplete(third))
         assertEquals(tigerRecords(expanded), tigerRecords(backup(source).export(11)))
+    }
+
+    @Test fun dailyOnlyUpgradesLegacyAndRoundTripsBeforeAnyPuzzleIsSolved() = runBlocking {
+        val oldBytes = "TGEP\n1\n\n024a53e1\n".toByteArray()
+        val oldFile = legacyFile(source).apply { writeBytes(oldBytes) }
+        val date = LocalDate.ofEpochDay(1)
+        val first = TigerGoatEndgamePuzzle.FINAL_CAPTURE
+        val repository = progress(source)
+        val chosen = repository.selectDaily(date)
+        assertEquals(TigerGoatEndgameProgress(0, TigerGoatDailyEndgame(date, first)), chosen)
+        assertEquals(1, source.localDataMigrationDao().find("tiger-goat-legacy-endgame-progress")?.handledVersion)
+        assertArrayEquals(oldBytes, oldFile.readBytes())
+
+        val file = backup(source).export(29)
+        val record = tigerRecords(file).single()
+        val payload = record.substringAfterLast('|').hexToByteArray()
+        assertTrue(payload.toString(Charsets.UTF_8).startsWith("TGEP\n2\n\n"))
+        backup(target).restore(file)
+        assertEquals(chosen, progress(target).load())
+        assertArrayEquals(payload, target.tigerGoatEndgameProgressDao().listAll().single().payload)
+
+        val reopened = progress(target)
+        reopened.complete(first)
+        val advanced = reopened.complete(TigerGoatEndgamePuzzle.CLOSE_ESCAPE)
+        val beforeSameDay = target.tigerGoatEndgameProgressDao().listAll().single().payload
+        assertEquals(advanced, reopened.selectDaily(date))
+        assertArrayEquals(beforeSameDay, target.tigerGoatEndgameProgressDao().listAll().single().payload)
+        val nextDay = date.plusDays(1)
+        val next = reopened.selectDaily(nextDay)
+        assertEquals(TigerGoatDailyEndgame(nextDay, TigerGoatEndgamePuzzle.TURNING_DOUBLE_CAPTURE), next.daily)
+        backup(source).restore(backup(target).export(30))
+        assertEquals(next, progress(source).load())
+        assertArrayEquals(oldBytes, oldFile.readBytes())
+    }
+
+    @Test fun roomV2PayloadIsRejectedAsLegacyAndInvalidDailyBackupKeepsTarget() = runBlocking {
+        val date = LocalDate.of(2026, 12, 6)
+        val v2 = TigerGoatEndgameProgressCodec.encode(TigerGoatEndgameProgress().selectDaily(date))
+        val file = legacyFile(source).apply { writeBytes(v2) }
+        assertTrue(runCatching { progress(source).load() }.exceptionOrNull() is IOException)
+        assertNull(source.localDataMigrationDao().find("tiger-goat-legacy-endgame-progress"))
+        assertArrayEquals(v2, file.readBytes())
+
+        val original = progress(target).selectDaily(date)
+        val exported = backup(target).export(32)
+        val body = "TGEP\n2\n\n$date\nclose-escape\n"
+        val invalid = replaceEndgamePayload(exported, "$body${crc(body)}\n")
+        assertTrue(runCatching { backup(target).restore(invalid) }.isFailure)
+        assertEquals(original, progress(target).load())
+        assertArrayEquals(exported, backup(target).export(32))
     }
 
     private fun crc(payload: String): String = java.util.zip.CRC32().apply {

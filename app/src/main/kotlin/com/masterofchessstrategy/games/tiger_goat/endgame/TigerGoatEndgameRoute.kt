@@ -37,6 +37,7 @@ import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatBoard
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatPhase
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatStorageEpochGate
+import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -57,11 +58,14 @@ internal fun TigerGoatEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
 internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepository, onBack: () -> Unit) {
     var selection by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedTheme by rememberSaveable { mutableStateOf<String?>(null) }
+    var activeDailyDate by rememberSaveable { mutableStateOf<String?>(null) }
     var progress by remember(repository) { mutableStateOf<TigerGoatEndgameProgress?>(null) }
     var loadingFailed by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
     var attemptNumber by remember { mutableIntStateOf(0) }
     var saving by remember { mutableStateOf(false) }
+    var openingDaily by remember { mutableStateOf(false) }
+    var dailyOpenFailed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(repository, reload) {
@@ -78,8 +82,36 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
     val loaded = progress
     val puzzle = TigerGoatEndgamePuzzle.entries.firstOrNull { it.id == selection && loaded?.isOpen(it) == true }
     fun back() {
-        if (saving) return
-        if (puzzle == null) onBack() else selection = null
+        if (saving || openingDaily) return
+        if (puzzle == null) onBack() else {
+            selection = null
+            activeDailyDate = null
+        }
+    }
+    fun open(level: TigerGoatEndgamePuzzle) {
+        activeDailyDate = null
+        selection = level.id
+    }
+    fun openDaily() {
+        if (openingDaily) return
+        val date = LocalDate.now()
+        openingDaily = true
+        dailyOpenFailed = false
+        scope.launch {
+            try {
+                val updated = repository.selectDaily(date)
+                val daily = checkNotNull(updated.daily)
+                progress = updated
+                activeDailyDate = daily.date.toString()
+                selection = daily.puzzle.id
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                dailyOpenFailed = true
+            } finally {
+                openingDaily = false
+            }
+        }
     }
     BackHandler(onBack = ::back)
 
@@ -87,7 +119,7 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
         Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(puzzle?.title ?: "虎羊棋残局挑战", style = MaterialTheme.typography.titleLarge)
-                TextButton(onClick = ::back, enabled = !saving) {
+                TextButton(onClick = ::back, enabled = !saving && !openingDaily) {
                     Text(if (puzzle == null) "返回" else "返回关卡")
                 }
             }
@@ -114,11 +146,18 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
                                 modifier = Modifier.testTag("tiger_goat_endgame_theme_${option.name}"))
                         }
                     }
-                    Button(onClick = { randomPool.randomOrNull()?.let { selection = it.id } },
-                        enabled = randomPool.isNotEmpty(), modifier = Modifier.testTag("tiger_goat_endgame_random")) {
-                        Text("随机挑战")
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { randomPool.randomOrNull()?.let(::open) },
+                            enabled = !openingDaily && randomPool.isNotEmpty(), modifier = Modifier.testTag("tiger_goat_endgame_random")) {
+                            Text("随机挑战")
+                        }
+                        Button(onClick = ::openDaily, enabled = !openingDaily,
+                            modifier = Modifier.testTag("tiger_goat_endgame_daily")) {
+                            Text(if (openingDaily) "正在打开每日挑战…" else "每日挑战")
+                        }
                     }
                     if (randomPool.isEmpty()) Text("当前主题暂无已解锁关卡。")
+                    if (dailyOpenFailed) Text("每日挑战打开失败，请重试。", color = MaterialTheme.colorScheme.error)
                     for (level in catalog) {
                         val status = when {
                             loaded.isComplete(level) -> " · 已通关"
@@ -126,7 +165,7 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
                             else -> ""
                         }
                         Button(
-                            onClick = { selection = level.id }, enabled = loaded.isOpen(level),
+                            onClick = { open(level) }, enabled = !openingDaily && loaded.isOpen(level),
                             modifier = Modifier.testTag("tiger_goat_endgame_${level.id}"),
                         ) { Text("${level.ordinal + 1}. ${level.title}$status") }
                     }
@@ -151,7 +190,7 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
                             }
                         }
                     }
-                    TigerGoatEndgameBoard(puzzle, Modifier.weight(1f), saving, saved, saveFailed,
+                    TigerGoatEndgameBoard(puzzle, Modifier.weight(1f), activeDailyDate, saving, saved, saveFailed,
                         onRestart = { attemptNumber++ }, onSolved = ::save)
                 }
             }
@@ -163,6 +202,7 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
 private fun TigerGoatEndgameBoard(
     puzzle: TigerGoatEndgamePuzzle,
     modifier: Modifier,
+    dailyDate: String?,
     saving: Boolean,
     saved: Boolean,
     saveFailed: Boolean,
@@ -209,6 +249,9 @@ private fun TigerGoatEndgameBoard(
         }, Modifier.weight(2f).fillMaxHeight())
         Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (dailyDate != null) {
+                Text("每日挑战 · $dailyDate", Modifier.testTag("tiger_goat_endgame_daily_date"))
+            }
             Text(puzzle.goal, style = MaterialTheme.typography.titleMedium)
             when {
                 saved -> Text("已通关", Modifier.testTag("tiger_goat_endgame_completed"))
