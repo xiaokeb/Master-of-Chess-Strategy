@@ -16,16 +16,31 @@ class FangqiLearningBackupAdapterTest {
     private fun row(key: String, time: Long = 10) = FangqiLearningProgressEntity(key, 1, time)
     private fun record(rows: List<FangqiLearningProgressEntity>) = adapter.encode(FangqiLearningSnapshot(rows))
 
-    @Test fun allNineContentKeysRoundTripWithStableOrderAndFirstTimes() {
+    @Test fun allElevenContentKeysRoundTripWithStableOrderAndFirstTimes() {
         val rows = FangqiLearningCatalog.keys.reversed().mapIndexed { index, key -> row(key, index.toLong()) }
         val encoded = record(rows)
         adapter.validate(encoded, 5)
         val decoded = adapter.decode(encoded)
         assertEquals(rows.sortedBy { it.contentKey }, decoded.rows)
         assertTrue(decoded.tutorialComplete)
-        assertEquals(3, decoded.completedPractices.size)
-        assertEquals(30, encoded.fields.size)
+        assertEquals(5, decoded.completedPractices.size)
+        assertEquals("2", encoded.fields[1])
+        assertEquals(14, encoded.fields.size)
         assertEquals(encoded, adapter.encode(decoded))
+    }
+
+    @Test fun legacyRowsKeepTheirWireVersionAndNewPracticeUsesTheExtendedVersion() {
+        val old = row("practice:lfq-practice-square-01")
+        val added = row("practice:lfq-practice-triple-01", 42)
+        val legacy = record(listOf(old))
+        assertEquals(listOf("4", "1", "1", old.contentKey, "1", "10"), legacy.fields)
+        assertEquals(listOf(old), adapter.decode(legacy).rows)
+        val extended = record(listOf(added))
+        assertEquals(listOf("4", "2", "1", "${added.contentKey},1,42"), extended.fields)
+        assertEquals(listOf(added), adapter.decode(extended).rows)
+        assertThrows(IllegalArgumentException::class.java) {
+            adapter.decode(GameBackupRecord(legacy.kind, listOf("4", "2", "1", "${old.contentKey},1,10")))
+        }
     }
 
     @Test fun emptyStorageEmitsNoRecordAndIncompatibleRowsArePreserved() = runBlocking {
@@ -64,7 +79,7 @@ class FangqiLearningBackupAdapterTest {
         val duplicate = valid.fields.toMutableList().also { it[6] = it[3] }
         val unsorted = valid.fields.take(3) + valid.fields.drop(6) + valid.fields.subList(3, 6)
         val unknown = valid.fields.toMutableList().also { it[3] = "practice:foreign" }
-        val tooMany = valid.fields.toMutableList().also { it[2] = "10" }
+        val tooMany = valid.fields.toMutableList().also { it[2] = "12" }
         for (fields in listOf(duplicate, unsorted, unknown, tooMany)) {
             assertThrows(Exception::class.java) { adapter.decode(GameBackupRecord(valid.kind, fields)) }
         }

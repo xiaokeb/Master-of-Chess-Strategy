@@ -13,6 +13,8 @@ import com.masterofchessstrategy.data.createProductionGameBackupRepository
 import com.masterofchessstrategy.endgame.ChineseChessEndgamePackParser
 import com.masterofchessstrategy.engine.NativeChineseChessEngine
 import com.masterofchessstrategy.engine.RestoreResult
+import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiAction
+import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSide
 import com.masterofchessstrategy.games.go.data.GoLocalStorage
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiLearningViewModel
 import com.masterofchessstrategy.games.lanzhou_fangqi.LanzhouFangqiLearningContent
@@ -64,7 +66,7 @@ class FangqiLearningProductionInstrumentedTest {
         capture("lessons-reentered-from-disk")
     }
 
-    @Test fun allThreePracticesUseActualTouchAndRetainNativeThroughRecreation() = withApp { f ->
+    @Test fun allFivePracticesUseActualTouchAndRetainNativeThroughRecreation() = withApp { f ->
         enterLearning()
         val owner = f.currentOwner()
         for ((index, practice) in LanzhouFangqiLearningContent.practices.withIndex()) {
@@ -86,10 +88,18 @@ class FangqiLearningProductionInstrumentedTest {
                 capture("practice-one-original-seed-restarted")
             }
             val bounds = compose.onNodeWithTag("lanzhou_fangqi_board").fetchSemanticsNode().boundsInRoot
-            when (index) {
-                0 -> { point(1, 2); point(1, 1); point(5, 5) }
-                1 -> { point(2, 3); point(2, 2); point(6, 6); point(5, 5) }
-                2 -> { point(0, 2); point(0, 1) }
+            practice.exampleLine.forEachIndexed { step, action ->
+                when (action) {
+                    is FangqiAction.Move -> { point(action.from.x, action.from.y); point(action.to.x, action.to.y) }
+                    is FangqiAction.Capture -> point(action.point.x, action.point.y)
+                }
+                val remaining = practice.exampleLine.drop(step + 1).takeWhile { it is FangqiAction.Capture }.size
+                if (remaining > 0) {
+                    compose.waitUntil(15_000) { owner.state.value.session!!.snapshot().pendingCaptures == remaining }
+                    assertEquals(FangqiSide.RED, owner.state.value.session!!.snapshot().currentPlayer)
+                    assertFalse(f.rows().any { it.contentKey == "practice:${practice.id}" })
+                    if (remaining == 3) capture("practice-three-squares-pending")
+                }
             }
             compose.waitUntil(15_000) { f.rows().any { it.contentKey == "practice:${practice.id}" } }
             compose.waitUntil(15_000) { compose.onAllNodesWithTag("fangqi_learning_practice_saved").fetchSemanticsNodes().isNotEmpty() }
@@ -101,7 +111,7 @@ class FangqiLearningProductionInstrumentedTest {
             awaitLearning()
             assertSame(owner, f.currentOwner())
         }
-        assertEquals(3, f.rows().size)
+        assertEquals(5, f.rows().size)
         assertTrue(f.currentOwner().state.value.progress!!.completedLessons.isEmpty())
     }
 

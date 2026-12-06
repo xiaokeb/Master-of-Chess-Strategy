@@ -17,8 +17,8 @@ internal data class FangqiLearningProgressEntity(
 
 @Dao
 internal interface FangqiLearningProgressDao {
-    // Nine authored keys plus one corruption sentinel; never load an unbounded bad table.
-    @Query("SELECT * FROM fangqi_learning_progress ORDER BY contentKey LIMIT 10")
+    // One extra row exposes corruption without reading an unbounded table.
+    @Query("SELECT * FROM fangqi_learning_progress ORDER BY contentKey LIMIT ${FangqiLearningCatalog.READ_LIMIT}")
     suspend fun readAll(): List<FangqiLearningProgressEntity>
 
     @Insert(onConflict = OnConflictStrategy.ABORT)

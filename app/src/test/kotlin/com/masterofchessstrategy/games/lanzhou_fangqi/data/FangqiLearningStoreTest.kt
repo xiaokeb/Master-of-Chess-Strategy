@@ -49,7 +49,7 @@ class FangqiLearningStoreTest {
         FangqiLearningCatalog.lessonIds.forEachIndexed { index, id ->
             assertEquals(index == 5, store.acknowledgeLesson(id).tutorialComplete)
         }
-        assertEquals(9, store.load().rows.size)
+        assertEquals(11, store.load().rows.size)
     }
 
     @Test fun badRowsAndFutureVersionsAreRetainedAndNeverOverwritten() = runTest {
@@ -58,7 +58,7 @@ class FangqiLearningStoreTest {
             row().copy(contentKey = "practice:opening"),
             row().copy(contentVersion = 0), row().copy(contentVersion = 2),
             row().copy(completedAtEpochMillis = -1),
-        ).map { listOf(it) } + listOf(listOf(row(), row()), List(10) { row() })
+        ).map { listOf(it) } + listOf(listOf(row(), row()), List(12) { row() })
         invalid.forEach { rows ->
             val db = Model().apply { this.rows.addAll(rows) }
             val store = store(db, StandardTestDispatcher(testScheduler))

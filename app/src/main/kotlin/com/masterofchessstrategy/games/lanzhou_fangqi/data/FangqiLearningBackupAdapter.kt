@@ -43,30 +43,35 @@ internal class FangqiLearningBackupAdapter : GameBackupAdapter {
 
     internal fun encode(snapshot: FangqiLearningSnapshot): GameBackupRecord {
         require(snapshot.rows.isNotEmpty()) { "空学习集合不应输出备份段" }
-        val fields = mutableListOf(GAME_CODE, FORMAT, snapshot.rows.size.toString())
+        val extended = snapshot.rows.any { it.contentKey !in FangqiLearningCatalog.legacyKeys }
+        val fields = mutableListOf(GAME_CODE, if (extended) EXTENDED_FORMAT else LEGACY_FORMAT, snapshot.rows.size.toString())
         snapshot.rows.forEach { row ->
-            fields += row.contentKey
-            fields += row.contentVersion.toString()
-            fields += row.completedAtEpochMillis.toString()
+            val rowFields = listOf(row.contentKey, row.contentVersion.toString(), row.completedAtEpochMillis.toString())
+            // Keep each progress row within one wire field when the catalog exceeds 32 fields.
+            if (extended) fields.add(rowFields.joinToString(",")) else fields.addAll(rowFields)
         }
         return GameBackupRecord(KIND, fields).also { require(it.encodedSizeBytes <= MAX_RECORD_BYTES) }
     }
 
     internal fun decode(record: GameBackupRecord): FangqiLearningSnapshot {
-        require(record.kind == KIND && record.encodedSizeBytes <= MAX_RECORD_BYTES && record.fields.size >= 6) {
+        require(record.kind == KIND && record.encodedSizeBytes <= MAX_RECORD_BYTES && record.fields.size >= 4) {
             "方棋学习备份种类或大小无效"
         }
         val fields = record.fields
-        require(fields[0] == GAME_CODE && fields[1] == FORMAT) { "方棋学习备份归属或版本无效" }
+        require(fields[0] == GAME_CODE && fields[1] in listOf(LEGACY_FORMAT, EXTENDED_FORMAT)) { "方棋学习备份归属或版本无效" }
+        val extended = fields[1] == EXTENDED_FORMAT
         val count = integer(fields[2], FangqiLearningCatalog.keys.size.toLong()).toInt()
-        require(count >= 1 && fields.size == 3 + 3 * count) { "方棋学习备份记录数量不符" }
+        val rowFieldCount = if (extended) count else 3 * count
+        require(count >= 1 && fields.size == 3 + rowFieldCount) { "方棋学习备份记录数量不符" }
         val rows = (0 until count).map { index ->
-            val offset = 3 + 3 * index
-            FangqiLearningProgressEntity(fields[offset],
-                integer(fields[offset + 1], Int.MAX_VALUE.toLong()).toInt(), integer(fields[offset + 2], Long.MAX_VALUE))
+            val row = if (extended) fields[3 + index].split(',', limit = 4)
+                else fields.subList(3 + 3 * index, 6 + 3 * index)
+            require(row.size == 3) { "方棋学习备份记录字段不符" }
+            FangqiLearningProgressEntity(row[0], integer(row[1], Int.MAX_VALUE.toLong()).toInt(),
+                integer(row[2], Long.MAX_VALUE))
         }
         val snapshot = FangqiLearningSnapshot(rows)
-        require(rows == snapshot.rows) { "方棋学习备份必须按内容键规范排序" }
+        require(encode(snapshot).fields == fields) { "方棋学习备份必须使用规范版本并按内容键排序" }
         return snapshot
     }
 
@@ -78,7 +83,8 @@ internal class FangqiLearningBackupAdapter : GameBackupAdapter {
     companion object {
         const val KIND = "FANGQI_LEARNING"
         private const val GAME_CODE = "4"
-        private const val FORMAT = "1"
+        private const val LEGACY_FORMAT = "1"
+        private const val EXTENDED_FORMAT = "2"
         private const val MAX_RECORD_BYTES = 4096
         val SLOT = BackupStorageSlot(BackupStorageTable.FANGQI_LEARNING, GameType.LANZHOU_SQUARE_CHESS)
     }

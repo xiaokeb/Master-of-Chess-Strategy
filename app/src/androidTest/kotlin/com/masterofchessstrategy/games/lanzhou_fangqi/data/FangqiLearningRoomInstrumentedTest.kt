@@ -59,12 +59,17 @@ class FangqiLearningRoomInstrumentedTest {
         LanzhouFangqiLearningContent.lessons.forEach { store.acknowledgeLesson(it.id) }
         LanzhouFangqiLearningContent.practices.forEach { store.completePractice(it.id, wonHistory(it.id)) }
         val saved = store.load()
-        assertEquals(9, saved.rows.size)
+        assertEquals(11, saved.rows.size)
         assertTrue(saved.tutorialComplete)
         val firstTimes = saved.rows
         store.acknowledgeLesson("opening")
         assertEquals(firstTimes, store.load().rows)
         f.reopen()
+        assertEquals(firstTimes, f.store().load().rows)
+        val repository = f.repository()
+        val backup = repository.export(10)
+        assertTrue(backup.toString(Charsets.UTF_8).contains("\nFANGQI_LEARNING|4|2|11|"))
+        repository.restore(backup)
         assertEquals(firstTimes, f.store().load().rows)
         assertTrue(f.db.matchOutcomeDao().listAll().isEmpty())
     }

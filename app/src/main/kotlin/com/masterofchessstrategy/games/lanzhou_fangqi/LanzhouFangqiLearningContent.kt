@@ -40,6 +40,17 @@ internal object LanzhouFangqiLearningContent {
             board(red = listOf(1 to 0, 0 to 2), black = listOf(0 to 0)),
             listOf(move(0, 2, 0, 1)),
         ),
+        FangqiPractice(
+            "lfq-practice-interior-01", "方内有子也能成方", "红先。补齐边长四格的方。方内的黑子不妨碍成方，完成后吃掉它。",
+            board(red = listOf(0 to 0, 4 to 0, 0 to 4, 4 to 5), black = listOf(2 to 2)),
+            listOf(move(4, 5, 4, 4), capture(2, 2)),
+        ),
+        FangqiPractice(
+            "lfq-practice-triple-01", "一步成三方", "红先。找出三个不同边长的方共用的缺角，再逐枚吃完三颗黑子。",
+            board(red = listOf(2 to 2, 2 to 3, 3 to 2, 1 to 1, 1 to 3, 3 to 1, 0 to 0, 0 to 3, 3 to 0, 4 to 3),
+                black = listOf(1 to 2, 5 to 0, 6 to 6)),
+            listOf(move(4, 3, 3, 3), capture(1, 2), capture(5, 0), capture(6, 6)),
+        ),
     )
 
     private fun board(red: List<Pair<Int, Int>>, black: List<Pair<Int, Int>>): List<Int> {

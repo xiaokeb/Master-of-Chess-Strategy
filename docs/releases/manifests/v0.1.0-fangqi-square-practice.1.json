@@ -1,0 +1,167 @@
+{
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "c31841d424c3ee78ebe8de19e0ed6f20cd92fcf13c10149a0d3a17eeab006b3b"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "565be0d77871be032d921319f43eeb8c1fcf622383e646881e2ec935ee965e52"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/room.log",
+      "sha256": "906c79a19e964f60c1cda17699e359fba39ecbad9de85ffff6c628e50a656735"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "ae4aee41c552c226c80c345a381967fd3443e2c74aa0f39275200f9a0359d090"
+    },
+    {
+      "path": "pixel/font-1.0/practice-1-won-and-saved.png",
+      "sha256": "7e4e6ae24172cfbd4b353c83c367f388ab83fd622abc2edb6dc0a7ea21b7cff7"
+    },
+    {
+      "path": "pixel/font-1.0/practice-2-won-and-saved.png",
+      "sha256": "15b8d416471a9487bb4dc9b3bce37ca2dd1bda8ac322777093122295a959dc21"
+    },
+    {
+      "path": "pixel/font-1.0/practice-3-won-and-saved.png",
+      "sha256": "de54fa3e7ea346b8431efb642429add346ea2ebb5848e8c2d584d3f50624e80c"
+    },
+    {
+      "path": "pixel/font-1.0/practice-4-won-and-saved.png",
+      "sha256": "124cce65fa946f46e3516ce74bc13dcd8790886e3b961dc601ecfa628f42ad6a"
+    },
+    {
+      "path": "pixel/font-1.0/practice-5-won-and-saved.png",
+      "sha256": "a7280f2824857facc23f63e43c62a68373a2220493229f4085d7a5b4b49f4350"
+    },
+    {
+      "path": "pixel/font-1.0/practice-one-original-seed-restarted.png",
+      "sha256": "bfedeab3a65dfb905125b5b22c8a7f08c3b0d296dc58dee5b5ab79deea917b7c"
+    },
+    {
+      "path": "pixel/font-1.0/practice-one-pending-capture.png",
+      "sha256": "d4ee616a1e4a8b04f102a99d3b2f20e1c7a89094baefda274783c4b669378127"
+    },
+    {
+      "path": "pixel/font-1.0/practice-one-recreated.png",
+      "sha256": "7f3fd9b1eec61ec83fccc224c7fe7cddf17016ead2e47f92dd15393c0109a220"
+    },
+    {
+      "path": "pixel/font-1.0/practice-three-squares-pending.png",
+      "sha256": "afafcb2bc93f6aa1ae76b266ffe3a2124b678ae6e40b75efae52a4e2cda61675"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "242a35cb9a60b7008f14882120ab17333e26fb056b57d5bb5f4363fa7eb7ed10"
+    },
+    {
+      "path": "pixel/font-1.5/practice-1-won-and-saved.png",
+      "sha256": "ab17dffe2b4c086f58474807c0c9723f0fa6fa29e0fa84364b1978dcaa942b67"
+    },
+    {
+      "path": "pixel/font-1.5/practice-2-won-and-saved.png",
+      "sha256": "267fda721ffbee38b2cddc263df5af76e0859f440b5cac7440f5ab293f25e5d2"
+    },
+    {
+      "path": "pixel/font-1.5/practice-3-won-and-saved.png",
+      "sha256": "963dc007512bb20d74f0cc4871ad106d9a4ea3e55b35640ebf5c6d96fddcbfb6"
+    },
+    {
+      "path": "pixel/font-1.5/practice-4-won-and-saved.png",
+      "sha256": "02a9e5c3f794ea99a68216b4cc99c303f719c4c88d46a2304c2c0267160e4949"
+    },
+    {
+      "path": "pixel/font-1.5/practice-5-won-and-saved.png",
+      "sha256": "a30b0b8440ca3df57d2bb7b5c9d892ef971e8c15473bbdf1c9bc913808b82820"
+    },
+    {
+      "path": "pixel/font-1.5/practice-one-original-seed-restarted.png",
+      "sha256": "d666d08ea059fd44f3c67f2fccd33e57e887ff62ce02192ee6f416ab58b717b1"
+    },
+    {
+      "path": "pixel/font-1.5/practice-one-pending-capture.png",
+      "sha256": "5b34e5bb605aed5b27d13adaeeca1688ad970963eb348072c8285aef8b53fc82"
+    },
+    {
+      "path": "pixel/font-1.5/practice-one-recreated.png",
+      "sha256": "beb2f0debc119734e8d0f9143f0cda2ec339d01bacf676e32998042d24b34b5c"
+    },
+    {
+      "path": "pixel/font-1.5/practice-three-squares-pending.png",
+      "sha256": "0bb09d163538797f6f23e573b51ef4c5410669e6ee79dcc2a265e4298563d9c2"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningBackupAdapterTest.xml",
+      "sha256": "8d452d6442d83543fdef436d966667f210bb0482d468c1f672c631adbc1e25eb"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningPracticeAdmissionTest.xml",
+      "sha256": "53a58b57729199a468347eb706c478d440e4ceddd0c2f791c81a6dfb12938987"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningStoreTest.xml",
+      "sha256": "13ed5c3f41da817205986262a2076fd233150739af5a9854b7d0cc05678aac75"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_fangqi.FangqiLearningViewModelTest.xml",
+      "sha256": "fc70b805bf16575249aadbe180433a26e5f203d5d4e1ce9120a6e62918e49616"
+    }
+  ],
+  "test": {
+    "restored_font": "1.0",
+    "model": "Pixel_7_Pro",
+    "lint_warnings": 25,
+    "lint_errors": 0,
+    "unit_tests": 49,
+    "apks": {
+      "app-debug.apk": "7c6c1e0ae3c0ab853502f1bbadaf126810f7e4fedbd232a0a2a5a2f5d5ee4ab4",
+      "app-debug-androidTest.apk": "dbda5ca781c6444ed41bffa48e792fcc240be72f96328b4fe66e689f9e552682"
+    },
+    "instrumented_tests": 4
+  },
+  "distribution": "source-only",
+  "evidence_root": ".build/fangqi-practice-batch2",
+  "feature_branch": "codex/fangqi-square-practice",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/LanzhouFangqiLearningContent.kt",
+      "sha256": "3d41a23d730912878495139e97d0a8527f424b884c51f9cef8de4562a2fdac43"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/data/FangqiLearningSnapshot.kt",
+      "sha256": "198790913ac0f6a8c276d1f2e75ff3ec65519b17b3918afb8cad6491a73b0d26"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/data/FangqiLearningProgressEntity.kt",
+      "sha256": "4eb6230e95c97a569e76a07a64269e2f76c88bec7af4c1f58c5d7d0e5dbadc34"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/data/FangqiLearningBackupAdapter.kt",
+      "sha256": "45a4efa1933fc9bba3d52b0ad7f19ffdd3c3d138c21f44a97343b71d5ee375d3"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/FangqiLearningProductionInstrumentedTest.kt",
+      "sha256": "4a91222e22ec577d6659f6e6c131442fbaaba16a601d766bc864b0514cd29769"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/data/FangqiLearningRoomInstrumentedTest.kt",
+      "sha256": "2d215d512ae4a58280d49464d13eab4b6de74d8db41ba3575aea03a2a2a457e5"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/data/FangqiLearningStoreTest.kt",
+      "sha256": "b3bb69dc2f8b1468bce46869a3161d873cf15cf19376f40ba4af70dd963faf87"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/data/FangqiLearningBackupAdapterTest.kt",
+      "sha256": "a13dd449ff3b6b47d065e63375f72aa4b89a9be7fd7967dbc63ac5b94821f824"
+    }
+  ],
+  "base": "b209ac597e821a88458d9085acf6815217dbe3bc",
+  "tag": "v0.1.0-fangqi-square-practice.1"
+}

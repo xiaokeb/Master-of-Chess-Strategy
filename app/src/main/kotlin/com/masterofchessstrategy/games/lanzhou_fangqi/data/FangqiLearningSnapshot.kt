@@ -4,12 +4,18 @@ import com.masterofchessstrategy.games.lanzhou_fangqi.LanzhouFangqiLearningConte
 import java.io.IOException
 import java.util.Collections
 
-/** Version 1 covers the existing six authored lessons and three authored practice seeds. */
+/** Version 1 keeps stable keys for six lessons and the append-only practice catalog. */
 internal object FangqiLearningCatalog {
     const val CONTENT_VERSION = 1
+    const val MAX_ROWS = 11
+    const val READ_LIMIT = MAX_ROWS + 1
     private val expectedLessons = setOf("opening", "step", "square", "capture", "history", "finish")
-    private val expectedPractices = setOf(
+    private val legacyPractices = setOf(
         "lfq-practice-square-01", "lfq-practice-double-01", "lfq-practice-block-01",
+    )
+    private val expectedPractices = legacyPractices + setOf("lfq-practice-interior-01", "lfq-practice-triple-01")
+    val legacyKeys: Set<String> = Collections.unmodifiableSet(
+        (expectedLessons.map { "lesson:$it" } + legacyPractices.map { "practice:$it" }).toSet(),
     )
     val lessonIds: Set<String> = Collections.unmodifiableSet(
         LanzhouFangqiLearningContent.lessons.map { it.id }.toSet(),
@@ -23,7 +29,8 @@ internal object FangqiLearningCatalog {
 
     init {
         check(lessonIds == expectedLessons && LanzhouFangqiLearningContent.lessons.size == 6)
-        check(practiceIds == expectedPractices && LanzhouFangqiLearningContent.practices.size == 3)
+        check(practiceIds == expectedPractices && LanzhouFangqiLearningContent.practices.size == expectedPractices.size)
+        check(keys.size == MAX_ROWS)
     }
 
     fun lessonKey(id: String): String {
