@@ -1,0 +1,63 @@
+package com.masterofchessstrategy.games.tiger_goat.endgame
+
+import com.masterofchessstrategy.engine.games.tiger_goat.NativeTigerGoatSession
+import com.masterofchessstrategy.games.tiger_goat.NativeTigerGoatRulesSession
+import com.masterofchessstrategy.games.tiger_goat.TigerGoatGameController
+import com.masterofchessstrategy.games.tiger_goat.TigerGoatPhase
+import com.masterofchessstrategy.games.tiger_goat.TigerGoatWinner
+
+/** Original static positions encoded as native MOCT v2 seeds with no move history. */
+internal enum class TigerGoatEndgamePuzzle(
+    val id: String,
+    val title: String,
+    val goal: String,
+    val winner: TigerGoatWinner,
+    private val seed: String,
+) {
+    FINAL_CAPTURE(
+        "final-capture", "一跳制胜", "虎先，一步跳吃让剩余羊少于八只。", TigerGoatWinner.TIGER,
+        // Tigers: 6,14. Goats: 7,20,21,22,23,24,28,36. No reserve.
+        "4d4f435402010101000e00000000000001020000000000000100000000000202020202000000020000000000000002000085db95a1",
+    ),
+    CLOSE_ESCAPE(
+        "close-escape", "封住退路", "羊先，一步封住两只虎的所有走步和跳吃。", TigerGoatWinner.GOAT,
+        // Tigers: 0,4. Goats: 1,2,3,5,8,9,10,25. No reserve.
+        "4d4f435402010102000e010202020102000002020200000000000000000000000000000200000000000000000000000000de31d95a",
+    );
+
+    fun open(): NativeTigerGoatRulesSession {
+        val native = NativeTigerGoatSession()
+        try {
+            val session = NativeTigerGoatRulesSession(native)
+            check(session.restore(seed.hexToByteArray()))
+            val state = session.snapshot()
+            check(state.phase == TigerGoatPhase.PLAY && state.winner == TigerGoatWinner.NONE)
+            check(state.reserve == 0 && session.actionCount == 0 && session.legalActions().isNotEmpty())
+            return session
+        } catch (failure: Throwable) {
+            native.close()
+            throw failure
+        }
+    }
+}
+
+internal enum class TigerGoatEndgameResult { PLAYING, SOLVED, MISSED }
+
+internal class TigerGoatEndgameAttempt(val puzzle: TigerGoatEndgamePuzzle) : AutoCloseable {
+    private val rules = puzzle.open()
+    private val controller = TigerGoatGameController(rules)
+    val boardSpec get() = controller.boardSpec
+    val board get() = controller.uiState
+    val result: TigerGoatEndgameResult
+        get() = when {
+            rules.actionCount == 0 -> TigerGoatEndgameResult.PLAYING
+            rules.actionCount == 1 && rules.snapshot().winner == puzzle.winner -> TigerGoatEndgameResult.SOLVED
+            else -> TigerGoatEndgameResult.MISSED
+        }
+
+    fun tap(point: Int) {
+        if (result == TigerGoatEndgameResult.PLAYING) controller.onPointTap(point)
+    }
+
+    override fun close() = controller.close()
+}

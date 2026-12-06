@@ -1,0 +1,202 @@
+package com.masterofchessstrategy.games.tiger_goat.endgame
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.masterofchessstrategy.data.MocsDatabase
+import com.masterofchessstrategy.games.tiger_goat.TigerGoatBoard
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+
+@Composable
+internal fun TigerGoatEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
+    val context = LocalContext.current.applicationContext
+    val repository = remember(context, database) {
+        TigerGoatEndgameFileRepository(TigerGoatEndgameFileRepository.file(context, database))
+    }
+    TigerGoatEndgameRoute(repository, onBack)
+}
+
+@Composable
+internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepository, onBack: () -> Unit) {
+    var selection by rememberSaveable { mutableStateOf<String?>(null) }
+    var progress by remember(repository) { mutableStateOf<TigerGoatEndgameProgress?>(null) }
+    var loadingFailed by remember { mutableStateOf(false) }
+    var reload by remember { mutableIntStateOf(0) }
+    var attemptNumber by remember { mutableIntStateOf(0) }
+    var saving by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(repository, reload) {
+        loadingFailed = false
+        try {
+            progress = repository.load()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            loadingFailed = true
+        }
+    }
+
+    val loaded = progress
+    val puzzle = TigerGoatEndgamePuzzle.entries.firstOrNull { it.id == selection && loaded?.isOpen(it) == true }
+    fun back() {
+        if (saving) return
+        if (puzzle == null) onBack() else selection = null
+    }
+    BackHandler(onBack = ::back)
+
+    Surface(Modifier.fillMaxSize().testTag("tiger_goat_endgame")) {
+        Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(puzzle?.title ?: "虎羊棋残局挑战", style = MaterialTheme.typography.titleLarge)
+                TextButton(onClick = ::back, enabled = !saving) {
+                    Text(if (puzzle == null) "返回" else "返回关卡")
+                }
+            }
+            when {
+                loadingFailed -> {
+                    Text("残局进度无法读取，原记录已保留。", color = MaterialTheme.colorScheme.error)
+                    Button(onClick = { reload++ }) { Text("重试读取") }
+                }
+                loaded == null -> Text("正在读取残局进度…")
+                puzzle == null -> Column(
+                    Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text("简单篇 · 已通关 ${loaded.completed}/${TigerGoatEndgamePuzzle.entries.size}")
+                    for (level in TigerGoatEndgamePuzzle.entries) {
+                        val status = when {
+                            loaded.isComplete(level) -> " · 已通关"
+                            !loaded.isOpen(level) -> " · 完成上一关后解锁"
+                            else -> ""
+                        }
+                        Button(
+                            onClick = { selection = level.id }, enabled = loaded.isOpen(level),
+                            modifier = Modifier.testTag("tiger_goat_endgame_${level.id}"),
+                        ) { Text("${level.ordinal + 1}. ${level.title}$status") }
+                    }
+                }
+                else -> key(puzzle, attemptNumber) {
+                    var saved by remember { mutableStateOf(false) }
+                    var saveFailed by remember { mutableStateOf(false) }
+                    fun save() {
+                        if (saving || saved) return
+                        saving = true
+                        saveFailed = false
+                        scope.launch {
+                            try {
+                                progress = repository.complete(puzzle)
+                                saved = true
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (_: Exception) {
+                                saveFailed = true
+                            } finally {
+                                saving = false
+                            }
+                        }
+                    }
+                    TigerGoatEndgameBoard(puzzle, Modifier.weight(1f), saving, saved, saveFailed,
+                        onRestart = { attemptNumber++ }, onSolved = ::save)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TigerGoatEndgameBoard(
+    puzzle: TigerGoatEndgamePuzzle,
+    modifier: Modifier,
+    saving: Boolean,
+    saved: Boolean,
+    saveFailed: Boolean,
+    onRestart: () -> Unit,
+    onSolved: () -> Unit,
+) {
+    var opened by remember { mutableStateOf<TigerGoatEndgameAttempt?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    DisposableEffect(puzzle) {
+        val attempt = try {
+            TigerGoatEndgameAttempt(puzzle)
+        } catch (_: Exception) {
+            null
+        } catch (_: LinkageError) {
+            null
+        }
+        opened = attempt
+        failed = attempt == null
+        onDispose { attempt?.close() }
+    }
+
+    val attempt = opened
+    if (attempt == null) {
+        if (failed) {
+            Text("残局局面无法读取。", color = MaterialTheme.colorScheme.error)
+            Button(onClick = onRestart) { Text("重试开局") }
+        } else {
+            Text("正在准备残局…")
+        }
+        return
+    }
+
+    val board by attempt.board.collectAsState()
+    var result by remember(attempt) { mutableStateOf(TigerGoatEndgameResult.PLAYING) }
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        TigerGoatBoard(attempt.boardSpec, board.copy(busy = result != TigerGoatEndgameResult.PLAYING), { point ->
+            if (result == TigerGoatEndgameResult.PLAYING) {
+                attempt.tap(point)
+                result = attempt.result
+                if (result == TigerGoatEndgameResult.SOLVED) onSolved()
+            }
+        }, Modifier.weight(2f).fillMaxHeight())
+        Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(puzzle.goal, style = MaterialTheme.typography.titleMedium)
+            when {
+                saved -> Text("已通关", Modifier.testTag("tiger_goat_endgame_completed"))
+                saveFailed -> {
+                    Text("已达到目标，进度保存失败。", color = MaterialTheme.colorScheme.error)
+                    Button(onClick = onSolved) { Text("重试保存") }
+                }
+                saving -> Text("正在保存通关进度…")
+                result == TigerGoatEndgameResult.MISSED -> Text("这一步未达到目标，请重新挑战。",
+                    Modifier.testTag("tiger_goat_endgame_missed"), color = MaterialTheme.colorScheme.error)
+                else -> {
+                    Text(board.message())
+                    board.feedback?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                }
+            }
+            TextButton(onClick = onRestart, enabled = !saving && !saveFailed) { Text("重新挑战") }
+        }
+    }
+}

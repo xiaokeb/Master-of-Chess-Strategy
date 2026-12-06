@@ -38,11 +38,12 @@ import com.masterofchessstrategy.games.tiger_goat.data.GatedTigerGoatSessionStor
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatAutoOpening
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatModeChange
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatStorageEpochGate
+import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameRoute
 import com.masterofchessstrategy.settings.LocalDataWriterRegistry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-private enum class TigerGoatPage { MODES, LOCAL, FORMAL, AUTO, TUTORIAL, LOCAL_TUTORIAL }
+private enum class TigerGoatPage { MODES, LOCAL, FORMAL, AUTO, TUTORIAL, LOCAL_TUTORIAL, ENDGAME }
 
 @Composable
 internal fun TigerGoatNavigationRoute(
@@ -58,7 +59,7 @@ internal fun TigerGoatNavigationRoute(
         TigerGoatPage.MODES -> TigerGoatModePicker(database, gate, onBack,
             onLocal = { page = TigerGoatPage.LOCAL }, onFormal = { page = TigerGoatPage.FORMAL },
             onAuto = { page = TigerGoatPage.AUTO },
-            onTutorial = { page = TigerGoatPage.TUTORIAL })
+            onTutorial = { page = TigerGoatPage.TUTORIAL }, onEndgame = { page = TigerGoatPage.ENDGAME })
         TigerGoatPage.FORMAL -> {
             val factory = remember(database) { viewModelFactory { initializer { TigerGoatFormalViewModel(database) } } }
             val game: TigerGoatFormalViewModel = viewModel(viewModelStoreOwner = owner, factory = factory)
@@ -94,6 +95,7 @@ internal fun TigerGoatNavigationRoute(
             val progress = remember(database) { TigerGoatTutorialProgress(database) }
             TigerGoatTutorialScreen(progress, onBack = { page = TigerGoatPage.MODES }, backLabel = "返回模式选择")
         }
+        TigerGoatPage.ENDGAME -> TigerGoatEndgameRoute(database, onBack = { page = TigerGoatPage.MODES })
     }
 }
 
@@ -106,6 +108,7 @@ private fun TigerGoatModePicker(
     onFormal: () -> Unit,
     onAuto: () -> Unit,
     onTutorial: () -> Unit,
+    onEndgame: () -> Unit,
 ) {
     val epoch by gate.epoch.collectAsState()
     val change = remember(database, epoch) { TigerGoatModeChange(database) }
@@ -192,6 +195,8 @@ private fun TigerGoatModePicker(
         }
         TextButton(onClick = onTutorial, enabled = !busy,
             modifier = Modifier.testTag("tiger_goat_modes_tutorial")) { Text("规则教程") }
+        TextButton(onClick = onEndgame, enabled = !busy,
+            modifier = Modifier.testTag("tiger_goat_modes_endgame")) { Text("残局挑战") }
         TextButton(onClick = onBack, enabled = !busy) { Text("返回") }
     }
     proposal?.let { pending ->

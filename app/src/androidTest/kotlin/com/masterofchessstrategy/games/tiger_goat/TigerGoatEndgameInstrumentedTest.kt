@@ -1,0 +1,182 @@
+package com.masterofchessstrategy.games.tiger_goat
+
+import android.graphics.Bitmap
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.test.platform.app.InstrumentationRegistry
+import com.masterofchessstrategy.data.MocsDatabase
+import com.masterofchessstrategy.data.TigerGoatActiveArchive
+import com.masterofchessstrategy.engine.GameType
+import com.masterofchessstrategy.engine.games.tiger_goat.NativeTigerGoatSession
+import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameFileRepository
+import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameProgress
+import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgamePuzzle
+import com.masterofchessstrategy.settings.LocalDataWriterRegistry
+import com.masterofchessstrategy.settings.awaitLocalDataWriters
+import com.masterofchessstrategy.ui.HOME_LANZHOU_TRADITIONAL_TAG
+import com.masterofchessstrategy.ui.TIGER_GOAT_LOCAL_TAG
+import com.masterofchessstrategy.ui.TigerGoatNavigationCheckActivity
+import java.io.File
+import java.io.IOException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+
+class TigerGoatEndgameInstrumentedTest {
+    @get:Rule val compose = createAndroidComposeRule<TigerGoatNavigationCheckActivity>()
+    private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
+    private lateinit var database: MocsDatabase
+    private lateinit var databaseName: String
+    private lateinit var progressFile: File
+
+    @Before fun prepare() {
+        database = compose.activity.ownedDatabase
+        databaseName = compose.activity.ownedDatabaseName
+        progressFile = TigerGoatEndgameFileRepository.file(context, database)
+    }
+
+    @After fun cleanup() {
+        compose.activityRule.scenario.close()
+        runBlocking { awaitLocalDataWriters(LocalDataWriterRegistry.forDatabase(database).snapshot()) {} }
+        TigerGoatNavigationCheckActivity.closeOwnedDatabase(databaseName)
+        context.deleteDatabase(databaseName)
+        progressFile.delete()
+    }
+
+    @Test fun eachOriginalPositionHasExactlyOneNativeWinningAction() {
+        val solutions = listOf(
+            TigerGoatAction(TigerGoatActionKind.CAPTURE, 6, 8),
+            TigerGoatAction(TigerGoatActionKind.STEP, 8, 14),
+        )
+        for ((puzzle, solution) in TigerGoatEndgamePuzzle.entries.zip(solutions)) {
+            val legal = puzzle.open().use { it.legalActions() }
+            assertTrue(legal.size > 1)
+            val winners = legal.filter { action ->
+                puzzle.open().use { session ->
+                    assertEquals(0, session.apply(action))
+                    session.snapshot().winner == puzzle.winner
+                }
+            }
+            assertEquals(listOf(solution), winners)
+        }
+    }
+
+    @Test fun concurrentCompletionIsIdempotentAndCorruptProgressIsPreserved() = runBlocking {
+        val first = TigerGoatEndgamePuzzle.FINAL_CAPTURE
+        val second = TigerGoatEndgamePuzzle.CLOSE_ESCAPE
+        val repository = TigerGoatEndgameFileRepository(progressFile)
+        assertEquals(TigerGoatEndgameProgress(), repository.load())
+        assertTrue(runCatching { repository.complete(second) }.exceptionOrNull() is IllegalArgumentException)
+        assertFalse(progressFile.exists())
+
+        val one = async { repository.complete(first) }
+        val duplicate = async { TigerGoatEndgameFileRepository(progressFile).complete(first) }
+        assertEquals(TigerGoatEndgameProgress(1), one.await())
+        assertEquals(TigerGoatEndgameProgress(1), duplicate.await())
+        assertEquals(TigerGoatEndgameProgress(2), repository.complete(second))
+        val committed = progressFile.readBytes()
+        assertEquals(TigerGoatEndgameProgress(2), repository.complete(first))
+        assertArrayEquals(committed, progressFile.readBytes())
+
+        val corrupt = committed.copyOf().apply { this[lastIndex - 1] = 'x'.code.toByte() }
+        progressFile.writeBytes(corrupt)
+        assertTrue(runCatching { repository.load() }.exceptionOrNull() is IOException)
+        assertTrue(runCatching { repository.complete(second) }.exceptionOrNull() is IOException)
+        assertArrayEquals(corrupt, progressFile.readBytes())
+    }
+
+    @Test fun productionMenuWinsBothPuzzlesWithoutChangingTheActiveMatch() {
+        val active = NativeTigerGoatSession().use {
+            TigerGoatActiveArchive("endgame-existing-match", it.serialize(), it.snapshot().actionCount, 100L).toEntity()
+        }
+        runBlocking { database.activeGameDao().upsert(active) }
+        val first = compose.onNodeWithTag("tiger_goat_endgame_final-capture")
+        val second = compose.onNodeWithTag("tiger_goat_endgame_close-escape")
+        val entry = compose.onNodeWithTag("tiger_goat_modes_endgame")
+        val completion = "tiger_goat_endgame_completed"
+        compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+        entry.performScrollTo().performClick()
+        awaitTag("tiger_goat_endgame_close-escape")
+        second.assertIsNotEnabled()
+        first.performScrollTo().performClick()
+        awaitTag("tiger_goat_board")
+        tap(6)
+        tap(5)
+        compose.onNodeWithTag("tiger_goat_endgame_missed").performScrollTo().assertIsDisplayed()
+        assertFalse(progressFile.exists())
+        compose.onNodeWithText("重新挑战").performScrollTo().performClick()
+        awaitTag("tiger_goat_board")
+        tap(6)
+        tap(8)
+        awaitTag(completion)
+        compose.onNodeWithTag(completion).performScrollTo().assertIsDisplayed()
+        capture("tiger-endgame-first-win")
+        compose.onNodeWithText("返回关卡").performClick()
+        compose.onNodeWithText("返回").performClick()
+
+        entry.performScrollTo().performClick()
+        awaitTag("tiger_goat_endgame_final-capture")
+        compose.onNodeWithText("简单篇 · 已通关 1/2").assertIsDisplayed()
+        val committed = progressFile.readBytes()
+        first.performScrollTo().performClick()
+        awaitTag("tiger_goat_board")
+        tap(6)
+        tap(8)
+        awaitTag(completion)
+        assertArrayEquals(committed, progressFile.readBytes())
+        compose.onNodeWithText("返回关卡").performClick()
+        second.performScrollTo().performClick()
+        awaitTag("tiger_goat_board")
+        tap(8)
+        tap(14)
+        awaitTag(completion)
+        compose.onNodeWithTag(completion).performScrollTo().assertIsDisplayed()
+        capture("tiger-endgame-second-win")
+        compose.onNodeWithText("返回关卡").performClick()
+        compose.onNodeWithText("简单篇 · 已通关 2/2").assertIsDisplayed()
+        runBlocking {
+            assertEquals(active, database.activeGameDao().find(GameType.TIGER_AND_GOAT.code))
+            assertTrue(database.gameRecordDao().listAll().isEmpty())
+        }
+    }
+
+    private fun awaitTag(tag: String) = compose.waitUntil(10_000) {
+        compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    private fun tap(point: Int) {
+        val spec = TigerGoatEndgamePuzzle.FINAL_CAPTURE.open().use { it.spec }
+        val board = compose.onNodeWithTag("tiger_goat_board")
+        val bounds = board.fetchSemanticsNode().boundsInRoot
+        val center = tigerGoatViewport(bounds.width, bounds.height, spec).centers[point]
+        board.performTouchInput { click(Offset(center.x, center.y)) }
+    }
+
+    private fun capture(name: String) {
+        val image = compose.onRoot().captureToImage().asAndroidBitmap()
+        assertTrue(image.width > image.height)
+        val directory = File(context.cacheDir, "tiger-goat-endgame-visual")
+        check(directory.isDirectory || directory.mkdirs())
+        File(directory, "$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+}
