@@ -1,0 +1,76 @@
+{
+  "test": {
+    "model": "Pixel_7_Pro",
+    "apks": {
+      "app-debug.apk": "4411acd0af65010ec7c786ea8c52133bfc17503a605070815e4c213d16f38f4d",
+      "app-debug-androidTest.apk": "857584c521b01a0db320c744f869f22f40be99db5d5938becd04f8f4123b26bf"
+    },
+    "selector": "com.masterofchessstrategy.ui.TigerGoatNavigationIntegrationTest#automaticReplayShowsVoluntaryStopAsItsOwnReversibleStep",
+    "lint_warnings": 25,
+    "restored_font": "1.0",
+    "instrumented_tests": 2,
+    "tested_fonts": [
+      "1.0",
+      "1.5"
+    ],
+    "unit_tests": 0,
+    "lint_errors": 0
+  },
+  "evidence_root": ".build/tiger-goat-specific-replay1",
+  "distribution": "source-only",
+  "tag": "v0.1.0-tiger-goat-chain-replay.1",
+  "evidence": [
+    {
+      "sha256": "43fe88b0d1721acab3e4142947c94b3bf54f5c2b8bcc9266e746cce0e9a258e7",
+      "path": "build.log"
+    },
+    {
+      "sha256": "f7be647ebcbee353e79960d43d5fb12241deff2aa6c40a1f2199166a6c70791b",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "2f3dd5cd0c0d1792a9108b80d4eb33e6be15c4dd135f05e76aeda7047c3a7135",
+      "path": "pixel/font-1.0/auto-replay-voluntary-stop-rewind.png"
+    },
+    {
+      "sha256": "483b21cd887272ce462b819e4cd97798a42b3136ca948f7922cef88f617634cf",
+      "path": "pixel/font-1.0/auto-replay-voluntary-stop.png"
+    },
+    {
+      "sha256": "81b5784c1bec4e0b16a4964238794d44df9a42da19be9f1550c830c6ad55e477",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "e4d14566d73acbd147b4a8a0c93e224ad625b1b2c7da15efc70fe4b41289d222",
+      "path": "pixel/font-1.5/auto-replay-voluntary-stop-rewind.png"
+    },
+    {
+      "sha256": "de9e3dd294f65347a41f0a11df2df96c5bed51f8982c685ecac84bba704a0ec5",
+      "path": "pixel/font-1.5/auto-replay-voluntary-stop.png"
+    },
+    {
+      "sha256": "a3457f32d6ddf409e3590ce6b8bd4ef8d151382d2bc0d63a9ed87111b160245b",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    }
+  ],
+  "overlays": [
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/TigerGoatNavigationIntegrationTest.kt",
+      "sha256": "b7475517bdbfb4c1e57706ca215c651b9851dcec426ca9839ab20b9468e44b8f"
+    }
+  ],
+  "base": "7f0910d94cd01efb7a173a212bd0ffb297a25a85",
+  "feature_branch": "codex/tiger-goat-chain-replay"
+}

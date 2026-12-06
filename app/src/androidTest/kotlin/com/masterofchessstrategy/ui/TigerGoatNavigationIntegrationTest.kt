@@ -286,6 +286,78 @@ class TigerGoatNavigationIntegrationTest {
         }
     }
 
+    @Test fun automaticReplayShowsVoluntaryStopAsItsOwnReversibleStep() {
+        val opening = TigerGoatAutoOpening.RING_RETURN
+        val terminal = NativeTigerGoatSession().use { native ->
+            opening.applyTo(native)
+            assertEquals(0, native.apply(TigerGoatAction(TigerGoatActionKind.CAPTURE, 10, 12)))
+            val chain = native.snapshot()
+            val secondJump = TigerGoatAction(TigerGoatActionKind.CAPTURE, 12, 2)
+            assertTrue(secondJump in native.legalActions())
+            assertEquals(0, native.apply(TigerGoatAction(TigerGoatActionKind.END_CHAIN)))
+            val stopped = native.snapshot()
+            assertEquals(chain.board, stopped.board)
+            assertEquals(chain.captured, stopped.captured)
+            assertEquals(chain.actionCount + 1, stopped.actionCount)
+            assertEquals(TigerGoatPhase.PLAY, stopped.phase)
+            assertEquals(2, stopped.side)
+            assertTrue(stopped.visited.isEmpty())
+            assertEquals(0, native.apply(TigerGoatAction(TigerGoatActionKind.RESIGN)))
+            val archive = TigerGoatActiveArchive(
+                "auto-replay-voluntary-stop", native.serialize(), native.snapshot().actionCount, 100L,
+            )
+            TigerGoatAutoCheckpoint(archive, opening = opening).toEntity()
+        }
+        runBlocking {
+            repeat(4) { TigerGoatTutorialProgress(database).complete(it) }
+            database.activeGameDao().upsert(terminal)
+        }
+
+        compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("tiger_goat_choose_auto").performScrollTo().performClick()
+        awaitRecordNode(hasTestTag("tiger_goat_auto_open_replay"))
+        val open = compose.onNodeWithTag("tiger_goat_auto_open_replay")
+        open.performScrollTo().performClick()
+        val step = compose.onNodeWithTag("tiger_goat_record_step")
+        val previous = compose.onNodeWithText("上一步")
+        val next = compose.onNodeWithText("下一步")
+        val tigerTurn = "老虎可继续跳吃，也可结束本回合"
+        val goatTurn = "羊放置一只，待摆 13 只"
+
+        fun assertFrame(index: Int, turn: String) {
+            awaitRecordNode(hasText(turn))
+            step.assertTextEquals("$index / 5 步")
+            compose.onNodeWithContentDescription("老虎，落点 12").assertExists()
+            compose.onNodeWithContentDescription("空点，落点 11").assertExists()
+            compose.onNodeWithContentDescription("羊，落点 7").assertExists()
+            compose.onNodeWithText(turn).performScrollTo().assertIsDisplayed()
+        }
+
+        repeat(3) { next.performScrollTo().performClick() }
+        assertFrame(3, tigerTurn)
+        next.performScrollTo().performClick()
+        assertFrame(4, goatTurn)
+        saveImage("auto-replay-voluntary-stop")
+        previous.performScrollTo().performClick()
+        assertFrame(3, tigerTurn)
+        saveImage("auto-replay-voluntary-stop-rewind")
+        compose.onNodeWithText("终局").performScrollTo().performClick()
+        awaitRecordNode(hasText("老虎获胜"))
+        step.assertTextEquals("5 / 5 步")
+
+        compose.onNodeWithText("返回演局").performScrollTo().performClick()
+        compose.onNodeWithTag("tiger_goat_auto_game").assertIsDisplayed()
+        compose.onNodeWithText("已走 5 步 · 已吃 2 只羊").performScrollTo().assertIsDisplayed()
+        open.performScrollTo().performClick()
+        step.performScrollTo().assertTextEquals("0 / 5 步")
+        previous.assertIsNotEnabled()
+        runBlocking {
+            assertEquals(terminal, database.activeGameDao().find(GameType.TIGER_AND_GOAT.code))
+            assertTrue(database.gameRecordDao().listAll().isEmpty())
+        }
+    }
+
     private fun awaitRecordNode(matcher: SemanticsMatcher) {
         compose.waitUntil(10_000) { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
     }
