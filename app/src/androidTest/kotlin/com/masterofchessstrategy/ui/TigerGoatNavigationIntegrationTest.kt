@@ -646,6 +646,56 @@ class TigerGoatNavigationIntegrationTest {
         assertEquals(active, runBlocking { database.activeGameDao().find(5) })
     }
 
+    @Test fun completedTutorialOffersNativeTurningCaptureAndVoluntaryStop() {
+        runBlocking { for (step in 0..3) TigerGoatTutorialProgress(database).complete(step) }
+        enterFromHome()
+        awaitCheckpoint(0)
+        val active = runBlocking { database.activeGameDao().find(5) }
+        val tutorial = runBlocking { database.tutorialProgressDao().find(5) }
+        compose.onNodeWithTag("tiger_goat_open_tutorial").performScrollTo().performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("tiger_goat_tutorial_complete").fetchSemanticsNodes().isNotEmpty()
+        }
+        val complete = compose.onNodeWithTag("tiger_goat_capture_practice_complete")
+        val turn = compose.onNodeWithTag("tiger_goat_capture_practice_turn")
+        compose.onNodeWithTag("tiger_goat_capture_exercise_continue").performScrollTo().performClick()
+        compose.onNodeWithTag("tiger_goat_capture_practice_end_chain").assertDoesNotExist()
+        tapPoint(10)
+        tapPoint(12)
+        turn.assertTextEquals("老虎可继续跳吃，也可结束本回合")
+        compose.onNodeWithContentDescription("空点，落点 11").assertExists()
+        compose.onNodeWithContentDescription("羊，落点 7").assertExists()
+        complete.assertDoesNotExist()
+        saveImage("tutorial-capture-chain")
+        tapPoint(2)
+        complete.performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("老虎，落点 2").assertExists()
+        compose.onNodeWithContentDescription("空点，落点 7").assertExists()
+        turn.assertTextEquals("羊放置一只，待摆 13 只")
+
+        compose.onNodeWithText("返回教程").performClick()
+        compose.onNodeWithTag("tiger_goat_capture_exercise_stop").performScrollTo().performClick()
+        turn.assertTextEquals("老虎可继续跳吃，也可结束本回合")
+        tapPoint(2)
+        compose.onNodeWithTag("tiger_goat_capture_practice_retry").performScrollTo().assertIsDisplayed()
+        complete.assertDoesNotExist()
+        compose.onNodeWithText("重新练习").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("羊，落点 7").assertExists()
+        compose.onNodeWithTag("tiger_goat_capture_practice_end_chain").performScrollTo().performClick()
+        complete.performScrollTo().assertIsDisplayed()
+        turn.assertTextEquals("羊放置一只，待摆 13 只")
+        compose.onNodeWithContentDescription("老虎，落点 12").assertExists()
+        compose.onNodeWithContentDescription("空点，落点 11").assertExists()
+        compose.onNodeWithContentDescription("羊，落点 7").assertExists()
+        saveImage("tutorial-capture-stopped")
+
+        compose.onNodeWithText("返回教程").performClick()
+        compose.onNodeWithText("返回对局").performClick()
+        awaitCheckpoint(0)
+        assertEquals(active, runBlocking { database.activeGameDao().find(5) })
+        assertEquals(tutorial, runBlocking { database.tutorialProgressDao().find(5) })
+    }
+
     private fun enterFromHome() {
         compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
         compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()

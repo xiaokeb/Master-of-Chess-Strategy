@@ -17,7 +17,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -38,6 +40,7 @@ internal fun TigerGoatTutorialScreen(
     var error by remember(progress) { mutableStateOf<String?>(null) }
     var saving by remember(progress) { mutableStateOf(false) }
     var pending by remember(progress) { mutableStateOf(false) }
+    var captureExercise by remember(progress) { mutableStateOf<TigerGoatCaptureExercise?>(null) }
     val scope = rememberCoroutineScope()
     val index = count
     fun saveStep() {
@@ -54,11 +57,19 @@ internal fun TigerGoatTutorialScreen(
             finally { saving = false }
         }
     }
-    BackHandler { if (!saving) onBack() }
+    BackHandler {
+        if (captureExercise != null) captureExercise = null
+        else if (!saving) onBack()
+    }
     LaunchedEffect(progress) {
         try { count = progress.load() }
         catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) { error = "虎羊棋教程记录无法读取。" }
+    }
+    val exercise = captureExercise
+    if (exercise != null) {
+        TigerGoatCapturePracticeScreen(exercise, onBack = { captureExercise = null })
+        return
     }
     val step = index?.let(TigerGoatTutorialStep.entries::getOrNull)
     val practice = remember(step) {
@@ -89,7 +100,15 @@ internal fun TigerGoatTutorialScreen(
                 when {
                     pending -> Button(onClick = ::saveStep, enabled = !saving && progress.current) { Text("重试保存") }
                     index == null -> if (error == null) Text("正在读取教程进度…")
-                    step == null -> Text("教程已完成 · 已符合简单人机资格", Modifier.testTag("tiger_goat_tutorial_complete"))
+                    step == null -> {
+                        Text("教程已完成 · 已符合简单人机资格", Modifier.testTag("tiger_goat_tutorial_complete"))
+                        for (exerciseOption in TigerGoatCaptureExercise.entries) {
+                            OutlinedButton(onClick = { captureExercise = exerciseOption },
+                                modifier = Modifier.testTag("tiger_goat_capture_exercise_${exerciseOption.name.lowercase()}")) {
+                                Text(exerciseOption.label)
+                            }
+                        }
+                    }
                     else -> {
                         Text("${index + 1} / ${TigerGoatTutorialStep.entries.size} · ${step.title}",
                             style = MaterialTheme.typography.titleMedium)
@@ -103,6 +122,43 @@ internal fun TigerGoatTutorialScreen(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TigerGoatCapturePracticeScreen(exercise: TigerGoatCaptureExercise, onBack: () -> Unit) {
+    var attempt by remember(exercise) { mutableIntStateOf(0) }
+    val practice = remember(exercise, attempt) { TigerGoatCapturePractice(exercise) }
+    val board by practice.state.collectAsState()
+    val status = practice.status(board)
+    DisposableEffect(practice) { onDispose { practice.close() } }
+
+    Column(Modifier.fillMaxSize().padding(16.dp).testTag("tiger_goat_capture_practice")) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(exercise.label, style = MaterialTheme.typography.titleLarge)
+            TextButton(onClick = onBack) { Text("返回教程") }
+        }
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            TigerGoatBoard(practice.boardSpec, board.copy(busy = status != TigerGoatCapturePracticeStatus.IN_PROGRESS),
+                practice::tap, Modifier.weight(1.3f).fillMaxSize())
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(exercise.instructions)
+                Text(board.message(), Modifier.testTag("tiger_goat_capture_practice_turn"))
+                board.feedback?.let { Text(it) }
+                when (status) {
+                    TigerGoatCapturePracticeStatus.IN_PROGRESS -> if (board.phase == TigerGoatPhase.CAPTURE_CHAIN) {
+                        Button(onClick = practice::endChain,
+                            modifier = Modifier.testTag("tiger_goat_capture_practice_end_chain")) { Text("结束本回合") }
+                    }
+                    TigerGoatCapturePracticeStatus.COMPLETE ->
+                        Text("练习完成", Modifier.testTag("tiger_goat_capture_practice_complete"))
+                    TigerGoatCapturePracticeStatus.RETRY ->
+                        Text("未完成本次目标，请重练。", Modifier.testTag("tiger_goat_capture_practice_retry"))
+                }
+                OutlinedButton(onClick = { attempt++ }) { Text("重新练习") }
             }
         }
     }

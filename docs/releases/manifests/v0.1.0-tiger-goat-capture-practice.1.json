@@ -1,0 +1,79 @@
+{
+  "base": "04e90d350d22243a0a7f4b9955cdb547208b3b16",
+  "feature_branch": "codex/tiger-goat-capture-practice",
+  "evidence_root": ".build/tiger-capture-practice2",
+  "distribution": "source-only",
+  "evidence": [
+    {
+      "sha256": "2a2a42db4ec19ee6356b790a336d5a1c5c1646bcf6f8bf835dd6c29d38502e7f",
+      "path": "build.log"
+    },
+    {
+      "sha256": "dac134d1287665d1a16237957696b9f001e7bb631eff90e9a36c0afa20cfbc61",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "0bf32cdf1415adacdb727eb10b89c10268984afbd008cd99f8329b97273be8aa",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "0672c6937338232513e49b57e98d8db9ac10930702b95d601879d2fb7e86f014",
+      "path": "pixel/font-1.0/tutorial-capture-chain.png"
+    },
+    {
+      "sha256": "61a9bed3e8ad190fca6f629995d65f4fe91fc7e46d365a231d1800d908c23b7a",
+      "path": "pixel/font-1.0/tutorial-capture-stopped.png"
+    },
+    {
+      "sha256": "2d0c9fd08d3e75f88f3d53afee038f0fc4e4868574c3e5d2030da6f5e6c4534e",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "2edfb60aff0109431d4a0119b8725ebeb59a8ca10a05a37366b708d5e19b23b6",
+      "path": "pixel/font-1.5/tutorial-capture-chain.png"
+    },
+    {
+      "sha256": "015b4b72765856639f4df55bd1a12f0d05a6188a766bafc2591f6c64e62c66a3",
+      "path": "pixel/font-1.5/tutorial-capture-stopped.png"
+    },
+    {
+      "sha256": "f12d3e2438c92d7312e680d9901d6048041a681955768f3fd2c8523cf46a4708",
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.TigerGoatForcedPassTest.xml"
+    },
+    {
+      "sha256": "1d75c0e1e2003d64ccbdc4d3c5e2b72e8cdfb7d61b876a343367de8f5ac86d7b",
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.TigerGoatGameControllerTest.xml"
+    }
+  ],
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/TigerGoatCapturePractice.kt",
+      "sha256": "b288aa20026f7765191e69cf01fffc1aada0888eb0bc2d957d6733c09ece6efc"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/TigerGoatTutorialScreen.kt",
+      "sha256": "f87f9cac897a7a9cbe22f07574f4b77ae1e9fa513878ea05a5adb1453b79e05e"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/TigerGoatNavigationIntegrationTest.kt",
+      "sha256": "940d23f7432429a7535b56461d90b35c04b3eb7667013a3402f5182b9b5cf969"
+    }
+  ],
+  "test": {
+    "lint_errors": 0,
+    "instrumented_tests": 4,
+    "apks": {
+      "app-debug.apk": "b6c10b3dbaa6f0929205c4839de72aefb2fd9a936bc11ee5f362025e576e6aa4",
+      "app-debug-androidTest.apk": "e480fbe997eb9c16ff428e27e6129245a1ebbefe470bbd3ecb7629104f2458ca"
+    },
+    "lint_warnings": 25,
+    "unit_tests": 7,
+    "model": "Pixel_7_Pro",
+    "font": "1.0"
+  },
+  "tag": "v0.1.0-tiger-goat-capture-practice.1"
+}
