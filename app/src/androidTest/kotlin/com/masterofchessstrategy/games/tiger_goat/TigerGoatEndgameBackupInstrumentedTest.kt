@@ -91,10 +91,7 @@ class TigerGoatEndgameBackupInstrumentedTest {
         assertEquals(source.tutorialProgressDao().find(5), target.tutorialProgressDao().find(5))
         assertArrayEquals(newerUncommitted, oldTarget.readBytes())
         // Other game adapters may materialize their default rows during a restore.
-        val prefixes = listOf("TIGER_GOAT_ENDGAME|5|", "TIGER_GOAT_ACTIVE|5|", "TUTORIAL|5|")
-        fun tigerRecords(bytes: ByteArray) = bytes.toString(Charsets.UTF_8).lineSequence()
-            .filter { line -> prefixes.any(line::startsWith) }.toList()
-        assertEquals(prefixes.size, tigerRecords(export).size)
+        assertEquals(3, tigerRecords(export).size)
         assertEquals(tigerRecords(export), tigerRecords(backup(target).export(20)))
     }
 
@@ -139,9 +136,36 @@ class TigerGoatEndgameBackupInstrumentedTest {
         assertFalse(backup(target).export(34).toString(Charsets.UTF_8).contains("TIGER_GOAT_ENDGAME|"))
     }
 
+    @Test fun previousTwoPuzzleBackupUnlocksThirdAndExpandedProgressRoundTrips() = runBlocking {
+        // Check a frozen two-puzzle payload and outer digest from the prior format independently of the current encoder.
+        val oldProgressHex = "544745500a310a66696e616c2d636170747572652c636c6f73652d6573636170650a34636335623538390a"
+        val oldBackup = ("MOCS-BACKUP|5\nCREATED|10\nTIGER_GOAT_ENDGAME|5|$oldProgressHex\n" +
+            "SHA256|c7ed9c846f2595231cf2bb7eda811fe2764425b82b31b67804ad9affe5400470\n").toByteArray()
+        backup(target).restore(oldBackup)
+        val third = TigerGoatEndgamePuzzle.TURNING_DOUBLE_CAPTURE
+        val prior = progress(target).load()
+        assertEquals(TigerGoatEndgameProgress(2), prior)
+        assertTrue(prior.isOpen(third))
+        assertFalse(prior.isComplete(third))
+        assertArrayEquals(oldProgressHex.hexToByteArray(), target.tigerGoatEndgameProgressDao().listAll().single().payload)
+
+        assertEquals(TigerGoatEndgameProgress(3), progress(target).complete(third))
+        val expanded = backup(target).export(11)
+        backup(source).restore(expanded)
+        assertEquals(TigerGoatEndgameProgress(3), progress(source).load())
+        assertTrue(progress(source).load().isComplete(third))
+        assertEquals(tigerRecords(expanded), tigerRecords(backup(source).export(11)))
+    }
+
     private fun crc(payload: String): String = java.util.zip.CRC32().apply {
         update(payload.toByteArray(Charsets.UTF_8))
     }.value.toString(16).padStart(8, '0')
+
+    private fun tigerRecords(bytes: ByteArray): List<String> {
+        val prefixes = listOf("TIGER_GOAT_ENDGAME|5|", "TIGER_GOAT_ACTIVE|5|", "TUTORIAL|5|")
+        return bytes.toString(Charsets.UTF_8).lineSequence()
+            .filter { line -> prefixes.any(line::startsWith) }.toList()
+    }
 
     private fun replaceEndgamePayload(original: ByteArray, replacement: String): ByteArray {
         val body = original.toString(Charsets.UTF_8).lineSequence().filter { it.isNotEmpty() && !it.startsWith("SHA256|") }

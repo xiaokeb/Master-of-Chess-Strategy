@@ -1,0 +1,103 @@
+{
+  "tag": "v0.1.0-tiger-goat-turning-capture.1",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "c7a6c2c84fa8d5e21dc445b1887c88664c1df8feb413caee4c96e1ec1c498dfc"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "e0de61e12c7a4a7df3d8001c297ee03a614b30e3b641e625c16e3feb7f3b913e"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "3dc0e59123e23c48d1a05969c5ab4ae33698c0644bd2ec48fe48b05a09572e0f"
+    },
+    {
+      "path": "pixel/font-1.0/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.0/tiger-endgame-turning-chain.png",
+      "sha256": "0281ee7415539562502136072a50771396484fdcedaf27435dea6c7c4a3872ca"
+    },
+    {
+      "path": "pixel/font-1.0/tiger-endgame-turning-win.png",
+      "sha256": "f6bcc7bdd4b9f5aa9eb8f44a04f386e8e01a41f5ca4bf5320b1476ec919b38d1"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "beeaf676d22e6e158e31c61d1eb15246fe4a3271006b9ee505ea74103aaf4efd"
+    },
+    {
+      "path": "pixel/font-1.5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.5/tiger-endgame-turning-chain.png",
+      "sha256": "2bb1eef5fb96ca9b5afb08440dee05f8aaa47c9bfc9ef1ca643c3da0e2482fa6"
+    },
+    {
+      "path": "pixel/font-1.5/tiger-endgame-turning-win.png",
+      "sha256": "64e2f55f11ce49d6e453d064a546cd9807552260fe57c231b023a9f7184a2b6f"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.data.GameBackupRegistryTest.xml",
+      "sha256": "6cbd6e61c1d55a7904a9f2119ac7c2803482cc8ac16aada17a6d99a5a7af060b"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.data.GoBackupStorageInventoryTest.xml",
+      "sha256": "217cdc9aead7c5f1f9fbf0204ea63dd23c255294f26867403e5d348145395d3c"
+    }
+  ],
+  "test": {
+    "runs": [
+      {
+        "font": "1.0",
+        "selector": "com.masterofchessstrategy.games.tiger_goat.TigerGoatEndgameInstrumentedTest#productionTurningPuzzleKeepsOnlyTheWinningChain,com.masterofchessstrategy.games.tiger_goat.TigerGoatEndgameInstrumentedTest#turningPuzzleHasExactlyOneNativeSameTurnWinningLine,com.masterofchessstrategy.games.tiger_goat.TigerGoatEndgameInstrumentedTest#productionMenuWinsBothPuzzlesWithoutChangingTheActiveMatch,com.masterofchessstrategy.games.tiger_goat.TigerGoatEndgameBackupInstrumentedTest#previousTwoPuzzleBackupUnlocksThirdAndExpandedProgressRoundTrips",
+        "count": 4
+      },
+      {
+        "font": "1.5",
+        "selector": "com.masterofchessstrategy.games.tiger_goat.TigerGoatEndgameInstrumentedTest#productionTurningPuzzleKeepsOnlyTheWinningChain",
+        "count": 1
+      }
+    ],
+    "instrumented_tests": 5,
+    "unit_tests": 28,
+    "model": "Pixel_7_Pro",
+    "restored_font": "1.0",
+    "lint_errors": 0,
+    "apks": {
+      "app-debug.apk": "baa123a3630cad54b50478e490bd34803375d8cf82f3ecf2326cdd1763cdb213",
+      "app-debug-androidTest.apk": "68a982502a11508313e0905a4e4c77ee3049b4d957b8c190d6e67e5fccd06fe7"
+    },
+    "lint_warnings": 25
+  },
+  "evidence_root": ".build/tiger-turning-december2",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/endgame/TigerGoatEndgameLibrary.kt",
+      "sha256": "a7f5e3c7725da3b0c3fb6085ff928c3500fc428c640c4fa62efa7a8d930a4026"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/endgame/TigerGoatEndgameRoute.kt",
+      "sha256": "1ef3d5e0e7f15eb82f6ef47d0ad624148bbc7ff5eb1f3ae8d3945595151407c7"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/tiger_goat/TigerGoatEndgameInstrumentedTest.kt",
+      "sha256": "cabcdf60c96b964ce070817c96f6f0ec9848360a2544a6c1ca82b8f7900e23f6"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/tiger_goat/TigerGoatEndgameBackupInstrumentedTest.kt",
+      "sha256": "a61c7df41d34b9b78e2022da7fcd8eda14d35b32dad43ee789c88050f0029a8f"
+    }
+  ],
+  "feature_branch": "codex/tiger-goat-turning-capture",
+  "base": "df7776beb9955de02166ad41243a2f3e35a38550",
+  "distribution": "source-only"
+}

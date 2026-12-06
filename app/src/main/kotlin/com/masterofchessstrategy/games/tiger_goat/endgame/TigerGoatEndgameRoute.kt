@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatBoard
+import com.masterofchessstrategy.games.tiger_goat.TigerGoatPhase
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatStorageEpochGate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -176,13 +177,15 @@ private fun TigerGoatEndgameBoard(
 
     val board by attempt.board.collectAsState()
     var result by remember(attempt) { mutableStateOf(TigerGoatEndgameResult.PLAYING) }
+    fun takeAction(action: () -> Unit) {
+        if (result != TigerGoatEndgameResult.PLAYING) return
+        action()
+        result = attempt.result
+        if (result == TigerGoatEndgameResult.SOLVED) onSolved()
+    }
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         TigerGoatBoard(attempt.boardSpec, board.copy(busy = result != TigerGoatEndgameResult.PLAYING), { point ->
-            if (result == TigerGoatEndgameResult.PLAYING) {
-                attempt.tap(point)
-                result = attempt.result
-                if (result == TigerGoatEndgameResult.SOLVED) onSolved()
-            }
+            takeAction { attempt.tap(point) }
         }, Modifier.weight(2f).fillMaxHeight())
         Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -194,11 +197,15 @@ private fun TigerGoatEndgameBoard(
                     Button(onClick = onSolved) { Text("重试保存") }
                 }
                 saving -> Text("正在保存通关进度…")
-                result == TigerGoatEndgameResult.MISSED -> Text("这一步未达到目标，请重新挑战。",
+                result == TigerGoatEndgameResult.MISSED -> Text("本次未达到目标，请重新挑战。",
                     Modifier.testTag("tiger_goat_endgame_missed"), color = MaterialTheme.colorScheme.error)
                 else -> {
                     Text(board.message())
                     board.feedback?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    if (board.phase == TigerGoatPhase.CAPTURE_CHAIN) {
+                        Button(onClick = { takeAction(attempt::endChain) },
+                            modifier = Modifier.testTag("tiger_goat_endgame_end_chain")) { Text("结束连跳") }
+                    }
                 }
             }
             TextButton(onClick = onRestart, enabled = !saving && !saveFailed) { Text("重新挑战") }

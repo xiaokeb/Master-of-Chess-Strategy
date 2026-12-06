@@ -13,6 +13,7 @@ internal enum class TigerGoatEndgamePuzzle(
     val goal: String,
     val winner: TigerGoatWinner,
     private val seed: String,
+    val maxActions: Int = 1,
 ) {
     FINAL_CAPTURE(
         "final-capture", "一跳制胜", "虎先，一步跳吃让剩余羊少于八只。", TigerGoatWinner.TIGER,
@@ -23,6 +24,12 @@ internal enum class TigerGoatEndgamePuzzle(
         "close-escape", "封住退路", "羊先，一步封住两只虎的所有走步和跳吃。", TigerGoatWinner.GOAT,
         // Tigers: 0,4. Goats: 1,2,3,5,8,9,10,25. No reserve.
         "4d4f435402010102000e010202020102000002020200000000000000000000000000000200000000000000000000000000de31d95a",
+    ),
+    TURNING_DOUBLE_CAPTURE(
+        "turning-double-capture", "转向双跳", "虎先，同一只虎在本回合连续跳吃两只羊并获胜。", TigerGoatWinner.TIGER,
+        // Tigers: 6,20. Goats: 7,10,12,13,17,21,26,30,34. No reserve.
+        "4d4f435402010101000d00000000000001020000020002020000000200000102000000000200000002000000020000000048ba5d09",
+        maxActions = 2,
     );
 
     fun open(): NativeTigerGoatRulesSession {
@@ -45,18 +52,28 @@ internal enum class TigerGoatEndgameResult { PLAYING, SOLVED, MISSED }
 
 internal class TigerGoatEndgameAttempt(val puzzle: TigerGoatEndgamePuzzle) : AutoCloseable {
     private val rules = puzzle.open()
+    private val playerSide = rules.snapshot().toMove
     private val controller = TigerGoatGameController(rules)
     val boardSpec get() = controller.boardSpec
     val board get() = controller.uiState
     val result: TigerGoatEndgameResult
-        get() = when {
-            rules.actionCount == 0 -> TigerGoatEndgameResult.PLAYING
-            rules.actionCount == 1 && rules.snapshot().winner == puzzle.winner -> TigerGoatEndgameResult.SOLVED
-            else -> TigerGoatEndgameResult.MISSED
+        get() {
+            val state = rules.snapshot()
+            val moves = rules.actionCount
+            return when {
+                moves in 1..puzzle.maxActions && state.winner == puzzle.winner -> TigerGoatEndgameResult.SOLVED
+                moves >= puzzle.maxActions || state.toMove != playerSide || state.winner != TigerGoatWinner.NONE ->
+                    TigerGoatEndgameResult.MISSED
+                else -> TigerGoatEndgameResult.PLAYING
+            }
         }
 
     fun tap(point: Int) {
         if (result == TigerGoatEndgameResult.PLAYING) controller.onPointTap(point)
+    }
+
+    fun endChain() {
+        if (result == TigerGoatEndgameResult.PLAYING) controller.endChain()
     }
 
     override fun close() = controller.close()

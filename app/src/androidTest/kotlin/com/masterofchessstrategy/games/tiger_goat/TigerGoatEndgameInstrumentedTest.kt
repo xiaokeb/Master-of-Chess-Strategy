@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -69,7 +70,9 @@ class TigerGoatEndgameInstrumentedTest {
             TigerGoatAction(TigerGoatActionKind.CAPTURE, 6, 8),
             TigerGoatAction(TigerGoatActionKind.STEP, 8, 14),
         )
-        for ((puzzle, solution) in TigerGoatEndgamePuzzle.entries.zip(solutions)) {
+        val oneMovePuzzles = TigerGoatEndgamePuzzle.entries.filter { it.maxActions == 1 }
+        assertEquals(solutions.size, oneMovePuzzles.size)
+        for ((puzzle, solution) in oneMovePuzzles.zip(solutions)) {
             val legal = puzzle.open().use { it.legalActions() }
             assertTrue(legal.size > 1)
             val winners = legal.filter { action ->
@@ -80,6 +83,45 @@ class TigerGoatEndgameInstrumentedTest {
             }
             assertEquals(listOf(solution), winners)
         }
+    }
+
+    @Test fun turningPuzzleHasExactlyOneNativeSameTurnWinningLine() {
+        val puzzle = TigerGoatEndgamePuzzle.TURNING_DOUBLE_CAPTURE
+        val expectedFirst = TigerGoatAction(TigerGoatActionKind.CAPTURE, 6, 8)
+        val expectedSecond = TigerGoatAction(TigerGoatActionKind.CAPTURE, 8, 18)
+        val stop = TigerGoatAction(TigerGoatActionKind.END_CHAIN)
+        val initial = puzzle.open().use { session ->
+            val start = session.snapshot()
+            assertEquals(TigerGoatPhase.PLAY, start.phase)
+            assertEquals(0, start.reserve)
+            assertEquals(13, start.captured)
+            session.legalActions()
+        }
+        assertTrue(TigerGoatAction(TigerGoatActionKind.CAPTURE, 20, 22) in initial)
+        val winners = initial.flatMap { first ->
+            puzzle.open().use { session ->
+                assertEquals(0, session.apply(first))
+                val afterFirst = session.snapshot()
+                assertTrue(afterFirst.winner != TigerGoatWinner.TIGER)
+                if (afterFirst.phase != TigerGoatPhase.CAPTURE_CHAIN) return@use emptyList()
+                assertEquals(1, afterFirst.toMove)
+                session.legalActions().mapNotNull { second ->
+                    assertEquals(0, session.apply(second))
+                    val afterSecond = session.snapshot()
+                    assertTrue(session.undo())
+                    if (second == stop) {
+                        assertEquals(2, afterSecond.toMove)
+                        assertEquals(TigerGoatWinner.NONE, afterSecond.winner)
+                        assertEquals(afterFirst.pieces, afterSecond.pieces)
+                    }
+                    if (afterSecond.winner == TigerGoatWinner.TIGER) {
+                        assertEquals(15, afterSecond.captured)
+                        first to second
+                    } else null
+                }
+            }
+        }
+        assertEquals(listOf(expectedFirst to expectedSecond), winners)
     }
 
     @Test fun concurrentCompletionIsIdempotentAndCorruptProgressIsPreserved() = runBlocking {
@@ -139,7 +181,7 @@ class TigerGoatEndgameInstrumentedTest {
 
         entry.performScrollTo().performClick()
         awaitTag("tiger_goat_endgame_final-capture")
-        compose.onNodeWithText("简单篇 · 已通关 1/2").assertIsDisplayed()
+        compose.onNodeWithText("简单篇 · 已通关 1/3").assertIsDisplayed()
         val committed = runBlocking { database.tigerGoatEndgameProgressDao().listAll().single().payload }
         first.performScrollTo().performClick()
         awaitTag("tiger_goat_board")
@@ -156,12 +198,64 @@ class TigerGoatEndgameInstrumentedTest {
         compose.onNodeWithTag(completion).performScrollTo().assertIsDisplayed()
         capture("tiger-endgame-second-win")
         compose.onNodeWithText("返回关卡").performClick()
-        compose.onNodeWithText("简单篇 · 已通关 2/2").assertIsDisplayed()
+        compose.onNodeWithText("简单篇 · 已通关 2/3").assertIsDisplayed()
         runBlocking {
             assertEquals(active, database.activeGameDao().find(GameType.TIGER_AND_GOAT.code))
             assertTrue(database.gameRecordDao().listAll().isEmpty())
         }
         assertFalse(progressFile.exists())
+    }
+
+    @Test fun productionTurningPuzzleKeepsOnlyTheWinningChain() {
+        val repository = RoomTigerGoatEndgameProgressRepository(database, null)
+        runBlocking {
+            repository.complete(TigerGoatEndgamePuzzle.FINAL_CAPTURE)
+            repository.complete(TigerGoatEndgamePuzzle.CLOSE_ESCAPE)
+        }
+        compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("tiger_goat_modes_endgame").performScrollTo().performClick()
+        awaitTag("tiger_goat_endgame_turning-double-capture")
+        compose.onNodeWithTag("tiger_goat_endgame_turning-double-capture").performScrollTo().performClick()
+        awaitTag("tiger_goat_board")
+        val missed = compose.onNodeWithTag("tiger_goat_endgame_missed")
+        val completed = compose.onNodeWithTag("tiger_goat_endgame_completed")
+        val restart = compose.onNodeWithText("重新挑战")
+
+        tap(20)
+        tap(22)
+        missed.performScrollTo().assertIsDisplayed()
+        assertEquals(TigerGoatEndgameProgress(2), runBlocking { repository.load() })
+        restart.performScrollTo().performClick()
+        awaitTag("tiger_goat_board")
+        tap(6)
+        tap(8)
+        awaitTag("tiger_goat_endgame_end_chain")
+        completed.assertDoesNotExist()
+        compose.onNodeWithContentDescription("空点，落点 7").assertExists()
+        compose.onNodeWithContentDescription("羊，落点 13").assertExists()
+        compose.onNodeWithTag("tiger_goat_endgame_end_chain").performScrollTo().assertIsDisplayed()
+        capture("tiger-endgame-turning-chain")
+        compose.onNodeWithTag("tiger_goat_endgame_end_chain").performClick()
+        missed.performScrollTo().assertIsDisplayed()
+        assertEquals(TigerGoatEndgameProgress(2), runBlocking { repository.load() })
+
+        restart.performScrollTo().performClick()
+        awaitTag("tiger_goat_board")
+        tap(6)
+        tap(8)
+        tap(6)
+        compose.onNodeWithText("此处当前不能操作").performScrollTo().assertIsDisplayed()
+        assertEquals(TigerGoatEndgameProgress(2), runBlocking { repository.load() })
+        tap(18)
+        awaitTag("tiger_goat_endgame_completed")
+        completed.performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("老虎，落点 18").assertExists()
+        compose.onNodeWithContentDescription("空点，落点 13").assertExists()
+        capture("tiger-endgame-turning-win")
+        compose.onNodeWithText("返回关卡").performClick()
+        compose.onNodeWithText("简单篇 · 已通关 3/3").assertIsDisplayed()
+        assertEquals(TigerGoatEndgameProgress(3), runBlocking { repository.load() })
     }
 
     private fun awaitTag(tag: String) = compose.waitUntil(10_000) {
