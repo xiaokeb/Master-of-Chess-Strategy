@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$AdbPath,
     [string]$DeviceSerial = 'emulator-5554',
-    [ValidateSet('auto', 'human', 'timed', 'transaction')][string[]]$Scenarios = @('auto', 'human', 'timed', 'transaction'),
+    [ValidateSet('auto', 'human', 'timed', 'transaction', 'natural')][string[]]$Scenarios = @('auto', 'human', 'timed', 'transaction'),
     [switch]$AllowEmulatorDataReset
 )
 
@@ -36,9 +36,13 @@ function Start-Phase {
         '-e', 'class', $testClass, '-e', 'restartHarness', 'true',
         '-e', 'restartRunId', $runId, '-e', 'restartScenario', $Scenario,
         '-e', 'restartPhase', $Phase, $runner)
-    $process = Start-Process -FilePath $adbExecutable -ArgumentList $instrumentArguments -WindowStyle Hidden `
-        -RedirectStandardOutput $logPath -RedirectStandardError $errorPath -PassThru
-    return [pscustomobject]@{ Process = $process; Log = $logPath; ErrorLog = $errorPath }
+    # The current session owns both the ADB invocation and the checkpoint observer.
+    $job = Start-ThreadJob -ArgumentList @($adbExecutable, $logPath, $errorPath, $instrumentArguments) -ScriptBlock {
+        param($adbPath, $log, $errorLog, [string[]]$arguments)
+        & $adbPath @arguments 1> $log 2> $errorLog
+        $LASTEXITCODE
+    }
+    return [pscustomobject]@{ Job = $job; Log = $logPath; ErrorLog = $errorPath }
 }
 
 function Wait-Receipt {
@@ -53,7 +57,7 @@ function Wait-Receipt {
                 return $receipt
             }
         }
-        if ($Handle.Process.HasExited) {
+        if ($Handle.Job.State -notin @('NotStarted', 'Running')) {
             throw "Instrumentation ended before $Scenario/$Phase receipt. $(Get-Content -LiteralPath $Handle.Log -Raw) $(Get-Content -LiteralPath $Handle.ErrorLog -Raw)"
         }
         Start-Sleep -Milliseconds 250
@@ -72,13 +76,14 @@ function Stop-PreparedProcess {
     } else {
         $null = Invoke-Device -Arguments @('shell', 'am', 'force-stop', $packageName)
     }
-    if (-not $Handle.Process.WaitForExit(10000)) { throw 'Killed instrumentation did not terminate.' }
+    if (-not (Wait-Job $Handle.Job -Timeout 10)) { throw 'Killed instrumentation did not terminate.' }
     $deadline = [DateTime]::UtcNow.AddSeconds($AbsentSeconds)
     do {
         $check = Invoke-Device -Arguments @('shell', 'pidof', $packageName) -AllowFailure
         if ($check.Code -ne 1 -or $check.Text) { throw "App process unexpectedly survived/restarted: $($check.Text)" }
         Start-Sleep -Milliseconds 250
     } while ([DateTime]::UtcNow -lt $deadline)
+    Remove-Job $Handle.Job
 }
 
 if ((Invoke-Device -Arguments @('shell', 'getprop', 'ro.kernel.qemu')).Text -ne '1') { throw 'Target is not an emulator.' }
@@ -102,16 +107,27 @@ try {
         $absence = if ($scenario -eq 'timed') { 12 } else { 3 }
         Write-Output "$scenario prepared, PID=$($prepared.pid); terminating via $method."
         Stop-PreparedProcess $activeHandle $prepared $method $absence
+        $activeHandle = $null
         $activeHandle = Start-Phase $scenario 'resume'
         $resumed = Wait-Receipt $activeHandle $scenario 'resume'
         Write-Output "$scenario resumed in PID=$($resumed.pid); checking a second cold start."
         Stop-PreparedProcess $activeHandle $resumed 'force-stop' 3
+        $activeHandle = $null
         $activeHandle = Start-Phase $scenario 'verify'
         $verified = Wait-Receipt $activeHandle $scenario 'verify'
-        if (-not $activeHandle.Process.WaitForExit(30000)) { throw "Final $scenario verification did not finish." }
+        if (-not (Wait-Job $activeHandle.Job -Timeout 30)) { throw "Final $scenario verification did not finish." }
+        $finalExitCode = Receive-Job $activeHandle.Job
         $finalLog = Get-Content -LiteralPath $activeHandle.Log -Raw
-        if ($activeHandle.Process.ExitCode -ne 0 -or $finalLog -notmatch 'OK \(1 test\)' -or
-            $finalLog -match 'FAILURES|INSTRUMENTATION_FAILED') { throw "Final verification failed: $finalLog" }
+        Remove-Job $activeHandle.Job
+        $activeHandle = $null
+        if ($finalExitCode -ne 0 -or $finalLog -notmatch '(?m)^OK \(1 test\)\s*$' -or
+            $finalLog -notmatch '(?m)^INSTRUMENTATION_CODE: -1\s*$' -or
+            $finalLog -match 'FAILURES|shortMsg=|INSTRUMENTATION_FAILED|INSTRUMENTATION_ABORTED') {
+            throw "Final verification failed: $finalLog"
+        }
+        if (@(@($prepared.pid, $resumed.pid, $verified.pid) | Select-Object -Unique).Count -ne 3) {
+            throw 'The checkpoints did not come from three distinct application processes.'
+        }
         $evidence += [pscustomobject]@{
             scenario = $scenario; firstTermination = $method; absenceSeconds = $absence
             prepare = $prepared; resume = $resumed; verify = $verified; passed = $true
@@ -122,8 +138,9 @@ try {
 } finally {
     # Only the target test app is stopped; failed logs and saved data remain available for diagnosis.
     $null = Invoke-Device -Arguments @('shell', 'am', 'force-stop', $packageName) -AllowFailure
-    if ($null -ne $activeHandle -and -not $activeHandle.Process.HasExited) {
-        $null = $activeHandle.Process.WaitForExit(10000)
+    if ($null -ne $activeHandle) {
+        $null = Wait-Job $activeHandle.Job -Timeout 10
+        Remove-Job $activeHandle.Job -Force
     }
 }
 Write-Output "Evidence: $outputDirectory"

@@ -1,0 +1,123 @@
+{
+  "overlays": [
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/ChineseChessProcessRestartTest.kt",
+      "sha256": "ee57e97b024990e9ef259997c362e260151f4ac0eb0242f7ff1f88bac8464bf8"
+    },
+    {
+      "path": "tools/android/test-process-restart.ps1",
+      "sha256": "af87721826c2f7d7ed05ffd10b1a2048fbc70418a24060cf521df19f2803860b"
+    }
+  ],
+  "distribution": "source-only",
+  "tag": "v0.1.0-xiangqi-natural-limit-process-restart.1",
+  "test": {
+    "lint_warnings": 25,
+    "unit_tests": 15,
+    "lint_errors": 0,
+    "apks": {
+      "app-debug.apk": "88059b3541b14d0392fb961c3efe71c5e842fd045436c8cfef04664ac938f4eb",
+      "app-debug-androidTest.apk": "16acb4b6d7472c6b7842e3af04d87dc5fbb3c28a42c9c8ae8d12c2268d33cc49"
+    },
+    "model": "Pixel_7_Pro",
+    "process_receipt": {
+      "scenario": "natural",
+      "firstTermination": "sigkill",
+      "absenceSeconds": 3,
+      "prepare": {
+        "runId": "cb5f271f6de14977bd5997e699aa7fab",
+        "scenario": "natural",
+        "phase": "prepare",
+        "pid": 8550,
+        "sessionId": "natural-cb5f271f6de14977bd5997e699aa7fab",
+        "moves": 120,
+        "paused": false,
+        "recordCount": 0,
+        "outcomeCount": 0,
+        "recordTime": 0,
+        "outcomeTime": 0
+      },
+      "resume": {
+        "runId": "cb5f271f6de14977bd5997e699aa7fab",
+        "scenario": "natural",
+        "phase": "resume",
+        "pid": 8705,
+        "sessionId": "natural-cb5f271f6de14977bd5997e699aa7fab",
+        "moves": 120,
+        "paused": false,
+        "recordCount": 1,
+        "outcomeCount": 0,
+        "recordTime": 1796648294766,
+        "outcomeTime": 0
+      },
+      "verify": {
+        "runId": "cb5f271f6de14977bd5997e699aa7fab",
+        "scenario": "natural",
+        "phase": "verify",
+        "pid": 8841,
+        "sessionId": "natural-cb5f271f6de14977bd5997e699aa7fab",
+        "moves": 120,
+        "paused": false,
+        "recordCount": 1,
+        "outcomeCount": 0,
+        "recordTime": 1796648294766,
+        "outcomeTime": 0
+      },
+      "passed": true
+    },
+    "instrumented_tests": 1
+  },
+  "evidence_root": ".build/xiangqi-natural-restart-december1",
+  "evidence": [
+    {
+      "sha256": "13cab6f88a3092af6d72a1c3b404cb9b45effbc3da56282041b1b8bc36ae64af",
+      "path": "build.log"
+    },
+    {
+      "sha256": "3158d7a78e2134842263bef7af17105f58819dbabf8c218af9839c7009a4ca0d",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "098b8e328feae3337f1e95b2ca8137f6f6c5cf7dfb8c93010ab760d959e4389b",
+      "path": "pixel/evidence.json"
+    },
+    {
+      "sha256": "64a7efdcf5821c9ec58030e2635a3d7af3d52e5739388531af269f709ec6d995",
+      "path": "pixel/natural-prepare.log"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/natural-prepare.stderr.log"
+    },
+    {
+      "sha256": "64a7efdcf5821c9ec58030e2635a3d7af3d52e5739388531af269f709ec6d995",
+      "path": "pixel/natural-resume.log"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/natural-resume.stderr.log"
+    },
+    {
+      "sha256": "d09f30fb838a609cfc9c2868735a2c141f4607006dcc77fba99556956be24362",
+      "path": "pixel/natural-verify.log"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/natural-verify.stderr.log"
+    },
+    {
+      "sha256": "5d43b1922e8b56a3298499f4599dc3fc766555d044b3623e7f115e63e85fbba9",
+      "path": "pixel/restart-host.log"
+    },
+    {
+      "sha256": "002a808b7a05f523a741103ba3eb0f06e427be5844fcc94b742c5ceaaf602674",
+      "path": "TEST-com.masterofchessstrategy.game.ChineseChessGameViewModelTest.xml"
+    }
+  ],
+  "feature_branch": "codex/xiangqi-natural-limit-process-restart",
+  "base": "915d2485016d7b4d7dd052205692031b285f8230"
+}

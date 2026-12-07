@@ -5,6 +5,7 @@ import android.os.Build
 import android.os.Process
 import android.util.Base64
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -35,6 +36,7 @@ import com.masterofchessstrategy.engine.NativeChineseChessEngine
 import com.masterofchessstrategy.engine.RestoreResult
 import com.masterofchessstrategy.game.ChineseChessBackgroundController
 import com.masterofchessstrategy.game.ChineseChessGameViewModel
+import com.masterofchessstrategy.game.preparedNaturalLimitGame
 import java.io.File
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -65,7 +67,7 @@ class ChineseChessProcessRestartTest {
             assumeTrue("Run with tools/android/test-process-restart.ps1", arguments.getString("restartHarness") == "true")
             require(Build.HARDWARE in setOf("ranchu", "goldfish")) { "Emulator-only fixture" }
             require(phase in setOf("prepare", "resume", "verify"))
-            require(scenario in setOf("auto", "human", "timed", "transaction"))
+            require(scenario in setOf("auto", "human", "timed", "transaction", "natural"))
             require(runId.matches(Regex("[a-f0-9]{32}")))
             database = MocsDatabase.getInstance(context)
             if (phase == "prepare") {
@@ -79,6 +81,14 @@ class ChineseChessProcessRestartTest {
                 database.tutorialProgressDao().upsert(TutorialProgressEntity(
                     GameType.CHINESE_CHESS.code, 1, 4, true, 1L,
                 ))
+                if (scenario == "natural") {
+                    val state = preparedNaturalLimitGame().use { it.serialize() }
+                    RoomGameSessionRepository(database.activeGameDao()).save(GameSessionSnapshot(
+                        GameType.CHINESE_CHESS, StoredGameMode.LOCAL_TWO_PLAYER, null,
+                        state, System.currentTimeMillis(),
+                        sessionId = "natural-$runId", acceptedMoveCount = 120,
+                    ))
+                }
             } else {
                 preceding = JSONObject(receiptFile(if (phase == "resume") "prepare" else "resume").readText())
                 assertEquals(runId, preceding!!.getString("runId"))
@@ -117,6 +127,10 @@ class ChineseChessProcessRestartTest {
                         composeRule.waitUntil(30_000L) { saved().acceptedMoveCount == 2 && !game.uiState.isAiThinking && !game.uiState.isPersisting }
                     }
                     "timed" -> assertEquals(10, game.uiState.perMoveTimeLimitSeconds)
+                    "natural" -> {
+                        assertEquals(120, saved().acceptedMoveCount)
+                        assertTrue(game.uiState.canClaimNaturalLimit)
+                    }
                 }
                 assertEquals(GameResult.ONGOING, game.uiState.result)
                 writeReceipt()
@@ -136,6 +150,13 @@ class ChineseChessProcessRestartTest {
                         awaitTerminal(game, expectOutcome = true)
                     }
                     "timed" -> awaitTerminal(game, expectOutcome = false)
+                    "natural" -> {
+                        assertTrue(game.uiState.canClaimNaturalLimit)
+                        composeRule.onNodeWithTag(NATURAL_LIMIT_BUTTON_TAG)
+                            .performScrollTo().assertIsEnabled().performClick()
+                        composeRule.onNodeWithText("确认申请").performClick()
+                        awaitNaturalTerminal(game)
+                    }
                 }
                 writeReceipt()
                 holdForHostKill()
@@ -149,6 +170,13 @@ class ChineseChessProcessRestartTest {
                     delay(2_500L)
                     assertEquals(beforeLaunch!!.acceptedMoveCount, saved().acceptedMoveCount)
                     assertFalse(controller.isServiceRunning)
+                } else if (scenario == "natural") {
+                    awaitNaturalTerminal(game)
+                    val record = database.gameRecordDao().listAll().single()
+                    assertEquals(preceding!!.getLong("recordTime"), record.completedAtEpochMillis)
+                    assertEquals(preceding!!.getString("sessionId"), record.recordId)
+                    composeRule.onNodeWithTag(NATURAL_LIMIT_BUTTON_TAG)
+                        .performScrollTo().assertIsNotEnabled()
                 } else {
                     awaitTerminal(game, expectOutcome = scenario == "human")
                     val old = requireNotNull(preceding)
@@ -175,6 +203,7 @@ class ChineseChessProcessRestartTest {
                 composeRule.onNodeWithTag(if (scenario == "auto") MODE_AUTO_PLAY_TAG else MODE_AI_GAME_TAG).performScrollTo().performClick()
                 composeRule.onNodeWithTag(DIFFICULTY_EASY_TAG).assertIsEnabled().performClick()
             }
+            "natural" -> composeRule.onNodeWithTag(MODE_LOCAL_GAME_TAG).performScrollTo().performClick()
             "timed" -> {
                 composeRule.onNodeWithTag(MODE_EXTENSIONS_TAG).performScrollTo().performClick()
                 composeRule.onNodeWithTag(TIMED_CHALLENGE_ENTRY_TAG).performClick()
@@ -193,6 +222,16 @@ class ChineseChessProcessRestartTest {
         }
         assertEquals(GameResult.SECOND_PLAYER_WIN, saved().resultOverride)
         if (scenario == "timed") assertEquals(0L, game.uiState.redRemainingMillis)
+    }
+
+    private fun awaitNaturalTerminal(game: ChineseChessGameViewModel) {
+        composeRule.waitUntil(15_000L) {
+            !game.uiState.isPersisting && game.uiState.result == GameResult.DRAW && runBlocking {
+                database.gameRecordDao().listAll().size == 1 && database.matchOutcomeDao().listAll().isEmpty()
+            }
+        }
+        assertEquals(GameResult.DRAW, saved().resultOverride)
+        assertEquals(120, saved().acceptedMoveCount)
     }
 
     private fun assertClockIncludesProcessAbsence(game: ChineseChessGameViewModel, snapshot: GameSessionSnapshot) {
