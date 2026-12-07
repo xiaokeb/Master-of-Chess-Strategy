@@ -6,8 +6,10 @@ import com.masterofchessstrategy.data.BackupStorageTable
 import com.masterofchessstrategy.data.GameBackupRecord
 import com.masterofchessstrategy.data.GameBackupRegistry
 import com.masterofchessstrategy.engine.GameType
+import com.masterofchessstrategy.progress.EndgameRewardTotals
 import java.io.IOException
 import java.time.LocalDate
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
@@ -52,6 +54,19 @@ class FangqiLearningBackupAdapterTest {
         assertThrows(IOException::class.java) {
             record(old + row(FangqiLearningCatalog.endgameKey(FangqiLearningCatalog.endgameIds.last())))
         }
+    }
+
+    @Test fun onlyCommittedEndgameRowsContributeFirstClearRewardsAfterRestore() {
+        val date = LocalDate.of(2026, 12, 7)
+        val first = FangqiLearningCatalog.endgameIds.first()
+        val choice = FangqiLearningCatalog.dailyRow(FangqiDailyEndgame(date, first))
+        val otherRows = listOf(row("lesson:opening"), row("practice:lfq-practice-square-01"), choice)
+        assertEquals(EndgameRewardTotals(), adapter.decode(record(otherRows)).endgameRewards)
+        val completion = row(FangqiLearningCatalog.endgameKey(first), time = 114)
+        val recovered = adapter.decode(record(otherRows + completion))
+        assertEquals(EndgameRewardTotals(completedCount = 1, stars = 1, score = 10), recovered.endgameRewards)
+        assertEquals(completion, recovered.rows.single { it.contentKey == completion.contentKey })
+        assertEquals(recovered.endgameRewards, adapter.decode(adapter.encode(recovered)).endgameRewards)
     }
 
     @Test fun dailyChoiceRoundTripsWithAllProgressAndRejectsInvalidLabelsOrLockedPuzzles() {
@@ -169,6 +184,7 @@ class FangqiLearningBackupAdapterTest {
         val rows = mutableListOf<FangqiLearningProgressEntity>()
         var clears = 0
         override suspend fun readAll() = rows.toList()
+        override fun observeAll() = flowOf(rows.toList())
         override suspend fun insert(row: FangqiLearningProgressEntity) {
             check(rows.none { it.contentKey == row.contentKey })
             rows += row

@@ -17,11 +17,16 @@ import com.masterofchessstrategy.engine.games.lanzhou_fangqi.NativeLanzhouFangqi
 import com.masterofchessstrategy.games.go.data.GoLocalStorage
 import com.masterofchessstrategy.games.lanzhou_fangqi.LanzhouFangqiLearningContent
 import com.masterofchessstrategy.games.lanzhou_fangqi.endgame.FangqiEndgameContent
+import com.masterofchessstrategy.progress.EndgameRewardTotals
 import java.io.File
 import java.io.IOException
 import java.time.LocalDate
 import java.util.UUID
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -96,11 +101,7 @@ class FangqiLearningRoomInstrumentedTest {
         val store = f.store()
         val choice = FangqiDailyEndgame(date, first.id)
         assertEquals(choice, store.selectDailyEndgame(date).dailyEndgame)
-        val winning = first.open().use { session ->
-            assertTrue(session.apply(FangqiAction.Move(FangqiPoint(0, 3), FangqiPoint(0, 2))).accepted)
-            assertEquals(GameResult.FIRST_PLAYER_WIN, session.snapshot().result)
-            session.serialize()
-        }
+        val winning = wonFirstEndgameHistory()
         val completed = store.completeEndgame(first.id, winning)
         val firstClear = completed.rows.single { it.contentKey == FangqiLearningCatalog.endgameKey(first.id) }
         f.reopen()
@@ -120,6 +121,42 @@ class FangqiLearningRoomInstrumentedTest {
         assertEquals(choice, restored.selectDailyEndgame(date).dailyEndgame)
         assertTrue(runCatching { reopened.selectDailyEndgame(next) }.exceptionOrNull() is IOException)
         assertTrue(f.db.matchOutcomeDao().listAll().isEmpty())
+    }
+
+    @Test fun endgameRewardObservationFollowsCommittedRoomAndWholeBackupRestore() = withFixture { f ->
+        coroutineScope {
+            val observed = Channel<EndgameRewardTotals>(Channel.UNLIMITED)
+            val collector = launch { observeFangqiEndgameRewards(f.db).collect { observed.send(it) } }
+            suspend fun observedTotals() = withTimeout(5_000) { observed.receive() }
+            val empty = EndgameRewardTotals()
+            val one = EndgameRewardTotals(completedCount = 1, stars = 1, score = 10)
+            try {
+                assertEquals(empty, observedTotals())
+                val repository = f.repository()
+                val store = f.store()
+                val date = LocalDate.ofEpochDay(20_001)
+                store.selectDailyEndgame(date)
+                store.acknowledgeLesson("opening")
+                val beforeClear = repository.export(711)
+                val first = FangqiEndgameContent.puzzles.first()
+                val winning = wonFirstEndgameHistory()
+                val cleared = store.completeEndgame(first.id, winning)
+                assertEquals(one, observedTotals())
+                val afterClear = repository.export(712)
+                assertEquals(cleared.rows, store.completeEndgame(first.id, winning).rows)
+
+                repository.restore(beforeClear)
+                assertEquals(empty, observedTotals())
+                repository.restore(afterClear)
+                assertEquals(one, observedTotals())
+                val restored = f.store()
+                assertEquals(cleared.rows, restored.load().rows)
+                assertEquals(cleared.rows, restored.completeEndgame(first.id, winning).rows)
+                assertTrue(f.db.matchOutcomeDao().listAll().isEmpty())
+            } finally {
+                collector.cancel()
+            }
+        }
     }
 
     @Test fun completeBackupRestoresFirstTimesRetiresOldWriterAndOldContainerClearsLearning() = withFixture { f ->
@@ -167,6 +204,12 @@ class FangqiLearningRoomInstrumentedTest {
         assertTrue(runCatching { f.store().load() }.exceptionOrNull() is IOException)
         assertTrue(runCatching { f.repository().export(704) }.isFailure)
         assertEquals(99, f.db.fangqiLearningProgressDao().readAll().single().contentVersion)
+    }
+
+    private fun wonFirstEndgameHistory() = FangqiEndgameContent.puzzles.first().open().use { session ->
+        assertTrue(session.apply(FangqiAction.Move(FangqiPoint(0, 3), FangqiPoint(0, 2))).accepted)
+        assertEquals(GameResult.FIRST_PLAYER_WIN, session.snapshot().result)
+        session.serialize()
     }
 
     private fun wonHistory(id: String): ByteArray {

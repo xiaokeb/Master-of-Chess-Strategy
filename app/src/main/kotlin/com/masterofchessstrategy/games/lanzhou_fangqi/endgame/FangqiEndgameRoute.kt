@@ -39,6 +39,7 @@ import com.masterofchessstrategy.games.lanzhou_fangqi.LanzhouFangqiInteraction
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningSnapshot
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiStorageEpochGate
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.RoomFangqiLearningStore
+import com.masterofchessstrategy.progress.EndgameRewardTotals
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -81,6 +82,7 @@ internal fun FangqiEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
                 puzzle = puzzle,
                 dailyDate = dailyDate,
                 completed = puzzle.id in checkNotNull(progress).completedEndgames,
+                rewards = checkNotNull(progress).endgameRewards,
                 onComplete = { bytes -> progress = store.completeEndgame(puzzle.id, bytes) },
                 onRestart = { round++ },
                 onList = {
@@ -168,6 +170,7 @@ internal fun FangqiEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
                         ) { Text(caption) }
                     }
                     Text("已通关 ${completed.size} / ${puzzles.size}")
+                    FangqiEndgameRewards(checkNotNull(progress).endgameRewards)
                 }
             }
         }
@@ -179,6 +182,7 @@ private fun FangqiEndgameRound(
     puzzle: FangqiEndgame,
     dailyDate: LocalDate?,
     completed: Boolean,
+    rewards: EndgameRewardTotals,
     onComplete: suspend (ByteArray) -> Unit,
     onRestart: () -> Unit,
     onList: () -> Unit,
@@ -251,6 +255,7 @@ private fun FangqiEndgameRound(
             if (dailyDate != null) Text("每日挑战 · $dailyDate", modifier = Modifier.testTag("fangqi_endgame_daily_date"))
             Text(puzzle.instruction)
             Text(status, Modifier.testTag("fangqi_endgame_status"))
+            FangqiEndgameRewards(rewards)
             if (saveFailed) Button(onClick = {
                 saveFailed = false
                 retry++
@@ -264,4 +269,9 @@ private fun FangqiEndgameRound(
             }
         }
     }
+}
+
+@Composable
+private fun FangqiEndgameRewards(rewards: EndgameRewardTotals) {
+    Text("残局奖励 ${rewards.stars} 星 · ${rewards.score} 分", Modifier.testTag("fangqi_endgame_rewards"))
 }

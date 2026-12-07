@@ -11,6 +11,7 @@ import com.masterofchessstrategy.games.competition_mahjong.match.play.Competitio
 import com.masterofchessstrategy.games.competition_mahjong.auto.production.CompetitionMahjongAutoProductionRoute
 import com.masterofchessstrategy.games.competition_mahjong.challenge.CompetitionMahjongChallengeProductionRoute
 import com.masterofchessstrategy.games.competition_mahjong.challenge.observeCompetitionChallengeRewards
+import com.masterofchessstrategy.games.lanzhou_fangqi.data.observeFangqiEndgameRewards
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -303,10 +304,12 @@ internal fun MasterOfChessStrategyApp(database: MocsDatabase, goStorageOverride:
             .collectAsState(initial = EndgameRewardTotals())
         val competitionChallengeRewards by remember(database) { observeCompetitionChallengeRewards(database) }
             .collectAsState(initial = EndgameRewardTotals())
+        val fangqiEndgameRewards by remember(database) { observeFangqiEndgameRewards(database) }
+            .collectAsState(initial = EndgameRewardTotals())
         val growthSummary = PlayerGrowthSummary.create(
             statistics = statisticsViewModel.uiState.statistics,
             endgameProgress = endgameViewModel.uiState.progress,
-            additionalEndgameRewards = goEndgameRewards + competitionChallengeRewards,
+            additionalEndgameRewards = goEndgameRewards + competitionChallengeRewards + fangqiEndgameRewards,
         )
         // A restored navigation stack must not create a new game using unloaded defaults.
         if (settingsViewModel.uiState.isLoading) {

@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runCurrent
@@ -246,6 +247,7 @@ class FangqiLearningStoreTest {
                 }
                 return rows.toList()
             }
+            override fun observeAll() = flowOf(rows.toList())
             override suspend fun insert(row: FangqiLearningProgressEntity) {
                 check(rows.none { it.contentKey == row.contentKey })
                 rows.add(row); inserts++

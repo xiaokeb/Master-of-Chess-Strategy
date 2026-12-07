@@ -9,10 +9,12 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
+import com.masterofchessstrategy.R
 import com.masterofchessstrategy.engine.GameResult
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiAction
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiPoint
@@ -24,6 +26,7 @@ import com.masterofchessstrategy.games.lanzhou_fangqi.data.RoomFangqiLearningSto
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.withOwnedLanzhouDatabase
 import com.masterofchessstrategy.ui.GoLocalDataCheckActivity
 import com.masterofchessstrategy.ui.HOME_LANZHOU_TRADITIONAL_TAG
+import com.masterofchessstrategy.ui.HOME_PROFILE_TAG
 import java.io.File
 import java.io.IOException
 import java.time.LocalDate
@@ -57,10 +60,12 @@ class FangqiEndgameInstrumentedTest {
             assertEquals(LocalDate.now(), choice.date)
             assertEquals("lfq-endgame-seal-01", choice.puzzleId)
             awaitText("每日挑战 · ${choice.date}")
+            awaitText("残局奖励 0 星 · 0 分")
             capture("fangqi-endgame-daily-start")
             tap(0, 3)
             tap(0, 2)
             awaitText("本题已通关")
+            awaitText("残局奖励 1 星 · 10 分")
             val firstRows = dao.readAll()
             assertEquals(2, firstRows.size)
             capture("fangqi-endgame-daily-clear")
@@ -74,9 +79,44 @@ class FangqiEndgameInstrumentedTest {
             tap(0, 3)
             tap(0, 2)
             awaitText("本题已通关")
+            awaitText("残局奖励 1 星 · 10 分")
+            val back = compose.onNodeWithTag("fangqi_endgame_back")
+            back.performScrollTo().performClick()
+            val first = compose.onNodeWithTag("fangqi_endgame_lfq-endgame-seal-01")
+            first.performScrollTo().performClick()
+            tap(0, 3)
+            tap(0, 2)
+            awaitText("本题已通关")
+            awaitText("残局奖励 1 星 · 10 分")
+            back.performScrollTo().performClick()
+            compose.onNodeWithTag("fangqi_endgame_theme_blockade").performScrollTo().performClick()
+            first.performScrollTo().performClick()
+            tap(0, 3)
+            tap(0, 2)
+            awaitText("本题已通关")
+            awaitText("残局奖励 1 星 · 10 分")
+            back.performScrollTo().performClick()
+            compose.onNodeWithTag("fangqi_endgame_random").performScrollTo().performClick()
+            awaitText("封锁两枚黑子")
+            tap(0, 3)
+            tap(0, 2)
+            awaitText("本题已通关")
+            awaitText("残局奖励 1 星 · 10 分")
+            compose.onNodeWithTag("fangqi_endgame_rewards").performScrollTo()
+            capture("fangqi-endgame-first-clear-reward")
             assertEquals(firstRows, dao.readAll())
             assertTrue(database.gameRecordDao().listAll().isEmpty())
             assertTrue(database.matchOutcomeDao().listAll().isEmpty())
+            back.performScrollTo().performClick()
+            compose.onNodeWithTag("fangqi_endgame_leave").performScrollTo().performClick()
+            compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            awaitText(context.getString(R.string.profile_score, 10))
+            compose.onNodeWithTag(HOME_PROFILE_TAG).performScrollTo().performClick()
+            val profileRewards = context.getString(R.string.profile_total_rewards, 1, 10)
+            awaitText(profileRewards)
+            compose.onNodeWithText(profileRewards).performScrollTo()
+            capture("fangqi-endgame-profile-reward")
         } finally {
             val context = InstrumentationRegistry.getInstrumentation().targetContext
             compose.activityRule.scenario.close()
@@ -121,12 +161,14 @@ class FangqiEndgameInstrumentedTest {
                 tap(0, 3)
                 tap(0, 2)
                 awaitText("通关进度保存失败")
+                awaitText("残局奖励 0 星 · 0 分")
                 assertTrue(dao.readAll().isEmpty())
             } finally {
                 sql.execSQL("DROP TRIGGER qa_fangqi_endgame_failure")
             }
             compose.onNodeWithTag("fangqi_endgame_retry_save").performScrollTo().performClick()
             awaitText("本题已通关")
+            awaitText("残局奖励 1 星 · 10 分")
             val original = dao.readAll().single()
             compose.onNodeWithTag("fangqi_endgame_back").performScrollTo().performClick()
             second.assertIsEnabled().performScrollTo().performClick()

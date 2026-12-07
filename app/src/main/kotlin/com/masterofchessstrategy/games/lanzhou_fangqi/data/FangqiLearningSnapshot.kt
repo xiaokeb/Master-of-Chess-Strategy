@@ -2,6 +2,7 @@ package com.masterofchessstrategy.games.lanzhou_fangqi.data
 
 import com.masterofchessstrategy.games.lanzhou_fangqi.LanzhouFangqiLearningContent
 import com.masterofchessstrategy.games.lanzhou_fangqi.endgame.FangqiEndgameContent
+import com.masterofchessstrategy.progress.EndgameRewardTotals
 import java.io.IOException
 import java.time.LocalDate
 import java.util.Collections
@@ -83,6 +84,7 @@ internal class FangqiLearningSnapshot(rows: List<FangqiLearningProgressEntity>) 
     val completedLessons: Set<String>
     val completedPractices: Set<String>
     val completedEndgames: Set<String>
+    val endgameRewards: EndgameRewardTotals
     val dailyEndgame: FangqiDailyEndgame?
     val tutorialComplete: Boolean
 
@@ -107,6 +109,9 @@ internal class FangqiLearningSnapshot(rows: List<FangqiLearningProgressEntity>) 
             throw IOException("方棋每日残局重复或尚未开放，原记录已保留")
         }
         dailyEndgame = daily.singleOrNull()
+        // Every released mainline puzzle is in the simple tier.
+        val clears = completedEndgames.size
+        endgameRewards = EndgameRewardTotals(completedCount = clears, stars = clears, score = clears * 10)
         tutorialComplete = completedLessons == FangqiLearningCatalog.lessonIds
     }
 

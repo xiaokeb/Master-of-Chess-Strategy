@@ -2,15 +2,29 @@ package com.masterofchessstrategy.games.lanzhou_fangqi.data
 
 import androidx.room.RoomDatabase
 import androidx.room.withTransaction
+import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiStoredSession
 import com.masterofchessstrategy.games.lanzhou_fangqi.endgame.FangqiEndgameContent
+import com.masterofchessstrategy.progress.EndgameRewardTotals
 import java.io.IOException
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+
+internal fun observeFangqiEndgameRewards(database: MocsDatabase) = database.fangqiLearningProgressDao().observeAll()
+    .map { rows ->
+        try {
+            FangqiLearningSnapshot(rows).endgameRewards
+        } catch (_: IOException) {
+            EndgameRewardTotals()
+        }
+    }
+    .distinctUntilChanged()
 
 /** Root must supply the DAO of this exact database when schema 19 is registered. */
 internal class RoomFangqiLearningStore internal constructor(
