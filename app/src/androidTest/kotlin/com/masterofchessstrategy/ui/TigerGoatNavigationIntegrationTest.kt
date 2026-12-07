@@ -3,12 +3,14 @@ package com.masterofchessstrategy.ui
 import android.graphics.Bitmap
 import android.os.ParcelFileDescriptor
 import android.os.Process
+import android.os.SystemClock
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.lifecycle.Lifecycle
 import androidx.test.platform.app.InstrumentationRegistry
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.data.GameBackupRecord
@@ -36,6 +38,7 @@ import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatBackupAdapter
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatCompletedBackupAdapter
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatAutoCheckpoint
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatAutoOpening
+import com.masterofchessstrategy.games.tiger_goat.data.completedTigerGoatRecord
 import com.masterofchessstrategy.settings.LocalDataWriterRegistry
 import com.masterofchessstrategy.settings.awaitLocalDataWriters
 import java.io.File
@@ -356,6 +359,60 @@ class TigerGoatNavigationIntegrationTest {
             assertEquals(terminal, database.activeGameDao().find(GameType.TIGER_AND_GOAT.code))
             assertTrue(database.gameRecordDao().listAll().isEmpty())
         }
+    }
+
+    @Test fun formalRecordPlaysAtDifferentRatesAndPausesBeforeChangingSteps() {
+        val record = NativeTigerGoatSession().use { native ->
+            TigerGoatAutoOpening.RING_RETURN.applyTo(native)
+            assertEquals(0, native.apply(TigerGoatAction(TigerGoatActionKind.CAPTURE, 10, 12)))
+            assertEquals(0, native.apply(TigerGoatAction(TigerGoatActionKind.CAPTURE, 12, 2)))
+            assertEquals(0, native.apply(TigerGoatAction(TigerGoatActionKind.RESIGN)))
+            val finished = native.snapshot()
+            val archive = TigerGoatActiveArchive("timed-tiger-replay", native.serialize(), finished.actionCount, 100L)
+            checkNotNull(completedTigerGoatRecord(archive, 0, finished.outcome))
+        }
+        runBlocking { assertTrue(database.gameRecordDao().insert(record) != -1L) }
+        compose.onNodeWithTag(HOME_RECORDS_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("record_game_5").performClick()
+        compose.onNodeWithText("回放").assertIsEnabled().performClick()
+        awaitRecordNode(hasTestTag("tiger_goat_record_play"))
+        val play = compose.onNodeWithTag("tiger_goat_record_play")
+        val step = compose.onNodeWithTag("tiger_goat_record_step")
+        val next = compose.onNodeWithText("下一步")
+        val slow = compose.onNodeWithTag("tiger_goat_record_speed_500")
+        val fast = compose.onNodeWithTag("tiger_goat_record_speed_4000")
+
+        repeat(2) { next.performScrollTo().performClick() }
+        awaitRecordNode(hasContentDescription("老虎，落点 10") and hasAnyAncestor(hasTestTag("tiger_goat_board")))
+        slow.performScrollTo().performClick().assertIsSelected()
+        play.performScrollTo().assertIsEnabled().performClick()
+        awaitRecordNode(hasText("老虎可继续跳吃，也可结束本回合"))
+        play.performScrollTo().assertTextEquals("暂停播放").performClick()
+        step.assertTextEquals("3 / 5 步")
+        compose.onNodeWithContentDescription("老虎，落点 12").assertExists()
+        saveImage("record-playback-paused")
+        SystemClock.sleep(2_100)
+        step.assertTextEquals("3 / 5 步")
+
+        play.performScrollTo().performClick()
+        compose.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
+        SystemClock.sleep(2_100)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        play.performScrollTo().assertTextEquals("播放棋谱")
+        step.assertTextEquals("3 / 5 步")
+
+        play.performClick()
+        compose.onNodeWithText("上一步").performScrollTo().performClick()
+        play.performScrollTo().assertTextEquals("播放棋谱")
+        step.assertTextEquals("2 / 5 步")
+        fast.performScrollTo().performClick().assertIsSelected()
+        awaitRecordNode(hasTestTag("tiger_goat_record_play") and isEnabled())
+        play.performScrollTo().performClick()
+        awaitRecordNode(hasText("老虎获胜"))
+        step.assertTextEquals("5 / 5 步")
+        play.performScrollTo().assertTextEquals("播放棋谱").assertIsNotEnabled()
+        saveImage("record-playback-terminal")
+        assertEquals(record, runBlocking { database.gameRecordDao().find(record.recordId) })
     }
 
     private fun awaitRecordNode(matcher: SemanticsMatcher) {

@@ -1,6 +1,7 @@
 package com.masterofchessstrategy.games.tiger_goat
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -12,14 +13,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -28,6 +33,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import com.masterofchessstrategy.data.GameRecord
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.data.toGameRecord
@@ -36,6 +45,7 @@ import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatStorageEpochGate
 import com.masterofchessstrategy.games.tiger_goat.data.requireCompletedTigerGoatRecord
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
@@ -115,37 +125,78 @@ internal fun TigerGoatStoredRecordRoute(recordId: String, database: MocsDatabase
 @Composable
 internal fun TigerGoatRecordSteps(round: TigerGoatRecordedRound) {
     var step by rememberSaveable { mutableIntStateOf(0) }
+    var speed by rememberSaveable { mutableIntStateOf(1_000) }
+    var playing by remember(round) { mutableStateOf(false) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val stage by lifecycle.currentStateAsState()
+    val visible = stage.isAtLeast(Lifecycle.State.RESUMED)
     val selected = step.coerceIn(0, round.stepCount)
     val frame = recordRequest(round to selected) { round.frame(selected) }
+    val rate = speed
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_PAUSE) playing = false }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(round, selected, frame, playing, rate, visible) {
+        if (!visible || selected == round.stepCount || frame?.isFailure == true) {
+            playing = false
+        } else if (playing && frame?.isSuccess == true) {
+            // Begin each delay only after the original rules engine has rebuilt this step.
+            delay(1_000_000L / rate)
+            if (playing && step == selected && speed == rate && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                step = selected + 1
+            }
+        }
+    }
+    fun seek(target: Int) {
+        playing = false
+        step = target
+    }
     val controls: @Composable () -> Unit = {
         Text("$selected / ${round.stepCount} 步", Modifier.testTag("tiger_goat_record_step"))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton({ step = selected - 1 }, enabled = selected > 0) { Text("上一步") }
-            OutlinedButton({ step = selected + 1 }, enabled = selected < round.stepCount) { Text("下一步") }
-            OutlinedButton({ step = round.stepCount }, enabled = selected < round.stepCount) { Text("终局") }
+            OutlinedButton({ seek(selected - 1) }, enabled = selected > 0) { Text("上一步") }
+            OutlinedButton({ seek(selected + 1) }, enabled = selected < round.stepCount) { Text("下一步") }
+            OutlinedButton({ seek(round.stepCount) }, enabled = selected < round.stepCount) { Text("终局") }
         }
         Text(when {
             frame == null -> "正在恢复棋谱步骤…"
             frame.isFailure -> "这一棋谱步骤无法恢复"
             else -> frame.getOrThrow().second.message()
         })
+        OutlinedButton(onClick = { playing = !playing }, modifier = Modifier.testTag("tiger_goat_record_play"),
+            enabled = visible && (playing || frame?.isSuccess == true && selected < round.stepCount)) {
+            Text(if (playing) "暂停播放" else "播放棋谱")
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for ((option, label) in recordPlaybackSpeeds) {
+                FilterChip(selected = option == speed, onClick = { speed = option }, label = { Text(label) },
+                    modifier = Modifier.testTag("tiger_goat_record_speed_$option"))
+            }
+        }
     }
     val board = frame?.getOrNull()
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         if (maxWidth >= 600.dp) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                if (board != null) TigerGoatBoard(board.first, board.second, {},
-                    Modifier.weight(2f).height(260.dp))
+                Box(Modifier.weight(2f).height(260.dp)) {
+                    if (board != null) TigerGoatBoard(board.first, board.second, {}, Modifier.fillMaxSize())
+                }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) { controls() }
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 controls()
-                if (board != null) TigerGoatBoard(board.first, board.second, {}, Modifier.fillMaxWidth().height(260.dp))
+                Box(Modifier.fillMaxWidth().height(260.dp)) {
+                    if (board != null) TigerGoatBoard(board.first, board.second, {}, Modifier.fillMaxSize())
+                }
             }
         }
     }
 }
+
+private val recordPlaybackSpeeds = listOf(500 to "0.5×", 1_000 to "1×", 2_000 to "2×", 4_000 to "4×")
 
 @Composable
 private fun <T> recordRequest(request: Any, load: suspend () -> T): Result<T>? = key(request) {
