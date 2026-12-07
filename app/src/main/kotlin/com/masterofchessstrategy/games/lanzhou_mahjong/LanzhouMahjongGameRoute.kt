@@ -73,6 +73,7 @@ internal fun LanzhouMahjongGameRoute(
             hint = table.hint,
             onHint = viewModel::requestHint,
             onUndo = viewModel::undoDecision,
+            onDeclareWin = { viewModel.declareWin(table.view) },
         )
     } else {
         Column(modifier = modifier.fillMaxSize().padding(24.dp),

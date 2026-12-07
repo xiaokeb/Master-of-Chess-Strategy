@@ -19,10 +19,13 @@ import androidx.lifecycle.ViewModelStore
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.masterofchessstrategy.engine.Difficulty
+import com.masterofchessstrategy.engine.LanzhouMahjongAction
 import com.masterofchessstrategy.engine.LanzhouMahjongActionKind
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongNativeFixtures
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongOwnedDatabaseFixture
+import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongStoredSession
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.createLanzhouMahjongHostStorage
+import com.masterofchessstrategy.games.lanzhou_mahjong.settlement.LanzhouMahjongQualifiedOutcome
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Deferred
@@ -146,8 +149,85 @@ class LanzhouMahjongProductionHostVisualTest {
         }
     }
 
+    @Test fun formalWinDeclarationRequiresConfirmationAndRetriesNativeFalseWinSettlement() {
+        val output = InstrumentationRegistry.getArguments().getString("mocsVisualToken")?.let { visualDirectory() }
+        withPage(launchConfig = LanzhouMahjongLaunchConfig(Difficulty.EASY, 5)) { fixture, storage, page ->
+            awaitPlayable(page)
+            val initial = io { requireNotNull(fixture.row()) }
+            assertEquals(0, initial.acceptedMoveCount)
+            assertTrue(page.state.value.table!!.actions.none { it.kind == LanzhouMahjongActionKind.WIN })
+
+            compose.runOnUiThread { page.apply(LanzhouMahjongAction(LanzhouMahjongActionKind.WIN)) }
+            compose.waitUntil(20_000) { page.state.value.table?.feedback == "此时不能执行该操作" }
+            assertEquals(initial, io { fixture.row() })
+
+            val current = requireNotNull(page.state.value.table).view
+            compose.runOnUiThread { page.declareWin(current.copy(wallRemaining = current.wallRemaining + 1)) }
+            compose.waitUntil(20_000) { page.state.value.table?.feedback == "局面已变化，请重新确认声明" }
+            assertEquals(initial, io { fixture.row() })
+
+            val declare = compose.onNodeWithTag("lanzhou_mahjong_declare_win")
+            declare.performScrollTo().assertIsEnabled().performClick()
+            compose.onNodeWithText("当前手牌不能胡牌。继续声明将按本局规则判为炸胡并结束本盘。").assertIsDisplayed()
+            output?.let { capture(it, "declaration-01-confirm") }
+            compose.onNodeWithTag("lanzhou_mahjong_declare_win_cancel").performClick()
+            assertEquals(initial, io { fixture.row() })
+            assertTrue(io { fixture.db.lanzhouMahjongSettlementDao().readReceipts().isEmpty() })
+
+            val sql = fixture.db.openHelper.writableDatabase
+            sql.execSQL("CREATE TRIGGER qa_declaration_failure BEFORE INSERT ON lanzhou_mahjong_terminal_receipts " +
+                "BEGIN SELECT RAISE(ABORT, 'owned declaration write failure'); END")
+            try {
+                declare.performScrollTo().performClick()
+                compose.onNodeWithTag("lanzhou_mahjong_declare_win_confirm").performClick()
+                compose.waitUntil(20_000) { page.state.value.table?.let { !it.isBusy && it.needsSave && it.view.outcome.falseWin } == true }
+                assertEquals(initial, io { fixture.row() })
+                assertTrue(io { fixture.db.lanzhouMahjongSettlementDao().readReceipts().isEmpty() })
+                declare.assertDoesNotExist()
+            } finally {
+                sql.execSQL("DROP TRIGGER qa_declaration_failure")
+            }
+            compose.onNodeWithTag("lanzhou_mahjong_retry_save").performScrollTo().performClick()
+            compose.waitUntil(20_000) { page.state.value.table?.let { !it.isBusy && !it.needsSave && it.view.outcome.falseWin } == true }
+            compose.onNodeWithTag("lanzhou_mahjong_result").performScrollTo().assertTextEquals("我 炸胡")
+            assertEquals(listOf(-72L, 24L, 24L, 24L), page.state.value.table!!.view.netScores)
+            output?.let { capture(it, "declaration-02-settlement") }
+            val saved = io { requireNotNull(storage.store.load()) }
+            assertEquals(1, LanzhouMahjongNativeHistory.actionCount(saved.record.nativeState))
+            assertEquals(LanzhouMahjongActionKind.WIN, LanzhouMahjongNativeHistory.actionKind(saved.record.nativeState, 0))
+            assertTrue(saved.record.decisions.isEmpty())
+            val receipt = io { fixture.db.lanzhouMahjongSettlementDao().readReceipts().single() }
+            assertEquals(initial.sessionId, receipt.sessionId)
+            assertEquals(LanzhouMahjongQualifiedOutcome.FALSE_DECLARATION.name, receipt.outcome)
+            assertEquals(listOf(-72L, 24L, 24L, 24L), listOf(receipt.seat0Score, receipt.seat1Score, receipt.seat2Score, receipt.seat3Score))
+            assertTrue(io { fixture.db.matchOutcomeDao().listAll().isEmpty() })
+        }
+    }
+
+    @Test fun explicitDeclarationInResumedLegacyRoundUsesItsOriginalPenalty() {
+        withPage(prepare = { fixture ->
+            io {
+                val initial = LanzhouMahjongNativeFixtures.initial(rule = 1, seed = 5, base = 1)
+                fixture.store().save(LanzhouMahjongStoredSession(
+                    LanzhouMahjongSessionRecord(Difficulty.EASY, 0, 5, 0, 1, 5, initial), 50,
+                ))
+            }
+        }) { fixture, storage, page ->
+            awaitPlayable(page)
+            compose.onNodeWithTag("lanzhou_mahjong_declare_win").performScrollTo().performClick()
+            compose.onNodeWithTag("lanzhou_mahjong_declare_win_confirm").performClick()
+            compose.waitUntil(20_000) { page.state.value.table?.let { !it.isBusy && !it.needsSave && it.view.outcome.falseWin } == true }
+            assertEquals(listOf(-24L, 8L, 8L, 8L), page.state.value.table!!.view.netScores)
+            val record = io { requireNotNull(storage.store.load()).record }
+            assertEquals(1, record.nativeState[4].toInt())
+            assertEquals(1, LanzhouMahjongNativeHistory.actionCount(record.nativeState))
+            assertTrue(io { fixture.db.lanzhouMahjongSettlementDao().readReceipts().isEmpty() })
+        }
+    }
+
     private fun withPage(
         prepare: (LanzhouMahjongOwnedDatabaseFixture) -> Unit = {},
+        launchConfig: LanzhouMahjongLaunchConfig = LanzhouMahjongLaunchConfig(Difficulty.EASY, 321),
         block: (LanzhouMahjongOwnedDatabaseFixture, LanzhouMahjongHostStorage,
             LanzhouMahjongGameViewModel) -> Unit,
     ) {
@@ -162,7 +242,7 @@ class LanzhouMahjongProductionHostVisualTest {
             val mode = if (io { fixture.row() } == null) LanzhouMahjongOpenMode.NEW else LanzhouMahjongOpenMode.RESUME
             val storage = fixture.db.createLanzhouMahjongHostStorage()
             compose.runOnUiThread {
-                page = LanzhouMahjongGameViewModel(storage, LanzhouMahjongLaunchConfig(Difficulty.EASY, 321), openMode = mode)
+                page = LanzhouMahjongGameViewModel(storage, launchConfig, openMode = mode)
                 models.put("lanzhou-mahjong-visual", requireNotNull(page))
             }
             val current = requireNotNull(page)
@@ -193,6 +273,10 @@ class LanzhouMahjongProductionHostVisualTest {
         }
     }
 
+    private fun awaitPlayable(page: LanzhouMahjongGameViewModel) = compose.waitUntil(20_000) {
+        page.state.value.table?.let { !it.isBusy && !it.needsSave && !it.needsAdvance && !it.blocked } == true
+    }
+
     private fun awaitReturned(page: LanzhouMahjongGameViewModel) = compose.waitUntil(20_000) {
         page.retirementCompletion.isCompleted &&
             compose.onAllNodesWithTag(RETURNED_TAG).fetchSemanticsNodes().isNotEmpty()
@@ -206,11 +290,12 @@ class LanzhouMahjongProductionHostVisualTest {
     }
 
     private fun capture(directory: File, name: String) {
-        require(name.matches(Regex("(?:table|corrupt)-0[123]-[a-z]+")))
+        require(name.matches(Regex("(?:table|corrupt|declaration)-0[123]-[a-z]+")))
         compose.waitForIdle()
         val target = File(directory, "$name.png")
         check(!target.exists()) { "Visual evidence must use a fresh token" }
-        val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+        val node = if (name == "declaration-01-confirm") compose.onNode(isDialog()) else compose.onRoot()
+        val bitmap = node.captureToImage().asAndroidBitmap()
         try {
             assertTrue(bitmap.width > 0 && bitmap.height > 0)
             target.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }

@@ -46,6 +46,43 @@ import org.junit.runner.RunWith
 class LanzhouMahjongTableScreenTest {
     @get:Rule val composeRule = createComposeRule()
 
+    @Test fun separateWinDeclarationAppearsOnlyAtTheViewersUnansweredWindowWithoutALegalWin() {
+        val win = LanzhouMahjongAction(LanzhouMahjongActionKind.WIN)
+        val discard = LanzhouMahjongAction(LanzhouMahjongActionKind.DISCARD, 0)
+        val pass = LanzhouMahjongAction(LanzhouMahjongActionKind.PASS)
+        var view by mutableStateOf(tableView())
+        var actions by mutableStateOf(listOf(discard, win))
+        composeRule.setContent {
+            MaterialTheme {
+                LanzhouMahjongTableScreen(view, 0, actions, null, onAction = {}, onBack = {}, onRestart = {}, onDeclareWin = {})
+            }
+        }
+        val declaration = composeRule.onNodeWithTag("lanzhou_mahjong_declare_win")
+        composeRule.onNodeWithTag("lanzhou_mahjong_action_${win.kind.code}_${win.tile}").assertExists()
+        declaration.assertDoesNotExist()
+        composeRule.runOnIdle { actions = listOf(discard) }
+        declaration.performScrollTo().assertIsEnabled()
+
+        composeRule.runOnIdle { view = view.copy(currentSeat = 1); actions = emptyList() }
+        declaration.assertDoesNotExist()
+        for (phase in listOf(LanzhouMahjongPhase.CLAIM, LanzhouMahjongPhase.ROB_KONG)) {
+            composeRule.runOnIdle {
+                view = tableView().copy(phase = phase, currentSeat = 1, pendingTile = 5, pendingSeat = 1)
+                actions = listOf(pass)
+            }
+            declaration.performScrollTo().assertIsEnabled()
+            composeRule.runOnIdle {
+                view = view.copy(seats = view.seats.map { if (it.seat == 0) it.copy(responded = true) else it })
+                actions = emptyList()
+            }
+            declaration.assertDoesNotExist()
+            composeRule.runOnIdle { view = tableView().copy(phase = phase, pendingTile = 5, pendingSeat = 0) }
+            declaration.assertDoesNotExist()
+        }
+        composeRule.runOnIdle { view = tableView().copy(phase = LanzhouMahjongPhase.DRAW) }
+        declaration.assertDoesNotExist()
+    }
+
     @Test
     fun selectedHandReturnsOnlyItsSuppliedLegalDiscard() {
         val discardFirst = LanzhouMahjongAction(LanzhouMahjongActionKind.DISCARD, 0)

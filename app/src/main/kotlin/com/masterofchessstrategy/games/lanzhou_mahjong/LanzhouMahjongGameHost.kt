@@ -166,14 +166,30 @@ internal class LanzhouMahjongGameHost(
         if (releaseFailed) beginRetirement()
     }
 
-    suspend fun apply(action: LanzhouMahjongAction) = operate {
-        if (!playable()) return@operate
+    suspend fun apply(action: LanzhouMahjongAction) = operate { applyPlayerAction(action) }
+
+    suspend fun declareWin(expectedView: LanzhouMahjongPublicView) = operate {
+        applyPlayerAction(LanzhouMahjongAction(LanzhouMahjongActionKind.WIN), declarationView = expectedView)
+    }
+
+    private suspend fun applyPlayerAction(
+        action: LanzhouMahjongAction,
+        declarationView: LanzhouMahjongPublicView? = null,
+    ) {
+        if (!playable()) return
         val engine = checkNotNull(session)
-        if (engine.snapshot().isFinished) return@operate
+        val view = engine.snapshot()
+        if (view.isFinished) return
         val actions = engine.legalActions()
-        if (action !in actions) { feedback = "此时不能执行该操作"; return@operate }
+        if (declarationView != null && view != declarationView) {
+            feedback = "局面已变化，请重新确认声明"
+            return
+        }
+        val permitted = if (declarationView == null) action in actions
+            else view.canDeclareWinWithoutValidHand(engine.viewerSeat, actions)
+        if (!permitted) { feedback = "此时不能执行该操作"; return }
         val manager = checkNotNull(assistance)
-        val decision = manager.beforeAction(engine.serialize(), actions, action)
+        val decision = if (declarationView == null) manager.beforeAction(engine.serialize(), actions, action) else null
         when (engine.apply(action)) {
             ActionResult.Accepted -> {
                 manager.accepted(decision)

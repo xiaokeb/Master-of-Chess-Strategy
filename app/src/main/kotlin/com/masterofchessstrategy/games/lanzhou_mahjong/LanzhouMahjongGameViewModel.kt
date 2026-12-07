@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.engine.LanzhouMahjongAction
 import com.masterofchessstrategy.engine.LanzhouMahjongBotSession
+import com.masterofchessstrategy.engine.LanzhouMahjongPublicView
 import com.masterofchessstrategy.engine.NativeLanzhouMahjongSession
 import com.masterofchessstrategy.settings.LocalDataWriterRetirement
 import kotlinx.coroutines.*
@@ -56,6 +57,7 @@ internal class LanzhouMahjongGameViewModel(
     init { actionJob = viewModelScope.launch { host.open() } }
 
     fun apply(action: LanzhouMahjongAction) = runAction { host.apply(action) }
+    fun declareWin(expectedView: LanzhouMahjongPublicView) = runAction { host.declareWin(expectedView) }
     fun retrySave() = runAction { host.retrySave() }
     fun retryAdvance() = runAction { host.retryAdvance() }
     fun requestHint() = runAction { host.requestHint() }

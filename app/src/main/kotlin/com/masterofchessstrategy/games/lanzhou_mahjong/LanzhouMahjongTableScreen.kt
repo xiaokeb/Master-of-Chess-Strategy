@@ -64,6 +64,7 @@ internal fun LanzhouMahjongTableScreen(
     onHint: () -> Unit = {},
     onUndo: () -> Unit = {},
     blocked: Boolean = false,
+    onDeclareWin: (() -> Unit)? = null,
 ) {
     require(viewerSeat in 0..3 && view.seats.size == 4)
     val local = view.seats[viewerSeat]
@@ -87,7 +88,9 @@ internal fun LanzhouMahjongTableScreen(
     val finished = view.isFinished
     val canAct = !finished && !isBusy && !needsSave && !needsAdvance && !blocked
     val canRestart = !isBusy && !needsSave && !blocked
+    val canDeclareWin = onDeclareWin != null && canAct && view.canDeclareWinWithoutValidHand(viewerSeat, actions)
     var confirmRestart by remember(view) { mutableStateOf(false) }
+    var confirmDeclaration by remember(view) { mutableStateOf(false) }
     val restartRound = {
         selectedIndex = null
         onRestart()
@@ -216,6 +219,10 @@ internal fun LanzhouMahjongTableScreen(
                         }
                     }
                 }
+                if (canDeclareWin) {
+                    OutlinedButton(onClick = { confirmDeclaration = true },
+                        modifier = Modifier.testTag("lanzhou_mahjong_declare_win")) { Text("声明胡牌") }
+                }
             }
         }
     }
@@ -229,6 +236,21 @@ internal fun LanzhouMahjongTableScreen(
                     modifier = Modifier.testTag("lanzhou_mahjong_restart_confirm")) { Text("确认重开") }
             },
             dismissButton = { TextButton(onClick = { confirmRestart = false }) { Text("继续本局") } },
+        )
+    }
+    if (confirmDeclaration && canDeclareWin) {
+        AlertDialog(
+            onDismissRequest = { confirmDeclaration = false },
+            title = { Text("仍要声明胡牌？") },
+            text = { Text("当前手牌不能胡牌。继续声明将按本局规则判为炸胡并结束本盘。") },
+            confirmButton = {
+                TextButton(onClick = { confirmDeclaration = false; onDeclareWin?.invoke() },
+                    modifier = Modifier.testTag("lanzhou_mahjong_declare_win_confirm")) { Text("确认声明") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDeclaration = false },
+                    modifier = Modifier.testTag("lanzhou_mahjong_declare_win_cancel")) { Text("取消") }
+            },
         )
     }
 }
