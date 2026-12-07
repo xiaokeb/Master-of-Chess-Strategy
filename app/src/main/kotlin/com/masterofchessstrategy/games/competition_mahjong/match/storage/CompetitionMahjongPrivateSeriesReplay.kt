@@ -12,6 +12,8 @@ import com.masterofchessstrategy.games.competition_mahjong.match.CompetitionMahj
 import com.masterofchessstrategy.games.competition_mahjong.match.CompetitionMahjongHandResult
 import com.masterofchessstrategy.games.competition_mahjong.match.CompetitionMahjongMatchLedger
 import com.masterofchessstrategy.games.competition_mahjong.match.advancePositionSeededBot
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /** Validates private hand records against the configured series. Keep this off the UI thread. */
 internal object CompetitionMahjongPrivateSeriesReplay {
@@ -49,12 +51,40 @@ internal object CompetitionMahjongPrivateSeriesReplay {
         proof: CompetitionMahjongArchivedSeries,
         originalRecords: List<ByteArray>? = null,
     ): CompetitionMahjongMatchLedger = CompetitionMahjongMatchLedger.restored(List(16) { index ->
+        replayArchivedHand(proof, index, originalRecord = originalRecords?.get(index))
+    })
+
+    suspend fun publicFrames(
+        proof: CompetitionMahjongArchivedSeries,
+        handIndex: Int,
+        expected: CompetitionMahjongHandResult,
+    ): List<CompetitionMahjongPublicView> {
+        val context = currentCoroutineContext()
+        return buildList {
+            val result = replayArchivedHand(proof, handIndex, observe = { frame ->
+                context.ensureActive()
+                require(frame.seats.all { it.seat == frame.viewerSeat || it.concealedTiles.isEmpty() }) {
+                    "复盘视角含有非本席暗手"
+                }
+                add(frame)
+            })
+            require(result == expected) { "逐盘回放与成绩单不一致" }
+        }
+    }
+
+    private fun replayArchivedHand(
+        proof: CompetitionMahjongArchivedSeries,
+        index: Int,
+        originalRecord: ByteArray? = null,
+        observe: ((CompetitionMahjongPublicView) -> Unit)? = null,
+    ): CompetitionMahjongHandResult {
         val config = proof.config
         val hand = config.handConfig(index)
         val decisions = proof.decisions(index)
-        hand.openNativeSession().use { native ->
+        return hand.openNativeSession().use { native ->
             var read = 0
             var frame = native.snapshot()
+            observe?.invoke(frame)
             for (step in 0 until CompetitionMahjongArchivedSeries.MAX_ACTIONS) {
                 if (frame.isTerminal()) break
                 if (native.advancePositionSeededBot(config.botLevel, config.botStrategy, frame) != 1) {
@@ -66,14 +96,15 @@ internal object CompetitionMahjongPrivateSeriesReplay {
                     }
                 }
                 frame = native.snapshot()
+                observe?.invoke(frame)
             }
             require(read == decisions.size && frame.isTerminal()) { "跨场证据未完整重放" }
-            if (originalRecords != null) require(native.serialize().contentEquals(originalRecords[index])) {
+            if (originalRecord != null) require(native.serialize().contentEquals(originalRecord)) {
                 "跨场证据无法重建原赛事日志"
             }
             CompetitionMahjongMatchLedger.captureTerminal(config, index, frame)
         }
-    })
+    }
 
     private fun CompetitionMahjongPublicView.isTerminal(): Boolean =
         phase == CompetitionMahjongRoundPhase.WON || phase == CompetitionMahjongRoundPhase.EXHAUSTIVE_DRAW

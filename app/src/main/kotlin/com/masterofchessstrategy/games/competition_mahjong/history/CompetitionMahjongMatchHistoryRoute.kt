@@ -6,6 +6,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -16,6 +17,7 @@ import com.masterofchessstrategy.engine.CompetitionMahjongRoundPhase
 import com.masterofchessstrategy.games.competition_mahjong.match.CompetitionMahjongMatchSeating
 import com.masterofchessstrategy.games.competition_mahjong.match.policy.CompetitionMahjongPlayPolicy
 import com.masterofchessstrategy.settings.LocalDataWriterRegistry
+import kotlinx.coroutines.CancellationException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -38,10 +40,33 @@ internal fun CompetitionMahjongMatchHistoryRoute(
     val game: CompetitionMahjongMatchHistoryViewModel = viewModel(
         key = "competition-mahjong-match-history-$viewerPlayerId", factory = factory)
     val state by game.state.collectAsState()
+    val selectedMatchId = state.selected?.matchId
+    var replayHand by rememberSaveable(selectedMatchId) { mutableStateOf<Int?>(null) }
+    val replayAvailability by produceState<Pair<String, Boolean>?>(null, store, selectedMatchId) {
+        value = selectedMatchId?.let { matchId ->
+            matchId to try {
+                store.hasHandReplay(viewerPlayerId, matchId)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                false
+            }
+        }
+    }
+    val hasReplay = replayAvailability?.takeIf { it.first == selectedMatchId }?.second
+    val handIndex = replayHand
+    if (selectedMatchId != null && handIndex != null) {
+        BackHandler { replayHand = null }
+        CompetitionMahjongFormalHandReplay(handIndex, { replayHand = null }, modifier) {
+            store.loadHandReplay(viewerPlayerId, selectedMatchId, handIndex)
+        }
+        return
+    }
     val pageBack = { if (state.selected != null) game.select(null) else onBack() }
     BackHandler(onBack = pageBack)
     CompetitionMahjongMatchHistoryScreen(state, { game.refresh() }, game::select,
-        { id, favorite -> game.setFavorite(id, favorite) }, { game.delete(it) }, pageBack, modifier)
+        { id, favorite -> game.setFavorite(id, favorite) }, { game.delete(it) }, pageBack, modifier,
+        hasReplay = hasReplay, onReplay = { replayHand = it })
 }
 
 @Composable
@@ -53,6 +78,8 @@ internal fun CompetitionMahjongMatchHistoryScreen(
     onDelete: (String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    hasReplay: Boolean? = null,
+    onReplay: (Int) -> Unit = {},
 ) {
     var deleting by remember { mutableStateOf<String?>(null) }
     deleting?.let { matchId ->
@@ -74,14 +101,15 @@ internal fun CompetitionMahjongMatchHistoryScreen(
                     modifier = Modifier.testTag("competition_mahjong_history_refresh")) { Text("刷新") }
                 TextButton(onClick = onBack, enabled = !state.loading && !state.busy) { Text("返回") }
             }
-            Text("仅保存公开结算和最终排名，不含暗手、牌墙或逐动作记录。")
+            Text("成绩单显示公开结算和最终排名。有可验证回放的赛事可从原座位复盘。")
             if (state.loading || state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             state.notice?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.testTag("competition_mahjong_history_error")) }
             val selected = state.selected
-            if (selected != null) HistoryDetail(selected, !state.busy, onFavorite) { deleting = selected.matchId }
-            else HistoryList(state.history, !state.busy, onSelect, onFavorite) { deleting = it }
+            if (selected != null) {
+                HistoryDetail(selected, !state.busy, onFavorite, { deleting = selected.matchId }, hasReplay, onReplay)
+            } else HistoryList(state.history, !state.busy, onSelect, onFavorite) { deleting = it }
         }
     }
 }
@@ -115,12 +143,14 @@ private fun HistoryList(history: CompetitionMahjongMatchHistory, enabled: Boolea
 
 @Composable
 private fun HistoryDetail(entry: CompetitionMahjongMatchHistoryEntry, enabled: Boolean,
-                          onFavorite: (String, Boolean) -> Unit, onDelete: () -> Unit) {
+                          onFavorite: (String, Boolean) -> Unit, onDelete: () -> Unit,
+                          hasReplay: Boolean?, onReplay: (Int) -> Unit) {
     Card(Modifier.fillMaxWidth().testTag("competition_mahjong_history_detail")) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(formatTime(entry.settledAtEpochMillis) + " · " +
                 CompetitionMahjongPlayPolicy.difficultyLabel(entry.difficulty), style = MaterialTheme.typography.titleMedium)
             Text("最终排名")
+            if (hasReplay == false) Text("这份成绩单没有可用的逐盘回放。")
             entry.standings.forEach { standing ->
                 Text("第${standing.rank}名 · 玩家${standing.playerId + 1} · ${signed(standing.score)}分" +
                     if (standing.playerId == entry.viewerPlayerId) "（你）" else "")
@@ -147,6 +177,10 @@ private fun HistoryDetail(entry: CompetitionMahjongMatchHistoryEntry, enabled: B
                     "赢家 玩家${checkNotNull(hand.winnerPlayerId) + 1}" +
                         (hand.payerPlayerId?.let { " · 点炮 玩家${it + 1}" } ?: " · 自摸") +
                         " · 不含花${hand.fanWithoutFlowers}分")
+                if (hasReplay == true) {
+                    OutlinedButton(onClick = { onReplay(index) }, enabled = enabled,
+                        modifier = Modifier.testTag("competition_mahjong_history_replay_$index")) { Text("回看本盘") }
+                }
             }
         }
     }

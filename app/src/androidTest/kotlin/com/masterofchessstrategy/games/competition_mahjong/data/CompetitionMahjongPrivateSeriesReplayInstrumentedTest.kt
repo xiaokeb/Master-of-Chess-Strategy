@@ -110,6 +110,16 @@ class CompetitionMahjongPrivateSeriesReplayInstrumentedTest {
         assertArrayEquals(bytes, codec.encode(restored))
         val proof = CompetitionMahjongPrivateSeriesReplay.archive(restored, records.dropLast(1))
         assertEquals(ledger.results, CompetitionMahjongPrivateSeriesReplay.replayArchive(proof, records).results)
+        val handIndex = 15
+        val frames = CompetitionMahjongPrivateSeriesReplay.publicFrames(proof, handIndex, ledger.results[handIndex])
+        val localSeat = config.handConfig(handIndex).viewerSeat
+        assertTrue(frames.size > 1)
+        assertTrue(frames.all { frame -> frame.viewerSeat == localSeat &&
+            frame.seats.filter { it.seat != localSeat }.all { it.concealedTiles.isEmpty() } })
+        assertEquals(ledger.results[handIndex], CompetitionMahjongMatchLedger.captureTerminal(config, handIndex, frames.last()))
+        val incorrect = ledger.results[handIndex].let { it.copy(scores = it.scores + CompetitionMahjongPlayerScores(1, -1, 0, 0)) }
+        assertTrue(runCatching { CompetitionMahjongPrivateSeriesReplay.publicFrames(proof, handIndex, incorrect) }
+            .exceptionOrNull() is IllegalArgumentException)
 
         val relabelled = bytes.copyOf()
         relabelled[4] = 6

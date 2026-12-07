@@ -3,6 +3,7 @@ package com.masterofchessstrategy.games.competition_mahjong.history
 import android.content.Context
 import android.util.AtomicFile
 import com.masterofchessstrategy.engine.CompetitionMahjongRoundPhase
+import com.masterofchessstrategy.engine.CompetitionMahjongPublicView
 import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.games.competition_mahjong.match.CompetitionMahjongHandResult
 import com.masterofchessstrategy.games.competition_mahjong.match.CompetitionMahjongPlayerScores
@@ -27,6 +28,10 @@ data class CompetitionMahjongRecordHistoryResult(
 
 interface CompetitionMahjongMatchHistoryStore {
     suspend fun load(viewerPlayerId: Int): CompetitionMahjongMatchHistory
+    suspend fun hasHandReplay(viewerPlayerId: Int, matchId: String): Boolean = false
+    suspend fun loadHandReplay(
+        viewerPlayerId: Int, matchId: String, handIndex: Int,
+    ): List<CompetitionMahjongPublicView>? = null
     suspend fun record(entry: CompetitionMahjongMatchHistoryEntry): CompetitionMahjongRecordHistoryResult
     suspend fun setFavorite(viewerPlayerId: Int, matchId: String, favorite: Boolean): CompetitionMahjongMatchHistory
     suspend fun delete(viewerPlayerId: Int, matchId: String): CompetitionMahjongMatchHistory

@@ -23,6 +23,7 @@ internal fun competitionMahjongTableState(
     canRestart: Boolean = true,
     canUndo: Boolean = true,
     autoPlay: CompetitionMahjongAutoPlayUi = CompetitionMahjongAutoPlayUi(),
+    readOnlyReplay: Boolean = false,
 ): CompetitionMahjongTableUiState {
     require(view.viewerSeat in 0..3 && view.dealerSeat in 0..3 && view.roundWind in 0..3)
     require(view.netScores.size == 4)
@@ -100,7 +101,7 @@ internal fun competitionMahjongTableState(
         currentSeat = view.currentSeat.takeUnless { terminal },
         roundLabel = "${winds[view.roundWind]}风圈",
         wallRemaining = view.wallRemaining,
-        status = status,
+        status = if (readOnlyReplay && !terminal) "赛事复盘" else status,
         availableActions = if (terminal) emptyList() else actions.distinctBy(::competitionMahjongActionId)
             .map(::actionUi),
         claim = claim,

@@ -370,6 +370,10 @@ class CompetitionMahjongNavigationIntegrationTest {
         waitForTag("competition_mahjong_history_$matchId")
         compose.onNodeWithText("查看").performScrollTo().performClick()
         waitForTag("competition_mahjong_history_detail")
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithText("这份成绩单没有可用的逐盘回放。").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("competition_mahjong_history_replay_15").assertDoesNotExist()
         compose.onNodeWithTag("competition_mahjong_history_hand_15").performScrollTo().assertIsDisplayed()
         compose.onNode(hasText("玩家1 0分", substring = true) and
             hasAnyAncestor(hasTestTag("competition_mahjong_history_hand_15"))).assertIsDisplayed()
@@ -392,13 +396,58 @@ class CompetitionMahjongNavigationIntegrationTest {
         capture("formal-statistics-after-history-delete")
     }
 
-    private suspend fun createCompletedSeries(): String {
+    @Test fun completedFormalSeriesReplaysSelectedHandInReadOnlySeatView() {
+        val matchId = runBlocking { createCompletedSeries(CompetitionMahjongBotStrategy.POSITION_SEEDED_WMO_KONGS) }
+        val before = runBlocking { storedFormalSeriesBytes() }
+        enterModes()
+        clickReady("competition_formal_entry")
+        waitForTag("competition_formal_summary")
+        clickReady("competition_formal_history")
+        waitForTag("competition_mahjong_history_$matchId")
+        compose.onNodeWithText("查看").performScrollTo().performClick()
+        waitForTag("competition_mahjong_history_replay_15")
+        clickReady("competition_mahjong_history_replay_15")
+        val step = compose.onNodeWithTag("competition_formal_replay_step")
+        val play = compose.onNodeWithTag("competition_formal_replay_play")
+        waitForTag("competition_formal_replay_step")
+        step.assertTextContains("第 0 /", substring = true)
+        compose.onNodeWithText("第16盘 · 本席复盘").assertExists()
+        capture("formal-replay-opening", replayVisual = true)
+        clickReady("competition_formal_replay_next")
+        step.assertTextContains("第 1 /", substring = true)
+        clickReady("competition_formal_replay_previous")
+        step.assertTextContains("第 0 /", substring = true)
+        compose.onNodeWithTag("competition_formal_replay_speed_4000").performScrollTo().performClick().assertIsSelected()
+        play.performScrollTo().performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasTestTag("competition_formal_replay_step") and
+                !hasText("第 0 /", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+        clickReady("competition_formal_replay_end")
+        play.performScrollTo().assertIsNotEnabled().assertTextEquals("播放")
+        waitForTag("competition_mahjong_result")
+        compose.onNodeWithTag("competition_mahjong_result").performScrollTo().assertIsDisplayed()
+        capture("formal-replay-terminal", replayVisual = true)
+        clickReady("competition_formal_replay_back")
+        waitForTag("competition_mahjong_history_detail")
+        assertArrayEquals(before, runBlocking { storedFormalSeriesBytes() })
+    }
+
+    private suspend fun storedFormalSeriesBytes(): ByteArray = database.withTransaction {
+        checkNotNull(CompetitionMahjongFormalRoomStorage.readMctxInTransaction(
+            database, database.competitionMahjongFormalRoomDao(), 0))
+    }
+
+    private suspend fun createCompletedSeries(
+        strategy: CompetitionMahjongBotStrategy = CompetitionMahjongBotStrategy.LEGACY_BATCH,
+    ): String {
         val learning = RoomCompetitionMahjongLearningProofStore(database, database.competitionMahjongLearningProofDao())
         for (chapter in CompetitionMahjongLearningProofCatalog.chapterIds) {
             learning.confirm(CompetitionMahjongLearningProofRequest(UUID.randomUUID().toString(), chapter,
                 CompetitionMahjongLearningProofCatalog.cardIds(chapter), 1))
         }
-        val config = CompetitionMahjongCompetitionConfig(UUID.randomUUID().toString(), 20261009, botLevel = 0)
+        val config = CompetitionMahjongCompetitionConfig(UUID.randomUUID().toString(), 20261009, botLevel = 0,
+            botStrategy = strategy)
         val host = CompetitionMahjongFormalHost(database, 0)
         val session = (host.open() as CompetitionMahjongFormalHost.Entry.Ready).session
         val usage = session.policy.freshUsage(config.botLevel)
@@ -583,9 +632,12 @@ class CompetitionMahjongNavigationIntegrationTest {
         assertTrue(database.matchOutcomeDao().listAll().isEmpty())
     }
 
-    private fun capture(name: String, useSystemScreenshot: Boolean = false) {
+    private fun capture(name: String, useSystemScreenshot: Boolean = false, replayVisual: Boolean = false) {
         compose.waitForIdle()
-        val directory = File(instrumentation.targetContext.getExternalFilesDir(null), "competition-navigation-qa/$runId")
+        val token = InstrumentationRegistry.getArguments().getString("mocsVisualToken")
+            ?.takeIf { it.matches(Regex("qa-[a-f0-9]{32}")) }
+        val folder = if (replayVisual && token != null) "mocs-visual/$token" else "competition-navigation-qa/$runId"
+        val directory = File(instrumentation.targetContext.getExternalFilesDir(null), folder)
         assertTrue(directory.isDirectory || directory.mkdirs())
         val bitmap = if (useSystemScreenshot) checkNotNull(instrumentation.uiAutomation.takeScreenshot())
             else compose.onRoot().captureToImage().asAndroidBitmap()

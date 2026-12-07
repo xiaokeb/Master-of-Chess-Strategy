@@ -166,6 +166,10 @@ internal class CompetitionMahjongFormalHost(private val database: MocsDatabase, 
         }
         val history: CompetitionMahjongMatchHistoryStore = object : CompetitionMahjongMatchHistoryStore by repository.historyStore {
             override suspend fun load(viewerPlayerId: Int) = access { repository.historyStore.load(viewerPlayerId) }
+            override suspend fun hasHandReplay(viewerPlayerId: Int, matchId: String) =
+                access { repository.historyStore.hasHandReplay(viewerPlayerId, matchId) }
+            override suspend fun loadHandReplay(viewerPlayerId: Int, matchId: String, handIndex: Int) =
+                access { repository.historyStore.loadHandReplay(viewerPlayerId, matchId, handIndex) }
             override suspend fun setFavorite(viewerPlayerId: Int, matchId: String, favorite: Boolean) =
                 access { repository.historyStore.setFavorite(viewerPlayerId, matchId, favorite) }
             override suspend fun delete(viewerPlayerId: Int, matchId: String) =

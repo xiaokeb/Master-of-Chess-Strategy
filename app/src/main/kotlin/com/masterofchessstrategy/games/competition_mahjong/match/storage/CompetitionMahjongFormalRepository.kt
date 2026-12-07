@@ -1,6 +1,7 @@
 package com.masterofchessstrategy.games.competition_mahjong.match.storage
 
 import android.content.Context
+import com.masterofchessstrategy.engine.CompetitionMahjongPublicView
 import com.masterofchessstrategy.games.competition_mahjong.history.*
 import com.masterofchessstrategy.games.competition_mahjong.match.CompetitionMahjongBotStrategy
 import com.masterofchessstrategy.games.competition_mahjong.match.CompetitionMahjongMatchCheckpoint
@@ -127,6 +128,24 @@ class CompetitionMahjongFormalRepository internal constructor(
     val historyStore: CompetitionMahjongMatchHistoryStore = object : CompetitionMahjongMatchHistoryStore {
         override suspend fun load(viewerPlayerId: Int): CompetitionMahjongMatchHistory =
             query(viewerPlayerId) { it.history }
+
+        override suspend fun hasHandReplay(viewerPlayerId: Int, matchId: String): Boolean =
+            query(viewerPlayerId) { snapshot ->
+                snapshot.history.entries.any { it.matchId == matchId } &&
+                    snapshot.archivedSeries.any { it.config.matchId == matchId }
+            }
+
+        override suspend fun loadHandReplay(
+            viewerPlayerId: Int, matchId: String, handIndex: Int,
+        ): List<CompetitionMahjongPublicView>? = withContext(dispatcher) {
+            require(handIndex in 0..15)
+            val source = query(viewerPlayerId) { snapshot ->
+                val entry = snapshot.history.entries.firstOrNull { it.matchId == matchId } ?: return@query null
+                val proof = snapshot.archivedSeries.firstOrNull { it.config.matchId == matchId } ?: return@query null
+                proof to entry.hands[handIndex]
+            } ?: return@withContext null
+            CompetitionMahjongPrivateSeriesReplay.publicFrames(source.first, handIndex, source.second)
+        }
 
         override suspend fun setFavorite(viewerPlayerId: Int, matchId: String, favorite: Boolean): CompetitionMahjongMatchHistory =
             change(viewerPlayerId) { it.favorite(matchId, favorite) }.history
