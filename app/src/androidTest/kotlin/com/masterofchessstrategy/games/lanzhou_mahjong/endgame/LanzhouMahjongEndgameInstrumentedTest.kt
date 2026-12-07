@@ -180,6 +180,68 @@ class LanzhouMahjongEndgameInstrumentedTest {
         }
     }
 
+    @Test fun productionThemesKeepLockedRowsAndRandomUsesOnlyUnlockedMatches() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = compose.activity.ownedDatabase
+        val name = compose.activity.ownedDatabaseName
+        val legacy = compose.activity.ownedLegacyDirectory
+        val dao = database.lanzhouMahjongEndgameProgressDao()
+        try {
+            compose.onNodeWithText("兰州麻将").performScrollTo().assertIsEnabled().performClick()
+            compose.onNodeWithTag("lanzhou_mahjong_entry_endgame").performScrollTo().assertIsEnabled().performClick()
+            awaitTag("theme_all")
+            node("theme_all").assertIsSelected()
+
+            click("random")
+            compose.onNodeWithText("接住南家弃牌").performScrollTo().assertIsDisplayed()
+            click("back")
+            assertTrue(dao.readBoundedRows().isEmpty())
+
+            click("theme_kong-draw")
+            node("discard-win").assertDoesNotExist()
+            node("seven-pairs").assertDoesNotExist()
+            node("exposed-kong").performScrollTo().assertIsNotEnabled()
+                .assertTextEquals("3. 明杠补牌 · 完成上一关后解锁")
+            node("random").performScrollTo().assertIsNotEnabled()
+            node("random_empty").performScrollTo().assertTextEquals("当前主题暂无已解锁关卡。")
+            capture("lanzhou-endgame-theme-locked")
+
+            click("theme_discard-win")
+            node("discard-win").performScrollTo().assertTextEquals("1. 接住南家弃牌")
+            node("exposed-kong").assertDoesNotExist()
+            click("random")
+            compose.onNodeWithText("接住南家弃牌").performScrollTo().assertIsDisplayed()
+            click("win")
+            awaitTag("complete")
+            click("back")
+            node("theme_discard-win").performScrollTo().assertIsSelected()
+            node("seven-pairs").assertDoesNotExist()
+            node("discard-win").performScrollTo().assertTextEquals("1. 接住南家弃牌 · 已通关")
+
+            click("theme_seven-pairs")
+            node("discard-win").assertDoesNotExist()
+            node("seven-pairs").performScrollTo().assertIsEnabled().assertTextEquals("2. 七对自摸")
+            node("random_empty").assertDoesNotExist()
+            capture("lanzhou-endgame-theme-unlocked")
+            click("random")
+            compose.onNodeWithText("七对自摸").performScrollTo().assertIsDisplayed()
+            click("back")
+            node("theme_seven-pairs").performScrollTo().assertIsSelected()
+
+            click("theme_all")
+            node("discard-win").assertExists()
+            node("seven-pairs").assertExists()
+            node("exposed-kong").performScrollTo().assertIsNotEnabled()
+            assertEquals(1, LanzhouMahjongEndgameProgressCodec.decode(dao.readBoundedRows().single().payload).completed)
+        } finally {
+            compose.activityRule.scenario.close()
+            GoLocalDataCheckActivity.closeOwnedDatabase(name)
+            assertTrue(context.deleteDatabase(name))
+            assertTrue(legacy.delete())
+        }
+    }
+
+
     private fun node(suffix: String) = compose.onNodeWithTag("lanzhou_mahjong_endgame_$suffix")
 
     private fun click(suffix: String) { node(suffix).performScrollTo().assertIsEnabled().performClick() }

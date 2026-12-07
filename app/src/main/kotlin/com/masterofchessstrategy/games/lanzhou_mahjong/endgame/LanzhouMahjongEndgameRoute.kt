@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -23,6 +24,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +59,7 @@ private fun LanzhouMahjongEndgameContent(
     var loadFailed by remember(repository) { mutableStateOf(false) }
     var reload by remember(repository) { mutableIntStateOf(0) }
     var selected by remember(repository) { mutableStateOf<LanzhouMahjongEndgame?>(null) }
+    var theme by rememberSaveable { mutableStateOf<LanzhouMahjongEndgameTheme?>(null) }
     var attempt by remember(repository) { mutableIntStateOf(0) }
     LaunchedEffect(repository, reload, retired) {
         if (retired) return@LaunchedEffect
@@ -95,8 +98,25 @@ private fun LanzhouMahjongEndgameContent(
             }
             ready == null -> Text("正在读取残局进度…")
             else -> {
-                Text("简单 · 主线 · 已通关 ${ready.completed}/${LanzhouMahjongEndgame.entries.size}")
-                for (entry in LanzhouMahjongEndgame.entries) {
+                val mode = if (theme == null) "主线" else "主题"
+                Text("简单 · $mode · 已通关 ${ready.completed}/${LanzhouMahjongEndgame.entries.size}")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = theme == null, onClick = { theme = null }, label = { Text("全部主题") },
+                        modifier = Modifier.testTag("lanzhou_mahjong_endgame_theme_all"))
+                    for (option in LanzhouMahjongEndgameTheme.entries) {
+                        FilterChip(selected = theme == option, onClick = { theme = option }, label = { Text(option.title) },
+                            modifier = Modifier.testTag("lanzhou_mahjong_endgame_theme_${option.id}"))
+                    }
+                }
+                val visible = LanzhouMahjongEndgame.entries.filter { theme == null || it.theme == theme }
+                val pool = visible.filter(ready::isOpen)
+                OutlinedButton(onClick = { pool.randomOrNull()?.let { selected = it } }, enabled = pool.isNotEmpty(),
+                    modifier = Modifier.testTag("lanzhou_mahjong_endgame_random")) {
+                    Text(if (theme == null) "随机挑战" else "随机挑战此主题")
+                }
+                if (pool.isEmpty()) Text("当前主题暂无已解锁关卡。",
+                    modifier = Modifier.testTag("lanzhou_mahjong_endgame_random_empty"))
+                for (entry in visible) {
                     val status = when {
                         ready.isComplete(entry) -> " · 已通关"
                         !ready.isOpen(entry) -> " · 完成上一关后解锁"

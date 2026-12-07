@@ -9,10 +9,24 @@ import com.masterofchessstrategy.games.lanzhou_mahjong.applyLanzhouPracticeActio
 import com.masterofchessstrategy.games.lanzhou_mahjong.fixedLanzhouPracticeRound
 import com.masterofchessstrategy.games.lanzhou_mahjong.withLanzhouPracticeRound
 
-internal enum class LanzhouMahjongEndgame(val id: String, val title: String, val goal: String) {
-    DISCARD_WIN("discard-win", "接住南家弃牌", "你是东家。判断能否接南家打出的牌，完成点炮胡。"),
-    SEVEN_PAIRS("seven-pairs", "七对自摸", "你是东家。选一张手牌打出，等下一轮摸牌后尝试以七对自摸。"),
-    EXPOSED_KONG("exposed-kong", "明杠补牌", "你是东家。回应南家弃牌，争取从牌墙尾补牌并杠上开花。"),
+internal enum class LanzhouMahjongEndgameTheme(val id: String, val title: String) {
+    DISCARD_WIN("discard-win", "接牌点炮"),
+    SEVEN_PAIRS("seven-pairs", "七对自摸"),
+    KONG_DRAW("kong-draw", "杠上开花"),
+}
+
+internal enum class LanzhouMahjongEndgame(
+    val id: String,
+    val title: String,
+    val goal: String,
+    val theme: LanzhouMahjongEndgameTheme,
+) {
+    DISCARD_WIN("discard-win", "接住南家弃牌", "你是东家。判断能否接南家打出的牌，完成点炮胡。",
+        LanzhouMahjongEndgameTheme.DISCARD_WIN),
+    SEVEN_PAIRS("seven-pairs", "七对自摸", "你是东家。选一张手牌打出，等下一轮摸牌后尝试以七对自摸。",
+        LanzhouMahjongEndgameTheme.SEVEN_PAIRS),
+    EXPOSED_KONG("exposed-kong", "明杠补牌", "你是东家。回应南家弃牌，争取从牌墙尾补牌并杠上开花。",
+        LanzhouMahjongEndgameTheme.KONG_DRAW),
 }
 
 internal enum class LanzhouMahjongEndgameStep { Claim, Discard, SelfDraw, Missed, Won }

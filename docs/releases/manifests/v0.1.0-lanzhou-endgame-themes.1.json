@@ -1,0 +1,95 @@
+{
+  "feature_branch": "codex/lanzhou-endgame-themes",
+  "base": "ea403925caad8a5babc793c5526bcd594bf93420",
+  "evidence_root": ".build/lanzhou-themes-december1",
+  "evidence": [
+    {
+      "sha256": "a3006a34247b50d34d35cb34ff63e0a0fde51b4f566ecad9e1e9f3e0736c4fc6",
+      "path": "build.log"
+    },
+    {
+      "sha256": "f0c32c09db2e02110053f35fe4bde95ffa7d7219b0e9e18328df68e7ea3e3b63",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "02fce213089690e9bcf0fbca9cdb96b058aa26738edfb01b1b72d0c57f0e6ac4",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "0893c1125d93e8a094a6b14f524a0c0e6d7e96f0b090209d0077130ba16e96bf",
+      "path": "pixel/font-1.0/lanzhou-endgame-theme-locked.png"
+    },
+    {
+      "sha256": "3ffcbf203780232d18fa93aa9b9fa4c00f57640c2e2d20fa8fa5f27408287585",
+      "path": "pixel/font-1.0/lanzhou-endgame-theme-unlocked.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "5345d4b64198584e6cc9f27363217e4c4c0194db8f08b6dbbde01b5e16a2c8bd",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "284b81feb736ee04363edfe37788fce8c56d86eb69cf04c687d3229eac74ffb9",
+      "path": "pixel/font-1.5/lanzhou-endgame-theme-locked.png"
+    },
+    {
+      "sha256": "0ea5d20ba95e501b1588e179368a742a0d164c7156d017590d87a58cd95b7a10",
+      "path": "pixel/font-1.5/lanzhou-endgame-theme-unlocked.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "9925f57bcc03ae855dec7bfd7705f054670d121b6627fe6ed9fbc0f5e5577af2",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameProgressCodecTest.xml"
+    }
+  ],
+  "tag": "v0.1.0-lanzhou-endgame-themes.1",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgame.kt",
+      "sha256": "d843b4d744dfc6dd533adaad781930f8ace3e3c71f4b7249b5ca726cf44e07ac"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameRoute.kt",
+      "sha256": "5b3c79822b6286888bba3708de25fd25a94023ad591af0ff1a38e15e09792157"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameInstrumentedTest.kt",
+      "sha256": "7393f31db04da6b6fab3d0991ee645b7c0270f2c9cf28e70bd7c402320b643b1"
+    }
+  ],
+  "distribution": "source-only",
+  "test": {
+    "lint_errors": 0,
+    "runs": [
+      {
+        "selector": "com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameInstrumentedTest#productionThemesKeepLockedRowsAndRandomUsesOnlyUnlockedMatches,com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameInstrumentedTest#productionMainlineRetainsTwoNativeWinsWithoutChangingLessonsOrMatches",
+        "font": "1.0",
+        "count": 2
+      },
+      {
+        "selector": "com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameInstrumentedTest#productionThemesKeepLockedRowsAndRandomUsesOnlyUnlockedMatches",
+        "font": "1.5",
+        "count": 1
+      }
+    ],
+    "model": "Pixel_7_Pro",
+    "lint_warnings": 25,
+    "apks": {
+      "app-debug.apk": "efc8c2e82302d0083421d7a194bccb6b92cf3bf34ee9d7ec202df8ad544e2475",
+      "app-debug-androidTest.apk": "6ffb3c614f79ba305b1987d16903e019dc337e9b28e06cfc26e0071e91c3944b"
+    },
+    "unit_tests": 2,
+    "instrumented_tests": 3,
+    "restored_font": "1.0"
+  }
+}
