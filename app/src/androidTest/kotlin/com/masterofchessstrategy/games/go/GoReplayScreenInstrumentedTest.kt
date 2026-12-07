@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import androidx.activity.compose.setContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsActions
@@ -45,6 +46,41 @@ class GoReplayScreenInstrumentedTest {
         waitCursor("行棋 0 / 4 着 · 事件 0 / 4")
         playback.performScrollTo().performClick()
         waitCursor("行棋 1 / 4 着 · 事件 1 / 4")
+    }
+
+    @Test fun draggingTheTimelineTakesControlFromNativePlaybackUntilExplicitResume() {
+        val bytes = NativeGoEngine(9).use { native ->
+            repeat(8) { accepted(native, GoAction.Place(BoardPosition(it, it))) }
+            native.serialize()
+        }
+        show(GoReplaySource.Snapshot(bytes))
+        waitCursor("行棋 0 / 8 着 · 事件 0 / 8")
+        composeRule.onNodeWithTag("go_replay_speed").performScrollTo()
+            .performSemanticsAction(SemanticsActions.SetProgress) { it(0.5f) }
+        val playback = composeRule.onNodeWithTag("go_replay_play")
+        playback.performScrollTo().performClick().assertTextEquals("暂停")
+        val seek = composeRule.onNodeWithTag("go_replay_seek")
+        seek.performScrollTo().performTouchInput {
+            down(Offset(width * 0.1f, centerY))
+            moveTo(Offset(width * 0.6f, centerY))
+            moveTo(Offset(width * 0.75f, centerY))
+        }
+        playback.assertTextEquals("播放")
+        composeRule.onNodeWithTag("go_replay_cursor").assert(!hasText("行棋 6 / 8 着 · 事件 6 / 8"))
+        seek.performTouchInput { up() }
+        waitCursor("行棋 6 / 8 着 · 事件 6 / 8")
+        composeRule.onNodeWithTag("go_replay_event").assertTextEquals("落子：第6行第6列")
+        playback.assertTextEquals("播放")
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val token = InstrumentationRegistry.getArguments().getString("mocsVisualToken")
+        val directory = if (token == null) pictures(context) else {
+            require(token.matches(Regex("qa-[a-f0-9]{32}")))
+            File(context.getExternalFilesDir(null), "mocs-visual/$token").also { assertTrue(it.mkdirs()) }
+        }
+        capture(directory, "go-replay-scrub-paused")
+        playback.performScrollTo().performClick()
+        waitCursor("行棋 8 / 8 着 · 事件 8 / 8")
+        playback.assertTextEquals("播放").assertIsNotEnabled()
     }
 
     @Test fun threeSizesShowFixedSetupReadOnlyStepsAndPlayback() {

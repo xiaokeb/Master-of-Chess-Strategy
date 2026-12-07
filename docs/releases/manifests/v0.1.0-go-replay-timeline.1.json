@@ -1,0 +1,87 @@
+{
+  "evidence_root": ".build/go-timeline-december1",
+  "test": {
+    "apks": {
+      "app-debug.apk": "28d15f1dd830039f85b31ce152e43d68168957186ce74c70356545e5a79b4689",
+      "app-debug-androidTest.apk": "f7d8d0a18c313714f4a56bc2bfebfb1d498aaec0836f1cd2caaea783d8f1d6b8"
+    },
+    "runs": [
+      {
+        "selector": "com.masterofchessstrategy.games.go.GoReplayScreenInstrumentedTest#draggingTheTimelineTakesControlFromNativePlaybackUntilExplicitResume,com.masterofchessstrategy.games.go.GoReplayScreenInstrumentedTest#removingViewerWhileHostRemainsStartedPausesTheRetainedReplay",
+        "font": "1.0",
+        "count": 2
+      },
+      {
+        "selector": "com.masterofchessstrategy.games.go.GoReplayScreenInstrumentedTest#draggingTheTimelineTakesControlFromNativePlaybackUntilExplicitResume",
+        "font": "1.5",
+        "count": 1
+      }
+    ],
+    "instrumented_tests": 3,
+    "model": "Pixel_7_Pro",
+    "lint_warnings": 25,
+    "lint_errors": 0,
+    "restored_font": "1.0",
+    "unit_tests": 15
+  },
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoReplayScreen.kt",
+      "sha256": "0dcb6d9aa1c4e14f35d1aa41f019a5e658d40e7ba7bf171bb570495c3d1ffd5f"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/go/GoReplayScreenInstrumentedTest.kt",
+      "sha256": "6ac25a9f02f62f80497ef67f2eb9ca38ac6887f0389d349878794303615941e9"
+    }
+  ],
+  "base": "670165241044317159b87f0fcef6b055513bec96",
+  "tag": "v0.1.0-go-replay-timeline.1",
+  "feature_branch": "codex/go-replay-timeline",
+  "distribution": "source-only",
+  "evidence": [
+    {
+      "sha256": "30246b3a64fcde033ff70c2763882beafad369dfa616dc01a521610dd52bd163",
+      "path": "build.log"
+    },
+    {
+      "sha256": "24ec4060c436a944692f8fc5d8b8571370c751b018ff7f7161fc3c847b14229e",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "6a33377690cfd4c82fadc18fb7e569d003a686d4861ce53b723007e9491f0b57",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "59f6fe395316c97688317fe75669339623de7c5834287127e6fa3df7abc34a90",
+      "path": "pixel/font-1.0/go-replay-scrub-paused.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "b6a5ed9747ca31e171621d056642120102c8f1d0f69087d22f5f2f7ec1bda828",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "6e3dd71c5d5597cb74a66ed26fd9aaab75942e644cfee60e3ccdca811b9ae76c",
+      "path": "pixel/font-1.5/go-replay-scrub-paused.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "4ad90995af664a1f3a1f186e23ee3d13fe9e814410432a5243a905a9209ead9b",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoReplayControllerTest.xml"
+    },
+    {
+      "sha256": "3c1b2ed68a0768a4d864e0b1354480346173160bba8e74a4af86591ff7990c4f",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoReplaySessionTest.xml"
+    }
+  ]
+}

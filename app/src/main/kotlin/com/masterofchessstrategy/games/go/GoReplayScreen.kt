@@ -6,7 +6,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -61,11 +61,22 @@ fun GoReplayScreen(
                                 GameResult.ONGOING -> "对局结束"
                             }
                         })
-                        var cursor by remember(frame.eventIndex, frame.eventCount) { mutableFloatStateOf(frame.eventIndex.toFloat()) }
-                        if (frame.eventCount > 0) Slider(cursor, { cursor = it },
-                            onValueChangeFinished = { onSeek(cursor.roundToInt()) },
-                            valueRange = 0f..frame.eventCount.toFloat(), enabled = state.ready && !state.seeking,
-                            modifier = Modifier.testTag("go_replay_seek"))
+                        var scrubPosition by remember(frame.eventCount) { mutableStateOf<Float?>(null) }
+                        if (frame.eventCount > 0) Slider(
+                            value = scrubPosition ?: frame.eventIndex.toFloat(),
+                            onValueChange = { position ->
+                                // Take control from playback before showing the tentative position.
+                                if (scrubPosition == null) onPause()
+                                scrubPosition = position
+                            },
+                            onValueChangeFinished = {
+                                val target = scrubPosition?.roundToInt()
+                                scrubPosition = null
+                                if (target != null) onSeek(target)
+                            },
+                            valueRange = 0f..frame.eventCount.toFloat(), enabled = state.ready,
+                            modifier = Modifier.testTag("go_replay_seek"),
+                        )
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton({ onSeek(0) }, enabled = state.ready && frame.canPrevious) { Text("首步") }
                             OutlinedButton({ onSeek((frame.eventIndex - 1).coerceAtLeast(0)) }, enabled = state.ready && frame.canPrevious) { Text("上一步") }
