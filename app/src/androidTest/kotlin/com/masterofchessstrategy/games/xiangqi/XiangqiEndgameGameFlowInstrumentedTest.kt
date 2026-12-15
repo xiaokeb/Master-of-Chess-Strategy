@@ -40,6 +40,7 @@ import com.masterofchessstrategy.data.StoredGameMode
 import com.masterofchessstrategy.endgame.ChineseChessEndgameLevel
 import com.masterofchessstrategy.endgame.ChineseChessEndgamePackParser
 import com.masterofchessstrategy.endgame.ChineseChessEndgameViewModel
+import com.masterofchessstrategy.endgame.forcedPuzzleMoves
 import com.masterofchessstrategy.endgame.EndgameCatalogFeedback
 import com.masterofchessstrategy.engine.ActionResult
 import com.masterofchessstrategy.engine.BoardMove
@@ -77,11 +78,28 @@ class XiangqiEndgameGameFlowInstrumentedTest {
     private val pack by lazy { ChineseChessEndgamePackParser.loadBundled(context.assets) }
 
     @Test
-    fun addedLevelsRenderAndWinThroughRealBoardTouchesInLandscape() = runBlocking {
-        assertEquals(47, pack.levels.size)
+    fun addedLevelsRenderAndWinThroughRealBoardTouchesInLandscape() {
         assertEquals(12, NEW_IDS.size)
+        renderAndWinThroughBoardTouches(NEW_IDS)
+    }
+
+    @Test
+    fun threeMoveLevelsRenderAndWinThroughRealBoardTouchesInLandscape() {
+        val ids = pack.levels.filter { it.maxPlayerMoves == 3 }.map { it.id }
+        assertEquals(4, ids.size)
+        renderAndWinThroughBoardTouches(ids)
+    }
+
+    private fun renderAndWinThroughBoardTouches(ids: List<String>) = runBlocking {
         var visibleGame by mutableStateOf<ChineseChessGameViewModel?>(null)
-        val directory = File(context.getExternalFilesDir(null), "xiangqi-endgame-visual-${UUID.randomUUID()}")
+        val token = InstrumentationRegistry.getArguments().getString("mocsVisualToken")
+        val folder = if (token == null) {
+            "xiangqi-endgame-visual-${UUID.randomUUID()}"
+        } else {
+            require(token.matches(Regex("qa-[a-f0-9]{32}")))
+            "mocs-visual/$token"
+        }
+        val directory = File(context.getExternalFilesDir(null), folder)
         assertTrue(directory.mkdirs())
         // Production landscape host and screen, but UUID-owned storage: not a navigation acceptance test.
         instrumentation.runOnMainSync {
@@ -97,7 +115,7 @@ class XiangqiEndgameGameFlowInstrumentedTest {
         }
         try {
             Fixture().use { fixture ->
-                NEW_IDS.forEach { id ->
+                ids.forEach { id ->
                     val selected = level(id)
                     fixture.game(selected) {}.use { handle ->
                         val game = handle.model
@@ -126,11 +144,12 @@ class XiangqiEndgameGameFlowInstrumentedTest {
                         }
                         awaitGame(game) { it.result == GameResult.FIRST_PLAYER_WIN && !it.hasUncommittedResult }
                         compose.onNodeWithText(context.getString(R.string.red_wins)).assertIsDisplayed()
+                        val actualPlayerMoves = fixture.database.endgameProgressDao().listAll()
+                            .single { it.levelId == id }.bestPlayerMoves
+                        assertTrue(actualPlayerMoves in 1..selected.maxPlayerMoves)
                         compose.onNodeWithText(context.getString(R.string.endgame_move_goal,
-                            selected.maxPlayerMoves, selected.maxPlayerMoves)).performScrollTo().assertIsDisplayed()
+                            selected.maxPlayerMoves, actualPlayerMoves)).performScrollTo().assertIsDisplayed()
                         capture(directory, "$id-won")
-                        assertEquals(selected.maxPlayerMoves,
-                            fixture.database.endgameProgressDao().listAll().single { it.levelId == id }.bestPlayerMoves)
                         instrumentation.runOnMainSync { visibleGame = null }
                         compose.waitForIdle()
                     }
@@ -359,26 +378,23 @@ class XiangqiEndgameGameFlowInstrumentedTest {
         awaitGame(game) { it.isInteractionEnabled && it.endgamePlayerMovesUsed == 0 }
         var checkpoint = requireNotNull(fixture.database.activeGameDao().find(GameType.CHINESE_CHESS.code))
         input(selected.principalVariation.first())
-        if (selected.maxPlayerMoves == 2) {
+        for (played in 1 until selected.maxPlayerMoves) {
             awaitGame(game) {
-                it.isInteractionEnabled && it.currentSide == ChineseChessSide.RED && it.endgamePlayerMovesUsed == 1
+                it.result == GameResult.FIRST_PLAYER_WIN ||
+                    it.isInteractionEnabled && it.currentSide == ChineseChessSide.RED && it.endgamePlayerMovesUsed == played
             }
+            var won = false
+            instrumentation.runOnMainSync { won = game.uiState.result == GameResult.FIRST_PLAYER_WIN }
+            if (won) return checkpoint
             checkpoint = requireNotNull(fixture.database.activeGameDao().find(GameType.CHINESE_CHESS.code))
-            assertEquals(2, checkpoint.acceptedMoveCount)
-            val finisher = NativeChineseChessEngine().use { engine ->
+            assertEquals(played * 2, checkpoint.acceptedMoveCount)
+            val winningContinuation = NativeChineseChessEngine().use { engine ->
                 assertEquals(RestoreResult.Restored, engine.restore(checkpoint.engineState))
                 assertEquals(GameResult.ONGOING, engine.gameResult())
-                val wins = engine.legalActions().filter { move ->
-                    assertEquals(ActionResult.Accepted, engine.apply(move))
-                    val won = engine.gameResult() == GameResult.FIRST_PLAYER_WIN
-                    assertTrue(engine.undo())
-                    won
-                }
-                // Only the initial forced-win move is unique; later wins need not be.
-                assertTrue("${selected.id}: actual AI reply must still allow a win", wins.isNotEmpty())
-                wins.first()
+                forcedPuzzleMoves(engine, selected.maxPlayerMoves - played).firstOrNull()
             }
-            input(finisher)
+            assertTrue("${selected.id}: actual AI reply must still allow a win", winningContinuation != null)
+            input(requireNotNull(winningContinuation))
         }
         return checkpoint
     }

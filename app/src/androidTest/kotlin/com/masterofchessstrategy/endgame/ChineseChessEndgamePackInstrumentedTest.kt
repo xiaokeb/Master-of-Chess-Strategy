@@ -3,6 +3,7 @@ package com.masterofchessstrategy.endgame
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.masterofchessstrategy.engine.ActionResult
+import com.masterofchessstrategy.engine.BoardMove
 import com.masterofchessstrategy.engine.GameResult
 import com.masterofchessstrategy.engine.NativeChineseChessEngine
 import com.masterofchessstrategy.engine.RestoreResult
@@ -16,6 +17,22 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class ChineseChessEndgamePackInstrumentedTest {
+    @Test
+    fun threeMoveLevelsHaveOneForcedFirstMoveAndNoShorterWin() {
+        val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
+        val levels = ChineseChessEndgamePackParser.loadBundled(assets).levels.filter { it.maxPlayerMoves == 3 }
+        assertEquals(4, levels.size)
+        levels.forEach { level ->
+            NativeChineseChessEngine().use { engine ->
+                assertEquals(level.id, RestoreResult.Restored, engine.restore(level.initialEngineState))
+                val before = engine.serialize()
+                assertEquals(level.id, emptyList<BoardMove>(), forcedPuzzleMoves(engine, 2))
+                assertEquals(level.id, listOf(level.principalVariation.first()), forcedPuzzleMoves(engine, 3))
+                assertArrayEquals(level.id, before, engine.serialize())
+            }
+        }
+    }
+
     @Test
     fun twoMoveLevelsWinAgainstEveryDefenseWithExactlyOneFirstMove() {
         val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
@@ -133,4 +150,30 @@ class ChineseChessEndgamePackInstrumentedTest {
             }
         }
     }
+}
+
+internal fun forcedPuzzleMoves(engine: NativeChineseChessEngine, redMoves: Int): List<BoardMove> =
+    engine.legalActions().filter { move ->
+        assertEquals(ActionResult.Accepted, engine.apply(move))
+        val wins = canForcePuzzleWin(engine, redMoves - 1, redToMove = false)
+        assertTrue(engine.undo())
+        wins
+    }
+
+private fun canForcePuzzleWin(engine: NativeChineseChessEngine, redMoves: Int, redToMove: Boolean): Boolean {
+    when (engine.gameResult()) {
+        GameResult.FIRST_PLAYER_WIN -> return true
+        GameResult.ONGOING -> Unit
+        else -> return false
+    }
+    if (redMoves == 0) return false
+    val actions = engine.legalActions()
+    val remaining = if (redToMove) redMoves - 1 else redMoves
+    val nextWins: (BoardMove) -> Boolean = { move ->
+        assertEquals(ActionResult.Accepted, engine.apply(move))
+        val wins = canForcePuzzleWin(engine, remaining, !redToMove)
+        assertTrue(engine.undo())
+        wins
+    }
+    return if (redToMove) actions.any(nextWins) else actions.isNotEmpty() && actions.all(nextWins)
 }

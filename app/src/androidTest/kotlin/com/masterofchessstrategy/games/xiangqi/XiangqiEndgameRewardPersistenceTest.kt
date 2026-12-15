@@ -46,7 +46,7 @@ class XiangqiEndgameRewardPersistenceTest {
     @Test
     fun addedLevelsAwardOnceAndKeepOriginalRecordsAfterDatabaseReopen() = runBlocking {
         TestDatabase().use { store ->
-            assertEquals(47, pack.levels.size)
+            assertEquals(51, pack.levels.size)
             assertEquals(12, NEW_IDS.size)
             val completions = NEW_IDS.map { id -> terminal(level(id)) }
             completions.forEach { completion ->

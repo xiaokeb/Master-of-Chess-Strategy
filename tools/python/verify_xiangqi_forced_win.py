@@ -1,6 +1,6 @@
 """Independent shallow Xiangqi puzzle oracle for host-side content screening.
 
-This covers ordinary legal movement, check, mate and stalemate for at most two
+This covers ordinary legal movement, check, mate and stalemate for at most three
 red turns. It deliberately does not model repetition or the 2020 chase rules;
 the native engine remains authoritative for publication.
 """
@@ -138,8 +138,8 @@ class ShallowProof:
 
 def prove_red_win(level: Level, red_moves: int, node_budget: int = 200_000) -> ShallowProof:
     """Exhaustively check all black replies; budget exhaustion is inconclusive."""
-    if red_moves not in (1, 2) or node_budget < 1:
-        raise ValueError("red_moves must be 1 or 2 and node_budget positive")
+    if red_moves not in (1, 2, 3) or node_budget < 1:
+        raise ValueError("red_moves must be between 1 and 3 and node_budget positive")
     initial = board_from_level(level)
     if _in_check(initial, RED) or _in_check(initial, BLACK):
         return ShallowProof("invalid_start", (), 0)
@@ -155,12 +155,10 @@ def prove_red_win(level: Level, red_moves: int, node_budget: int = 200_000) -> S
             return False
         if BLACK not in board:
             return True
+        if side == RED and remaining == 0:
+            return False
         options = legal_moves(board, side)
-        if not options:
-            return side == BLACK
         if side == RED:
-            if remaining == 0:
-                return False
             return any(can_force(_after(board, move), BLACK, remaining - 1) for move in options)
         return all(can_force(_after(board, move), RED, remaining) for move in options)
 
@@ -179,27 +177,25 @@ def prove_red_win(level: Level, red_moves: int, node_budget: int = 200_000) -> S
 
 
 def audit_published_pack(content: str) -> dict[str, object]:
-    """Check the current one-/two-turn themes, never treating unknown as solved."""
+    """Check each theme's shortest guaranteed win within the proof budget."""
     levels = parse_pack(content)[1]
-    themes = {"多解胜局": 0, "唯一一步杀": 0, "两步强制胜": 0}
+    limits = {"多解胜局": 1, "唯一一步杀": 1, "两步强制胜": 2, "三步强制胜": 3}
+    themes = dict.fromkeys(limits, 0)
     nodes = 0
     for level in levels:
-        if (level.limit not in (1, 2) or level.theme not in themes or
+        if (limits.get(level.theme) != level.limit or
                 not principal_variation_wins(level, require_check=level.theme == "唯一一步杀")):
             raise ValueError(f"{level.id}: unsupported or invalid shallow puzzle")
         proof = prove_red_win(level, level.limit)
         if proof.status != "complete" or level.moves[0] not in proof.winning_first_moves:
             raise ValueError(f"{level.id}: incomplete or mismatched proof")
         count = len(proof.winning_first_moves)
-        if ((level.theme == "多解胜局" and (level.limit != 1 or count <= 1)) or
-                (level.theme != "多解胜局" and count != 1) or
-                (level.theme == "两步强制胜" and level.limit != 2) or
-                (level.theme == "唯一一步杀" and level.limit != 1)):
+        if (level.theme == "多解胜局" and count <= 1) or (level.theme != "多解胜局" and count != 1):
             raise ValueError(f"{level.id}: declared theme does not match exhaustive search")
-        if level.theme == "两步强制胜":
-            shallow = prove_red_win(level, 1)
+        if level.limit > 1:
+            shallow = prove_red_win(level, level.limit - 1)
             if shallow.status != "complete" or shallow.winning_first_moves:
-                raise ValueError(f"{level.id}: one-turn result is not proven absent")
+                raise ValueError(f"{level.id}: a shorter forced win was found or could not be excluded")
         themes[level.theme] += 1
         nodes += proof.visited_nodes
     return {"level_count": len(levels), "themes": themes,

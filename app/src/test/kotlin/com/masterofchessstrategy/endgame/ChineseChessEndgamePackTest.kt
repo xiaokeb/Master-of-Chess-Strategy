@@ -79,11 +79,13 @@ class ChineseChessEndgamePackTest {
 
         assertEquals("GPL-3.0-or-later", pack.license)
         assertEquals(Difficulty.entries.toSet(), pack.levels.map { it.difficulty }.toSet())
-        assertEquals(47, pack.levels.size)
+        assertEquals(51, pack.levels.size)
         assertEquals(21, pack.levels.count { it.theme == "唯一一步杀" })
         assertEquals(5, pack.levels.count { it.theme == "多解胜局" })
         assertEquals(5, pack.levels.count { it.track == ChineseChessEndgameTrack.MAIN })
-        assertEquals(42, pack.levels.count { it.track == ChineseChessEndgameTrack.BONUS })
+        assertEquals(46, pack.levels.count { it.track == ChineseChessEndgameTrack.BONUS })
+        assertEquals(listOf("xq-hard-003", "xq-hard-004", "xq-master-003", "xq-master-004"),
+            pack.levels.filter { it.maxPlayerMoves == 3 }.map { it.id })
         val twoMoveLevels = pack.levels.filter { it.theme == "两步强制胜" }
         assertEquals(
             listOf("xq-easy-009", "xq-easy-010") + (3..21).map { "xq-medium-${it.toString().padStart(3, '0')}" },

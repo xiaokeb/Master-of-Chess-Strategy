@@ -19,7 +19,7 @@ class XiangqiShallowOracleTest(unittest.TestCase):
         cls.levels = parse_pack(PACK.read_text(encoding="utf-8"))[1]
 
     def test_all_published_shallow_puzzles_match_their_declared_solution_type(self) -> None:
-        counts = {"多解胜局": 0, "唯一一步杀": 0, "两步强制胜": 0}
+        counts = {"多解胜局": 0, "唯一一步杀": 0, "两步强制胜": 0, "三步强制胜": 0}
         for level in self.levels:
             with self.subTest(level=level.id):
                 self.assertTrue(principal_variation_wins(level))
@@ -30,12 +30,12 @@ class XiangqiShallowOracleTest(unittest.TestCase):
                     self.assertGreater(len(proof.winning_first_moves), 1)
                 else:
                     self.assertEqual(proof.winning_first_moves, (level.moves[0],))
-                if level.theme == "两步强制胜":
-                    shallow = prove_red_win(level, 1)
+                if level.limit > 1:
+                    shallow = prove_red_win(level, level.limit - 1)
                     self.assertEqual(shallow.status, "complete")
                     self.assertEqual(shallow.winning_first_moves, ())
                 counts[level.theme] += 1
-        self.assertEqual(counts, {"多解胜局": 5, "唯一一步杀": 21, "两步强制胜": 21})
+        self.assertEqual(counts, {"多解胜局": 5, "唯一一步杀": 21, "两步强制胜": 21, "三步强制胜": 4})
 
     def test_horse_leg_cannon_screen_and_facing_generals(self) -> None:
         board = [0] * 90
@@ -68,8 +68,8 @@ class XiangqiShallowOracleTest(unittest.TestCase):
 
     def test_release_pack_audit_reports_current_scope(self) -> None:
         report = audit_published_pack(PACK.read_text(encoding="utf-8"))
-        self.assertEqual(report["level_count"], 47)
-        self.assertEqual(report["themes"], {"多解胜局": 5, "唯一一步杀": 21, "两步强制胜": 21})
+        self.assertEqual(report["level_count"], 51)
+        self.assertEqual(report["themes"], {"多解胜局": 5, "唯一一步杀": 21, "两步强制胜": 21, "三步强制胜": 4})
         self.assertGreater(report["visited_nodes"], 0)
 
 
