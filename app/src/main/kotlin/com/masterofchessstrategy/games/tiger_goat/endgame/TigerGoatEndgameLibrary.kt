@@ -11,6 +11,11 @@ internal enum class TigerGoatEndgameTheme(val label: String) {
     GOAT_BLOCKADE("羊方围堵"),
 }
 
+internal enum class TigerGoatEndgameChapter(val label: String, val firstClearScore: Int) {
+    SIMPLE("简单篇", 10),
+    MEDIUM("中等篇", 20),
+}
+
 /** Original static positions encoded as native MOCT v2 seeds with no move history. */
 internal enum class TigerGoatEndgamePuzzle(
     val id: String,
@@ -20,6 +25,7 @@ internal enum class TigerGoatEndgamePuzzle(
     val theme: TigerGoatEndgameTheme,
     private val seed: String,
     val maxActions: Int = 1,
+    val chapter: TigerGoatEndgameChapter = TigerGoatEndgameChapter.SIMPLE,
 ) {
     FINAL_CAPTURE(
         "final-capture", "一跳制胜", "虎先，一步跳吃让剩余羊少于八只。", TigerGoatWinner.TIGER,
@@ -39,7 +45,14 @@ internal enum class TigerGoatEndgamePuzzle(
         // Tigers: 6,20. Goats: 7,10,12,13,17,21,26,30,34. No reserve.
         "4d4f435402010101000d00000000000001020000020002020000000200000102000000000200000002000000020000000048ba5d09",
         maxActions = 2,
-    );
+    ),
+    TRIPLE_CAPTURE_PIVOT(TigerGoatIntermediateEndgameSeed.TRIPLE_CAPTURE),
+    QUADRUPLE_CAPTURE_SWEEP(TigerGoatIntermediateEndgameSeed.QUADRUPLE_CAPTURE);
+
+    constructor(seed: TigerGoatIntermediateEndgameSeed) : this(
+        seed.id, seed.title, seed.goal, TigerGoatWinner.TIGER, TigerGoatEndgameTheme.TIGER_CAPTURE,
+        seed.seed, seed.maxActions, TigerGoatEndgameChapter.MEDIUM,
+    )
 
     fun open(): NativeTigerGoatRulesSession {
         val native = NativeTigerGoatSession()

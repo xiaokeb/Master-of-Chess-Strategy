@@ -1,0 +1,122 @@
+package com.masterofchessstrategy.games.tiger_goat
+
+import android.graphics.Bitmap
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.test.platform.app.InstrumentationRegistry
+import com.masterofchessstrategy.games.tiger_goat.endgame.RoomTigerGoatEndgameProgressRepository
+import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgamePuzzle
+import com.masterofchessstrategy.settings.LocalDataWriterRegistry
+import com.masterofchessstrategy.settings.awaitLocalDataWriters
+import com.masterofchessstrategy.ui.HOME_LANZHOU_TRADITIONAL_TAG
+import com.masterofchessstrategy.ui.TIGER_GOAT_LOCAL_TAG
+import com.masterofchessstrategy.ui.TigerGoatNavigationCheckActivity
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+class TigerGoatIntermediateEndgamePlayInstrumentedTest {
+    @get:Rule val compose = createAndroidComposeRule<TigerGoatNavigationCheckActivity>()
+
+    @Test fun officialChaptersUnlockAndSaveTheTwoNativeChains() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = compose.activity.ownedDatabase
+        val databaseName = compose.activity.ownedDatabaseName
+        val repository = RoomTigerGoatEndgameProgressRepository(database, null)
+        val spec = TigerGoatEndgamePuzzle.FINAL_CAPTURE.open().use { it.spec }
+        val third = compose.onNodeWithTag("tiger_goat_endgame_turning-double-capture")
+        val fourth = compose.onNodeWithTag("tiger_goat_endgame_triple-capture-pivot")
+        val fifth = compose.onNodeWithTag("tiger_goat_endgame_quadruple-capture-sweep")
+        val completion = "tiger_goat_endgame_completed"
+        fun begin(listEntry: SemanticsNodeInteraction) {
+            listEntry.performScrollTo().assertIsEnabled().performClick()
+            awaitTag("tiger_goat_board")
+        }
+        fun play(vararg points: Int) {
+            for (point in points) {
+                val board = compose.onNodeWithTag("tiger_goat_board")
+                val bounds = board.fetchSemanticsNode().boundsInRoot
+                val center = tigerGoatViewport(bounds.width, bounds.height, spec).centers[point]
+                board.performTouchInput { click(Offset(center.x, center.y)) }
+            }
+        }
+        fun capture(name: String) {
+            val image = compose.onRoot().captureToImage().asAndroidBitmap()
+            assertTrue(image.width > image.height)
+            val directory = File(context.cacheDir, "tiger-goat-endgame-visual")
+            check(directory.isDirectory || directory.mkdirs())
+            File(directory, "$name.png").outputStream().use {
+                assertTrue(image.compress(Bitmap.CompressFormat.PNG, 100, it))
+            }
+        }
+        try {
+            runBlocking {
+                repository.complete(TigerGoatEndgamePuzzle.FINAL_CAPTURE)
+                repository.complete(TigerGoatEndgamePuzzle.CLOSE_ESCAPE)
+            }
+            compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
+            compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+            compose.onNodeWithTag("tiger_goat_modes_endgame").performScrollTo().performClick()
+            awaitTag("tiger_goat_endgame_triple-capture-pivot")
+            compose.onNodeWithText("中等篇 · 已通关 0/2").performScrollTo().assertIsDisplayed()
+            fourth.performScrollTo().assertIsNotEnabled()
+            fifth.performScrollTo().assertIsNotEnabled()
+
+            begin(third)
+            play(6, 8, 18)
+            awaitTag(completion)
+            compose.onNodeWithText("返回关卡").performClick()
+            begin(fourth)
+            play(2, 12)
+            compose.onNodeWithTag(completion).assertDoesNotExist()
+            compose.onNodeWithTag("tiger_goat_endgame_end_chain").performScrollTo().performClick()
+            awaitTag("tiger_goat_endgame_missed")
+            assertEquals(3, runBlocking { repository.load() }.completed)
+            compose.onNodeWithText("重新挑战").performScrollTo().performClick()
+            awaitTag("tiger_goat_board")
+            play(2, 12, 22, 20)
+            awaitTag(completion)
+            assertEquals(4, runBlocking { repository.load() }.completed)
+            capture("tiger-endgame-medium-triple")
+
+            compose.onNodeWithText("返回关卡").performClick()
+            begin(fifth)
+            play(23, 13, 3, 1)
+            compose.onNodeWithTag(completion).assertDoesNotExist()
+            play(11)
+            awaitTag(completion)
+            assertEquals(5, runBlocking { repository.load() }.completed)
+            capture("tiger-endgame-medium-quadruple")
+            compose.onNodeWithText("返回关卡").performClick()
+            compose.onNodeWithText("中等篇 · 已通关 2/2").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("残局奖励 · 5 星 / 70 积分").performScrollTo().assertIsDisplayed()
+            capture("tiger-endgame-medium-catalog")
+        } finally {
+            compose.activityRule.scenario.close()
+            runBlocking { awaitLocalDataWriters(LocalDataWriterRegistry.forDatabase(database).snapshot()) {} }
+            TigerGoatNavigationCheckActivity.closeOwnedDatabase(databaseName)
+            context.deleteDatabase(databaseName)
+        }
+    }
+
+    private fun awaitTag(tag: String) = compose.waitUntil(10_000) {
+        compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+    }
+}

@@ -134,7 +134,6 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
                     Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text("简单篇 · 已通关 ${loaded.completed}/${TigerGoatEndgamePuzzle.entries.size}")
                     TigerGoatEndgameRewards(loaded.endgameRewards)
                     val theme = TigerGoatEndgameTheme.entries.firstOrNull { it.name == selectedTheme }
                     val catalog = TigerGoatEndgameChallenges.catalog(theme)
@@ -160,16 +159,21 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
                     }
                     if (randomPool.isEmpty()) Text("当前主题暂无已解锁关卡。")
                     if (dailyOpenFailed) Text("每日挑战打开失败，请重试。", color = MaterialTheme.colorScheme.error)
-                    for (level in catalog) {
-                        val status = when {
-                            loaded.isComplete(level) -> " · 已通关"
-                            !loaded.isOpen(level) -> " · 完成上一关后解锁"
-                            else -> ""
+                    for ((chapter, visibleLevels) in catalog.groupBy { it.chapter }) {
+                        val chapterLevels = TigerGoatEndgamePuzzle.entries.filter { it.chapter == chapter }
+                        val finished = chapterLevels.count(loaded::isComplete)
+                        Text("${chapter.label} · 已通关 $finished/${chapterLevels.size}")
+                        for (level in visibleLevels) {
+                            val status = when {
+                                loaded.isComplete(level) -> " · 已通关"
+                                !loaded.isOpen(level) -> " · 完成上一关后解锁"
+                                else -> ""
+                            }
+                            Button(
+                                onClick = { open(level) }, enabled = !openingDaily && loaded.isOpen(level),
+                                modifier = Modifier.testTag("tiger_goat_endgame_${level.id}"),
+                            ) { Text("${level.ordinal + 1}. ${level.title}$status") }
                         }
-                        Button(
-                            onClick = { open(level) }, enabled = !openingDaily && loaded.isOpen(level),
-                            modifier = Modifier.testTag("tiger_goat_endgame_${level.id}"),
-                        ) { Text("${level.ordinal + 1}. ${level.title}$status") }
                     }
                 }
                 else -> key(puzzle, attemptNumber) {

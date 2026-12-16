@@ -24,7 +24,11 @@ internal data class TigerGoatEndgameProgress(val completed: Int = 0, val daily: 
     }
 
     val hasData get() = completed > 0 || daily != null
-    val endgameRewards get() = EndgameRewardTotals(completedCount = completed, stars = completed, score = completed * 10)
+    val endgameRewards get() = EndgameRewardTotals(
+        completedCount = completed,
+        stars = completed,
+        score = TigerGoatEndgamePuzzle.entries.take(completed).sumOf { it.chapter.firstClearScore },
+    )
 
     fun isOpen(puzzle: TigerGoatEndgamePuzzle) = puzzle.ordinal <= completed
     fun isComplete(puzzle: TigerGoatEndgamePuzzle) = puzzle.ordinal < completed

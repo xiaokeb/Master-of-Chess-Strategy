@@ -1,18 +1,25 @@
 package com.masterofchessstrategy.games.tiger_goat.endgame
 
+import com.masterofchessstrategy.progress.EndgameRewardTotals
+import java.time.LocalDate
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TigerGoatEndgameChallengesTest {
     private val first = TigerGoatEndgamePuzzle.FINAL_CAPTURE
     private val second = TigerGoatEndgamePuzzle.CLOSE_ESCAPE
     private val third = TigerGoatEndgamePuzzle.TURNING_DOUBLE_CAPTURE
+    private val fourth = TigerGoatEndgamePuzzle.TRIPLE_CAPTURE_PIVOT
+    private val fifth = TigerGoatEndgamePuzzle.QUADRUPLE_CAPTURE_SWEEP
 
     @Test fun catalogsKeepMainlineOrderAndMembership() {
-        assertEquals(listOf(first, second, third), TigerGoatEndgameChallenges.catalog(null))
+        assertEquals(listOf(first, second, third, fourth, fifth), TigerGoatEndgameChallenges.catalog(null))
         val tiger = TigerGoatEndgameChallenges.catalog(TigerGoatEndgameTheme.TIGER_CAPTURE)
-        assertEquals(listOf(first, third), tiger)
-        assertEquals(listOf(1, 3), tiger.map { it.ordinal + 1 })
+        assertEquals(listOf(first, third, fourth, fifth), tiger)
+        assertEquals(listOf(1, 3, 4, 5), tiger.map { it.ordinal + 1 })
         assertEquals(listOf(second), TigerGoatEndgameChallenges.catalog(TigerGoatEndgameTheme.GOAT_BLOCKADE))
     }
 
@@ -25,6 +32,29 @@ class TigerGoatEndgameChallengesTest {
         assertEquals(listOf(first), TigerGoatEndgameChallenges.randomPool(tiger, TigerGoatEndgameProgress(1)))
         assertEquals(listOf(second), TigerGoatEndgameChallenges.randomPool(goat, TigerGoatEndgameProgress(1)))
         assertEquals(listOf(first, third), TigerGoatEndgameChallenges.randomPool(tiger, TigerGoatEndgameProgress(2)))
-        assertEquals(listOf(first, second, third), TigerGoatEndgameChallenges.randomPool(all, TigerGoatEndgameProgress(3)))
+        assertEquals(listOf(first, second, third, fourth), TigerGoatEndgameChallenges.randomPool(all, TigerGoatEndgameProgress(3)))
+    }
+
+    @Test fun completedSimpleChapterKeepsLegacyBytesAndUnlocksTheFirstMediumPuzzle() {
+        val legacy = "544745500a310a66696e616c2d636170747572652c636c6f73652d6573636170652c7475726e696e672d646f75626c652d636170747572650a39366366336635390a".hexToByteArray()
+        val loaded = TigerGoatEndgameProgressCodec.decode(legacy)
+        assertArrayEquals(legacy, TigerGoatEndgameProgressCodec.encode(loaded))
+        assertEquals(TigerGoatEndgameProgress(3), loaded)
+        assertTrue(loaded.isOpen(fourth))
+        assertFalse(loaded.isOpen(fifth))
+    }
+
+    @Test fun unlockedMediumDailyAndFirstClearRewardsRoundTrip() {
+        val date = LocalDate.ofEpochDay(3)
+        val daily = TigerGoatEndgameProgress(3).selectDaily(date)
+        assertEquals(fourth, daily.daily?.puzzle)
+        assertEquals(EndgameRewardTotals(3, 3, 30), daily.endgameRewards)
+        val fourthClear = daily.complete(fourth)
+        assertEquals(fourthClear, fourthClear.selectDaily(date))
+        assertEquals(fourthClear, fourthClear.complete(fourth))
+        assertEquals(EndgameRewardTotals(4, 4, 50), fourthClear.endgameRewards)
+        val allComplete = fourthClear.complete(fifth)
+        assertEquals(EndgameRewardTotals(5, 5, 70), allComplete.endgameRewards)
+        assertEquals(allComplete, TigerGoatEndgameProgressCodec.decode(TigerGoatEndgameProgressCodec.encode(allComplete)))
     }
 }
