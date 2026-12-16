@@ -8,7 +8,11 @@
 - 围棋自动续局归档恢复覆盖公开棋谱生成前后两种中断边界。提交 `d7d7bb0a`。47 项 JVM、4 次模拟器仪器准备、8 次实际进程终止通过，双字号均保持原开局及唯一历史棋谱。 [验收](../games/go/2026-12-15-auto-continuation-archive-recovery.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-go-auto-continuation-archive-recovery.1)
 - 虎羊棋残局首通奖励已接入个人中心，沿用主线、随机和每日共用的进度。提交 `34821532`。10 项 JVM 和 3 次模拟器仪器调用通过，覆盖两档字号、旧档和整包恢复。 [验收](../games/tiger-goat/endgame-growth.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-tiger-goat-endgame-first-clear-rewards.1)
 - 虎羊棋发布中等篇「三跳破围」和「四跳扫线」，正式残局增至五关。提交 `5093e42e`。8 项 JVM 和 5 次模拟器仪器调用通过，覆盖原生唯一胜线、旧档、正式目录触控和双字号。 [题源与验收](../games/tiger-goat/endgame-intermediate-seeds.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-tiger-goat-intermediate-endgames.1)
+- 围棋提子课程联动「角上曲三子」和「沿边四手追提」。提交 `3a5789f4`。5 项 JVM 和 3 次模拟器仪器调用通过，核对双字号实盘、解锁、Room 通关记录和返回课程。 [验收](../games/go/2026-12-16-capture-lesson-practice.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-go-capture-lesson-practice.1)
+- 国标麻将增加第 39 题「多人报和按座次裁定」。提交 `91aa44d8`。13 项 JVM、3 次模拟器仪器调用通过，核对过牌或报和两种原生结算、四席净分、奖励保存及双字号。 [验收](../games/competition-mahjong/2026-12-16-closest-winning-seat.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-competition-mahjong-closest-winning-seat.1)
+- 兰州麻将第七课加入点炮实战，只由点炮者付款并保存课程掌握。提交 `7a9c05c4`。31 项 JVM、4 次模拟器仪器调用通过，覆盖双字号、报听自摸和暗杠回归。 [验收](../games/lanzhou-mahjong/2026-12-16-discard-win-lesson.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-lanzhou-mahjong-discard-win-lesson.1)
 - 围棋、国标麻将、兰州麻将和虎羊棋分别使用 `codex/dev/go`、`codex/dev/competition-mahjong`、`codex/dev/lanzhou-mahjong` 和 `codex/dev/tiger-goat` 记录本地已集成基点。专属源码可并行开发，统筹按实际依赖依次锁定源文件、检查构建及设备、合并主线并推送已验收切片。
+- 兰州方棋独立分支 `codex/dev/lanzhou-fangqi` 从已验收的棋谱调速节点继续开发，当前在制项为带真实行棋历史的禁重练习。
 - 当前设备证据来自 Pixel 7 Pro 模拟器，实体设备、棋力和内容规模分别继续跟踪。
 
 ## 2026-12-07 合并与验收
