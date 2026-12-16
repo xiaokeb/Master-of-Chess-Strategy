@@ -1,0 +1,143 @@
+{
+  "feature_branch": "codex/go-auto-continuation-archive-recovery",
+  "base": "90af0d60d3ad7d5d4c9140efecdbc6d5f6ce81a6",
+  "evidence": [
+    {
+      "sha256": "9e139343afe2ac7462619d0108eba9a2ad92cfa75ab687a15ec3a77ae75f6fd9",
+      "path": "build.log"
+    },
+    {
+      "sha256": "1d1a9e9cb4e9cf9c24d807538a38704d4d17e1da522a913431bfa13b49ef1317",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "5d36e2e6d625b32e221a3af49b49d2d5c1210bb9ad1366eb60e1474bda86ff24",
+      "path": "pixel/font-1.0/continuation-projected-restored.json"
+    },
+    {
+      "sha256": "daef191d2734adda7359f20175eb668d83f03db2cf0c7111375fd79cea353d2c",
+      "path": "pixel/font-1.0/continuation-projected-resumed.json"
+    },
+    {
+      "sha256": "021198501b09d93ac2b99e3b07d5bd6853662a88941fa565df8979255675a7a1",
+      "path": "pixel/font-1.0/continuation-projected-resumed.png"
+    },
+    {
+      "sha256": "ed409c1244931a73b91de0b91fd4d64bcdee34cf64346724b8e3db2bbc057760",
+      "path": "pixel/font-1.0/continuation-projected-seed.log"
+    },
+    {
+      "sha256": "741ddc1a9da0f547dcea2f06fc3930b964058773d1b092d79c1679596a145100",
+      "path": "pixel/font-1.0/continuation-projected-terminal.json"
+    },
+    {
+      "sha256": "8573ec1211ba372fe29fd957255179eb3a6d55ccb1e3a0156cc4c6436eef60b4",
+      "path": "pixel/font-1.0/continuation-reserved-restored.json"
+    },
+    {
+      "sha256": "968f43ad4cb00a4b98719120a2b4c1baba4aec5a1c15b77962ceb2b2dc015c77",
+      "path": "pixel/font-1.0/continuation-reserved-resumed.json"
+    },
+    {
+      "sha256": "021198501b09d93ac2b99e3b07d5bd6853662a88941fa565df8979255675a7a1",
+      "path": "pixel/font-1.0/continuation-reserved-resumed.png"
+    },
+    {
+      "sha256": "1e82a6b2cef54cecbbadca14f445ee94752574203bf51b245a76e3ee88a3da88",
+      "path": "pixel/font-1.0/continuation-reserved-seed.log"
+    },
+    {
+      "sha256": "530e20a6a5e7477f45d0838a1ab7bb61f06161198f2ff75c735070f8def51a9c",
+      "path": "pixel/font-1.0/continuation-reserved-terminal.json"
+    },
+    {
+      "sha256": "82af9fd21336f47da14855577b59d6bd7ba3e9e446854d13579e7aa9c64e5513",
+      "path": "pixel/font-1.5/continuation-projected-restored.json"
+    },
+    {
+      "sha256": "67d8f58688895fa38228ecbb781ee03c179b8109baf9b324adf6f237cb884e2e",
+      "path": "pixel/font-1.5/continuation-projected-resumed.json"
+    },
+    {
+      "sha256": "167290448bde61d1b5d65434f242ada4fe726bfd5155b0fe900ca6b3598575ed",
+      "path": "pixel/font-1.5/continuation-projected-resumed.png"
+    },
+    {
+      "sha256": "ed409c1244931a73b91de0b91fd4d64bcdee34cf64346724b8e3db2bbc057760",
+      "path": "pixel/font-1.5/continuation-projected-seed.log"
+    },
+    {
+      "sha256": "df5001e249c81e38a2f17c09d99060ecec65aa92ecc4a8ba9799ca2fbc161451",
+      "path": "pixel/font-1.5/continuation-projected-terminal.json"
+    },
+    {
+      "sha256": "0b0c95cccceb2d88f6608f323359ed47dec3f28a84461564fdad25e3051a80f3",
+      "path": "pixel/font-1.5/continuation-reserved-restored.json"
+    },
+    {
+      "sha256": "40d6658a05f1aaa1e715bd82fcdc11871f7354306626ad9786455ec521adbba5",
+      "path": "pixel/font-1.5/continuation-reserved-resumed.json"
+    },
+    {
+      "sha256": "167290448bde61d1b5d65434f242ada4fe726bfd5155b0fe900ca6b3598575ed",
+      "path": "pixel/font-1.5/continuation-reserved-resumed.png"
+    },
+    {
+      "sha256": "e63003f1dce742dc61589e7c6a8636519dedd485bd3a7e102815b12ed120cb81",
+      "path": "pixel/font-1.5/continuation-reserved-seed.log"
+    },
+    {
+      "sha256": "f107135d8bf57b24c0ed55abf3be9a6f14223db77abe1a94083cd9478cb73dac",
+      "path": "pixel/font-1.5/continuation-reserved-terminal.json"
+    },
+    {
+      "sha256": "a466394bbd1927a88506bd7b340f59d177efdd4f6ee5d70919ff9944d0ed7b34",
+      "path": "TEST-com.masterofchessstrategy.games.go.data.GoAiCheckpointRepositoryTest.xml"
+    },
+    {
+      "sha256": "82945389366e932b15fa0543bb39f9f516295667ade536cbde8928f95ab314d8",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoAiAutoContinuationTest.xml"
+    },
+    {
+      "sha256": "b1c49a762409d262d56c17c65854e71bc81a0d2feccfdcebefb3bc41244a9a3d",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoAiMatchOpeningSessionTest.xml"
+    }
+  ],
+  "overlays": [
+    {
+      "path": "app/src/debug/kotlin/com/masterofchessstrategy/ui/GoFormalProcessCheckActivity.kt",
+      "sha256": "df87d738a54b4a6c662312164cbe55f667d89627e49a334650ca93836dc5dc35"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/go/data/GoFormalProcessCheckpointInstrumentedTest.kt",
+      "sha256": "00a1c7b851280edecb5844458292b1db7f77316db66130fd6598fd6f66db6233"
+    },
+    {
+      "path": "tools/android/go/test-auto-continuation-process-restart.ps1",
+      "sha256": "b371bb6d15a268a7f51600d902c458f63d19dbda2672098adc1a2735ea28d2c3"
+    }
+  ],
+  "evidence_root": ".build/go-archive-recovery-december1",
+  "test": {
+    "apks": {
+      "app-debug.apk": "e383519dfe233d20bd006aeebf321086894f9067f1a6dbce08a96c86ca035824",
+      "app-debug-androidTest.apk": "ebd6e585f6fc25ee02c63726102ee928f52643f7d5c1bf073470100bd95258f9"
+    },
+    "unit_tests": 47,
+    "restored_font": "1.0",
+    "model": "Pixel_7_Pro",
+    "lint_warnings": 25,
+    "fonts": [
+      "1.0",
+      "1.5"
+    ],
+    "instrumented_tests": 4,
+    "lint_errors": 0
+  },
+  "tag": "v0.1.0-go-auto-continuation-archive-recovery.1",
+  "distribution": "source-only"
+}

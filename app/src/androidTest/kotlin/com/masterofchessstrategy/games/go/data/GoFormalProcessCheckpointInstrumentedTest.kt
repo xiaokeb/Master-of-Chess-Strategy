@@ -38,7 +38,7 @@ class GoFormalProcessCheckpointInstrumentedTest {
         require(mode in setOf("standard", "opening", "continuation", "long19", "resignation",
             "timed-human", "timed-auto", "per-move-human", "assessment-playing", "assessment-final",
             "custom-playing", "custom-final", "streak-playing", "streak-final", "blind-playing", "blind-scoring",
-            "blind-long19"))
+            "blind-long19", "continuation-reserved", "continuation-projected"))
         val name = "go-formal-process-qa-$token.db"
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         check(!context.getDatabasePath(name).exists())
@@ -72,7 +72,8 @@ class GoFormalProcessCheckpointInstrumentedTest {
             val longGame = mode == "long19" || mode == "blind-long19"
             val perMove = mode == "per-move-human"
             val timed = mode == "timed-human" || mode == "timed-auto" || perMove
-            val automatic = longGame || mode == "continuation" || mode == "timed-auto"
+            val interruptedHandoff = mode == "continuation-reserved" || mode == "continuation-projected"
+            val automatic = longGame || mode == "continuation" || interruptedHandoff || mode == "timed-auto"
             val blind = mode.startsWith("blind-")
             val ranked = mode == "standard" || mode == "resignation" || (blind && !automatic)
             val config = GoAiMatchConfig(if (longGame) 19 else 9,
@@ -97,13 +98,17 @@ class GoFormalProcessCheckpointInstrumentedTest {
                 assertEquals(ActionResult.Accepted, native.apply(GoAction.Place(BoardPosition(0, 0))))
                 assertEquals(ActionResult.Accepted, native.apply(GoAction.Place(BoardPosition(1, 0))))
                 val opening = native.serialize().takeIf { !ranked }
-                if (mode == "continuation" || mode == "blind-scoring") {
+                if (mode == "continuation" || interruptedHandoff || mode == "blind-scoring") {
                     assertEquals(ActionResult.Accepted, native.apply(GoAction.Pass))
                     assertEquals(ActionResult.Accepted, native.apply(GoAction.Pass))
                     if (blind) assertEquals(ActionResult.Accepted, native.apply(GoAction.ToggleDeadGroup(
                         BoardPosition(1, 0), GoPlayer.BLACK)))
                     assertEquals(ActionResult.Accepted, native.apply(GoAction.ConfirmScore(
                         GoPlayer.BLACK, native.scoringState().proposalRevision)))
+                    if (interruptedHandoff) {
+                        assertEquals(ActionResult.Accepted, native.apply(GoAction.ConfirmScore(
+                            GoPlayer.WHITE, native.scoringState().proposalRevision)))
+                    }
                 } else if (mode == "opening") {
                     assertEquals(ActionResult.Accepted, native.apply(GoAction.Place(BoardPosition(2, 0))))
                     assertEquals(ActionResult.Accepted, native.apply(GoAction.Place(BoardPosition(3, 0))))
@@ -111,16 +116,19 @@ class GoFormalProcessCheckpointInstrumentedTest {
                     assertEquals(ActionResult.Accepted, native.apply(GoAction.Resign(GoPlayer.BLACK)))
                 }
                 GoAiSavedMatch(matchId, config, native.serialize(), openingBytes = opening,
-                    completionReserved = mode == "resignation",
+                    completionReserved = mode == "resignation" || interruptedHandoff,
                     autoContinueEnabled = automatic, autoContinueMaxGames = if (automatic) 3 else 1,
                     autoContinueGameNumber = if (automatic) 2 else 1)
             }
             repository.save(saved)
             assertArrayEquals(GoAiMatchFileCodec.encode(saved), GoAiMatchFileCodec.encode(checkNotNull(repository.load())))
             assertEquals(if (ranked) 1 else 0, db.goRankedDao().starts().size)
-            if (mode == "resignation") {
+            if (mode == "resignation" || mode == "continuation-projected") {
                 bundle.completedMatchSink().storeCompleted(saved)
                 assertEquals(1, db.gameRecordDao().listAll().size)
+            }
+            if (interruptedHandoff) {
+                verifyInterruptedHandoff(db, saved, projected = mode == "continuation-projected")
             }
             println("GO_PROCESS_FIXTURE $name $matchId $mode")
         } finally {
@@ -128,6 +136,17 @@ class GoFormalProcessCheckpointInstrumentedTest {
             if (externalToken == null) check(context.deleteDatabase(name))
         }
         Unit
+    }
+
+    private suspend fun verifyInterruptedHandoff(db: MocsDatabase, saved: GoAiSavedMatch, projected: Boolean) {
+        val archive = db.goAiCheckpointDao().listArchives().single()
+        assertArrayEquals(GoAiMatchFileCodec.encode(saved), archive.checkpoint)
+        val expectedIds = if (projected) listOf(archive.recordId) else emptyList()
+        val records = db.gameRecordDao().listAll()
+        assertEquals(expectedIds, records.map { it.recordId })
+        if (projected) assertEquals(archive.completedAtEpochMillis, records.single().completedAtEpochMillis)
+        assertEquals(expectedIds, db.goAiProjectionDao().listAll().map { it.recordId })
+        assertEquals(0, db.goRankedDao().settlements().size)
     }
 
     private suspend fun seedStreak(bundle: GoCompleteStorageBundle, matchId: String, terminal: Boolean) {
