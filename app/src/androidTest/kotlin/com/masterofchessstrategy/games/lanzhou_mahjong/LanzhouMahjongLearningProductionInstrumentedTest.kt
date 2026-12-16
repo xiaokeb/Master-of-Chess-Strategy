@@ -285,6 +285,39 @@ class LanzhouMahjongLearningProductionInstrumentedTest {
         }
     }
 
+    @Test fun discardWinDrillChargesOnlyTheDiscarderAndPersistsTheCourse() {
+        val before = LanzhouMahjongLearningSnapshot(2, 6, 1_000)
+        withPage(now = { 2_000 }, prepare = { fixture ->
+            io { fixture.db.lanzhouMahjongLearningProgressDao().upsert(before.toLearningEntity()) }
+        }) { fixture, page ->
+            awaitReady(page, count = 6)
+            startDrill()
+            val opening = page.state.value.drill!!.hand
+            chooseDrillTile(0)
+            awaitDrill(page, LanzhouMahjongDrillStage.ChooseTile, "这张弃牌不能胡")
+            assertEquals(opening, page.state.value.drill!!.hand)
+            compose.onNodeWithTag("lanzhou_mahjong_drill_win").assertDoesNotExist()
+
+            chooseDrillTile(13)
+            awaitDrill(page, LanzhouMahjongDrillStage.DeclareWin, "2号席打出5万")
+            assertEquals(opening.dropLast(1), page.state.value.drill!!.hand)
+            assertEquals(List(4) { 0L }, page.state.value.drill!!.scores)
+            assertEquals(before, io { RoomLanzhouMahjongLearningRepository(fixture.db).load() })
+            captureDrill("drill-06-discard-claim")
+
+            compose.onNodeWithTag("lanzhou_mahjong_drill_win").performScrollTo().performClick()
+            awaitReady(page, count = 7)
+            awaitDrill(page, LanzhouMahjongDrillStage.Completed, "2号席付3分")
+            assertEquals((opening.dropLast(1) + 4).sorted(), page.state.value.drill!!.hand)
+            assertEquals(listOf(3L, -3L, 0L, 0L), page.state.value.drill!!.scores)
+            compose.onNodeWithTag("lanzhou_mahjong_drill_scores").performScrollTo().assertIsDisplayed()
+            captureDrill("drill-07-discard-win")
+            assertEquals(LanzhouMahjongLearningSnapshot(2, 7, 2_000),
+                io { RoomLanzhouMahjongLearningRepository(fixture.db).load() })
+            assertTrue(io { fixture.db.matchOutcomeDao().listAll().isEmpty() })
+        }
+    }
+
     private fun startDrill() {
         compose.waitUntil(20_000) {
             compose.onAllNodesWithTag("lanzhou_mahjong_drill_open").fetchSemanticsNodes().isNotEmpty()
@@ -381,7 +414,7 @@ class LanzhouMahjongLearningProductionInstrumentedTest {
     }
 
     private fun capture(directory: File, name: String) {
-        require(name.matches(Regex("(?:learning-0[1-7]|restore-0[1-3]|drill-0[1-5])-[a-z-]+")))
+        require(name.matches(Regex("(?:learning-0[1-7]|restore-0[1-3]|drill-0[1-7])-[a-z-]+")))
         compose.waitForIdle()
         val target = File(directory, "$name.png")
         check(!target.exists()) { "Visual evidence must use a fresh token" }

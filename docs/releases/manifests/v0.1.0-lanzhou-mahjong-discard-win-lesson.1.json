@@ -1,0 +1,103 @@
+{
+  "test": {
+    "runs": [
+      {
+        "font": "1.0",
+        "selector": "com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongLearningProductionInstrumentedTest#discardWinDrillChargesOnlyTheDiscarderAndPersistsTheCourse,com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongLearningProductionInstrumentedTest#readyDrillRejectsHandChangesAndScoresNativeReadySelfDraw,com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongLearningProductionInstrumentedTest#concealedKongDrillPaysNativeTransfersAndKeepsRepeatedCompletionIdempotent",
+        "count": 3
+      },
+      {
+        "font": "1.5",
+        "selector": "com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongLearningProductionInstrumentedTest#discardWinDrillChargesOnlyTheDiscarderAndPersistsTheCourse",
+        "count": 1
+      }
+    ],
+    "unit_tests": 31,
+    "model": "Pixel_7_Pro",
+    "restored_font": "1.0",
+    "lint_warnings": 25,
+    "apks": {
+      "app-debug.apk": "a0f1bd25af5868c0ee8b7988e8f9b9e55cea870718a2f60f5c63cbbc08e280c4",
+      "app-debug-androidTest.apk": "6d34412cdba18df8af0464753f2366a9e1aa916c13fd1267b90a0980a475818a"
+    },
+    "instrumented_tests": 4,
+    "lint_errors": 0
+  },
+  "distribution": "source-only",
+  "evidence_root": ".build/lanzhou-discard-lesson-december1",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "b3b2ffff6b17efdd8877b6e0ecd03c800f3ecb25ffc036e7a5398e74ed2a48ae"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "35ec4206bafa7d42c561bcd44aad6dddd07dde5a06437a53e8373e802fcefe48"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/drill-06-discard-claim.png",
+      "sha256": "2e0fcab4a8d8f573c65643eada98c65fe21a5dbe7a1cf9bbf206227351311f02"
+    },
+    {
+      "path": "pixel/font-1.0/drill-07-discard-win.png",
+      "sha256": "c0370ffa605c3c955e1c878fcab115a2088f1c9c2cad4ea7b009354ac06a217f"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "e591a03bd3459cccf44d8693bc73d76bc30b59b1b919d98fb197ae62a4b9a74c"
+    },
+    {
+      "path": "pixel/font-1.0/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.5/drill-06-discard-claim.png",
+      "sha256": "115ca30dd6799321cf6dcad426bb2a7fb5af19c1304c82896de229714c10416a"
+    },
+    {
+      "path": "pixel/font-1.5/drill-07-discard-win.png",
+      "sha256": "28b26571d86c35f34013ffdb016b40d37579ac58a4b621fdada25a60c7d3d618"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "b226c95f395d7ca7ed3a58a342e662b85a2efbc3d940000947b3b7e102bfc166"
+    },
+    {
+      "path": "pixel/font-1.5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongLearningBackupAdapterTest.xml",
+      "sha256": "b03a8034bb7ff0a5190a2f2b3c9864fbffff8afcf6d1bb73a833834dc2e19569"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.data.RoomLanzhouMahjongLearningRepositoryTest.xml",
+      "sha256": "29e4add0cbc47031f39fa211fbe6762073efa1a6ea3b696109c8ddee7c9853a2"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongLearningControllerTest.xml",
+      "sha256": "0ac8beb1277884d97c59371e12fadee9189b8d88a04a7fdbc610323767d8e76a"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongLearningViewModelTest.xml",
+      "sha256": "e7e07e807a1fe84d7111e1cb80ca383d0274e9058cdaca4d37f7e7223a535af9"
+    }
+  ],
+  "base": "91aa44d8e3565b1b3e7d1382eadda92cd4448325",
+  "tag": "v0.1.0-lanzhou-mahjong-discard-win-lesson.1",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongLessonPractice.kt",
+      "sha256": "3a7ba2b874acacfde1093c6aafd29d7acb5f289fdd3c6e87f081bcebcde9e404"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/LanzhouMahjongLearningProductionInstrumentedTest.kt",
+      "sha256": "f7688b143932116b5da82a1eb7bd6ceac15f833dd2fecb64b3b73790ba00bb96"
+    }
+  ],
+  "feature_branch": "codex/lanzhou-mahjong-discard-win-lesson"
+}

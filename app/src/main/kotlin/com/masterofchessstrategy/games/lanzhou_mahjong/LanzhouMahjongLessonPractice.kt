@@ -20,7 +20,9 @@ internal enum class LanzhouMahjongLessonDrill(
     CONCEALED_KONG("kongs", "暗杠补牌实战", "选出能暗杠的四张同牌。暗杠后查看补牌与四席得分，再声明胡牌。",
         LanzhouMahjongActionKind.CONCEALED_KONG, listOf(0, 0, 0, 0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13), 13),
     READY("ready", "报听实战", "选一张牌打出并报听。摸到不能胡的牌时，选出刚摸到的牌打出，再继续摸牌。",
-        LanzhouMahjongActionKind.READY_DISCARD, listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 4, 18), 4);
+        LanzhouMahjongActionKind.READY_DISCARD, listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 4, 18), 4),
+    DISCARD_WIN("payment", "点炮胡实战", "选一张手牌打出，查看下家的弃牌。若能胡牌，确认后对照四席得分。",
+        LanzhouMahjongActionKind.DISCARD, listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 4, 18), 4);
 
     companion object {
         fun forLesson(id: String): LanzhouMahjongLessonDrill? = entries.singleOrNull { it.lessonId == id }
@@ -56,7 +58,8 @@ internal class LanzhouMahjongLessonPractice(private val drill: LanzhouMahjongLes
             val feedback = when (drill) {
                 LanzhouMahjongLessonDrill.CONCEALED_KONG -> "这张牌不能暗杠，请找出四张相同的牌。"
                 LanzhouMahjongLessonDrill.READY -> "打出这张牌后还未听牌，请重新选择。"
-                LanzhouMahjongLessonDrill.MISSING_SUIT -> "这张牌暂时不能打出，请重新选择。"
+                LanzhouMahjongLessonDrill.MISSING_SUIT,
+                LanzhouMahjongLessonDrill.DISCARD_WIN -> "这张牌暂时不能打出，请重新选择。"
             }
             state = state.copy(feedback = feedback)
             return
@@ -73,18 +76,34 @@ internal class LanzhouMahjongLessonPractice(private val drill: LanzhouMahjongLes
             }
             return
         }
-        val next = if (drill == LanzhouMahjongLessonDrill.MISSING_SUIT) nextDealerDraw(candidate) else candidate
+        val next = when (drill) {
+            LanzhouMahjongLessonDrill.MISSING_SUIT -> nextDealerDraw(candidate)
+            LanzhouMahjongLessonDrill.DISCARD_WIN -> {
+                val drawn = checkNotNull(apply(passThree(candidate, 0), 1, DRAW))
+                checkNotNull(apply(drawn, 1, LanzhouMahjongAction(LanzhouMahjongActionKind.DISCARD, drill.winTile)))
+            }
+            else -> candidate
+        }
         withRound(next, 0) { session ->
             val board = session.snapshot()
             if (WIN !in session.legalActions()) {
-                state = state.copy(feedback = "这一轮摸牌后仍不能胡。已回到起手，检查手牌是否仍有三门。")
+                val feedback = if (drill == LanzhouMahjongLessonDrill.DISCARD_WIN) {
+                    "这张弃牌不能胡。已回到起手，检查手牌是否仍有三门。"
+                } else {
+                    "这一轮摸牌后仍不能胡。已回到起手，检查手牌是否仍有三门。"
+                }
+                state = state.copy(feedback = feedback)
                 return@withRound
             }
             history = next
-            val feedback = if (drill == LanzhouMahjongLessonDrill.MISSING_SUIT) {
-                "打出${tileName(tile)}后只剩两门。摸到${tileName(drill.winTile)}，可以胡牌。"
-            } else {
-                "暗杠${tileName(tile)}后从牌墙尾部补到${tileName(drill.winTile)}，现在可以胡牌。"
+            val feedback = when (drill) {
+                LanzhouMahjongLessonDrill.MISSING_SUIT ->
+                    "打出${tileName(tile)}后只剩两门。摸到${tileName(drill.winTile)}，可以胡牌。"
+                LanzhouMahjongLessonDrill.DISCARD_WIN -> {
+                    check(board.phase == LanzhouMahjongPhase.CLAIM && board.pendingSeat == 1)
+                    "2号席打出${tileName(checkNotNull(board.pendingTile))}，可以点炮胡。"
+                }
+                else -> "暗杠${tileName(tile)}后从牌墙尾部补到${tileName(drill.winTile)}，现在可以胡牌。"
             }
             state = project(board, LanzhouMahjongDrillStage.DeclareWin, feedback)
         }
@@ -107,7 +126,11 @@ internal class LanzhouMahjongLessonPractice(private val drill: LanzhouMahjongLes
 
     fun declareWin(): Boolean {
         if (state.stage != LanzhouMahjongDrillStage.DeclareWin) return false
-        val next = checkNotNull(apply(history, 0, WIN))
+        val claimed = checkNotNull(apply(history, 0, WIN))
+        val next = if (drill == LanzhouMahjongLessonDrill.DISCARD_WIN) {
+            val westPassed = checkNotNull(apply(claimed, 2, PASS))
+            checkNotNull(apply(westPassed, 3, PASS))
+        } else claimed
         val board = snapshot(next)
         check(board.phase == LanzhouMahjongPhase.WON && board.outcome.winnerSeat == 0 && !board.outcome.falseWin)
         val feedback = when (drill) {
@@ -119,6 +142,10 @@ internal class LanzhouMahjongLessonPractice(private val drill: LanzhouMahjongLes
             LanzhouMahjongLessonDrill.READY -> {
                 check(board.outcome.ready)
                 "报听后合法自摸。基础自摸每家付2分，报听翻倍后每家付4分。"
+            }
+            LanzhouMahjongLessonDrill.DISCARD_WIN -> {
+                check(board.outcome.payerSeat == 1)
+                "点炮胡。2号席付3分，其余两席无需付分。"
             }
         }
         history = next
@@ -152,6 +179,7 @@ internal class LanzhouMahjongLessonPractice(private val drill: LanzhouMahjongLes
                 put(56, drill.winTile)
             }
             LanzhouMahjongLessonDrill.CONCEALED_KONG -> put(107, drill.winTile)
+            LanzhouMahjongLessonDrill.DISCARD_WIN -> put(53, drill.winTile)
             LanzhouMahjongLessonDrill.READY -> {
                 OTHER_DRAWS.forEachIndexed { index, tile ->
                     put(53 + index, tile)
