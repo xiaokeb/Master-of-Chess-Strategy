@@ -8,7 +8,12 @@ data class GoLessonPracticeLink(val lessonId: String, val puzzleId: String) {
         private val pairs = mapOf(
             "liberties" to listOf("escape-atari", "edge-escape-link"),
             "connection" to listOf("bridge-groups", "join-three-groups", "link-one-eye-groups"),
-            "capture" to listOf("corner-capture", "shared-liberty-double-capture"),
+            "capture" to listOf(
+                "corner-capture",
+                "shared-liberty-double-capture",
+                "corner-bent-chain-capture",
+                "edge-four-move-chase",
+            ),
             "suicide" to listOf("corner-counter-capture"),
             "ko" to listOf("corner-ko-capture", "corner-snapback"),
         )

@@ -216,18 +216,21 @@ class GoLessonPracticeNavigationTest {
 
     @Test fun allLinkedExercisesUseTheActualProductionRulesAndReachTheirGoals() {
         val links = GoLearningLibrary.lessons.flatMap { GoLessonPracticeLink.forLesson(it.id) }
-        assertEquals(10, links.size)
+        assertEquals(12, links.size)
         links.forEach { link ->
             val puzzle = checkNotNull(GoEndgameLibrary.puzzle(link.puzzleId))
             val plan = GoEndgameLibrary.open(puzzle)
             val session = GoEndgameSession(plan)
             val before = session.state()
             assertFalse(before.completed)
-            val first = session.answer(puzzle.answer)
-            val after = if (puzzle.id == "corner-snapback") {
-                assertFalse(first.completed)
-                session.answer(puzzle.answer)
-            } else first
+            val moves = when (puzzle.id) {
+                "corner-snapback" -> listOf(puzzle.answer, puzzle.answer)
+                "edge-four-move-chase" ->
+                    listOf(puzzle.answer, BoardPosition(1, 5), BoardPosition(1, 6), BoardPosition(0, 7))
+                else -> listOf(puzzle.answer)
+            }
+            moves.dropLast(1).forEach { move -> assertFalse(session.answer(move).completed) }
+            val after = session.answer(moves.last())
             assertTrue(after.completed)
             if (link.lessonId == "suicide") {
                 assertEquals(2, before.stones[0])
@@ -235,6 +238,59 @@ class GoLessonPracticeNavigationTest {
             }
         }
         assertTrue(runBlocking { database.goProgressDao().listAll().isEmpty() })
+        assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
+    }
+
+    @Test fun captureLessonTeachesBentChainAndFourMoveChaseWithoutBypassingMainline() {
+        val lesson = "提走最后一口气"
+        val lessons = RoomGoLearningProgressRepository(database)
+        val endgames = RoomGoEndgameProgressRepository(database)
+        openLessons()
+        compose.onNodeWithText("知识点目录").performScrollTo().performClick()
+        compose.onNodeWithText(lesson).performScrollTo().performClick()
+        awaitLesson(lesson)
+        compose.waitUntil(15_000) { runBlocking { lessons.load().lastLessonId == "capture" } }
+        val before = runBlocking { lessons.load() }
+
+        val cases = listOf(
+            "corner-bent-chain-capture" to listOf(BoardPosition(12, 2)),
+            "edge-four-move-chase" to listOf(
+                BoardPosition(0, 3), BoardPosition(1, 5), BoardPosition(1, 6), BoardPosition(0, 7),
+            ),
+        )
+        cases.forEach { (id, moves) ->
+            val puzzle = checkNotNull(GoEndgameLibrary.puzzle(id))
+            val link = compose.onNodeWithTag("go_lesson_practice_$id")
+            link.performScrollTo().assertTextEquals("练习：${puzzle.title}").performClick()
+            awaitTag("go_endgame_practice_locked")
+            compose.onNodeWithTag("go_endgame_practice_locked").performScrollTo()
+                .assertTextContains(puzzle.title, substring = true)
+            assertFalse(runBlocking { id in endgames.load().completedIds })
+            compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
+            awaitLesson(lesson)
+
+            val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != id }.map { it.id }.toSet()
+            runBlocking { preceding.forEach { endgames.complete(it) } }
+            link.performScrollTo().performClick()
+            awaitTitle(puzzle.title)
+            compose.onNodeWithTag("go_endgame_source_lesson").performScrollTo().assertTextContains(lesson, substring = true)
+            moves.forEachIndexed { index, point ->
+                compose.onNodeWithTag("go_intersection_${point.x}_${point.y}").performClick()
+                if (index < moves.lastIndex) {
+                    compose.waitUntil(40_000) {
+                        runBlocking { endgames.load().blackMoves == moves.take(index + 1) } &&
+                            compose.onAllNodesWithTag("go_endgame_pending_save").fetchSemanticsNodes().isEmpty()
+                    }
+                    assertEquals(preceding, runBlocking { endgames.load().completedIds })
+                }
+            }
+            awaitTag("go_endgame_completed")
+            assertEquals(preceding + id, runBlocking { endgames.load().completedIds })
+            capture("capture-lesson-$id")
+            compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
+            awaitLesson(lesson)
+            assertEquals(before, runBlocking { lessons.load() })
+        }
         assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
     }
 
