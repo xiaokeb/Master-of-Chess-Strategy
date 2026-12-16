@@ -11,7 +11,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.masterofchessstrategy.data.LocalDataMigrationEntity
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongStorageEpochGate
+import com.masterofchessstrategy.progress.EndgameRewardTotals
 import java.io.IOException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 @Entity(tableName = "lanzhou_mahjong_endgame_progress")
 internal data class LanzhouMahjongEndgameProgressRow(@PrimaryKey val slot: Int, val payload: ByteArray)
@@ -20,6 +24,9 @@ internal data class LanzhouMahjongEndgameProgressRow(@PrimaryKey val slot: Int, 
 internal interface LanzhouMahjongEndgameProgressDao {
     @Query("SELECT * FROM lanzhou_mahjong_endgame_progress ORDER BY slot LIMIT 2")
     suspend fun readBoundedRows(): List<LanzhouMahjongEndgameProgressRow>
+
+    @Query("SELECT * FROM lanzhou_mahjong_endgame_progress ORDER BY slot LIMIT 2")
+    fun observeBoundedRows(): Flow<List<LanzhouMahjongEndgameProgressRow>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun save(row: LanzhouMahjongEndgameProgressRow)
@@ -93,10 +100,22 @@ internal suspend fun LanzhouMahjongEndgameProgressDao.saveVerified(progress: Lan
     if (readStored() != progress) throw IOException("兰州麻将残局进度写入校验失败")
 }
 
-private suspend fun LanzhouMahjongEndgameProgressDao.readStored(): LanzhouMahjongEndgameProgress? {
-    val rows = readBoundedRows()
-    require(rows.size <= 1 && rows.all { it.slot == 0 }) { "兰州麻将残局进度存储位无效" }
+internal fun observeLanzhouMahjongEndgameRewards(database: MocsDatabase): Flow<EndgameRewardTotals> =
+    database.lanzhouMahjongEndgameProgressDao().observeBoundedRows().map { rows ->
+        try {
+            decodeStoredProgress(rows)?.rewards ?: EndgameRewardTotals()
+        } catch (_: IOException) {
+            EndgameRewardTotals()
+        }
+    }.distinctUntilChanged()
+
+private suspend fun LanzhouMahjongEndgameProgressDao.readStored() = decodeStoredProgress(readBoundedRows())
+
+private fun decodeStoredProgress(rows: List<LanzhouMahjongEndgameProgressRow>): LanzhouMahjongEndgameProgress? {
+    if (rows.size > 1 || rows.any { it.slot != 0 }) throw IOException("兰州麻将残局进度存储位无效")
     return rows.singleOrNull()?.let { row ->
-        LanzhouMahjongEndgameProgressCodec.decode(row.payload).also { require(it.completed > 0) }
+        LanzhouMahjongEndgameProgressCodec.decode(row.payload).also {
+            if (it.completed == 0) throw IOException("兰州麻将残局进度为空")
+        }
     }
 }

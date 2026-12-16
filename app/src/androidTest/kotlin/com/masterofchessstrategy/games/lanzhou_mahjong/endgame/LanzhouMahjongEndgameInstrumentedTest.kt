@@ -17,6 +17,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -24,12 +25,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.platform.app.InstrumentationRegistry
+import com.masterofchessstrategy.R
 import com.masterofchessstrategy.engine.LanzhouMahjongActionKind
 import com.masterofchessstrategy.engine.LanzhouMahjongMeld
 import com.masterofchessstrategy.engine.LanzhouMahjongMeldKind
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongLearningProgressEntity
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.withOwnedLanzhouDatabase
 import com.masterofchessstrategy.ui.GoLocalDataCheckActivity
+import com.masterofchessstrategy.ui.HOME_PROFILE_TAG
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.async
@@ -44,6 +47,65 @@ import org.junit.Test
 
 class LanzhouMahjongEndgameInstrumentedTest {
     @get:Rule val compose = createAndroidComposeRule<GoLocalDataCheckActivity>()
+
+    @Test fun productionFirstClearRewardsSurviveRetryReplayAndReachPlayerProfile() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = compose.activity.ownedDatabase
+        val databaseName = compose.activity.ownedDatabaseName
+        val legacy = compose.activity.ownedLegacyDirectory
+        val dao = database.lanzhouMahjongEndgameProgressDao()
+        try {
+            compose.onNodeWithText("兰州麻将").performScrollTo().performClick()
+            compose.onNodeWithTag("lanzhou_mahjong_entry_endgame").performScrollTo().performClick()
+            awaitTag("discard-win")
+            node("rewards").assertTextEquals("残局奖励 0 星 · 0 分")
+            click("discard-win")
+
+            val sql = database.openHelper.writableDatabase
+            sql.execSQL("CREATE TRIGGER qa_lanzhou_reward_failure BEFORE INSERT ON lanzhou_mahjong_endgame_progress " +
+                "BEGIN SELECT RAISE(ABORT, 'owned endgame test'); END")
+            try {
+                click("win")
+                awaitTag("retry_save")
+                node("rewards").performScrollTo().assertTextEquals("残局奖励 0 星 · 0 分")
+                node("complete").assertDoesNotExist()
+                assertTrue(dao.readBoundedRows().isEmpty())
+            } finally {
+                sql.execSQL("DROP TRIGGER qa_lanzhou_reward_failure")
+            }
+            click("retry_save")
+            awaitTag("complete")
+            node("rewards").performScrollTo().assertTextEquals("残局奖励 1 星 · 10 分")
+            capture("lanzhou-endgame-first-clear-reward")
+            val firstClear = dao.readBoundedRows().single().payload
+
+            click("back")
+            click("theme_discard-win")
+            click("random")
+            click("win")
+            awaitTag("complete")
+            node("rewards").performScrollTo().assertTextEquals("残局奖励 1 星 · 10 分")
+            assertArrayEquals(firstClear, dao.readBoundedRows().single().payload)
+            assertTrue(database.matchOutcomeDao().listAll().isEmpty())
+
+            click("back")
+            click("leave")
+            compose.onNodeWithTag("lanzhou_mahjong_entry_back").performScrollTo().performClick()
+            val homeScore = context.getString(R.string.profile_score, 10)
+            compose.waitUntil(15_000) { compose.onAllNodesWithText(homeScore).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText(homeScore).performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag(HOME_PROFILE_TAG).performScrollTo().performClick()
+            val totals = context.getString(R.string.profile_total_rewards, 1, 10)
+            compose.waitUntil(15_000) { compose.onAllNodesWithText(totals).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText(totals).performScrollTo().assertIsDisplayed()
+            capture("lanzhou-endgame-profile-reward")
+        } finally {
+            compose.activityRule.scenario.close()
+            GoLocalDataCheckActivity.closeOwnedDatabase(databaseName)
+            assertTrue(context.deleteDatabase(databaseName))
+            assertTrue(legacy.delete())
+        }
+    }
 
     @Test fun productionMainlineRetainsTwoNativeWinsWithoutChangingLessonsOrMatches() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

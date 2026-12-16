@@ -1,5 +1,6 @@
 package com.masterofchessstrategy.games.lanzhou_mahjong.endgame
 
+import com.masterofchessstrategy.progress.EndgameRewardTotals
 import java.io.IOException
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -18,6 +19,7 @@ class LanzhouMahjongEndgameProgressCodecTest {
             val bytes = original.toByteArray()
             val progress = LanzhouMahjongEndgameProgressCodec.decode(bytes)
             assertEquals(count, progress.completed)
+            assertEquals(EndgameRewardTotals(count, count, count * 10), progress.rewards)
             assertArrayEquals(bytes, LanzhouMahjongEndgameProgressCodec.encode(progress))
         }
     }

@@ -22,10 +22,14 @@ import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongStorag
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongStoredSession
 import com.masterofchessstrategy.games.lanzhou_mahjong.settlement.RoomLanzhouMahjongSettlement
 import com.masterofchessstrategy.games.lanzhou_mahjong.settlement.sameEvidence
+import com.masterofchessstrategy.progress.EndgameRewardTotals
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -56,6 +60,36 @@ class LanzhouMahjongEndgameBackupInstrumentedTest {
             val file = legacyFile(fixture.db)
             fixture.close()
             for (owned in listOf(file, File(file.path + ".bak"), File(file.path + ".new"))) owned.delete()
+        }
+    }
+
+    @Test fun rewardObservationFollowsCommittedLegacyImportAndWholeBackupRestore() = runBlocking {
+        val rewards = Channel<EndgameRewardTotals>(Channel.UNLIMITED)
+        val observer = launch { observeLanzhouMahjongEndgameRewards(target.db).collect { rewards.send(it) } }
+        suspend fun next() = withTimeout(5_000) { rewards.receive() }
+        val empty = EndgameRewardTotals()
+        val one = EndgameRewardTotals(1, 1, 10)
+        try {
+            assertEquals(empty, next())
+            val old = legacyFile(target.db).apply { writeBytes(encode(1)) }
+            val migrated = progress(target.db).load()
+            assertEquals(one, migrated.rewards)
+            assertEquals(one, next())
+            val emptyBackup = backup(source.db).export(610)
+            val targetBackup = backup(target.db)
+            val completedBackup = targetBackup.export(611)
+            targetBackup.restore(emptyBackup)
+            assertEquals(empty, next())
+            assertEquals(empty, progress(target.db).load().rewards)
+            assertArrayEquals(encode(1), old.readBytes())
+
+            targetBackup.restore(completedBackup)
+            assertEquals(one, next())
+            val reopened = progress(target.db)
+            assertEquals(migrated, reopened.complete(LanzhouMahjongEndgame.DISCARD_WIN))
+            assertArrayEquals(encode(1), target.db.lanzhouMahjongEndgameProgressDao().readBoundedRows().single().payload)
+        } finally {
+            observer.cancel()
         }
     }
 

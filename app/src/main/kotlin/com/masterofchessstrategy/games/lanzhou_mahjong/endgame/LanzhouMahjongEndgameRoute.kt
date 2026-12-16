@@ -77,7 +77,7 @@ private fun LanzhouMahjongEndgameContent(
     val ready = progress
     if (!retired && puzzle != null && ready != null) {
         key(repository, puzzle, attempt) {
-            LanzhouMahjongEndgamePlay(puzzle, ready.isComplete(puzzle),
+            LanzhouMahjongEndgamePlay(puzzle, ready,
                 onComplete = { progress = repository.complete(puzzle) }, onReplay = { attempt++ }, onList = { selected = null })
         }
         return
@@ -88,7 +88,7 @@ private fun LanzhouMahjongEndgameContent(
             .testTag("lanzhou_mahjong_endgame_catalog"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        OutlinedButton(onBack) { Text("返回") }
+        OutlinedButton(onBack, modifier = Modifier.testTag("lanzhou_mahjong_endgame_leave")) { Text("返回") }
         Text("兰州麻将 · 残局挑战", style = MaterialTheme.typography.titleLarge)
         when {
             retired -> Text("本地数据已替换，请返回后重新打开残局。")
@@ -100,6 +100,7 @@ private fun LanzhouMahjongEndgameContent(
             else -> {
                 val mode = if (theme == null) "主线" else "主题"
                 Text("简单 · $mode · 已通关 ${ready.completed}/${LanzhouMahjongEndgame.entries.size}")
+                EndgameRewards(ready)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = theme == null, onClick = { theme = null }, label = { Text("全部主题") },
                         modifier = Modifier.testTag("lanzhou_mahjong_endgame_theme_all"))
@@ -135,7 +136,7 @@ private fun LanzhouMahjongEndgameContent(
 @Composable
 private fun LanzhouMahjongEndgamePlay(
     puzzle: LanzhouMahjongEndgame,
-    completed: Boolean,
+    progress: LanzhouMahjongEndgameProgress,
     onComplete: suspend () -> Unit,
     onReplay: () -> Unit,
     onList: () -> Unit,
@@ -154,6 +155,7 @@ private fun LanzhouMahjongEndgamePlay(
     var actionFailed by remember(attempt) { mutableStateOf(false) }
     var saveFailed by remember(attempt) { mutableStateOf(false) }
     var retry by remember(attempt) { mutableIntStateOf(0) }
+    val completed = progress.isComplete(puzzle)
     val won = step == LanzhouMahjongEndgameStep.Won
     val saving = won && !completed && !saveFailed
     LaunchedEffect(attempt, won, retry) {
@@ -292,13 +294,21 @@ private fun LanzhouMahjongEndgamePlay(
                     else -> "南家点炮，东家胡牌"
                 })
                 EndgameScores(board.netScores, directions)
+                EndgameRewards(progress)
                 if (completed) Text("本题已通关", modifier = Modifier.testTag("lanzhou_mahjong_endgame_complete"))
-                else if (saveFailed) Button(onClick = { saveFailed = false; retry++ }) { Text("重试保存") }
+                else if (saveFailed) Button(onClick = { saveFailed = false; retry++ },
+                    modifier = Modifier.testTag("lanzhou_mahjong_endgame_retry_save")) { Text("重试保存") }
                 else Text("正在保存通关进度…")
             }
             null -> Unit
         }
     }
+}
+
+@Composable
+private fun EndgameRewards(progress: LanzhouMahjongEndgameProgress) {
+    val rewards = progress.rewards
+    Text("残局奖励 ${rewards.stars} 星 · ${rewards.score} 分", Modifier.testTag("lanzhou_mahjong_endgame_rewards"))
 }
 
 @Composable

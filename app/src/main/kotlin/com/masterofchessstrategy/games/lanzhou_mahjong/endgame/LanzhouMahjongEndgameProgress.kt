@@ -2,6 +2,7 @@ package com.masterofchessstrategy.games.lanzhou_mahjong.endgame
 
 import android.content.Context
 import com.masterofchessstrategy.data.MocsDatabase
+import com.masterofchessstrategy.progress.EndgameRewardTotals
 import java.io.DataInputStream
 import java.io.File
 import java.io.FileInputStream
@@ -14,6 +15,9 @@ import kotlinx.coroutines.withContext
 
 internal data class LanzhouMahjongEndgameProgress(val completed: Int = 0) {
     init { require(completed in 0..LanzhouMahjongEndgame.entries.size) }
+
+    // All published Lanzhou Mahjong endgames are in the simple tier.
+    val rewards get() = EndgameRewardTotals(completedCount = completed, stars = completed, score = completed * 10)
 
     fun isOpen(puzzle: LanzhouMahjongEndgame) = puzzle.ordinal <= completed
     fun isComplete(puzzle: LanzhouMahjongEndgame) = puzzle.ordinal < completed
