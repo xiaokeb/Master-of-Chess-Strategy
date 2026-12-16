@@ -1,5 +1,16 @@
 # 跨棋种集成与统一提交队列
 
+## 2026-12-16 合并与验收
+
+- 象棋的困难与大师篇各增加两道三手残局，正式题库共 51 关。提交 `83d02710`。30 项 Python、13 项 JVM 和 4 次模拟器仪器调用通过。双字号实盘通过触控、Pikafish 应手和成绩保存检查。 [验收](../games/xiangqi/2026-12-15-three-move-endgames.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-xiangqi-three-move-endgames.1)
+- 国标麻将正式中等赛事的错和罚分、停和与后续合法出牌通过实际进程终止后的恢复验证。提交 `e5816743`。27 项 JVM 和 6 次模拟器仪器调用通过，图像覆盖 100% 和 150% 字号。 [验收](../games/competition-mahjong/2026-12-15-false-win-process-recovery.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-competition-mahjong-false-win-recovery.1)
+- 兰州麻将残局首通奖励已接入首页及个人中心，主题、随机和主线共享奖励。提交 `90af0d60`。6 项 JVM 和 3 次模拟器仪器调用通过，覆盖失败重试、跨入口去重、整包恢复及双字号界面。 [验收](../games/lanzhou-mahjong/2026-12-15-endgame-first-clear-rewards.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-lanzhou-endgame-first-clear-rewards.1)
+- 围棋自动续局归档恢复覆盖公开棋谱生成前后两种中断边界。提交 `d7d7bb0a`。47 项 JVM、4 次模拟器仪器准备、8 次实际进程终止通过，双字号均保持原开局及唯一历史棋谱。 [验收](../games/go/2026-12-15-auto-continuation-archive-recovery.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-go-auto-continuation-archive-recovery.1)
+- 虎羊棋残局首通奖励已接入个人中心，沿用主线、随机和每日共用的进度。提交 `34821532`。10 项 JVM 和 3 次模拟器仪器调用通过，覆盖两档字号、旧档和整包恢复。 [验收](../games/tiger-goat/endgame-growth.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-tiger-goat-endgame-first-clear-rewards.1)
+- 虎羊棋发布中等篇「三跳破围」和「四跳扫线」，正式残局增至五关。提交 `5093e42e`。8 项 JVM 和 5 次模拟器仪器调用通过，覆盖原生唯一胜线、旧档、正式目录触控和双字号。 [题源与验收](../games/tiger-goat/endgame-intermediate-seeds.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-tiger-goat-intermediate-endgames.1)
+- 围棋、国标麻将、兰州麻将和虎羊棋分别使用 `codex/dev/go`、`codex/dev/competition-mahjong`、`codex/dev/lanzhou-mahjong` 和 `codex/dev/tiger-goat` 记录本地已集成基点。专属源码可并行开发，统筹按实际依赖依次锁定源文件、检查构建及设备、合并主线并推送已验收切片。
+- 当前设备证据来自 Pixel 7 Pro 模拟器，实体设备、棋力和内容规模分别继续跟踪。
+
 ## 2026-12-07 合并与验收
 
 - 兰州麻将主题筛选与随机残局已在 `6044705c` 发布，分支 `codex/lanzhou-endgame-themes`。2 项 JVM、3 次 Pixel 7 Pro 仪器调用通过，覆盖双字号触控和锁定状态画面。 [验收](../games/lanzhou-mahjong/2026-12-06-endgame-themes.md) · [v0.1.0-lanzhou-endgame-themes.1](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-lanzhou-endgame-themes.1)
