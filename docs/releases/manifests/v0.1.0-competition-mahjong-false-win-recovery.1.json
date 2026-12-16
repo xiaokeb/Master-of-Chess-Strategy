@@ -1,0 +1,159 @@
+{
+  "overlays": [
+    {
+      "path": "app/src/debug/kotlin/com/masterofchessstrategy/games/competition_mahjong/CompetitionMahjongFormalProcessCheckActivity.kt",
+      "sha256": "b965cbc479687248e6ebbeafeb13b8686dd01d9b359852b7eecb24567cb02dd7"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/competition_mahjong/data/CompetitionMahjongFormalProcessInstrumentedTest.kt",
+      "sha256": "9aefb1a3e8d58e36fa0b27fc8f9c5ca49852940d02a5491ae0fae95cb4eb29f2"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/competition_mahjong/data/CompetitionMahjongFalseWinRecoveryInstrumentedTest.kt",
+      "sha256": "37b4c1543b09725ddfd8244ed378507c337b049ec91da5d462ec3755fd1163a0"
+    },
+    {
+      "path": "tools/android/competition-mahjong/test-false-win-recovery.ps1",
+      "sha256": "c62738cf150e4d833a54864dd2134b4ad02d02325d3c67588a6608a649df269b"
+    }
+  ],
+  "distribution": "source-only",
+  "evidence_root": ".build/competition-false-win-process-december3",
+  "tag": "v0.1.0-competition-mahjong-false-win-recovery.1",
+  "evidence": [
+    {
+      "sha256": "12ad51c2cc14587e5e7935458ae89c73e29f09e6f3958489887041bb66331c1c",
+      "path": "build.log"
+    },
+    {
+      "sha256": "09e173f6ba909c284309b40d471ccfd0629b791166191fbf2b7a4a1803e0dbe5",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "d2f49a62678312331df926b7a838b71378d9a97f166c310d492024641c7895fd",
+      "path": "pixel/font-1.0/after.log"
+    },
+    {
+      "sha256": "3cdb6c80c85e12699d264c5041583bf3d2a2f902ab632516d0ecddd2574c3752",
+      "path": "pixel/font-1.0/before.log"
+    },
+    {
+      "sha256": "ab5caf21936fba91e57c381ca2242903146ac740712e64e0a4f150ac005002e1",
+      "path": "pixel/font-1.0/seed.log"
+    },
+    {
+      "sha256": "6d93918bb56bee73302196089af96c29ceff533a517d1e0e089f7c02bc3431fc",
+      "path": "pixel/font-1.0/mahjong-false-win-recovery-533d9344-dfd7-422a-9e60-74903ad1775a/continued.json"
+    },
+    {
+      "sha256": "e8f1c9790e7b980d833968e5857afb0b314b08e31897d019edce37050e1d1d00",
+      "path": "pixel/font-1.0/mahjong-false-win-recovery-533d9344-dfd7-422a-9e60-74903ad1775a/continued.png"
+    },
+    {
+      "sha256": "fe9220ae236fcd6f38f389ca5e31f5b2dcd1712328eb9549f421f8ee74f348e3",
+      "path": "pixel/font-1.0/mahjong-false-win-recovery-533d9344-dfd7-422a-9e60-74903ad1775a/initial.json"
+    },
+    {
+      "sha256": "6bc6081678202d93f3353e46af333506a75095b0a2fb7e025ab72e95eebc453f",
+      "path": "pixel/font-1.0/mahjong-false-win-recovery-533d9344-dfd7-422a-9e60-74903ad1775a/initial.png"
+    },
+    {
+      "sha256": "adb9423f221d8c5ddc25830454ea080720b96585f2920a031df8c954cdcaf326",
+      "path": "pixel/font-1.0/mahjong-false-win-recovery-533d9344-dfd7-422a-9e60-74903ad1775a/penalty.json"
+    },
+    {
+      "sha256": "671ed27ce06ee51d630b88a8e60d05c99caeb1eb4a937b2f347744df6d7f6b44",
+      "path": "pixel/font-1.0/mahjong-false-win-recovery-533d9344-dfd7-422a-9e60-74903ad1775a/penalty.png"
+    },
+    {
+      "sha256": "dc8b4b9f41b8ed29c04849fc6c25ccb0540606991721ee596b8587dae7f94192",
+      "path": "pixel/font-1.0/mahjong-false-win-recovery-533d9344-dfd7-422a-9e60-74903ad1775a/restored.json"
+    },
+    {
+      "sha256": "87cbfe302e9c66a6704a2e5759d9fdd8cefdddd6a5589dae7383c87822c0891d",
+      "path": "pixel/font-1.0/mahjong-false-win-recovery-533d9344-dfd7-422a-9e60-74903ad1775a/restored.png"
+    },
+    {
+      "sha256": "f52c1308a6e3dcaeb86e48331f2e5bc3fa26b02bf776513f0ec2e917e56d2077",
+      "path": "pixel/font-1.0/mahjong-false-win-recovery-533d9344-dfd7-422a-9e60-74903ad1775a/waiting-for-kill"
+    },
+    {
+      "sha256": "0fea6c9236ceefe46b63cb5a0aa518d1ae676307e7ed897ac7d6fa4ede261c61",
+      "path": "pixel/font-1.5/after.log"
+    },
+    {
+      "sha256": "534a2f87cb5d42c6db82d02147766dd15b70c15c9f50ac2eadf9725024a667e1",
+      "path": "pixel/font-1.5/before.log"
+    },
+    {
+      "sha256": "c44162c680f7083b810e1474378ee545890c0e30e221f10a501b012287010edf",
+      "path": "pixel/font-1.5/seed.log"
+    },
+    {
+      "sha256": "19cc54a9cd6a42e490a9a65c965b81a492c45508a3314aa1c996d7ab49271206",
+      "path": "pixel/font-1.5/mahjong-false-win-recovery-2dad7b18-fe1a-4aed-a874-e35eb3b46797/continued.json"
+    },
+    {
+      "sha256": "8a56598d28665ae93147a86acc0e56561e2e66c453d5b0bddfe766c88666da70",
+      "path": "pixel/font-1.5/mahjong-false-win-recovery-2dad7b18-fe1a-4aed-a874-e35eb3b46797/continued.png"
+    },
+    {
+      "sha256": "cb5eb60fbba29439e1655b1414c2680478acf6322ee2afbae747f4ea14d5b3a7",
+      "path": "pixel/font-1.5/mahjong-false-win-recovery-2dad7b18-fe1a-4aed-a874-e35eb3b46797/initial.json"
+    },
+    {
+      "sha256": "f93ab789ad551efa0f67ac14248a6dc8ee316085652d2862275195aadd79e2f0",
+      "path": "pixel/font-1.5/mahjong-false-win-recovery-2dad7b18-fe1a-4aed-a874-e35eb3b46797/initial.png"
+    },
+    {
+      "sha256": "83c6bfc50b1838d38a8ab076d1f879ac2f263bd2a01ea3a755ef8c5b5d0f7980",
+      "path": "pixel/font-1.5/mahjong-false-win-recovery-2dad7b18-fe1a-4aed-a874-e35eb3b46797/penalty.json"
+    },
+    {
+      "sha256": "e2f616c482b5c3e22e2811359be03fe5c12c9ed69d2c500c1c038e41799d36a8",
+      "path": "pixel/font-1.5/mahjong-false-win-recovery-2dad7b18-fe1a-4aed-a874-e35eb3b46797/penalty.png"
+    },
+    {
+      "sha256": "a71c2c7d2e322bb41a798df120ce11001cff25e10ebff44970aff8b7c9a127dd",
+      "path": "pixel/font-1.5/mahjong-false-win-recovery-2dad7b18-fe1a-4aed-a874-e35eb3b46797/restored.json"
+    },
+    {
+      "sha256": "e72e69a263ea181f3809731bc665160fa88bee972407ffce8c36e6dca58dbf2e",
+      "path": "pixel/font-1.5/mahjong-false-win-recovery-2dad7b18-fe1a-4aed-a874-e35eb3b46797/restored.png"
+    },
+    {
+      "sha256": "d7b6fab9aa91943de418ecbacefa4b276e82fbbb07bae1f7296775cc59a6f323",
+      "path": "pixel/font-1.5/mahjong-false-win-recovery-2dad7b18-fe1a-4aed-a874-e35eb3b46797/waiting-for-kill"
+    },
+    {
+      "sha256": "cf84e4aa72d4b7eba1722722d8c2e66b9594c6f92a78fd8092ea6866bcbaf5b9",
+      "path": "TEST-com.masterofchesss-0TK5NFBGR9OBU.games.competition_mahjong.match.storage.CompetitionMahjongFormalRepositoryTest.xml"
+    },
+    {
+      "sha256": "ef1c1923c31dc47b1c6a0f88c7695e8a4c03065945822abc6eaa02e973f1e317",
+      "path": "TEST-com.masterofchessstrategy.games.competition_mahjong.match.CompetitionMahjongMatchControllerTest.xml"
+    }
+  ],
+  "test": {
+    "model": "Pixel_7_Pro",
+    "restored_font": "1.0",
+    "lint_warnings": 25,
+    "fonts": [
+      "1.0",
+      "1.5"
+    ],
+    "apks": {
+      "app-debug.apk": "cc5cde37b07ffa47c6cf6206234540efee25eba1f609ad42c2f3dbddc003e5d7",
+      "app-debug-androidTest.apk": "97d5f03fb8a3fec521ed13ffd5f52d49b2223affe4257e1bf4770cc7840ad50e"
+    },
+    "instrumented_tests": 6,
+    "lint_errors": 0,
+    "unit_tests": 27
+  },
+  "feature_branch": "codex/competition-mahjong-false-win-recovery",
+  "base": "83d027105537b9bb4f3884168081d5c10c6ac087"
+}

@@ -50,9 +50,10 @@ class CompetitionMahjongFormalProcessCheckActivity : ComponentActivity() {
         val database = Room.databaseBuilder(applicationContext, MocsDatabase::class.java, name).build()
         val writers = LocalDataWriterRegistry.forDatabase(database)
         val inspectDiscard = intent.getBooleanExtra("inspect_discard", false)
+        val inspectFalseWin = intent.getBooleanExtra("inspect_false_win", false)
         setContent {
             MocsAppWindow {
-                Box(Modifier.semantics { testTagsAsResourceId = inspectDiscard }) {
+                Box(Modifier.semantics { testTagsAsResourceId = inspectDiscard || inspectFalseWin }) {
                     CompetitionMahjongFormalRoute(database, 0, writers, ::finish)
                 }
             }
@@ -92,18 +93,20 @@ class CompetitionMahjongFormalProcessCheckActivity : ComponentActivity() {
                             .put("archives", snapshot.archivedSeries.size)
                             .put("checkpoint_sha256", sha256(record))
                             .put("snapshot_sha256", sha256(committed))
-                        withContext(Dispatchers.IO) {
-                            if (inspectDiscard) {
+                        val saved = withContext(Dispatchers.IO) {
+                            if (inspectDiscard || inspectFalseWin) {
                                 val table = checkNotNull(state.table)
                                 val hand = active.config.handConfig(active.activeHandIndex)
                                 NativeCompetitionMahjongSession(hand.seed, hand.dealerSeat, hand.roundWind, hand.viewerSeat,
                                     hand.scoring).use { session ->
                                     check(session.restore(record) == RestoreResult.Restored)
                                     val native = session.snapshot()
+                                    if (inspectFalseWin && native != state.series.table) return@withContext false
+                                    val actions = session.legalActions()
                                     val selected = table.availableActions.firstOrNull {
                                         it.kind == CompetitionMahjongActionKind.DISCARD
                                     }?.tile?.takeIf { tile ->
-                                        session.legalActions().any {
+                                        actions.any {
                                             it.kind == CompetitionMahjongRoundActionKind.DISCARD && it.tile == tile
                                         }
                                     }
@@ -115,6 +118,16 @@ class CompetitionMahjongFormalProcessCheckActivity : ComponentActivity() {
                                         .put("native_local_discards", JSONArray(native.seats[native.viewerSeat].discards))
                                         .put("selectable_discard_tile", selected ?: JSONObject.NULL)
                                         .put("selectable_discard_index", index?.takeIf { it >= 0 } ?: JSONObject.NULL)
+                                    if (inspectFalseWin) {
+                                        val falseDeclaration = native.drawnTile?.takeIf { tile ->
+                                            tile in state.declarationTiles && actions.none {
+                                                it.kind == CompetitionMahjongRoundActionKind.WIN && it.tile == tile
+                                            }
+                                        }
+                                        data.put("native_round_scores", JSONArray(native.netScores))
+                                            .put("native_win_disabled", JSONArray(native.seats.map { it.winDisabled }))
+                                            .put("false_declaration_tile", falseDeclaration ?: JSONObject.NULL)
+                                    }
                                 }
                             }
                             val stream = receipt.startWrite()
@@ -125,8 +138,9 @@ class CompetitionMahjongFormalProcessCheckActivity : ComponentActivity() {
                                 receipt.failWrite(stream)
                                 throw failure
                             }
+                            true
                         }
-                        observed = state
+                        if (saved) observed = state
                     }
                 }
                 delay(250)

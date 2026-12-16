@@ -41,6 +41,10 @@ class CompetitionMahjongFormalProcessInstrumentedTest {
         seedTable(CompetitionMahjongBotStrategy.POSITION_SEEDED_WMO, wins = 10, level = 1, requireLocalDiscard = true)
     }
 
+    @Test fun seedWmoKongsMediumFalseWinTable() = runBlocking {
+        seedTable(CompetitionMahjongBotStrategy.POSITION_SEEDED_WMO_KONGS, wins = 10, level = 1, requireLocalDiscard = true)
+    }
+
     @Test fun seedWmoBetweenHands() = runBlocking {
         seedTable(CompetitionMahjongBotStrategy.POSITION_SEEDED_WMO, wins = 0, level = 0, settled = 15)
     }
