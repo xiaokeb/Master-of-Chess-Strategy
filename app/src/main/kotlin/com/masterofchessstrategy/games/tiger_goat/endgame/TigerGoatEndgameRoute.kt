@@ -37,6 +37,7 @@ import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatBoard
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatPhase
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatStorageEpochGate
+import com.masterofchessstrategy.progress.EndgameRewardTotals
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -134,6 +135,7 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text("简单篇 · 已通关 ${loaded.completed}/${TigerGoatEndgamePuzzle.entries.size}")
+                    TigerGoatEndgameRewards(loaded.endgameRewards)
                     val theme = TigerGoatEndgameTheme.entries.firstOrNull { it.name == selectedTheme }
                     val catalog = TigerGoatEndgameChallenges.catalog(theme)
                     val randomPool = TigerGoatEndgameChallenges.randomPool(catalog, loaded)
@@ -191,6 +193,7 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
                         }
                     }
                     TigerGoatEndgameBoard(puzzle, Modifier.weight(1f), activeDailyDate, saving, saved, saveFailed,
+                        rewards = loaded.endgameRewards,
                         onRestart = { attemptNumber++ }, onSolved = ::save)
                 }
             }
@@ -206,6 +209,7 @@ private fun TigerGoatEndgameBoard(
     saving: Boolean,
     saved: Boolean,
     saveFailed: Boolean,
+    rewards: EndgameRewardTotals,
     onRestart: () -> Unit,
     onSolved: () -> Unit,
 ) {
@@ -254,7 +258,10 @@ private fun TigerGoatEndgameBoard(
             }
             Text(puzzle.goal, style = MaterialTheme.typography.titleMedium)
             when {
-                saved -> Text("已通关", Modifier.testTag("tiger_goat_endgame_completed"))
+                saved -> {
+                    Text("已通关", Modifier.testTag("tiger_goat_endgame_completed"))
+                    TigerGoatEndgameRewards(rewards)
+                }
                 saveFailed -> {
                     Text("已达到目标，进度保存失败。", color = MaterialTheme.colorScheme.error)
                     Button(onClick = onSolved) { Text("重试保存") }
@@ -274,4 +281,9 @@ private fun TigerGoatEndgameBoard(
             TextButton(onClick = onRestart, enabled = !saving && !saveFailed) { Text("重新挑战") }
         }
     }
+}
+
+@Composable
+private fun TigerGoatEndgameRewards(rewards: EndgameRewardTotals) {
+    Text("残局奖励 · ${rewards.stars} 星 / ${rewards.score} 积分", Modifier.testTag("tiger_goat_endgame_rewards"))
 }

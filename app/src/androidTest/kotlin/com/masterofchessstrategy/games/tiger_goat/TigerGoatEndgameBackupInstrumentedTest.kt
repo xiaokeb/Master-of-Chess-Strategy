@@ -23,12 +23,19 @@ import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameLegacy
 import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameProgress
 import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameProgressCodec
 import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgamePuzzle
+import com.masterofchessstrategy.games.tiger_goat.endgame.observeTigerGoatEndgameRewards
+import com.masterofchessstrategy.games.tiger_goat.endgame.toRow
+import com.masterofchessstrategy.progress.EndgameRewardTotals
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 import java.time.LocalDate
 import java.util.UUID
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -209,6 +216,39 @@ class TigerGoatEndgameBackupInstrumentedTest {
         assertTrue(runCatching { backup(target).restore(invalid) }.isFailure)
         assertEquals(original, progress(target).load())
         assertArrayEquals(exported, backup(target).export(32))
+    }
+
+    @Test fun rewardObserverReadsLegacyAndTracksRestoreAndCommittedClears() = runBlocking {
+        val legacyBytes = encoded(2)
+        val old = legacyFile(target).apply { writeBytes(legacyBytes) }
+        val dao = target.tigerGoatEndgameProgressDao()
+        val changes = Channel<EndgameRewardTotals>(Channel.UNLIMITED)
+        val observer = launch { observeTigerGoatEndgameRewards(context, target).collect { changes.send(it) } }
+        suspend fun nextReward() = withTimeout(5_000) { changes.receive() }
+
+        try {
+            assertEquals(EndgameRewardTotals(2, 2, 20), nextReward())
+            assertTrue(dao.listAll().isEmpty())
+            assertNull(target.localDataMigrationDao().find("tiger-goat-legacy-endgame-progress"))
+
+            val legacyContainer = LocalDataBackupCodec.encode(LocalDataSnapshot(12), GameBackupRegistry(emptyList()))
+            backup(target).restore(legacyContainer)
+            assertEquals(EndgameRewardTotals(), nextReward())
+            assertArrayEquals(legacyBytes, old.readBytes())
+
+            val repository = progress(target)
+            val first = TigerGoatEndgamePuzzle.FINAL_CAPTURE
+            repository.selectDaily(LocalDate.of(2026, 12, 6))
+            val cleared = repository.complete(first)
+            assertEquals(EndgameRewardTotals(1, 1, 10), nextReward())
+            assertEquals(cleared, repository.complete(first))
+
+            dao.save(cleared.toRow().copy(payload = byteArrayOf(1)))
+            assertEquals(EndgameRewardTotals(), nextReward())
+            assertArrayEquals(byteArrayOf(1), dao.listAll().single().payload)
+        } finally {
+            observer.cancelAndJoin()
+        }
     }
 
     private fun crc(payload: String): String = java.util.zip.CRC32().apply {

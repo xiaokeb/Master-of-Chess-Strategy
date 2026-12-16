@@ -2,6 +2,7 @@ package com.masterofchessstrategy.games.tiger_goat.endgame
 
 import android.content.Context
 import com.masterofchessstrategy.data.MocsDatabase
+import com.masterofchessstrategy.progress.EndgameRewardTotals
 import java.io.DataInputStream
 import java.io.File
 import java.io.FileInputStream
@@ -23,6 +24,7 @@ internal data class TigerGoatEndgameProgress(val completed: Int = 0, val daily: 
     }
 
     val hasData get() = completed > 0 || daily != null
+    val endgameRewards get() = EndgameRewardTotals(completedCount = completed, stars = completed, score = completed * 10)
 
     fun isOpen(puzzle: TigerGoatEndgamePuzzle) = puzzle.ordinal <= completed
     fun isComplete(puzzle: TigerGoatEndgamePuzzle) = puzzle.ordinal < completed

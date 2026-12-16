@@ -1,5 +1,6 @@
 package com.masterofchessstrategy.games.tiger_goat.endgame
 
+import android.content.Context
 import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.Insert
@@ -11,7 +12,12 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.masterofchessstrategy.data.LocalDataMigrationEntity
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatStorageEpochGate
+import com.masterofchessstrategy.progress.EndgameRewardTotals
+import java.io.IOException
 import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 @Entity(tableName = "tiger_goat_endgame_progress")
 internal data class TigerGoatEndgameProgressRow(@PrimaryKey val slot: Int, val payload: ByteArray)
@@ -60,20 +66,42 @@ internal class RoomTigerGoatEndgameProgressRepository(
 
 private const val LEGACY_SCOPE = "tiger-goat-legacy-endgame-progress"
 
+/** Read committed progress without migrating the legacy file merely by opening the profile. */
+internal fun observeTigerGoatEndgameRewards(context: Context, database: MocsDatabase): Flow<EndgameRewardTotals> {
+    val legacy = TigerGoatEndgameLegacySource.from(context, database)
+    return database.invalidationTracker.createFlow("tiger_goat_endgame_progress", "local_data_migrations")
+        .map {
+            try {
+                database.withTransaction {
+                    val progress = database.readStoredTigerGoatEndgameProgress()
+                        ?: if (database.isTigerGoatEndgameLegacySealed()) null else legacy.readCommitted()
+                    progress?.endgameRewards ?: EndgameRewardTotals()
+                }
+            } catch (_: IOException) {
+                EndgameRewardTotals()
+            }
+        }
+        .distinctUntilChanged()
+}
+
 /** Used both by the page and by production export while holding the tiger gate and Room transaction. */
 internal suspend fun readOrImportTigerGoatEndgameProgress(
     database: MocsDatabase,
     legacy: TigerGoatEndgameLegacySource?,
 ): TigerGoatEndgameProgress? {
     check(database.inTransaction())
-    val rows = database.tigerGoatEndgameProgressDao().listAll()
-    require(rows.size <= 1 && rows.all { it.slot == 0 }) { "虎羊棋残局进度存储位无效" }
-    rows.singleOrNull()?.let { return TigerGoatEndgameProgressCodec.decode(it.payload) }
+    database.readStoredTigerGoatEndgameProgress()?.let { return it }
     if (legacy == null || database.isTigerGoatEndgameLegacySealed()) return null
     val adopted = legacy.readCommitted()?.takeIf { it.hasData }
     adopted?.let { database.tigerGoatEndgameProgressDao().save(it.toRow()) }
     database.sealTigerGoatEndgameLegacyForRestore()
     return adopted
+}
+
+private suspend fun MocsDatabase.readStoredTigerGoatEndgameProgress(): TigerGoatEndgameProgress? {
+    val rows = tigerGoatEndgameProgressDao().listAll()
+    if (rows.size > 1 || rows.any { it.slot != 0 }) throw IOException("虎羊棋残局进度存储位无效")
+    return rows.singleOrNull()?.let { TigerGoatEndgameProgressCodec.decode(it.payload) }
 }
 
 /** Even an old backup with no tiger endgame record must fence off the former disk source. */
@@ -85,7 +113,7 @@ internal suspend fun MocsDatabase.sealTigerGoatEndgameLegacyForRestore() {
 
 private suspend fun MocsDatabase.isTigerGoatEndgameLegacySealed(): Boolean {
     val marker = localDataMigrationDao().find(LEGACY_SCOPE) ?: return false
-    require(marker.handledVersion >= 1) { "虎羊棋残局进度迁移标记无效" }
+    if (marker.handledVersion < 1) throw IOException("虎羊棋残局进度迁移标记无效")
     return true
 }
 

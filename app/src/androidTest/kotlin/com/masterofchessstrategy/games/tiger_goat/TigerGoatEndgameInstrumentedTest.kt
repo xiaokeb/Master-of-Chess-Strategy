@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.platform.app.InstrumentationRegistry
+import com.masterofchessstrategy.R
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.data.TigerGoatActiveArchive
 import com.masterofchessstrategy.engine.GameType
@@ -31,6 +33,7 @@ import com.masterofchessstrategy.games.tiger_goat.endgame.toRow
 import com.masterofchessstrategy.settings.LocalDataWriterRegistry
 import com.masterofchessstrategy.settings.awaitLocalDataWriters
 import com.masterofchessstrategy.ui.HOME_LANZHOU_TRADITIONAL_TAG
+import com.masterofchessstrategy.ui.HOME_PROFILE_TAG
 import com.masterofchessstrategy.ui.TIGER_GOAT_LOCAL_TAG
 import com.masterofchessstrategy.ui.TigerGoatNavigationCheckActivity
 import java.io.File
@@ -332,6 +335,7 @@ class TigerGoatEndgameInstrumentedTest {
         compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
         compose.onNodeWithTag("tiger_goat_modes_endgame").performScrollTo().performClick()
         awaitTag("tiger_goat_endgame_theme_GOAT_BLOCKADE")
+        compose.onNodeWithText("残局奖励 · 0 星 / 0 积分").performScrollTo().assertIsDisplayed()
         val filter = compose.onNodeWithTag("tiger_goat_endgame_theme_GOAT_BLOCKADE")
         filter.performScrollTo().performClick()
         compose.onNodeWithTag("tiger_goat_endgame_random").performScrollTo().assertIsNotEnabled()
@@ -351,12 +355,25 @@ class TigerGoatEndgameInstrumentedTest {
         tap(8)
         awaitTag("tiger_goat_endgame_completed")
         compose.onNodeWithTag("tiger_goat_endgame_completed").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("残局奖励 · 1 星 / 10 积分").performScrollTo().assertIsDisplayed()
         capture("tiger-endgame-daily-win")
         assertEquals(opened.copy(completed = 1), runBlocking { repository.load() })
         compose.onNodeWithText("返回关卡").performClick()
         filter.assertIsSelected()
         compose.onNodeWithTag("tiger_goat_endgame_close-escape").performScrollTo().assertIsEnabled()
         compose.onNodeWithText("简单篇 · 已通关 1/3").performScrollTo().assertIsDisplayed()
+
+        compose.onNodeWithText("返回").performClick()
+        awaitTag("tiger_goat_modes")
+        compose.onNodeWithText("返回").performScrollTo().performClick()
+        awaitTag(TIGER_GOAT_LOCAL_TAG)
+        compose.onNodeWithText("返回").performScrollTo().performClick()
+        awaitTag(HOME_PROFILE_TAG)
+        compose.onNodeWithTag(HOME_PROFILE_TAG).performScrollTo().performClick()
+        val profileRewards = context.getString(R.string.profile_total_rewards, 1, 10)
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(profileRewards).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(profileRewards).performScrollTo().assertIsDisplayed()
+        capture("tiger-endgame-profile-reward")
     }
 
     private fun awaitTag(tag: String) = compose.waitUntil(10_000) {

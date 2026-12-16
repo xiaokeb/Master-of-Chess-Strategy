@@ -1,5 +1,6 @@
 package com.masterofchessstrategy.games.tiger_goat.endgame
 
+import com.masterofchessstrategy.progress.EndgameRewardTotals
 import java.io.IOException
 import java.time.LocalDate
 import java.util.zip.CRC32
@@ -51,6 +52,24 @@ class TigerGoatDailyEndgameTest {
             assertThrows(IOException::class.java) { TigerGoatEndgameProgressCodec.decode(wire(payload)) }
         }
     }
+
+    @Test fun firstClearRewardsSurviveV1AndV2WithoutCountingDailySelectionOrReplay() {
+        val date = LocalDate.of(2026, 12, 6)
+        val dailyOnly = TigerGoatEndgameProgress().selectDaily(date)
+        assertEquals(EndgameRewardTotals(), roundTrip(dailyOnly).endgameRewards)
+
+        val firstClear = roundTrip(dailyOnly.complete(first))
+        assertEquals(EndgameRewardTotals(1, 1, 10), firstClear.endgameRewards)
+        val replay = firstClear.complete(first).selectDaily(date.plusDays(1))
+        assertEquals(firstClear.endgameRewards, roundTrip(replay).endgameRewards)
+
+        val prior = roundTrip(TigerGoatEndgameProgress(2))
+        assertEquals(EndgameRewardTotals(2, 2, 20), prior.endgameRewards)
+        assertEquals(EndgameRewardTotals(3, 3, 30), roundTrip(prior.complete(third)).endgameRewards)
+    }
+
+    private fun roundTrip(progress: TigerGoatEndgameProgress) =
+        TigerGoatEndgameProgressCodec.decode(TigerGoatEndgameProgressCodec.encode(progress))
 
     private fun wire(payload: String): ByteArray {
         val crc = CRC32().apply { update(payload.toByteArray()) }.value.toString(16).padStart(8, '0')
