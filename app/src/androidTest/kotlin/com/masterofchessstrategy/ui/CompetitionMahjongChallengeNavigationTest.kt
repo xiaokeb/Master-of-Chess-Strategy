@@ -252,6 +252,55 @@ class CompetitionMahjongChallengeNavigationTest {
         resultText = "七对计 24 番", rewardText = "14 星 · 610 分",
     )
 
+    @Test fun closestWinningSeatOverridesAnEarlierClaimAndSavesOnlyTheLocalWin() {
+        val id = CompetitionMahjongPracticePosition.CLOSEST_WIN_ID
+        val store = RoomCompetitionMahjongChallengeProgress(database)
+        val preceding = CompetitionMahjongChallengeLibrary.challenges.takeWhile { it.id != id }.map { it.id }.toSet()
+        val passed = CompetitionMahjongPracticePosition.closestWin(CompetitionMahjongRoundActionKind.PASS)
+        val won = CompetitionMahjongPracticePosition.closestWin(CompetitionMahjongRoundActionKind.WIN)
+        assertEquals(won.hand, passed.hand)
+        assertEquals(13, won.hand.size)
+        val passFan = checkNotNull(passed.totalFan)
+        val winFan = checkNotNull(won.totalFan)
+        assertEquals(listOf(-(8 + passFan), -8, 24 + passFan, -8), passed.netScores)
+        assertEquals(listOf(-(8 + winFan), 24 + winFan, -8, -8), won.netScores)
+        runBlocking {
+            preceding.forEach { store.complete(it) }
+            store.select(id)
+        }
+        compose.onNodeWithTag(HOME_COMPETITION_MAHJONG_TAG).performScrollTo().performClick()
+        val entry = compose.onNodeWithTag("competition_challenge_entry")
+        entry.performScrollTo().performClick()
+        waitFor("competition_mahjong_challenge_hand")
+        compose.onNodeWithText("东家弃牌 东").performScrollTo().assertIsDisplayed()
+        val settlement = hasAnyAncestor(hasTestTag("competition_mahjong_challenge_settlement"))
+        val feedback = compose.onNodeWithTag("competition_mahjong_challenge_feedback")
+        compose.onNodeWithTag("competition_mahjong_challenge_pass_discard").performScrollTo().performClick()
+        waitFor("competition_mahjong_challenge_settlement")
+        feedback.performScrollTo().assertTextContains("西家以七对点和", substring = true)
+        compose.onNode(settlement and hasText("西 +${24 + passFan}")).performScrollTo().assertIsDisplayed()
+        compose.onNode(settlement and hasText("南 -8")).performScrollTo().assertIsDisplayed()
+        assertEquals(preceding, runBlocking { store.load().completedIds })
+        capture("competition-mahjong-closest-win-passed")
+
+        compose.onNodeWithTag("competition_mahjong_challenge_confirm_win").performScrollTo().performClick()
+        waitFor("competition_mahjong_challenge_completed")
+        feedback.performScrollTo().assertTextContains("南家得分", substring = true)
+        listOf("东 ${-(8 + winFan)}", "南 +${24 + winFan}", "西 -8", "北 -8").forEach { seat ->
+            compose.onNode(settlement and hasText(seat)).performScrollTo().assertIsDisplayed()
+        }
+        capture("competition-mahjong-closest-win-settlement")
+        assertEquals(preceding + id, runBlocking { store.load().completedIds })
+        assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
+        val rewards = compose.onNodeWithTag("competition_mahjong_challenge_rewards")
+        rewards.performScrollTo().assertTextEquals("训练奖励 39 星 · 2610 分")
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        waitFor(COMPETITION_MAHJONG_MODES_TAG)
+        entry.performScrollTo().performClick()
+        waitFor("competition_mahjong_challenge_hand")
+        rewards.performScrollTo().assertTextEquals("训练奖励 39 星 · 2610 分")
+    }
+
     @Test fun orphansTrainingRequiresUniqueDiscardAndConfirmsNativeWin() = verifyDiscardExercise(
         CompetitionMahjongPracticePosition.ORPHANS_DISCARD_ID, wrong = 0, correct = 4, draw = "白",
         resultText = "十三幺计 88 番", rewardText = "18 星 · 930 分",

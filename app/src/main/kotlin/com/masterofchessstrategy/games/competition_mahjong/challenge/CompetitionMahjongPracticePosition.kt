@@ -46,6 +46,7 @@ internal object CompetitionMahjongPracticePosition {
     const val WIN_PRIORITY_ID = "win-outranks-pung"
     const val WIN_PRIORITY_TILE = 27
     const val WIN_PRIORITY_PAYER = 0
+    const val CLOSEST_WIN_ID = "closest-winning-seat"
     private const val KONG_TILE = 1
     const val NINE_GATES_PUZZLE_ID = "live-nine-gates-exclusion"
     const val ALL_GREEN_PUZZLE_ID = "live-all-green-half-flush"
@@ -110,7 +111,8 @@ internal object CompetitionMahjongPracticePosition {
 
     fun isDiscardTraining(id: String): Boolean = id in discards
     fun isResponseTraining(id: String): Boolean =
-        id == ROB_KONG_ID || id == LAST_WALL_CLAIM_ID || id == LAST_WALL_SELF_DRAW_ID || id == WIN_PRIORITY_ID
+        id == ROB_KONG_ID || id == LAST_WALL_CLAIM_ID || id == LAST_WALL_SELF_DRAW_ID ||
+            id == WIN_PRIORITY_ID || id == CLOSEST_WIN_ID
 
     fun isKongDrawTraining(id: String) =
         id == CONCEALED_KONG_DRAW_ID || id == EXPOSED_KONG_DRAW_ID || id == ADDED_KONG_DRAW_ID
@@ -206,6 +208,55 @@ internal object CompetitionMahjongPracticePosition {
                     result.netScores == listOf(-debit, debit + 16, -8, -8))
                 turn.copy(totalFan = fan.totalFan, netScores = result.netScores)
             }
+        }
+    }
+
+    /** West has already declared a legal win on East's discard when South responds. */
+    fun closestWin(decision: CompetitionMahjongRoundActionKind? = null): WinningTurn {
+        val east = 0
+        val south = 1
+        val west = 2
+        val tile = WIN_PRIORITY_TILE
+        val hand = dealerHand.dropLast(1)
+        val westHand = listOf(3, 3, 4, 4, 6, 6, 11, 11, 16, 16, 21, 21, tile)
+        val southSlots = (4..7).toList() + (20..23) + (36..39) + 50
+        val westSlots = (8..11).toList() + (24..27) + (40..43) + 51
+        val scoring = CompetitionMahjongScoring.WMO_2021_KONGS
+        val fixed = southSlots.zip(hand) + westSlots.zip(westHand) + (49 to tile)
+        val journal = TrainingJournal().apply {
+            event(CompetitionMahjongRoundActionKind.DISCARD, east, tile)
+            event(CompetitionMahjongRoundActionKind.WIN, west, tile)
+            event(CompetitionMahjongRoundActionKind.PASS, 3, tile)
+        }
+        return NativeCompetitionMahjongSession(0, viewerSeat = south, scoring = scoring).use { session ->
+            check(session.restore(withJournal(roundOpening(fixed, scoring), journal.bytes(), south)) == RestoreResult.Restored)
+            val opening = session.snapshot()
+            val win = CompetitionMahjongAction(CompetitionMahjongRoundActionKind.WIN, tile)
+            val pass = CompetitionMahjongAction(CompetitionMahjongRoundActionKind.PASS, tile)
+            check(opening.phase == CompetitionMahjongRoundPhase.CLAIM && opening.viewerSeat == south &&
+                opening.pendingSeat == east && opening.pendingTile == tile &&
+                opening.netScores.all { it == 0 } &&
+                opening.seats[south].concealedTiles.sorted() == hand &&
+                opening.seats.filter { it.seat != south }.all { it.concealedTiles.isEmpty() } &&
+                session.legalActions().toSet() == setOf(win, pass))
+            val turn = WinningTurn(hand, tile, east)
+            if (decision == null) return@use turn
+            require(decision == win.kind || decision == pass.kind)
+            val admission = session.apply(if (decision == win.kind) win else pass)
+            check(admission.accepted && !admission.falseWin)
+            val expectedWinner = if (decision == win.kind) south else west
+            val result = session.snapshot()
+            val fan = result.winningFan
+            check(result.phase == CompetitionMahjongRoundPhase.WON && result.winnerSeat == expectedWinner &&
+                result.payerSeat == east && result.winningTile == tile && result.wallRemaining == opening.wallRemaining &&
+                result.seats[east].discards.isEmpty() &&
+                result.seats.filter { it.seat != south }.all { it.concealedTiles.isEmpty() } &&
+                fan.qualifies && fan.entries.any { it.id == SEVEN_PAIRS && it.points == 24 })
+            val scores = MutableList(4) { -8 }
+            scores[east] -= fan.totalFan
+            scores[expectedWinner] = fan.totalFan + 24
+            check(result.netScores == scores)
+            turn.copy(totalFan = fan.totalFan, netScores = result.netScores)
         }
     }
 
