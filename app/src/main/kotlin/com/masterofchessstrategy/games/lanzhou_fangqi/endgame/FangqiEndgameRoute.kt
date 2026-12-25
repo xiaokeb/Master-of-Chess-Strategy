@@ -236,6 +236,7 @@ private fun FangqiEndgameRound(
         saveFailed -> "通关进度保存失败"
         saving -> "正在保存通关进度"
         !playable -> "本回合未能获胜，请重试"
+        state.feedback == FangqiFeedback.REPEATED -> "这一步会重复本题已出现的局面"
         state.feedback == FangqiFeedback.SELECT_OWN -> "请先选一枚红子"
         state.feedback == FangqiFeedback.SELECT_CAPTURE -> "请选择一枚可吃的黑子"
         state.feedback != FangqiFeedback.NONE -> "这一步不能走"

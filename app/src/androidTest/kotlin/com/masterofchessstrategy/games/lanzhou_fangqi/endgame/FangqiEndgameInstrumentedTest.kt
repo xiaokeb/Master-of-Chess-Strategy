@@ -2,9 +2,16 @@ package com.masterofchessstrategy.games.lanzhou_fangqi.endgame
 
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -13,11 +20,14 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.platform.app.InstrumentationRegistry
 import com.masterofchessstrategy.R
 import com.masterofchessstrategy.engine.GameResult
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiAction
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiPoint
+import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiRejection
+import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSide
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.NativeLanzhouFangqiSession
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningBackupAdapter
 import com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningCatalog
@@ -50,7 +60,7 @@ class FangqiEndgameInstrumentedTest {
             compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
             val entry = compose.onNodeWithTag("lanzhou_fangqi_endgame")
             entry.performScrollTo().performClick()
-            awaitText("已通关 0 / 4")
+            awaitText("已通关 0 / 5")
             val daily = compose.onNodeWithTag("fangqi_endgame_daily")
             daily.performScrollTo().performClick()
             compose.waitUntil(15_000) {
@@ -70,7 +80,7 @@ class FangqiEndgameInstrumentedTest {
             assertEquals(2, firstRows.size)
             capture("fangqi-endgame-daily-clear")
             compose.onNodeWithTag("fangqi_endgame_back").performScrollTo().performClick()
-            awaitText("已通关 1 / 4")
+            awaitText("已通关 1 / 5")
             compose.onNodeWithTag("fangqi_endgame_leave").performScrollTo().performClick()
             entry.performScrollTo().performClick()
             daily.performScrollTo().performClick()
@@ -136,7 +146,7 @@ class FangqiEndgameInstrumentedTest {
             compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
             val entry = compose.onNodeWithTag("lanzhou_fangqi_endgame")
             entry.performScrollTo().performClick()
-            awaitText("已通关 0 / 4")
+            awaitText("已通关 0 / 5")
             val first = compose.onNodeWithTag("fangqi_endgame_lfq-endgame-seal-01")
             val second = compose.onNodeWithTag("fangqi_endgame_lfq-endgame-reform-01")
             val third = compose.onNodeWithTag("fangqi_endgame_lfq-endgame-capture-block-01")
@@ -201,10 +211,10 @@ class FangqiEndgameInstrumentedTest {
             capture("fangqi-endgame-capture-block-win")
             compose.onNodeWithTag("fangqi_endgame_back").performScrollTo().performClick()
             first.assertDoesNotExist()
-            awaitText("已通关 3 / 4")
+            awaitText("已通关 3 / 5")
             compose.onNodeWithTag("fangqi_endgame_leave").performScrollTo().performClick()
             entry.performScrollTo().performClick()
-            awaitText("已通关 3 / 4")
+            awaitText("已通关 3 / 5")
             allThemes.performScrollTo().performClick()
             first.performScrollTo().performClick()
             tap(0, 3)
@@ -240,7 +250,7 @@ class FangqiEndgameInstrumentedTest {
             }
             compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
             compose.onNodeWithTag("lanzhou_fangqi_endgame").performScrollTo().performClick()
-            awaitText("已通关 2 / 4")
+            awaitText("已通关 2 / 5")
             val third = compose.onNodeWithTag("fangqi_endgame_lfq-endgame-capture-block-01")
             val fourth = compose.onNodeWithTag("fangqi_endgame_lfq-endgame-double-square-01")
             val back = compose.onNodeWithTag("fangqi_endgame_back")
@@ -274,7 +284,73 @@ class FangqiEndgameInstrumentedTest {
             assertEquals(4, dao.readAll().size)
             capture("fangqi-endgame-double-square-win")
             back.performScrollTo().performClick()
-            awaitText("已通关 4 / 4")
+            awaitText("已通关 4 / 5")
+        } finally {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            compose.activityRule.scenario.close()
+            GoLocalDataCheckActivity.closeOwnedDatabase(databaseName)
+            assertTrue(context.deleteDatabase(databaseName))
+            assertTrue(legacyDirectory.delete())
+        }
+    }
+
+    @Test fun productionHistoryPuzzleRejectsRepeatedMoveThenSavesTheBlockade() = runBlocking {
+        val database = compose.activity.ownedDatabase
+        val databaseName = compose.activity.ownedDatabaseName
+        val legacyDirectory = compose.activity.ownedLegacyDirectory
+        try {
+            val dao = database.fangqiLearningProgressDao()
+            FangqiEndgameContent.puzzles.take(3).forEachIndexed { index, puzzle ->
+                dao.insert(FangqiLearningProgressEntity(FangqiLearningCatalog.endgameKey(puzzle.id),
+                    FangqiLearningCatalog.CONTENT_VERSION, index.toLong()))
+            }
+            compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
+            compose.onNodeWithTag("lanzhou_fangqi_endgame").performScrollTo().performClick()
+            awaitText("已通关 3 / 5")
+            val fourth = compose.onNodeWithTag("fangqi_endgame_lfq-endgame-double-square-01")
+            val fifth = compose.onNodeWithTag("fangqi_endgame_lfq-endgame-repetition-block-01")
+            val back = compose.onNodeWithTag("fangqi_endgame_back")
+            fifth.performScrollTo().assertIsNotEnabled()
+            fourth.performScrollTo().performClick()
+            touchPoint(3, 4)
+            touchPoint(3, 3)
+            touchPoint(0, 5)
+            touchPoint(5, 0)
+            awaitText("本题已通关")
+            back.performScrollTo().performClick()
+            fifth.performScrollTo().assertIsEnabled().performClick()
+
+            awaitText("禁重封三子")
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val status = compose.onNodeWithTag("fangqi_endgame_status")
+            val source = compose.onNodeWithTag("lanzhou_fangqi_point_6_3")
+            val repeated = compose.onNodeWithTag("lanzhou_fangqi_point_5_3")
+            val winning = compose.onNodeWithTag("lanzhou_fangqi_point_6_4")
+            source.assertContentDescriptionEquals(context.getString(R.string.lanzhou_fangqi_point_label,
+                7, 4, context.getString(R.string.lanzhou_fangqi_red_piece)))
+            status.assertTextEquals("红方行棋")
+            touchPoint(6, 3)
+            source.assertIsSelected()
+            repeated.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, ""))
+            winning.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,
+                context.getString(R.string.lanzhou_fangqi_legal_target)))
+            touchPoint(5, 3)
+            status.assertTextEquals("这一步会重复本题已出现的局面")
+            source.assertIsSelected()
+            assertEquals(4, dao.readAll().size)
+            status.performScrollTo()
+            capture("fangqi-endgame-repetition-rejected")
+            touchPoint(6, 4)
+            awaitText("本题已通关")
+            awaitText("残局奖励 5 星 · 50 分")
+            compose.onNodeWithTag("fangqi_endgame_rewards").performScrollTo()
+            capture("fangqi-endgame-repetition-win")
+            val rows = dao.readAll()
+            assertEquals(5, rows.size)
+            val adapter = FangqiLearningBackupAdapter()
+            assertEquals(rows, adapter.decode(adapter.read(database).single()).rows)
+            back.performScrollTo().performClick()
+            awaitText("已通关 5 / 5")
         } finally {
             val context = InstrumentationRegistry.getInstrumentation().targetContext
             compose.activityRule.scenario.close()
@@ -285,6 +361,10 @@ class FangqiEndgameInstrumentedTest {
     }
 
     private fun tap(x: Int, y: Int) = compose.onNodeWithTag("lanzhou_fangqi_point_${x}_$y").performClick()
+
+    private fun touchPoint(x: Int, y: Int) {
+        compose.onNodeWithTag("lanzhou_fangqi_point_${x}_$y").performTouchInput { click(center) }
+    }
 
     private fun awaitText(text: String) = compose.waitUntil(15_000) {
         compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
@@ -337,7 +417,7 @@ class FangqiEndgameAdmissionInstrumentedTest {
 
     @Test fun nativeDoubleSquareAcceptsBothWinningOrdersAndRejectsEarlyOrWrongClear() =
         withOwnedLanzhouDatabase { fixture ->
-            val puzzles = FangqiEndgameContent.puzzles
+            val puzzles = FangqiEndgameContent.puzzles.take(4)
             val new = puzzles.last()
             val move = FangqiAction.Move(FangqiPoint(3, 4), FangqiPoint(3, 3))
             val mobileLeft = FangqiAction.Capture(FangqiPoint(0, 5))
@@ -377,6 +457,32 @@ class FangqiEndgameAdmissionInstrumentedTest {
             assertTrue(session.restore(before))
             assertTrue(session.apply(move).accepted)
             finishingCaptures(session, listOf(move))
+        }
+    }
+
+    @Test fun nativeHistoryPuzzleRejectsRepetitionAndRequiresTheAuthoredHistoryForAWin() {
+        val puzzle = FangqiEndgameContent.requirePuzzle("lfq-endgame-repetition-block-01")
+        val repeated = FangqiAction.Move(FangqiPoint(6, 3), FangqiPoint(5, 3))
+        val seal = FangqiAction.Move(FangqiPoint(6, 3), FangqiPoint(6, 4))
+        puzzle.open().use { session ->
+            val before = session.serialize()
+            val position = session.snapshot()
+            assertFalse(repeated in session.legalActions())
+            assertEquals(FangqiRejection.REPEATED_POSITION, session.apply(repeated).rejection)
+            assertTrue(before.contentEquals(session.serialize()))
+            assertEquals(position, session.snapshot())
+            assertEquals(listOf(seal), winningLine(puzzle).first)
+            assertTrue(session.apply(seal).accepted)
+            assertEquals(GameResult.FIRST_PLAYER_WIN, session.snapshot().result)
+            assertEquals(3, session.snapshot().board.count { it == FangqiSide.BLACK.pieceCode })
+            puzzle.requireWin(session.serialize())
+
+            NativeLanzhouFangqiSession.fromPosition(position.board, FangqiSide.RED).use { fromBoardOnly ->
+                assertTrue(repeated in fromBoardOnly.legalActions())
+                assertTrue(fromBoardOnly.apply(seal).accepted)
+                assertEquals(GameResult.FIRST_PLAYER_WIN, fromBoardOnly.snapshot().result)
+                assertTrue(runCatching { puzzle.requireWin(fromBoardOnly.serialize()) }.exceptionOrNull() is IOException)
+            }
         }
     }
 

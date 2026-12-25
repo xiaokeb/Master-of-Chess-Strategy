@@ -1,6 +1,7 @@
 package com.masterofchessstrategy.games.lanzhou_fangqi.endgame
 
 import com.masterofchessstrategy.engine.GameResult
+import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiAction
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiPoint
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSide
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.NativeLanzhouFangqiSession
@@ -18,6 +19,8 @@ internal class FangqiEndgame(
     val theme: FangqiEndgameTheme,
     red: List<FangqiPoint>,
     black: List<FangqiPoint>,
+    private val initialPlayer: FangqiSide = FangqiSide.RED,
+    private val openingMoves: List<FangqiAction.Move> = emptyList(),
 ) {
     private val board = List(49) { index ->
         when {
@@ -31,17 +34,35 @@ internal class FangqiEndgame(
         require(red.isNotEmpty() && black.isNotEmpty() && (red + black).toSet().size == red.size + black.size)
     }
 
-    fun open() = NativeLanzhouFangqiSession.fromPosition(board, FangqiSide.RED)
+    fun open(): NativeLanzhouFangqiSession {
+        val session = NativeLanzhouFangqiSession.fromPosition(board, initialPlayer)
+        if (openingMoves.isEmpty()) return session
+        try {
+            openingMoves.forEach { check(session.apply(it).accepted) { "方棋残局预置着法无效" } }
+            val ready = session.snapshot()
+            check(ready.result == GameResult.ONGOING && ready.currentPlayer == FangqiSide.RED &&
+                ready.pendingCaptures == 0) { "方棋残局预置历史未到达红方走子阶段" }
+            return session
+        } catch (failure: Throwable) {
+            session.close()
+            throw failure
+        }
+    }
 
-    /** A solution is one red move and its associated captures, replayed from this exact seed. */
+    /** A solution adds one red turn after the exact authored opening history. */
     fun requireWin(history: ByteArray) {
         val count = FangqiSessionAdmission.inspectHistory(history)
         val parts = history.toString(Charsets.US_ASCII).split('|', limit = 6)
         val actions = parts[5].split(';')
-        if (count !in 1..15 || parts[2] != "1" || parts[3] != board.joinToString("") ||
-            !actions.first().startsWith("m,1,") || actions.drop(1).any { !it.startsWith("c,1,") }
-        ) throw IOException("方棋残局需要从本题原始局面在红方一回合内获胜")
+        val attempt = actions.drop(openingMoves.size)
+        if (count - openingMoves.size !in 1..15 || !attempt.first().startsWith("m,1,") ||
+            attempt.drop(1).any { !it.startsWith("c,1,") }
+        ) throw IOException("方棋残局需要在红方一回合内获胜")
         open().use { session ->
+            val seed = session.serialize().toString(Charsets.US_ASCII).split('|', limit = 6)
+            if (parts.take(4) != seed.take(4) || actions.take(openingMoves.size) !=
+                seed[5].split(';').take(openingMoves.size)
+            ) throw IOException("方棋残局解法须保留本题起始局面及历史")
             if (!session.restore(history) || !session.serialize().contentEquals(history) ||
                 session.snapshot().result != GameResult.FIRST_PLAYER_WIN
             ) throw IOException("方棋残局解法未通过原生规则验证")
@@ -75,6 +96,18 @@ internal object FangqiEndgameContent {
             FangqiEndgameTheme.CHOOSE_CAPTURE,
             red = points(1 to 1, 3 to 1, 2 to 2, 3 to 2, 1 to 3, 2 to 3, 3 to 4, 6 to 5, 5 to 6),
             black = points(5 to 0, 0 to 5, 6 to 6),
+        ),
+        FangqiEndgame(
+            "lfq-endgame-repetition-block-01", "禁重封三子", "右边的红子刚从左侧走来。试着走回去，观察禁重提示，再用它一步封住三枚黑子的出口。",
+            FangqiEndgameTheme.BLOCKADE,
+            red = points(5 to 3, 5 to 5, 4 to 6),
+            black = points(6 to 5, 5 to 6, 6 to 6),
+            initialPlayer = FangqiSide.BLACK,
+            openingMoves = listOf(
+                FangqiAction.Move(FangqiPoint(6, 5), FangqiPoint(6, 4)),
+                FangqiAction.Move(FangqiPoint(5, 3), FangqiPoint(6, 3)),
+                FangqiAction.Move(FangqiPoint(6, 4), FangqiPoint(6, 5)),
+            ),
         ),
     )
 
