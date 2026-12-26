@@ -1,5 +1,10 @@
 # 跨棋种集成与统一提交队列
 
+## 2026-12-26 后续节点
+
+- 兰州方棋组合封锁三题已合入 `a858d38b`，累计 8 关。54 项 JVM、10 次模拟器仪器调用及 12 张截图通过。150% 字号下第 6 关需滚动查看完整返回按钮。[验收](../games/lanzhou-fangqi/2026-12-26-combined-blockades.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-fangqi-combined-blockades.1)
+- 围棋联合活棋审校工具已合入 `203afa31`。沿用每种首攻 60,000 个候选上限，补齐第 0 局双方各 43 种首攻，模拟器复算黑胜。累计正式复算 30 局，余 110 局、967 个棋块。另有 2 局中断和 2 局缺配对。实体设备和四档棋力仍待验收。[验收](../games/go/2026-12-26-sibling-reply-review.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-go-sibling-reply-review.1)
+
 ## 2026-12-25 合并与验收
 
 - 方棋第五关「禁重封三子」已发布，保留三步原生历史并验证重复着法及唯一封锁胜法。提交 `00ace796`，53 项 JVM 和 3 次模拟器仪器调用及双字号视觉通过。 [验收](../games/lanzhou-fangqi/2026-12-16-endgame-repetition-blockade.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-fangqi-endgame-repetition-blockade.1)
