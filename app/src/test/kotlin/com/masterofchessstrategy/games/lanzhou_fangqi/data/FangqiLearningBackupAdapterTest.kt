@@ -29,8 +29,24 @@ class FangqiLearningBackupAdapterTest {
         assertEquals(5, decoded.completedPractices.size)
         assertEquals(FangqiLearningCatalog.endgameIds.toSet(), decoded.completedEndgames)
         assertEquals("2", encoded.fields[1])
-        assertEquals(19, encoded.fields.size)
+        assertEquals(22, encoded.fields.size)
         assertEquals(encoded, adapter.encode(decoded))
+    }
+
+    @Test fun previousFiveEndgamesKeepTheirDailyChoiceAndOnlyUnlockTheSixth() {
+        val ids = FangqiLearningCatalog.endgameIds
+        val old = ids.take(5).map { row(FangqiLearningCatalog.endgameKey(it)) }
+        val date = LocalDate.of(2026, 12, 25)
+        val choice = FangqiDailyEndgame(date, "lfq-endgame-repetition-block-01")
+        val saved = record(old + FangqiLearningCatalog.dailyRow(choice))
+        val restored = adapter.decode(saved)
+        assertEquals(choice, restored.dailyEndgame)
+        assertEquals(EndgameRewardTotals(5, 5, 50), restored.endgameRewards)
+        assertEquals(saved, adapter.encode(restored))
+        assertEquals(6, adapter.decode(record(old + row(FangqiLearningCatalog.endgameKey(ids[5])))).completedEndgames.size)
+        ids.drop(6).forEach { locked ->
+            assertThrows(IOException::class.java) { record(old + row(FangqiLearningCatalog.endgameKey(locked))) }
+        }
     }
 
     @Test fun establishedFourEndgameBackupStillLoadsAndEndgameProgressCannotSkipTheFirstPuzzle() {
@@ -79,7 +95,7 @@ class FangqiLearningBackupAdapterTest {
         val completed = FangqiLearningCatalog.keys.map { row(it) }
         val encoded = record(completed + label)
         assertEquals("2", encoded.fields[1])
-        assertEquals(20, encoded.fields.size)
+        assertEquals(23, encoded.fields.size)
         assertEquals(choice, adapter.decode(encoded).dailyEndgame)
         assertEquals(encoded, adapter.encode(adapter.decode(encoded)))
         assertThrows(IOException::class.java) { record(listOf(label)) }
@@ -143,7 +159,7 @@ class FangqiLearningBackupAdapterTest {
         val duplicate = valid.fields.toMutableList().also { it[6] = it[3] }
         val unsorted = valid.fields.take(3) + valid.fields.drop(6) + valid.fields.subList(3, 6)
         val unknown = valid.fields.toMutableList().also { it[3] = "practice:foreign" }
-        val tooMany = valid.fields.toMutableList().also { it[2] = "17" }
+        val tooMany = valid.fields.toMutableList().also { it[2] = (FangqiLearningCatalog.MAX_ROWS + 1).toString() }
         for (fields in listOf(duplicate, unsorted, unknown, tooMany)) {
             assertThrows(Exception::class.java) { adapter.decode(GameBackupRecord(valid.kind, fields)) }
         }

@@ -1,0 +1,143 @@
+{
+  "test": {
+    "runs": [
+      {
+        "selector": "com.masterofchessstrategy.games.lanzhou_fangqi.endgame.FangqiEndgameInstrumentedTest,com.masterofchessstrategy.games.lanzhou_fangqi.endgame.FangqiEndgameAdmissionInstrumentedTest",
+        "font": "1.0",
+        "count": 9
+      },
+      {
+        "selector": "com.masterofchessstrategy.games.lanzhou_fangqi.endgame.FangqiEndgameInstrumentedTest#combinedBlockadesRequireExactCapturesBeforeAward",
+        "font": "1.5",
+        "count": 1
+      }
+    ],
+    "apks": {
+      "app-debug.apk": "ea99d1cf92f55bbbdadda3fa10faaa93283427f4c0a078767430cb663c5690ff",
+      "app-debug-androidTest.apk": "b99509254fbd25b7ca6116a9ad9b407c1c9b6d98b260fc231b84f0009df82582"
+    },
+    "restored_font": "1.0",
+    "unit_tests": 54,
+    "model": "Pixel_7_Pro",
+    "lint_warnings": 25,
+    "instrumented_tests": 10.0,
+    "lint_errors": 0
+  },
+  "distribution": "source-only",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/data/FangqiLearningSnapshot.kt",
+      "sha256": "8250990e182c90fcbc173bd56e69c1b60d761d31e946fbb16bc151afde4477cc"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/endgame/FangqiEndgameContent.kt",
+      "sha256": "542370318b178540c5bc1277d0f8c04add107a7ab879168a742951412dfca278"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/data/FangqiLearningBackupAdapterTest.kt",
+      "sha256": "76fc58021eac95099b04d01862f7fba58b6e2d65f0e979810961f5b0ad41265f"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/endgame/FangqiEndgameInstrumentedTest.kt",
+      "sha256": "a1958f1f045f4c66f9d612301e6ffd0ff3d2db404b85addaa576aa6c123fc4d8"
+    }
+  ],
+  "feature_branch": "codex/fangqi-combined-blockades",
+  "evidence": [
+    {
+      "sha256": "23dcf9ebf23dd0b8ca1fa3013a2590fa64da0318952d908aff741a70010201da",
+      "path": "build.log"
+    },
+    {
+      "sha256": "a0a5c228b63f867de5b3e64f3b1f8fadf66066abec35496c775305745300e361",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "a91cd8e98fc63f6bac7bf6db16c60c429ffa7436141a55bf4a430fedcfba4213",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "72c7816d0cc917b040e94c26259dc13e72bda93bb34f0bd0bd1ce6ce6689b085",
+      "path": "pixel/font-1.0/fangqi-combo-6-pending.png"
+    },
+    {
+      "sha256": "ff72e374cba1497226451b734bba29314cb7de92cdbb9357f79c88755a5b8158",
+      "path": "pixel/font-1.0/fangqi-combo-6-won.png"
+    },
+    {
+      "sha256": "22d1e211f5c020e06ca35940849ee4db0f092ca869a557613c4be3cf1a28916a",
+      "path": "pixel/font-1.0/fangqi-combo-7-pending.png"
+    },
+    {
+      "sha256": "40b41a8c31d21a3c5687f33396d614fa10ae12bb53ab46dc805a663b305d12cc",
+      "path": "pixel/font-1.0/fangqi-combo-7-won.png"
+    },
+    {
+      "sha256": "e68854ce8ab9a0ca0b43c390a16e6cb364006b06380ca87e62da870f71b1f0d5",
+      "path": "pixel/font-1.0/fangqi-combo-8-pending.png"
+    },
+    {
+      "sha256": "d3bb8a87547cfd581cd49d10a79b77c885bf76343a5f9af01f8b804ef510349f",
+      "path": "pixel/font-1.0/fangqi-combo-8-won.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "934c79c4e209291a1a1590492c1a9cb79385503fd23e0adeacb5c9d3b3b061f6",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "2f5ee68559ea2473633900dd4b070c99c7b9a4178f0b063387ffb5ef52ce3a5c",
+      "path": "pixel/font-1.5/fangqi-combo-6-pending.png"
+    },
+    {
+      "sha256": "1b969924c80f58676403f865d9e7d7448516480fe719ece0a1872f09823127fc",
+      "path": "pixel/font-1.5/fangqi-combo-6-won.png"
+    },
+    {
+      "sha256": "387cbb915656c8f49e415527132b613925369b6eff5842804a3242ca4e2bbd45",
+      "path": "pixel/font-1.5/fangqi-combo-7-pending.png"
+    },
+    {
+      "sha256": "79d57f5b3a0f8602716ef31f9df932c61b4d6b2b4948fb733ea40b5ac7e5db65",
+      "path": "pixel/font-1.5/fangqi-combo-7-won.png"
+    },
+    {
+      "sha256": "a750ae360b85daadc06d23d0a4de5689238b3c31fdbdd6cc1127787100bbe55b",
+      "path": "pixel/font-1.5/fangqi-combo-8-pending.png"
+    },
+    {
+      "sha256": "eda1c1a92cfe2d3cf7fa709441019987ea1e67a55fb8fd63e1c94e94b213df2f",
+      "path": "pixel/font-1.5/fangqi-combo-8-won.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "96357440d0baab05647c459013336e117b5f2335d5c9a28d44e9c735adf617cc",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningBackupAdapterTest.xml"
+    },
+    {
+      "sha256": "c622985b484df1ed48f7f16163b87d9ce23c86d96f20c7c63f1bfb150d464e69",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningPracticeAdmissionTest.xml"
+    },
+    {
+      "sha256": "2f4e32a2e428b6b4d53b78541876c5bf95f8f9663d02d176f751a007c6f3cf43",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningStoreTest.xml"
+    },
+    {
+      "sha256": "64ae13142cc8f9c6ee92a27557dd3af741579ec5c89318831c08de7e635d1e14",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_fangqi.FangqiLearningViewModelTest.xml"
+    }
+  ],
+  "evidence_root": ".build/fangqi-combination-december1",
+  "base": "2b9ec125a39b184d75d58ca6d70df2af71cc3d1a",
+  "tag": "v0.1.0-fangqi-combined-blockades.1"
+}

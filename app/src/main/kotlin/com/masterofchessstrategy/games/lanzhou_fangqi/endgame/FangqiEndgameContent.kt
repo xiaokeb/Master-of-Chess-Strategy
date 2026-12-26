@@ -109,6 +109,27 @@ internal object FangqiEndgameContent {
                 FangqiAction.Move(FangqiPoint(6, 4), FangqiPoint(6, 5)),
             ),
         ),
+        FangqiEndgame(
+            "lfq-endgame-wide-pair-01", "大方锁双子",
+            "红先，围成边长至少四格的方。吃掉一枚黑子，留下两枚互相堵住出口的黑子。",
+            FangqiEndgameTheme.CHOOSE_CAPTURE,
+            red = points(0 to 1, 0 to 6, 1 to 1, 2 to 0, 6 to 1, 6 to 6),
+            black = points(0 to 0, 1 to 0, 5 to 6),
+        ),
+        FangqiEndgame(
+            "lfq-endgame-double-pair-01", "双成方封双子",
+            "红先，一步成两方，吃掉两枚黑子，让余下的两枚黑子互相封路。",
+            FangqiEndgameTheme.CHOOSE_CAPTURE,
+            red = points(3 to 0, 3 to 2, 4 to 2, 5 to 0, 5 to 1, 5 to 3, 6 to 2, 6 to 3),
+            black = points(1 to 1, 3 to 1, 6 to 0, 6 to 1),
+        ),
+        FangqiEndgame(
+            "lfq-endgame-triple-seal-01", "三方留一子",
+            "红先，一步围成三种边长的方。连续吃掉三枚黑子，留下无处落脚的一枚。",
+            FangqiEndgameTheme.CHOOSE_CAPTURE,
+            red = points(0 to 1, 0 to 5, 1 to 6, 2 to 3, 2 to 5, 3 to 5, 3 to 6, 4 to 1, 4 to 3, 4 to 4, 4 to 6),
+            black = points(0 to 6, 1 to 0, 1 to 2, 1 to 3),
+        ),
     )
 
     fun requirePuzzle(id: String) = requireNotNull(puzzles.find { it.id == id }) { "未知方棋残局" }
