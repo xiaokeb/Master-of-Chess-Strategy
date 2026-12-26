@@ -50,6 +50,9 @@ internal object CompetitionMahjongPracticePosition {
     const val SHIFTED_PAIRS_DISCARD_ID = "discard-for-shifted-pairs"
     const val GREATER_HONORS_DISCARD_ID = "discard-for-greater-honors"
     const val DOUBLE_DRAGON_DISCARD_ID = "discard-for-three-suit-double-dragon"
+    const val ALL_BIG_DISCARD_ID = "discard-for-all-big"
+    const val ALL_MIDDLE_DISCARD_ID = "discard-for-all-middle"
+    const val ALL_SMALL_DISCARD_ID = "discard-for-all-small"
     private const val KONG_TILE = 1
     const val NINE_GATES_PUZZLE_ID = "live-nine-gates-exclusion"
     const val ALL_GREEN_PUZZLE_ID = "live-all-green-half-flush"
@@ -120,6 +123,16 @@ internal object CompetitionMahjongPracticePosition {
         DOUBLE_DRAGON_DISCARD_ID to DiscardExercise(
             listOf(9, 10, 11, 15, 16, 17, 18, 19, 20, 24, 25, 26, 4, 31), listOf(3, 13, 21, 4),
             CompetitionMahjongScoring.WMO_2021_KONGS, 29, 16, excludedFans = setOf(63, 70, 72, 76)),
+        // 三题各留一张跨花色单张作将。多余牌也用序数牌，避免只靠辨认字牌作答。
+        ALL_BIG_DISCARD_ID to DiscardExercise(
+            listOf(4, 6, 6, 7, 7, 8, 8, 15, 15, 15, 17, 17, 17, 25), listOf(0, 1, 2, 25),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 25, 24, excludedFans = setOf(36, NO_HONORS)),
+        ALL_MIDDLE_DISCARD_ID to DiscardExercise(
+            listOf(4, 9, 12, 12, 13, 13, 14, 14, 21, 21, 21, 23, 23, 23), listOf(6, 7, 8, 4),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 26, 24, excludedFans = setOf(68, NO_HONORS)),
+        ALL_SMALL_DISCARD_ID to DiscardExercise(
+            listOf(0, 0, 0, 2, 2, 2, 10, 18, 18, 19, 19, 20, 20, 24), listOf(6, 7, 8, 10),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 27, 24, excludedFans = setOf(37, NO_HONORS)),
     )
 
     fun isDiscardTraining(id: String): Boolean = id in discards

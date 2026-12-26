@@ -429,6 +429,18 @@ object CompetitionMahjongChallengeLibrary {
             "打一张多余的字牌，保留条、筒各一副一二三和七八九，以及一张五万。", "",
             "自摸五万作将，三色双龙会计 16 番。平和、喜相逢、老少副和无字不再另计。",
             setOf(29, 63, 70, 72, 76)),
+        challenge(CompetitionMahjongPracticePosition.ALL_BIG_DISCARD_ID, "留高张做全大",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "保留七、八、九组成的顺子和刻子，留一张八筒等作将。该打哪一张？", "",
+            "打五万，自摸八筒成将。全大计 24 番，大于五和无字不再另计。", setOf(25, 36, 76)),
+        challenge(CompetitionMahjongPracticePosition.ALL_MIDDLE_DISCARD_ID, "留中张做全中",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "要让和牌里的每张牌都在四到六之间，哪张牌不能留？", "",
+            "打一条，自摸五万成将。全中计 24 番，断幺和无字不再另计。", setOf(26, 68, 76)),
+        challenge(CompetitionMahjongPracticePosition.ALL_SMALL_DISCARD_ID, "留低张做全小",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "保留两副一二三筒、一万刻和三万刻，留二条等作将。该打哪一张？", "",
+            "打七筒，自摸二条成将。全小计 24 番，小于五和无字不再另计。", setOf(27, 37, 76)),
     ))
 
     init {
