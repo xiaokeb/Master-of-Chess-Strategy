@@ -216,7 +216,7 @@ class GoLessonPracticeNavigationTest {
 
     @Test fun allLinkedExercisesUseTheActualProductionRulesAndReachTheirGoals() {
         val links = GoLearningLibrary.lessons.flatMap { GoLessonPracticeLink.forLesson(it.id) }
-        assertEquals(12, links.size)
+        assertEquals(15, links.size)
         links.forEach { link ->
             val puzzle = checkNotNull(GoEndgameLibrary.puzzle(link.puzzleId))
             val plan = GoEndgameLibrary.open(puzzle)
@@ -290,6 +290,59 @@ class GoLessonPracticeNavigationTest {
             compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
             awaitLesson(lesson)
             assertEquals(before, runBlocking { lessons.load() })
+        }
+        assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
+    }
+
+    @Test fun newLibertiesAndConnectionPracticesPersistThreeFirstClearsAndReturnToTheirLessons() {
+        val lessons = RoomGoLearningProgressRepository(database)
+        val endgames = RoomGoEndgameProgressRepository(database)
+        val cases = listOf(
+            Triple("shared-escape", "liberties", "寻找棋子的气"),
+            Triple("connection-counter-capture", "connection", "连成一个棋组"),
+            Triple("repair-separated-eye", "connection", "连成一个棋组"),
+        )
+        openLessons()
+        val legacyPrefix = GoEndgameLibrary.puzzles.take(26).map { it.id }.toSet()
+        val firstLink = compose.onNodeWithTag("go_lesson_practice_shared-escape")
+        firstLink.performScrollTo().performClick()
+        awaitTag("go_endgame_practice_locked")
+        compose.onNodeWithTag("go_endgame_practice_locked").performScrollTo()
+            .assertTextContains("双组同时解危", substring = true)
+        compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
+        awaitLesson("寻找棋子的气")
+        runBlocking { legacyPrefix.forEach { endgames.complete(it) } }
+        val beforeReward = GoEndgameLibrary.rewards(legacyPrefix)
+        cases.forEachIndexed { index, (id, lessonId, lessonTitle) ->
+            if (index == 1) {
+                compose.onNodeWithText("知识点目录").performScrollTo().performClick()
+                compose.onNodeWithText(lessonTitle).performScrollTo().performClick()
+                awaitLesson(lessonTitle)
+            }
+            compose.waitUntil(15_000) { runBlocking { lessons.load().lastLessonId == lessonId } }
+            val lessonBefore = runBlocking { lessons.load() }
+            val expected = legacyPrefix + cases.take(index).map { it.first }
+            val puzzle = checkNotNull(GoEndgameLibrary.puzzle(id))
+            compose.onNodeWithTag("go_lesson_practice_$id").performScrollTo().performClick()
+            awaitTitle(puzzle.title)
+            compose.onNodeWithTag("go_endgame_source_lesson").performScrollTo()
+                .assertTextContains(lessonTitle, substring = true)
+            compose.onNodeWithTag("go_intersection_6_6").performTouchInput { click(center) }
+            compose.waitUntil(15_000) {
+                compose.onAllNodes(hasTestTag("go_endgame_feedback") and hasText("这手合法", substring = true))
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            assertEquals(expected, runBlocking { endgames.load().completedIds })
+            compose.onNodeWithTag("go_intersection_${puzzle.answer.x}_${puzzle.answer.y}")
+                .performTouchInput { click(center) }
+            awaitTag("go_endgame_completed")
+            assertEquals(expected + id, runBlocking { endgames.load().completedIds })
+            compose.onNodeWithTag("go_endgame_rewards").performScrollTo()
+                .assertTextEquals("残局奖励 ${beforeReward.stars + index + 1} 星 · ${beforeReward.score + (index + 1) * 40} 分")
+            capture("go-new-tactic-$id")
+            compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
+            awaitLesson(lessonTitle)
+            assertEquals(lessonBefore, runBlocking { lessons.load() })
         }
         assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
     }

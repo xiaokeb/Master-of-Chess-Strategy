@@ -174,6 +174,58 @@ class GoEndgameNativeInstrumentedTest {
         }
     }
 
+    @Test fun sharedEscapeAndConnectionTacticsReachTheirDistinctRulesGoals() {
+        val escape = checkNotNull(GoEndgameLibrary.puzzle("shared-escape"))
+        val capture = checkNotNull(GoEndgameLibrary.puzzle("connection-counter-capture"))
+        val life = checkNotNull(GoEndgameLibrary.puzzle("repair-separated-eye"))
+        for (puzzle in listOf(escape, capture, life)) {
+            val plan = GoEndgameLibrary.open(puzzle)
+            val legalMoves = NativeGoEngine(puzzle.boardSize).use { engine ->
+                assertEquals(RestoreResult.Restored, engine.restore(plan.copyInitialBytes()))
+                engine.legalActions().filterIsInstance<GoAction.Place>()
+            }
+            val session = GoEndgameSession(plan)
+            val winners = legalMoves.mapNotNull { move ->
+                move.point.takeIf { session.answer(it).completed }?.also { session.reset() }
+            }
+            assertEquals(puzzle.id, listOf(puzzle.answer), winners)
+        }
+        NativeGoEngine(escape.boardSize).use { engine ->
+            assertEquals(RestoreResult.Restored, engine.restore(GoEndgameLibrary.open(escape).copyInitialBytes()))
+            val before = escape.targetStones.map { goEndgameGroup(engine, it) }
+            assertEquals(2, before.distinct().size)
+            assertTrue(before.all { goEndgameLiberties(engine, it) == setOf(escape.answer) })
+            assertEquals(ActionResult.Accepted, engine.apply(GoAction.Place(escape.answer)))
+            val group = goEndgameGroup(engine, escape.answer)
+            assertTrue(group.containsAll(escape.targetStones))
+            assertEquals(setOf(BoardPosition(3, 2), BoardPosition(3, 4)), goEndgameLiberties(engine, group))
+        }
+        NativeGoEngine(capture.boardSize).use { engine ->
+            assertEquals(RestoreResult.Restored, engine.restore(GoEndgameLibrary.open(capture).copyInitialBytes()))
+            val victim = BoardPosition(3, 2)
+            assertEquals(GoStone.WHITE, engine.stoneAt(victim))
+            assertEquals(setOf(capture.answer), goEndgameLiberties(engine, goEndgameGroup(engine, victim)))
+            assertEquals(ActionResult.Accepted, engine.apply(GoAction.Place(capture.answer)))
+            assertEquals(GoStone.EMPTY, engine.stoneAt(victim))
+            assertTrue(goEndgameGroup(engine, capture.answer).containsAll(capture.targetStones))
+        }
+        val plan = GoEndgameLibrary.open(life)
+        val eyes = setOf(BoardPosition(0, 1), BoardPosition(0, 3))
+        val state = GoEndgameSession(plan).answer(life.answer)
+        assertTrue(state.completed)
+        assertEquals(eyes, state.trueEyes)
+        NativeGoEngine(life.boardSize).use { engine ->
+            assertEquals(RestoreResult.Restored, engine.restore(plan.copyInitialBytes()))
+            assertEquals(2, life.targetStones.map { goEndgameGroup(engine, it) }.distinct().size)
+            assertEquals(ActionResult.Accepted, engine.apply(GoAction.Place(life.answer)))
+            assertTrue(goEndgameGroup(engine, life.answer).containsAll(life.targetStones))
+            for (eye in eyes) {
+                assertEquals(GoStone.EMPTY, engine.stoneAt(eye))
+                assertNotEquals(ActionResult.Accepted, engine.apply(GoAction.Place(eye)))
+            }
+        }
+    }
+
     @Test fun edgeEscapeConnectsTheEndangeredStonesToThreeLiberties() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("edge-escape-link"))
         val target = puzzle.targetStones.single()

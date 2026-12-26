@@ -1,0 +1,131 @@
+{
+  "feature_branch": "codex/go-shared-escape-connection-tactics",
+  "base": "2deee4d3fd7c83e85ac147c24c161fc6599e346d",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoLessonPracticeLink.kt",
+      "sha256": "cc4541436c6db4108d2a8289fbb7df469572ff8d4c083fbea215f429703549d1"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoLessonPracticeLinkTest.kt",
+      "sha256": "31b6c85932a0a84737fcaf682b72595ec603abd38863d891b2ed932918b91a2f"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoLessonPracticeNavigationTest.kt",
+      "sha256": "68bced87bced05bd4879e259300d25e40207d5d2d723d4dae7383ef2890857e9"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoEndgameLibrary.kt",
+      "sha256": "6cb1793a61b1569f5c51b1a824f263b2e3a03e0f243dd119d2663d3d7b2f4aba"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameLibraryTest.kt",
+      "sha256": "fce75a523255109fc58567abb045ab3025d19de06c3bd781369f6e80d71ad599"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/go/GoEndgameNativeInstrumentedTest.kt",
+      "sha256": "23e2c469de874c65d66a31c67401cf3611859f1c56bbe78bd6ae7bbc850ef299"
+    }
+  ],
+  "evidence_root": ".build/go-tactics-batch1",
+  "tag": "v0.1.0-go-shared-escape-connection-tactics.1",
+  "distribution": "source-only",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "32c2c62151ed5cccb3abec6523e65d3311e5a774c8ba9098ff51e7f82f60c928"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "3f129343d8902a58db15022752df8afdf3f2d22752e3f7992b11ed9e23fcf955"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "f5819e6cdefbf6db14c90c01ec6d7005a44a5bd172e30a65696938b4369ea5b1"
+    },
+    {
+      "path": "pixel/font-1.0/go-new-tactic-connection-counter-capture.png",
+      "sha256": "655e80719b50d1798585139c54d6a42c058b731561c22c12c457973270ef7ad5"
+    },
+    {
+      "path": "pixel/font-1.0/go-new-tactic-repair-separated-eye.png",
+      "sha256": "0f55463357a9cd080b7181128d29ef291a4c1a1920af70d004cd83ad831d8411"
+    },
+    {
+      "path": "pixel/font-1.0/go-new-tactic-shared-escape.png",
+      "sha256": "d857a8faddafdb2fc2ade1daf8f4a2ad4743ba71fc37feb08933dbcd404a7f04"
+    },
+    {
+      "path": "pixel/font-1.0/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "8ecb0118902b281e2fb0ce5e5b9a781cb4031f1f66abf43aeaa169b5f37c6ad1"
+    },
+    {
+      "path": "pixel/font-1.5/go-new-tactic-connection-counter-capture.png",
+      "sha256": "1d6953e3a23cb0f37beab47860c1db3169486c4f9b564773f693fb42de848fcb"
+    },
+    {
+      "path": "pixel/font-1.5/go-new-tactic-repair-separated-eye.png",
+      "sha256": "f82351538e9cd85c7eb638a2e41445a663a44b35a4e871bfa4881f4cf115f004"
+    },
+    {
+      "path": "pixel/font-1.5/go-new-tactic-shared-escape.png",
+      "sha256": "b7361e32a196673310fb895d26c1ae2c263fbc448ae92fb91febfeae046364a6"
+    },
+    {
+      "path": "pixel/font-1.5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameChallengesTest.xml",
+      "sha256": "899a7838d79be4981da986dbbc80c48c9b7d95b55e36ca165c0b4d3e2fa790bf"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameLibraryTest.xml",
+      "sha256": "aeed581d2dc9bdbed80e907ff5db0f1e2441904f33ffa8c9fbff25dcb2f63a77"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameProgressTest.xml",
+      "sha256": "16058dac12765f42b1086c849ce5b829665ae502e3d58e057eb9e99bb4ce8202"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameViewModelTest.xml",
+      "sha256": "3c69103f31cf6fafe53009192b3b2146990b500166bb391ec264eecb493deefc"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoLessonPracticeLinkTest.xml",
+      "sha256": "7ade683285efa899be2bc3ad32ebc0929bb983a37ebef4a68a51e98bed32f5de"
+    }
+  ],
+  "test": {
+    "lint_errors": 0,
+    "lint_warnings": 25,
+    "unit_tests": 50,
+    "restored_font": "1.0",
+    "instrumented_tests": 3,
+    "model": "Pixel_7_Pro",
+    "runs": [
+      {
+        "font": "1.0",
+        "tests": 2,
+        "selectors": "com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#newLibertiesAndConnectionPracticesPersistThreeFirstClearsAndReturnToTheirLessons,com.masterofchessstrategy.games.go.GoEndgameNativeInstrumentedTest#sharedEscapeAndConnectionTacticsReachTheirDistinctRulesGoals"
+      },
+      {
+        "font": "1.5",
+        "tests": 1,
+        "selectors": "com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#newLibertiesAndConnectionPracticesPersistThreeFirstClearsAndReturnToTheirLessons"
+      }
+    ],
+    "apks": {
+      "app-debug.apk": "b3415510b6b1f448d8fb57c3997122fe88a02da399838f85a95cdd479e097b3e",
+      "app-debug-androidTest.apk": "cd1eabafcb77adcbee33640f0118cd5e1eaefcf3943b95b655112118464caf0d"
+    }
+  }
+}

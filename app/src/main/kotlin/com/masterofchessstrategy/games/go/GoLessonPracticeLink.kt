@@ -6,8 +6,9 @@ data class GoLessonPracticeLink(val lessonId: String, val puzzleId: String) {
 
     companion object {
         private val pairs = mapOf(
-            "liberties" to listOf("escape-atari", "edge-escape-link"),
-            "connection" to listOf("bridge-groups", "join-three-groups", "link-one-eye-groups"),
+            "liberties" to listOf("escape-atari", "edge-escape-link", "shared-escape"),
+            "connection" to listOf("bridge-groups", "join-three-groups", "link-one-eye-groups",
+                "connection-counter-capture", "repair-separated-eye"),
             "capture" to listOf(
                 "corner-capture",
                 "shared-liberty-double-capture",

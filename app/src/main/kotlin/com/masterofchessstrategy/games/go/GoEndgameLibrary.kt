@@ -38,7 +38,7 @@ class GoEndgamePuzzle(
         require(requiredEyes == 2 || theme == GoEndgameTheme.LIFE && requiredEyes == 3)
         require(when (theme) {
             GoEndgameTheme.CAPTURE -> captured.isNotEmpty() && targetStones.isEmpty()
-            GoEndgameTheme.ESCAPE -> captured.isEmpty() && targetStones.size == 1
+            GoEndgameTheme.ESCAPE -> captured.isEmpty() && targetStones.isNotEmpty()
             GoEndgameTheme.CONNECTION -> captured.isEmpty() && targetStones.size >= 2
             GoEndgameTheme.LIFE -> captured.isEmpty() && targetStones.isNotEmpty()
         })
@@ -210,6 +210,23 @@ object GoEndgameLibrary {
             "白棋沿边延伸时，黑棋封住向中央的出口，再收掉边上最后一口气。", 9,
             listOf(p(1, 4), p(0, 4), p(1, 7), p(8, 0), p(5, 7), p(8, 1)),
             p(0, 3), captured = setOf(p(0, 4)), maxBlackMoves = 4),
+        GoEndgamePuzzle("shared-escape", "双组同时解危", GoEndgameTheme.ESCAPE, GoEndgameLevel.HARD,
+            "黑先。标出的两颗黑子各只剩一口气。找出一手棋，同时让两者摆脱打吃。",
+            "两颗黑子连成一组，并取得两口共同的气。", 13,
+            listOf(p(2, 3), p(1, 3), p(4, 3), p(2, 2), p(12, 12), p(2, 4),
+                p(11, 12), p(4, 2), p(10, 12), p(4, 4), p(9, 12), p(5, 3)),
+            p(3, 3), targetStones = setOf(p(2, 3), p(4, 3))),
+        puzzle("connection-counter-capture", "提子补断", GoEndgameTheme.CONNECTION, GoEndgameLevel.HARD,
+            "黑先。两组黑棋之间有断点，上方白子也只剩一气。用一手棋补断并提走白子。",
+            "黑棋同时补断与提子，两组标记棋已连接。", 2 to 3, 3 to 2, 4 to 3, 8 to 8,
+            2 to 2, 8 to 7, 4 to 2, 8 to 6, 3 to 1, 7 to 8,
+            answer = 3 to 3, targets = setOf(2 to 3, 4 to 3)),
+        puzzle("repair-separated-eye", "补断成双眼", GoEndgameTheme.LIFE, GoEndgameLevel.HARD,
+            "黑先。上方棋组有一只真眼，下方空点由两组黑棋共同围住。连接这两组，使同一棋组有两只真眼。",
+            "右侧断点已补好，两组黑棋合为一组，围出了两只独立真眼。",
+            0 to 0, 8 to 8, 1 to 0, 8 to 7, 1 to 1, 8 to 6, 0 to 2, 8 to 5,
+            1 to 2, 7 to 8, 1 to 3, 7 to 7, 0 to 4, 7 to 6,
+            answer = 1 to 4, targets = setOf(0 to 0, 0 to 4)),
     )
 
     init { require(puzzles.map { it.id }.toSet().size == puzzles.size) }
@@ -238,8 +255,11 @@ object GoEndgameLibrary {
             require(engine.eventHistory() == puzzle.setup.map { GoAction.Place(it) })
             puzzle.captured.forEach { require(engine.stoneAt(it) == GoStone.WHITE) }
             puzzle.targetStones.forEach { require(engine.stoneAt(it) == GoStone.BLACK) }
-            if (puzzle.theme == GoEndgameTheme.ESCAPE) require(
-                goEndgameLiberties(engine, goEndgameGroup(engine, puzzle.targetStones.single())).size == 1)
+            if (puzzle.theme == GoEndgameTheme.ESCAPE) {
+                val groups = puzzle.targetStones.map { goEndgameGroup(engine, it) }
+                require(groups.distinct().size == groups.size &&
+                    groups.all { goEndgameLiberties(engine, it).size == 1 })
+            }
             if (puzzle.theme == GoEndgameTheme.CONNECTION) require(
                 puzzle.targetStones.map { goEndgameGroup(engine, it) }.distinct().size >= 2)
             if (puzzle.theme == GoEndgameTheme.LIFE) require(!goEndgameGoalReached(puzzle, engine))
@@ -378,9 +398,8 @@ internal fun goEndgameGoalReached(puzzle: GoEndgamePuzzle, engine: GoRuleEngine,
     move: BoardPosition = puzzle.answer,
 ): Boolean = when (puzzle.theme) {
     GoEndgameTheme.CAPTURE -> puzzle.captured.all { engine.stoneAt(it) == GoStone.EMPTY }
-    GoEndgameTheme.ESCAPE -> {
-        val target = puzzle.targetStones.single()
-        // A capture outside the group can also give the endangered stones a new liberty.
+    GoEndgameTheme.ESCAPE -> puzzle.targetStones.all { target ->
+        // A capture outside a group can also give endangered stones a new liberty.
         engine.stoneAt(target) == GoStone.BLACK && goEndgameLiberties(engine, goEndgameGroup(engine, target)).size >= 2
     }
     GoEndgameTheme.CONNECTION -> {

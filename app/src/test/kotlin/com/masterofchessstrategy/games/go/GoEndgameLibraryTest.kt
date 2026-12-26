@@ -8,7 +8,7 @@ import org.junit.Test
 class GoEndgameLibraryTest {
     @Test fun catalogHasStableUniqueMetadataAndLinearDifficultyOrder() {
         val puzzles = GoEndgameLibrary.puzzles
-        assertEquals(26, puzzles.size); assertEquals(puzzles.size, puzzles.map { it.id }.toSet().size)
+        assertEquals(29, puzzles.size); assertEquals(puzzles.size, puzzles.map { it.id }.toSet().size)
         assertTrue(puzzles.all { it.setup.size % 2 == 0 })
         assertEquals(setOf(9, 13, 19), puzzles.map { it.boardSize }.toSet())
         assertEquals(GoEndgameLevel.entries, puzzles.map { it.level }.distinct())
@@ -49,7 +49,8 @@ class GoEndgameLibraryTest {
         assertEquals(EndgameRewardTotals(21, 21, 700), GoEndgameLibrary.rewards(puzzles.take(21).map { it.id }.toSet()))
         assertEquals(EndgameRewardTotals(24, 24, 820), GoEndgameLibrary.rewards(puzzles.take(24).map { it.id }.toSet()))
         assertEquals(EndgameRewardTotals(25, 25, 900), GoEndgameLibrary.rewards(puzzles.take(25).map { it.id }.toSet()))
-        assertEquals(EndgameRewardTotals(26, 26, 980), GoEndgameLibrary.rewards(puzzles.map { it.id }.toSet()))
+        assertEquals(EndgameRewardTotals(26, 26, 980), GoEndgameLibrary.rewards(puzzles.take(26).map { it.id }.toSet()))
+        assertEquals(EndgameRewardTotals(29, 29, 1100), GoEndgameLibrary.rewards(puzzles.map { it.id }.toSet()))
         assertEquals(EndgameRewardTotals(), GoEndgameLibrary.rewards(setOf("unknown")))
         assertEquals(GoEndgameLibrary.rewards(older.completedIds),
             GoEndgameLibrary.rewards(older.complete(puzzles.first().id).completedIds))
@@ -177,6 +178,45 @@ class GoEndgameLibraryTest {
             BoardPosition(4, 5), targetStones = setOf(BoardPosition(4, 4)))
         try { GoEndgameLibrary.open(puzzle, factory); fail("Non-atari fixture accepted") }
         catch (_: IllegalArgumentException) { }
+    }
+
+    @Test fun sharedEscapeAndTwoConnectionTacticsHaveOneWinningPointEach() {
+        val ids = listOf("shared-escape", "connection-counter-capture", "repair-separated-eye")
+        for (id in ids) {
+            val puzzle = checkNotNull(GoEndgameLibrary.puzzle(id))
+            val plan = GoEndgameLibrary.open(puzzle, factory)
+            val moves = factory(puzzle.boardSize, 15, 0).use { engine ->
+                assertEquals(RestoreResult.Restored, engine.restore(plan.copyInitialBytes()))
+                engine.legalActions().filterIsInstance<GoAction.Place>()
+            }
+            val session = GoEndgameSession(plan, factory)
+            val initial = session.state()
+            val winners = moves.mapNotNull { move ->
+                val result = session.answer(move.point)
+                if (result.completed) {
+                    session.reset()
+                    move.point
+                } else {
+                    assertEquals(initial.stones, result.stones)
+                    null
+                }
+            }
+            assertEquals(id, listOf(puzzle.answer), winners)
+        }
+    }
+
+    @Test fun previousFinalPuzzleUnlocksOnlyTheFirstNewChallengeWithoutChangingOldRewards() {
+        val ids = GoEndgameLibrary.puzzles.map { it.id }
+        val oldIds = ids.take(26).toSet()
+        val old = GoEndgameProgress(oldIds, "edge-four-move-chase")
+        val bytes = GoEndgameProgressCodec.encode(old)
+        val restored = checkNotNull(GoEndgameProgressCodec.decode(bytes))
+        assertArrayEquals(bytes, GoEndgameProgressCodec.encode(restored))
+        assertEquals(EndgameRewardTotals(26, 26, 980), GoEndgameLibrary.rewards(restored.completedIds))
+        assertTrue(restored.isUnlocked("shared-escape"))
+        assertFalse(restored.isUnlocked("connection-counter-capture"))
+        assertFalse(restored.isUnlocked("repair-separated-eye"))
+        assertTrue(restored.complete("shared-escape").isUnlocked("connection-counter-capture"))
     }
 
     private val factory: (Int, Int, Int) -> GoRecordEngine = { size, _, _ -> GridRules(size) }
