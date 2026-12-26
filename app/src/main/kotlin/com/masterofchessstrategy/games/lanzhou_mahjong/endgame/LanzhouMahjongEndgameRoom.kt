@@ -13,6 +13,7 @@ import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongStorageEpochGate
 import com.masterofchessstrategy.progress.EndgameRewardTotals
 import java.io.IOException
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -54,10 +55,14 @@ internal class RoomLanzhouMahjongEndgameProgressRepository(
         database.withTransaction { readOrImportLanzhouMahjongEndgameProgress(database, dao, legacy) ?: LanzhouMahjongEndgameProgress() }
     }
 
-    override suspend fun complete(puzzle: LanzhouMahjongEndgame) = gate.access(owner) {
+    override suspend fun complete(puzzle: LanzhouMahjongEndgame) = update { it.complete(puzzle) }
+
+    override suspend fun selectDaily(date: LocalDate) = update { it.selectDaily(date) }
+
+    private suspend fun update(transform: (LanzhouMahjongEndgameProgress) -> LanzhouMahjongEndgameProgress) = gate.access(owner) {
         database.withTransaction {
             val current = readOrImportLanzhouMahjongEndgameProgress(database, dao, legacy) ?: LanzhouMahjongEndgameProgress()
-            val next = current.complete(puzzle)
+            val next = transform(current)
             if (next != current) dao.saveVerified(next)
             next
         }
@@ -95,7 +100,7 @@ private suspend fun MocsDatabase.lanzhouMahjongEndgameLegacySealed(): Boolean {
 }
 
 internal suspend fun LanzhouMahjongEndgameProgressDao.saveVerified(progress: LanzhouMahjongEndgameProgress) {
-    require(progress.completed > 0)
+    require(progress.hasData)
     save(LanzhouMahjongEndgameProgressRow(0, LanzhouMahjongEndgameProgressCodec.encode(progress)))
     if (readStored() != progress) throw IOException("兰州麻将残局进度写入校验失败")
 }
@@ -115,7 +120,7 @@ private fun decodeStoredProgress(rows: List<LanzhouMahjongEndgameProgressRow>): 
     if (rows.size > 1 || rows.any { it.slot != 0 }) throw IOException("兰州麻将残局进度存储位无效")
     return rows.singleOrNull()?.let { row ->
         LanzhouMahjongEndgameProgressCodec.decode(row.payload).also {
-            if (it.completed == 0) throw IOException("兰州麻将残局进度为空")
+            if (!it.hasData) throw IOException("兰州麻将残局进度为空")
         }
     }
 }

@@ -2,6 +2,8 @@ package com.masterofchessstrategy.games.lanzhou_mahjong.endgame
 
 import com.masterofchessstrategy.progress.EndgameRewardTotals
 import java.io.IOException
+import java.time.LocalDate
+import java.util.zip.CRC32
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -33,5 +35,41 @@ class LanzhouMahjongEndgameProgressCodecTest {
             byteArrayOf(), ByteArray(LanzhouMahjongEndgameProgressCodec.MAX_BYTES + 1),
         )
         for (bytes in invalid) assertThrows(IOException::class.java) { LanzhouMahjongEndgameProgressCodec.decode(bytes) }
+    }
+
+    @Test fun dailyStaysFixedAfterCompletionAndDoesNotAwardForOpening() {
+        val date = LocalDate.ofEpochDay(-1)
+        val first = LanzhouMahjongEndgame.DISCARD_WIN
+        val selected = LanzhouMahjongEndgameProgress().selectDaily(date)
+        assertEquals(LanzhouMahjongDailyEndgame(date, first), selected.daily)
+        assertEquals(EndgameRewardTotals(), selected.rewards)
+        assertEquals(selected, LanzhouMahjongEndgameProgressCodec.decode(LanzhouMahjongEndgameProgressCodec.encode(selected)))
+
+        val clear = selected.complete(first)
+        assertEquals(clear, clear.complete(first))
+        assertEquals(clear, clear.selectDaily(date))
+        val tomorrow = clear.selectDaily(LocalDate.ofEpochDay(1))
+        assertEquals(LanzhouMahjongEndgame.SEVEN_PAIRS, tomorrow.daily?.puzzle)
+        assertEquals(clear.rewards, tomorrow.rewards)
+        assertEquals(tomorrow, LanzhouMahjongEndgameProgressCodec.decode(LanzhouMahjongEndgameProgressCodec.encode(tomorrow)))
+    }
+
+    @Test fun appendedPuzzlesKeepOldPrefixAndDailyCannotSkipLockedStages() {
+        val expanded = LanzhouMahjongEndgameProgress(3)
+        val fourth = LanzhouMahjongEndgame.ADDED_KONG
+        val fifth = LanzhouMahjongEndgame.READY_WIN
+        val fourthDaily = expanded.selectDaily(LocalDate.ofEpochDay(3))
+        assertEquals(fourth, fourthDaily.daily?.puzzle)
+        val fifthDaily = fourthDaily.complete(fourth).selectDaily(LocalDate.ofEpochDay(4))
+        assertEquals(fifth, fifthDaily.daily?.puzzle)
+        val won = fifthDaily.complete(fifth)
+        assertEquals(EndgameRewardTotals(5, 5, 50), won.rewards)
+        assertEquals(won, LanzhouMahjongEndgameProgressCodec.decode(LanzhouMahjongEndgameProgressCodec.encode(won)))
+
+        for (fields in listOf("2026-12-25\nready-win", "2026-02-31\ndiscard-win", "2026-12-25\nunknown")) {
+            val body = "LZEP\n2\n\n$fields\n"
+            val crc = CRC32().apply { update(body.toByteArray()) }.value.toString(16).padStart(8, '0')
+            assertThrows(IOException::class.java) { LanzhouMahjongEndgameProgressCodec.decode("$body$crc\n".toByteArray()) }
+        }
     }
 }

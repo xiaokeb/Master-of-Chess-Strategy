@@ -45,7 +45,7 @@ internal class LanzhouMahjongEndgameBackupAdapter(
         val hex = record.fields[1]
         require(hex.length in 2..2 * LanzhouMahjongEndgameProgressCodec.MAX_BYTES && hex.length % 2 == 0 &&
             hex.all { it in '0'..'9' || it in 'a'..'f' })
-        return LanzhouMahjongEndgameProgressCodec.decode(hex.hexToByteArray()).also { require(it.completed > 0) }
+        return LanzhouMahjongEndgameProgressCodec.decode(hex.hexToByteArray()).also { require(it.hasData) }
     }
 
     companion object {

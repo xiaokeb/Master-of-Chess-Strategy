@@ -48,6 +48,120 @@ import org.junit.Test
 class LanzhouMahjongEndgameInstrumentedTest {
     @get:Rule val compose = createAndroidComposeRule<GoLocalDataCheckActivity>()
 
+    @Test fun dailyOpensOutsideThemePersistsBeforePlayAndSharesFirstClear() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = compose.activity.ownedDatabase
+        val name = compose.activity.ownedDatabaseName
+        val legacyDirectory = compose.activity.ownedLegacyDirectory
+        val dao = database.lanzhouMahjongEndgameProgressDao()
+        try {
+            compose.onNodeWithText("兰州麻将").performScrollTo().performClick()
+            compose.onNodeWithTag("lanzhou_mahjong_entry_endgame").performScrollTo().performClick()
+            awaitTag("daily")
+            click("theme_ready")
+            node("random").performScrollTo().assertIsNotEnabled()
+            val sql = database.openHelper.writableDatabase
+            sql.execSQL("CREATE TRIGGER qa_lz_daily_failure BEFORE INSERT ON lanzhou_mahjong_endgame_progress " +
+                "BEGIN SELECT RAISE(ABORT, 'owned daily test'); END")
+            try {
+                click("daily")
+                awaitTag("daily_error")
+                node("daily_date").assertDoesNotExist()
+                assertTrue(dao.readBoundedRows().isEmpty())
+            } finally {
+                sql.execSQL("DROP TRIGGER qa_lz_daily_failure")
+            }
+            click("daily")
+            awaitTag("daily_date")
+            val selected = LanzhouMahjongEndgameProgressCodec.decode(dao.readBoundedRows().single().payload)
+            val daily = checkNotNull(selected.daily)
+            assertEquals(0, selected.completed)
+            assertEquals(LanzhouMahjongEndgame.DISCARD_WIN, daily.puzzle)
+            node("daily_date").performScrollTo().assertTextEquals("每日挑战 · ${daily.date}")
+            capture("lanzhou-endgame-daily-open")
+            click("win")
+            awaitTag("complete")
+            node("rewards").performScrollTo().assertTextEquals("残局奖励 1 星 · 10 分")
+            capture("lanzhou-endgame-daily-win")
+            val saved = dao.readBoundedRows().single().payload
+            assertEquals(selected.copy(completed = 1), LanzhouMahjongEndgameProgressCodec.decode(saved))
+            click("back")
+            node("theme_ready").performScrollTo().assertIsSelected()
+            click("daily")
+            awaitTag("daily_date")
+            click("win")
+            awaitTag("complete")
+            assertArrayEquals(saved, dao.readBoundedRows().single().payload)
+            click("back")
+            click("theme_all")
+            node("discard-win").performScrollTo().assertTextEquals("1. 接住南家弃牌 · 已通关")
+            node("seven-pairs").performScrollTo().assertIsEnabled()
+            assertTrue(database.matchOutcomeDao().listAll().isEmpty())
+        } finally {
+            compose.activityRule.scenario.close()
+            GoLocalDataCheckActivity.closeOwnedDatabase(name)
+            assertTrue(context.deleteDatabase(name))
+            assertTrue(legacyDirectory.delete())
+        }
+    }
+
+    @Test fun addedKongAndReadyLockUnlockSuccessivelyThroughTileTouches() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = compose.activity.ownedDatabase
+        val name = compose.activity.ownedDatabaseName
+        val legacyDirectory = compose.activity.ownedLegacyDirectory
+        val dao = database.lanzhouMahjongEndgameProgressDao()
+        fun choose(index: Int) {
+            node("hand_$index").performScrollTo().assertIsDisplayed().performTouchInput { click(center) }
+            node("discard").performScrollTo().assertIsEnabled().performTouchInput { click(center) }
+        }
+        try {
+            dao.save(LanzhouMahjongEndgameProgressRow(0, LanzhouMahjongEndgameProgressCodec.encode(LanzhouMahjongEndgameProgress(3))))
+            compose.onNodeWithText("兰州麻将").performScrollTo().performClick()
+            compose.onNodeWithTag("lanzhou_mahjong_entry_endgame").performScrollTo().performClick()
+            awaitTag("added-kong")
+            node("ready-win").performScrollTo().assertIsNotEnabled()
+            click("added-kong")
+            node("local_meld").performScrollTo().assertTextEquals("东家碰牌 4筒")
+            choose(0)
+            awaitTag("missed")
+            assertEquals(3, LanzhouMahjongEndgameProgressCodec.decode(dao.readBoundedRows().single().payload).completed)
+            click("replay")
+            choose(9)
+            awaitTag("replacement")
+            node("scores").performScrollTo().assertTextEquals("东家 3 · 南家 -1 · 西家 -1 · 北家 -1")
+            capture("lanzhou-endgame-added-kong")
+            click("win")
+            awaitTag("complete")
+            node("scores").performScrollTo().assertTextEquals("东家 15 · 南家 -5 · 西家 -5 · 北家 -5")
+            capture("lanzhou-endgame-added-win")
+            click("back")
+            node("ready-win").performScrollTo().assertIsEnabled()
+            click("ready-win")
+            choose(13)
+            node("turn").performScrollTo().assertTextEquals("已报听，刚摸到2筒，只能原张打出")
+            capture("lanzhou-endgame-ready-locked")
+            choose(0)
+            awaitTag("missed")
+            assertEquals(4, LanzhouMahjongEndgameProgressCodec.decode(dao.readBoundedRows().single().payload).completed)
+            click("replay")
+            choose(13)
+            choose(13)
+            click("win")
+            awaitTag("complete")
+            node("scores").performScrollTo().assertTextEquals("东家 12 · 南家 -4 · 西家 -4 · 北家 -4")
+            node("rewards").performScrollTo().assertTextEquals("残局奖励 5 星 · 50 分")
+            capture("lanzhou-endgame-ready-win")
+            assertEquals(5, LanzhouMahjongEndgameProgressCodec.decode(dao.readBoundedRows().single().payload).completed)
+            assertTrue(database.matchOutcomeDao().listAll().isEmpty())
+        } finally {
+            compose.activityRule.scenario.close()
+            GoLocalDataCheckActivity.closeOwnedDatabase(name)
+            assertTrue(context.deleteDatabase(name))
+            assertTrue(legacyDirectory.delete())
+        }
+    }
+
     @Test fun productionFirstClearRewardsSurviveRetryReplayAndReachPlayerProfile() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val database = compose.activity.ownedDatabase
@@ -336,6 +450,49 @@ class LanzhouMahjongEndgameInstrumentedTest {
 }
 
 class LanzhouMahjongEndgameRulesInstrumentedTest {
+    @Test fun nativeAddedKongAndReadyDiscardBranchesHonorOwnershipAndLock() {
+        val added = LanzhouMahjongEndgame.ADDED_KONG
+        val start = LanzhouMahjongEndgameAttempt(added)
+        assertEquals(LanzhouMahjongEndgameStep.AddedKong, start.step)
+        assertEquals(listOf(LanzhouMahjongMeld(LanzhouMahjongMeldKind.PUNG, 21, 1)), start.board.seats.first().melds)
+        val tiles = start.board.seats.first().concealedTiles.distinct()
+        val winners = tiles.filter { tile ->
+            val attempt = LanzhouMahjongEndgameAttempt(added).apply { discardTile(tile) }
+            if (attempt.step != LanzhouMahjongEndgameStep.SelfDraw) false else {
+                assertEquals(25, attempt.replacementTile)
+                assertEquals(listOf(3L, -1L, -1L, -1L), attempt.board.netScores)
+                assertEquals(listOf(LanzhouMahjongMeld(LanzhouMahjongMeldKind.EXPOSED_KONG, 21, 1)), attempt.board.seats.first().melds)
+                attempt.winFromDraw()
+                assertEquals(LanzhouMahjongEndgameStep.Won, attempt.step)
+                assertTrue(attempt.board.outcome.kongDraw)
+                assertEquals(listOf(15L, -5L, -5L, -5L), attempt.board.netScores)
+                true
+            }
+        }
+        assertEquals(listOf(21), winners)
+
+        val ready = LanzhouMahjongEndgame.READY_WIN
+        val choices = LanzhouMahjongEndgameAttempt(ready).board.seats.first().concealedTiles.distinct()
+        val winningReadyDiscards = choices.filter { tile ->
+            val attempt = LanzhouMahjongEndgameAttempt(ready).apply { discardTile(tile) }
+            if (attempt.step != LanzhouMahjongEndgameStep.ReadyDiscard) false else {
+                assertTrue(attempt.board.seats.first().ready)
+                attempt.discardTile(19)
+                if (attempt.step != LanzhouMahjongEndgameStep.SelfDraw) false else {
+                    attempt.winFromDraw()
+                    assertTrue(attempt.board.outcome.ready)
+                    assertEquals(listOf(12L, -4L, -4L, -4L), attempt.board.netScores)
+                    true
+                }
+            }
+        }
+        assertEquals(listOf(18), winningReadyDiscards)
+        val denied = LanzhouMahjongEndgameAttempt(ready).apply { discardTile(18) }
+        val before = denied.board
+        denied.discardTile(0)
+        assertEquals(LanzhouMahjongEndgameStep.Missed, denied.step)
+        assertEquals(before, denied.board)
+    }
     @Test fun nativeChecksEveryDistinctSevenPairsDiscardAndBothDiscardClaimChoices() {
         val first = LanzhouMahjongEndgame.DISCARD_WIN
         val passed = LanzhouMahjongEndgameAttempt(first).apply { claim(LanzhouMahjongActionKind.PASS) }

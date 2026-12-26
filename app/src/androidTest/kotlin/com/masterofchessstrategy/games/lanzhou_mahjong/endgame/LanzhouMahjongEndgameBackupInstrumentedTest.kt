@@ -26,6 +26,7 @@ import com.masterofchessstrategy.progress.EndgameRewardTotals
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
+import java.time.LocalDate
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -61,6 +62,36 @@ class LanzhouMahjongEndgameBackupInstrumentedTest {
             fixture.close()
             for (owned in listOf(file, File(file.path + ".bak"), File(file.path + ".new"))) owned.delete()
         }
+    }
+
+    @Test fun dailySelectionAloneSurvivesWholeBackupAndOldProgressRemainsCompatible() = runBlocking {
+        val repository = progress(source.db)
+        val day = LocalDate.of(2026, 12, 25)
+        val selection = repository.selectDaily(day)
+        assertEquals(0, selection.completed)
+        assertEquals(EndgameRewardTotals(), selection.rewards)
+        assertEquals(LanzhouMahjongEndgame.DISCARD_WIN, selection.daily?.puzzle)
+        val dailyBackup = backup(source.db).export(100)
+        backup(target.db).restore(dailyBackup)
+        target.reopen()
+        assertEquals(selection, progress(target.db).load())
+        assertEquals(selection, progress(target.db).selectDaily(day))
+
+        val completed = repository.complete(LanzhouMahjongEndgame.DISCARD_WIN)
+        assertEquals(completed, repository.selectDaily(day))
+        backup(target.db).restore(backup(source.db).export(101))
+        assertEquals(completed, progress(target.db).load())
+
+        val old = legacyFile(target.db)
+        old.writeBytes(encode(2))
+        // The prior whole-backup format has no daily selection; restore it without reviving the legacy file.
+        source.db.lanzhouMahjongEndgameProgressDao().save(LanzhouMahjongEndgameProgressRow(0, encode(1)))
+        backup(target.db).restore(backup(source.db).export(102))
+        val prior = progress(target.db).load()
+        assertEquals(1, prior.completed)
+        assertNull(prior.daily)
+        assertArrayEquals(encode(1), target.db.lanzhouMahjongEndgameProgressDao().readBoundedRows().single().payload)
+        assertArrayEquals(encode(2), old.readBytes())
     }
 
     @Test fun rewardObservationFollowsCommittedLegacyImportAndWholeBackupRestore() = runBlocking {

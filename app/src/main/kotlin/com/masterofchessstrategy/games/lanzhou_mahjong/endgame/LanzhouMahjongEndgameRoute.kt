@@ -24,6 +24,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,7 +37,9 @@ import com.masterofchessstrategy.engine.LanzhouMahjongActionKind
 import com.masterofchessstrategy.engine.LanzhouMahjongMeldKind
 import com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongTile
 import com.masterofchessstrategy.games.lanzhou_mahjong.tileName
+import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun LanzhouMahjongEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
@@ -59,8 +62,12 @@ private fun LanzhouMahjongEndgameContent(
     var loadFailed by remember(repository) { mutableStateOf(false) }
     var reload by remember(repository) { mutableIntStateOf(0) }
     var selected by remember(repository) { mutableStateOf<LanzhouMahjongEndgame?>(null) }
+    var dailyDate by remember(repository) { mutableStateOf<LocalDate?>(null) }
+    var openingDaily by remember(repository) { mutableStateOf(false) }
+    var dailyFailed by remember(repository) { mutableStateOf(false) }
     var theme by rememberSaveable { mutableStateOf<LanzhouMahjongEndgameTheme?>(null) }
     var attempt by remember(repository) { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
     LaunchedEffect(repository, reload, retired) {
         if (retired) return@LaunchedEffect
         loadFailed = false
@@ -77,18 +84,21 @@ private fun LanzhouMahjongEndgameContent(
     val ready = progress
     if (!retired && puzzle != null && ready != null) {
         key(repository, puzzle, attempt) {
-            LanzhouMahjongEndgamePlay(puzzle, ready,
-                onComplete = { progress = repository.complete(puzzle) }, onReplay = { attempt++ }, onList = { selected = null })
+            LanzhouMahjongEndgamePlay(puzzle, ready, dailyDate,
+                onComplete = { progress = repository.complete(puzzle) }, onReplay = { attempt++ }, onList = {
+                    selected = null
+                    dailyDate = null
+                })
         }
         return
     }
-    BackHandler(onBack = onBack)
+    BackHandler { if (!openingDaily) onBack() }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)
             .testTag("lanzhou_mahjong_endgame_catalog"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        OutlinedButton(onBack, modifier = Modifier.testTag("lanzhou_mahjong_endgame_leave")) { Text("返回") }
+        OutlinedButton(onBack, enabled = !openingDaily, modifier = Modifier.testTag("lanzhou_mahjong_endgame_leave")) { Text("返回") }
         Text("兰州麻将 · 残局挑战", style = MaterialTheme.typography.titleLarge)
         when {
             retired -> Text("本地数据已替换，请返回后重新打开残局。")
@@ -111,10 +121,36 @@ private fun LanzhouMahjongEndgameContent(
                 }
                 val visible = LanzhouMahjongEndgame.entries.filter { theme == null || it.theme == theme }
                 val pool = visible.filter(ready::isOpen)
-                OutlinedButton(onClick = { pool.randomOrNull()?.let { selected = it } }, enabled = pool.isNotEmpty(),
+                OutlinedButton(onClick = { pool.randomOrNull()?.let { selected = it } }, enabled = !openingDaily && pool.isNotEmpty(),
                     modifier = Modifier.testTag("lanzhou_mahjong_endgame_random")) {
                     Text(if (theme == null) "随机挑战" else "随机挑战此主题")
                 }
+                OutlinedButton(onClick = {
+                    if (!openingDaily) {
+                        openingDaily = true
+                        dailyFailed = false
+                        val date = LocalDate.now()
+                        scope.launch {
+                            try {
+                                val updated = repository.selectDaily(date)
+                                val daily = checkNotNull(updated.daily)
+                                progress = updated
+                                dailyDate = daily.date
+                                selected = daily.puzzle
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (_: Exception) {
+                                dailyFailed = true
+                            } finally {
+                                openingDaily = false
+                            }
+                        }
+                    }
+                }, enabled = !openingDaily, modifier = Modifier.testTag("lanzhou_mahjong_endgame_daily")) {
+                    Text(if (openingDaily) "正在打开每日挑战…" else "每日挑战")
+                }
+                if (dailyFailed) Text("每日挑战打开失败，请重试。",
+                    Modifier.testTag("lanzhou_mahjong_endgame_daily_error"), color = MaterialTheme.colorScheme.error)
                 if (pool.isEmpty()) Text("当前主题暂无已解锁关卡。",
                     modifier = Modifier.testTag("lanzhou_mahjong_endgame_random_empty"))
                 for (entry in visible) {
@@ -123,7 +159,7 @@ private fun LanzhouMahjongEndgameContent(
                         !ready.isOpen(entry) -> " · 完成上一关后解锁"
                         else -> ""
                     }
-                    Button(onClick = { selected = entry }, enabled = ready.isOpen(entry),
+                    Button(onClick = { selected = entry }, enabled = !openingDaily && ready.isOpen(entry),
                         modifier = Modifier.testTag("lanzhou_mahjong_endgame_${entry.id}")) {
                         Text("${entry.ordinal + 1}. ${entry.title}$status")
                     }
@@ -137,6 +173,7 @@ private fun LanzhouMahjongEndgameContent(
 private fun LanzhouMahjongEndgamePlay(
     puzzle: LanzhouMahjongEndgame,
     progress: LanzhouMahjongEndgameProgress,
+    dailyDate: LocalDate?,
     onComplete: suspend () -> Unit,
     onReplay: () -> Unit,
     onList: () -> Unit,
@@ -174,6 +211,7 @@ private fun LanzhouMahjongEndgamePlay(
         try {
             attempt.action()
             step = attempt.step
+            selectedIndex = null
         } catch (_: Exception) {
             actionFailed = true
         }
@@ -194,6 +232,7 @@ private fun LanzhouMahjongEndgamePlay(
             }
         }
         Text(puzzle.title, style = MaterialTheme.typography.titleLarge)
+        if (dailyDate != null) Text("每日挑战 · $dailyDate", Modifier.testTag("lanzhou_mahjong_endgame_daily_date"))
         Text(puzzle.goal)
         if (attempt == null || actionFailed) {
             Text("残局无法继续，请重来。", color = MaterialTheme.colorScheme.error)
@@ -204,9 +243,16 @@ private fun LanzhouMahjongEndgamePlay(
         val hand = local.concealedTiles.sorted()
         val turn = when (step) {
             LanzhouMahjongEndgameStep.Claim -> "东家回应南家弃牌"
-            LanzhouMahjongEndgameStep.Discard -> "轮到东家出牌"
+            LanzhouMahjongEndgameStep.Discard -> if (puzzle == LanzhouMahjongEndgame.READY_WIN) "选牌报听" else "轮到东家出牌"
+            LanzhouMahjongEndgameStep.AddedKong -> "东家已碰牌，选牌续杠"
+            LanzhouMahjongEndgameStep.ReadyDiscard -> "已报听，刚摸到2筒，只能原张打出"
             LanzhouMahjongEndgameStep.SelfDraw ->
-                if (attempt.replacementTile == null) "轮到东家，已摸牌" else "东家明杠后从牌墙尾补牌"
+                when {
+                    puzzle == LanzhouMahjongEndgame.ADDED_KONG -> "三席过牌，东家续杠成功并从牌墙尾补牌"
+                    attempt.replacementTile != null -> "东家明杠后从牌墙尾补牌"
+                    board.seats.first().ready -> "报听后摸到等张"
+                    else -> "轮到东家，已摸牌"
+                }
             else -> null
         }
         turn?.let {
@@ -224,7 +270,8 @@ private fun LanzhouMahjongEndgamePlay(
                 LanzhouMahjongTile(tile, Modifier.testTag("lanzhou_mahjong_endgame_replacement"))
             }
         }
-        val choosing = step == LanzhouMahjongEndgameStep.Discard
+        val choosing = step in listOf(LanzhouMahjongEndgameStep.Discard, LanzhouMahjongEndgameStep.AddedKong,
+            LanzhouMahjongEndgameStep.ReadyDiscard)
         val selected = selectedIndex?.let(hand::getOrNull)
         Card(Modifier.fillMaxWidth().testTag("lanzhou_mahjong_endgame_hand")) {
             Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -245,11 +292,19 @@ private fun LanzhouMahjongEndgamePlay(
                     Text("$label ${tileName(meld.tile)}", Modifier.testTag("lanzhou_mahjong_endgame_local_meld"))
                 }
                 if (choosing) {
-                    Text(selected?.let { "已选${tileName(it)}" } ?: "点选一张手牌，再确认弃牌。",
+                    val label = when {
+                        step == LanzhouMahjongEndgameStep.AddedKong -> "续杠"
+                        step == LanzhouMahjongEndgameStep.Discard && puzzle == LanzhouMahjongEndgame.READY_WIN -> "报听并打出"
+                        else -> "打出"
+                    }
+                    Text(selected?.let { "已选${tileName(it)}" } ?: if (label == "打出") "点选一张手牌，再确认弃牌。" else "点选一张手牌，再确认操作。",
                         Modifier.testTag("lanzhou_mahjong_endgame_selection"))
                     Button({ selected?.let { tile -> play { discardTile(tile) } } }, enabled = selected != null,
                         modifier = Modifier.testTag("lanzhou_mahjong_endgame_discard")) {
-                        Text(selected?.let { "打出${tileName(it)}" } ?: "确认弃牌")
+                        Text(selected?.let { "$label${tileName(it)}" } ?: when (label) {
+                            "打出" -> "确认弃牌"
+                            else -> "确认$label"
+                        })
                     }
                 }
             }
@@ -280,7 +335,7 @@ private fun LanzhouMahjongEndgamePlay(
                     }
                 }
             }
-            LanzhouMahjongEndgameStep.Discard -> Unit
+            LanzhouMahjongEndgameStep.Discard, LanzhouMahjongEndgameStep.AddedKong, LanzhouMahjongEndgameStep.ReadyDiscard -> Unit
             LanzhouMahjongEndgameStep.SelfDraw -> {
                 if (attempt.replacementTile != null) EndgameScores(board.netScores, directions)
                 Button({ play { winFromDraw() } }, modifier = Modifier.testTag("lanzhou_mahjong_endgame_win")) { Text("自摸") }
@@ -290,7 +345,9 @@ private fun LanzhouMahjongEndgamePlay(
             LanzhouMahjongEndgameStep.Won -> {
                 Text(when {
                     board.outcome.sevenPairs -> "七对自摸"
+                    puzzle == LanzhouMahjongEndgame.ADDED_KONG -> "续杠后自摸，杠上开花"
                     board.outcome.kongDraw -> "明杠后自摸，杠上开花"
+                    board.outcome.ready -> "报听后自摸"
                     else -> "南家点炮，东家胡牌"
                 })
                 EndgameScores(board.netScores, directions)
