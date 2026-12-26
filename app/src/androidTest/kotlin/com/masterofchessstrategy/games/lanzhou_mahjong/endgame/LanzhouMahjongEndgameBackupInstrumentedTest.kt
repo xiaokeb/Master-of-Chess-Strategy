@@ -224,6 +224,23 @@ class LanzhouMahjongEndgameBackupInstrumentedTest {
         assertArrayEquals(encode(2), old.readBytes())
     }
 
+    @Test fun sixthDailySurvivesWholeBackupWithoutAwardingASecondClear() = runBlocking {
+        val repository = progress(source.db)
+        source.db.lanzhouMahjongEndgameProgressDao().save(LanzhouMahjongEndgameProgressRow(0, encode(5)))
+        val sixth = LanzhouMahjongEndgame.CONCEALED_KONG
+        val day = LocalDate.ofEpochDay(5)
+        assertEquals(sixth, repository.selectDaily(day).daily?.puzzle)
+        val cleared = repository.complete(sixth)
+        assertEquals(EndgameRewardTotals(6, 6, 60), cleared.rewards)
+
+        backup(target.db).restore(backup(source.db).export(703))
+        target.reopen()
+        val restored = progress(target.db)
+        assertEquals(cleared, restored.load())
+        assertEquals(cleared, restored.complete(sixth))
+        assertEquals(cleared, restored.selectDaily(day))
+    }
+
     @Test fun publishedTwoPuzzleBackupUnlocksTheThirdAndExpandedProgressRoundTrips() = runBlocking {
         val priorHex = "4c5a45500a310a646973636172642d77696e2c736576656e2d70616972730a66303162303762350a"
         val priorBackup = ("MOCS-BACKUP|5\nCREATED|701\nLANZHOU_MAHJONG_ENDGAME|3|$priorHex\n" +

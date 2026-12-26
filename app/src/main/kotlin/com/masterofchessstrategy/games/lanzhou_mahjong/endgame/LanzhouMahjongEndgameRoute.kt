@@ -245,10 +245,12 @@ private fun LanzhouMahjongEndgamePlay(
             LanzhouMahjongEndgameStep.Claim -> "东家回应南家弃牌"
             LanzhouMahjongEndgameStep.Discard -> if (puzzle == LanzhouMahjongEndgame.READY_WIN) "选牌报听" else "轮到东家出牌"
             LanzhouMahjongEndgameStep.AddedKong -> "东家已碰牌，选牌续杠"
+            LanzhouMahjongEndgameStep.ConcealedKong -> "东家选牌暗杠"
             LanzhouMahjongEndgameStep.ReadyDiscard -> "已报听，刚摸到2筒，只能原张打出"
             LanzhouMahjongEndgameStep.SelfDraw ->
                 when {
                     puzzle == LanzhouMahjongEndgame.ADDED_KONG -> "三席过牌，东家续杠成功并从牌墙尾补牌"
+                    puzzle == LanzhouMahjongEndgame.CONCEALED_KONG -> "东家暗杠后从牌墙尾补牌"
                     attempt.replacementTile != null -> "东家明杠后从牌墙尾补牌"
                     board.seats.first().ready -> "报听后摸到等张"
                     else -> "轮到东家，已摸牌"
@@ -271,7 +273,7 @@ private fun LanzhouMahjongEndgamePlay(
             }
         }
         val choosing = step in listOf(LanzhouMahjongEndgameStep.Discard, LanzhouMahjongEndgameStep.AddedKong,
-            LanzhouMahjongEndgameStep.ReadyDiscard)
+            LanzhouMahjongEndgameStep.ConcealedKong, LanzhouMahjongEndgameStep.ReadyDiscard)
         val selected = selectedIndex?.let(hand::getOrNull)
         Card(Modifier.fillMaxWidth().testTag("lanzhou_mahjong_endgame_hand")) {
             Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -294,6 +296,7 @@ private fun LanzhouMahjongEndgamePlay(
                 if (choosing) {
                     val label = when {
                         step == LanzhouMahjongEndgameStep.AddedKong -> "续杠"
+                        step == LanzhouMahjongEndgameStep.ConcealedKong -> "暗杠"
                         step == LanzhouMahjongEndgameStep.Discard && puzzle == LanzhouMahjongEndgame.READY_WIN -> "报听并打出"
                         else -> "打出"
                     }
@@ -335,7 +338,8 @@ private fun LanzhouMahjongEndgamePlay(
                     }
                 }
             }
-            LanzhouMahjongEndgameStep.Discard, LanzhouMahjongEndgameStep.AddedKong, LanzhouMahjongEndgameStep.ReadyDiscard -> Unit
+            LanzhouMahjongEndgameStep.Discard, LanzhouMahjongEndgameStep.AddedKong,
+            LanzhouMahjongEndgameStep.ConcealedKong, LanzhouMahjongEndgameStep.ReadyDiscard -> Unit
             LanzhouMahjongEndgameStep.SelfDraw -> {
                 if (attempt.replacementTile != null) EndgameScores(board.netScores, directions)
                 Button({ play { winFromDraw() } }, modifier = Modifier.testTag("lanzhou_mahjong_endgame_win")) { Text("自摸") }
@@ -346,6 +350,7 @@ private fun LanzhouMahjongEndgamePlay(
                 Text(when {
                     board.outcome.sevenPairs -> "七对自摸"
                     puzzle == LanzhouMahjongEndgame.ADDED_KONG -> "续杠后自摸，杠上开花"
+                    puzzle == LanzhouMahjongEndgame.CONCEALED_KONG -> "暗杠后自摸，杠上开花"
                     board.outcome.kongDraw -> "明杠后自摸，杠上开花"
                     board.outcome.ready -> "报听后自摸"
                     else -> "南家点炮，东家胡牌"

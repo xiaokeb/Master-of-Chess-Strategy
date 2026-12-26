@@ -27,6 +27,29 @@ class RoomLanzhouMahjongLearningRepositoryTest {
         assertEquals(request.after, repo.load())
     }
 
+    @Test fun ninthLessonAdvancesToDurableCompletionAndRetryDoesNotRewrite() = runTest {
+        val ninth = snapshot(9, 90)
+        val tenth = snapshot(10, 100)
+        val f = Fixture(ninth.toLearningEntity())
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val repo = f.repository(dispatcher)
+        val request = LanzhouMahjongLearningAdvance(ninth, tenth)
+        assertFalse(requireNotNull(repo.load()).isCompleted)
+        assertTrue(repo.advance(request).isCompleted)
+        assertEquals(1, f.dao.writes)
+
+        val reopened = f.repository(dispatcher)
+        assertEquals(tenth, reopened.load())
+        assertEquals(tenth, reopened.advance(request))
+        assertEquals(1, f.dao.writes)
+        try {
+            reopened.advance(LanzhouMahjongLearningAdvance(snapshot(8, 80), ninth))
+            fail("An older completion replaced the finished course")
+        } catch (_: LanzhouMahjongLearningConflictException) { }
+        assertEquals(1, f.dao.writes)
+        assertEquals(tenth.toLearningEntity(), f.dao.rows.single())
+    }
+
     @Test fun staleReaderCannotReplaceMoreRecentProgress() = runTest {
         val f = Fixture(snapshot(3).toLearningEntity())
         val repo = f.repository(StandardTestDispatcher(testScheduler))

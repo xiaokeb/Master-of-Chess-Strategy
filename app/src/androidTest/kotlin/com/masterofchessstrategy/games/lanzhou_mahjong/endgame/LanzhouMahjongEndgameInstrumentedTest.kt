@@ -153,6 +153,25 @@ class LanzhouMahjongEndgameInstrumentedTest {
             node("rewards").performScrollTo().assertTextEquals("残局奖励 5 星 · 50 分")
             capture("lanzhou-endgame-ready-win")
             assertEquals(5, LanzhouMahjongEndgameProgressCodec.decode(dao.readBoundedRows().single().payload).completed)
+            click("back")
+            click("concealed-kong")
+            node("discard").performScrollTo().assertTextEquals("确认暗杠")
+            capture("lanzhou-endgame-concealed-hand")
+            choose(0)
+            awaitTag("missed")
+            assertEquals(5, LanzhouMahjongEndgameProgressCodec.decode(dao.readBoundedRows().single().payload).completed)
+            click("replay")
+            choose(7)
+            awaitTag("replacement")
+            node("local_meld").performScrollTo().assertTextEquals("东家暗杠 1筒")
+            node("scores").performScrollTo().assertTextEquals("东家 6 · 南家 -2 · 西家 -2 · 北家 -2")
+            capture("lanzhou-endgame-concealed-kong")
+            click("win")
+            awaitTag("complete")
+            node("scores").performScrollTo().assertTextEquals("东家 18 · 南家 -6 · 西家 -6 · 北家 -6")
+            node("rewards").performScrollTo().assertTextEquals("残局奖励 6 星 · 60 分")
+            capture("lanzhou-endgame-concealed-win")
+            assertEquals(6, LanzhouMahjongEndgameProgressCodec.decode(dao.readBoundedRows().single().payload).completed)
             assertTrue(database.matchOutcomeDao().listAll().isEmpty())
         } finally {
             compose.activityRule.scenario.close()
@@ -450,6 +469,31 @@ class LanzhouMahjongEndgameInstrumentedTest {
 }
 
 class LanzhouMahjongEndgameRulesInstrumentedTest {
+    @Test fun onlyOneConcealedKongDrawsTheWinningTailTile() {
+        val puzzle = LanzhouMahjongEndgame.CONCEALED_KONG
+        val tiles = LanzhouMahjongEndgameAttempt(puzzle).board.seats.first().concealedTiles.distinct()
+        assertEquals(11, tiles.size)
+        for (tile in tiles) {
+            val attempt = LanzhouMahjongEndgameAttempt(puzzle)
+            assertEquals(LanzhouMahjongEndgameStep.ConcealedKong, attempt.step)
+            attempt.discardTile(tile)
+            if (tile != 18) {
+                attempt.winFromDraw()
+                assertEquals(LanzhouMahjongEndgameStep.Missed, attempt.step)
+                continue
+            }
+            assertEquals(LanzhouMahjongEndgameStep.SelfDraw, attempt.step)
+            assertEquals(6, attempt.replacementTile)
+            assertEquals(listOf(LanzhouMahjongMeld(LanzhouMahjongMeldKind.CONCEALED_KONG, 18, 0)),
+                attempt.board.seats.first().melds)
+            assertEquals(listOf(6L, -2L, -2L, -2L), attempt.board.netScores)
+            attempt.winFromDraw()
+            assertEquals(LanzhouMahjongEndgameStep.Won, attempt.step)
+            assertTrue(attempt.board.outcome.kongDraw)
+            assertEquals(listOf(18L, -6L, -6L, -6L), attempt.board.netScores)
+        }
+    }
+
     @Test fun nativeAddedKongAndReadyDiscardBranchesHonorOwnershipAndLock() {
         val added = LanzhouMahjongEndgame.ADDED_KONG
         val start = LanzhouMahjongEndgameAttempt(added)

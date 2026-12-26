@@ -64,6 +64,13 @@ class LanzhouMahjongEndgameProgressCodecTest {
         assertEquals(fifth, fifthDaily.daily?.puzzle)
         val won = fifthDaily.complete(fifth)
         assertEquals(EndgameRewardTotals(5, 5, 50), won.rewards)
+        val sixth = LanzhouMahjongEndgame.CONCEALED_KONG
+        assertThrows(IllegalArgumentException::class.java) { fifthDaily.complete(sixth) }
+        val daily = won.selectDaily(LocalDate.ofEpochDay(5))
+        assertEquals(sixth, daily.daily?.puzzle)
+        val all = daily.complete(sixth)
+        assertEquals(EndgameRewardTotals(6, 6, 60), all.rewards)
+        assertEquals(all, LanzhouMahjongEndgameProgressCodec.decode(LanzhouMahjongEndgameProgressCodec.encode(all)))
         assertEquals(won, LanzhouMahjongEndgameProgressCodec.decode(LanzhouMahjongEndgameProgressCodec.encode(won)))
 
         for (fields in listOf("2026-12-25\nready-win", "2026-02-31\ndiscard-win", "2026-12-25\nunknown")) {
