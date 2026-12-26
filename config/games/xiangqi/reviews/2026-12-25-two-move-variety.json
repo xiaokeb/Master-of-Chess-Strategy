@@ -1,0 +1,311 @@
+{
+  "format": "MOCS-XQ-REVIEW|1",
+  "base_sha256": "2047d90be1ed96bc81d2de0d12d4b84519fc41393b680be46fb02541ebdba92a",
+  "section_comment": "# Project-generated December 25 two-move review batch.",
+  "curated": [
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 4,
+      "id": "xq-medium-022",
+      "difficulty": "medium",
+      "order": 22,
+      "title": "双马接力",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "先跃一马，黑士入宫后由另一匹马收束。去除非必要红子后重新证明唯一首着和全部合法防守。",
+      "drop_pieces": [
+        [
+          8,
+          6,
+          "RED",
+          "SOLDIER"
+        ],
+        [
+          8,
+          2,
+          "RED",
+          "CANNON"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 7,
+      "id": "xq-medium-023",
+      "difficulty": "medium",
+      "order": 23,
+      "title": "跳马底炮",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "红马调到底线，接续把炮沉到底线。去除非必要红子后重新证明唯一首着和全部合法防守。",
+      "drop_pieces": [
+        [
+          2,
+          0,
+          "RED",
+          "SOLDIER"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 19,
+      "id": "xq-medium-024",
+      "difficulty": "medium",
+      "order": 24,
+      "title": "跃马取象",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "红马先吃将门旁黑象，黑将转位后同马斜跃收束。去除非必要红子后重新证明唯一首着和全部合法防守。",
+      "drop_pieces": [
+        [
+          2,
+          4,
+          "RED",
+          "SOLDIER"
+        ],
+        [
+          7,
+          6,
+          "RED",
+          "HORSE"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 22,
+      "id": "xq-medium-025",
+      "difficulty": "medium",
+      "order": 25,
+      "title": "帅出接炮",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "先移帅调整将线，黑士补位后横炮。去除非必要红子后重新证明唯一首着和全部合法防守。",
+      "drop_pieces": [
+        [
+          0,
+          3,
+          "RED",
+          "SOLDIER"
+        ],
+        [
+          8,
+          4,
+          "RED",
+          "HORSE"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 26,
+      "id": "xq-medium-026",
+      "difficulty": "medium",
+      "order": 26,
+      "title": "连马追将",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "同一匹马连续变位，处理黑将前移的应手。去除非必要红子后重新证明唯一首着和全部合法防守。",
+      "drop_pieces": [
+        [
+          8,
+          6,
+          "RED",
+          "SOLDIER"
+        ],
+        [
+          5,
+          6,
+          "RED",
+          "HORSE"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 40,
+      "id": "xq-medium-027",
+      "difficulty": "medium",
+      "order": 27,
+      "title": "提炮取士",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "先把炮纵移进攻，再横炮吃掉黑士。去除非必要红子后重新证明唯一首着和全部合法防守。",
+      "drop_pieces": [
+        [
+          0,
+          8,
+          "RED",
+          "HORSE"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 45,
+      "id": "xq-medium-028",
+      "difficulty": "medium",
+      "order": 28,
+      "title": "进兵取士",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "红兵先直进取士，黑将转位后再进一格。去除非必要红子后重新证明唯一首着和全部合法防守。",
+      "drop_pieces": [
+        [
+          3,
+          8,
+          "RED",
+          "HORSE"
+        ],
+        [
+          0,
+          4,
+          "RED",
+          "CANNON"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 49,
+      "id": "xq-medium-029",
+      "difficulty": "medium",
+      "order": 29,
+      "title": "兵取马合",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "红兵横吃黑士，黑象应手后马跃入进攻。去除非必要红子后重新证明唯一首着和全部合法防守。",
+      "drop_pieces": [
+        [
+          8,
+          2,
+          "RED",
+          "CANNON"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 51,
+      "id": "xq-medium-030",
+      "difficulty": "medium",
+      "order": 30,
+      "title": "兵进横取",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "先纵向进兵，黑将转位后横兵取士。去除非必要红子后重新证明唯一首着和全部合法防守。",
+      "drop_pieces": [
+        [
+          8,
+          4,
+          "RED",
+          "HORSE"
+        ],
+        [
+          3,
+          1,
+          "RED",
+          "CANNON"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 77,
+      "id": "xq-medium-031",
+      "difficulty": "medium",
+      "order": 31,
+      "title": "横炮进兵",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "横炮占线，黑象应手后红兵横移。"
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 86,
+      "id": "xq-medium-032",
+      "difficulty": "medium",
+      "order": 32,
+      "title": "横兵接炮",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "横兵先调整进攻线，黑士补位后炮横移。去除非必要红子后重新证明唯一首着和全部合法防守。",
+      "drop_pieces": [
+        [
+          6,
+          8,
+          "RED",
+          "HORSE"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 88,
+      "id": "xq-medium-033",
+      "difficulty": "medium",
+      "order": 33,
+      "title": "移帅接马",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "帅先回中路，黑象补位后红马跃入进攻。去除非必要红子后重新证明唯一首着和全部合法防守。",
+      "drop_pieces": [
+        [
+          8,
+          8,
+          "RED",
+          "CANNON"
+        ]
+      ]
+    }
+  ]
+}

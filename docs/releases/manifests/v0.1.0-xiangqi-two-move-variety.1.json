@@ -1,0 +1,315 @@
+{
+  "evidence_root": ".build/xiangqi-two-move-variety-december2",
+  "feature_branch": "codex/xiangqi-two-move-variety",
+  "base": "00ace796c7befb1de3291c6f147a42b67a30e00f",
+  "evidence": [
+    {
+      "sha256": "afbb8ed2f3180389283785aa38a07f3288f5713b444ca32d002b0a0ed5c17af4",
+      "path": "build.log"
+    },
+    {
+      "sha256": "c3d4701c65a01a71368b5a23ef7f2a83cd216e9bc02c08ed3eda3e785823fb7a",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "dd25e35ab64a828df685cf1fc3985fb0f54321cc8dc41b3b0e01aaccb9a9a9b3",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "2e8a09d12f95c39bf569ebc548314212a55f9ae99a4259b63dbdc5addc9cdee9",
+      "path": "pixel/font-1.0/xq-medium-022-initial.png"
+    },
+    {
+      "sha256": "b8d0fcccde08958c926b00752228e9fd3491c47e9481a3026b00253accf5d3ea",
+      "path": "pixel/font-1.0/xq-medium-022-won.png"
+    },
+    {
+      "sha256": "768a435006a04b9e29f749b4a273fd51303cbae3e71ccee3335e80190b3e7496",
+      "path": "pixel/font-1.0/xq-medium-023-initial.png"
+    },
+    {
+      "sha256": "c6c94e085c8b7ab8e6858f8f02ab9664cd2e1ad4e2133ba1a39bf31bf55a9c6b",
+      "path": "pixel/font-1.0/xq-medium-023-won.png"
+    },
+    {
+      "sha256": "cb8726ad4a1f4a6938806d8bbe3744b6c73903f42dfd598433381df04b180d9f",
+      "path": "pixel/font-1.0/xq-medium-024-initial.png"
+    },
+    {
+      "sha256": "ed767dd14b3d267ef00d862fe56fea7e04c03f776bbc4286bf4faec93f1f942a",
+      "path": "pixel/font-1.0/xq-medium-024-won.png"
+    },
+    {
+      "sha256": "574febd7d87c99858053e87adf39f4683035732a4f076817f428e1b63b53b4dd",
+      "path": "pixel/font-1.0/xq-medium-025-initial.png"
+    },
+    {
+      "sha256": "afcaf371d400f94e7142a319fc2f5c54dc7d1d0258909c705dff5467afcb5a78",
+      "path": "pixel/font-1.0/xq-medium-025-won.png"
+    },
+    {
+      "sha256": "2151f268c170256df9e3ed1a9b847ee9a6587f1180cf7cdb7aa38d5c6004432a",
+      "path": "pixel/font-1.0/xq-medium-026-initial.png"
+    },
+    {
+      "sha256": "301281c18b28b46c366533b2b18410081c1f518372e1bf89c433cb4d73e2e953",
+      "path": "pixel/font-1.0/xq-medium-026-won.png"
+    },
+    {
+      "sha256": "50edd2b946924b4a79d926bf690d5080f4fa603b7afa8cbd1aee3039216d9d71",
+      "path": "pixel/font-1.0/xq-medium-027-initial.png"
+    },
+    {
+      "sha256": "b4408dca428011b8f9989c6eee5f9ed899cb8f87009966de2cbeb90c4c670715",
+      "path": "pixel/font-1.0/xq-medium-027-won.png"
+    },
+    {
+      "sha256": "8dcdc4684d6e664f25bb2e1ae59698a0a2034af1ab9b934c76dd6a2861039e02",
+      "path": "pixel/font-1.0/xq-medium-028-initial.png"
+    },
+    {
+      "sha256": "54651f397d1e228a46b0133b002b9e67605155880ae841aa89e6a625371d0e0e",
+      "path": "pixel/font-1.0/xq-medium-028-won.png"
+    },
+    {
+      "sha256": "10304585361c7ddc9d9027eca4a6e3face6e0f3d487f6c13642f8f252de682cb",
+      "path": "pixel/font-1.0/xq-medium-029-initial.png"
+    },
+    {
+      "sha256": "686d97590becd25d668c227c74cf54af7be4a95dee65470c6e42a781f63f4c91",
+      "path": "pixel/font-1.0/xq-medium-029-won.png"
+    },
+    {
+      "sha256": "eb6c24873a6e5e69452dad785fb6a4fb4f3049a41bea4c38c21eff9ddb8175a5",
+      "path": "pixel/font-1.0/xq-medium-030-initial.png"
+    },
+    {
+      "sha256": "98c7c0c9c16ed0b6a134210289f394502a02dd9785148b87464fc67aa4b70d01",
+      "path": "pixel/font-1.0/xq-medium-030-won.png"
+    },
+    {
+      "sha256": "9fd30f06a9cab1c07141ef1f9aadce473b45773bab784c83785a4e4b0958210d",
+      "path": "pixel/font-1.0/xq-medium-031-initial.png"
+    },
+    {
+      "sha256": "4c1f4dc56bc0b7ebcfdd7ee8e1898e4bf303a171cc1609d8e5b74913aebeb5b5",
+      "path": "pixel/font-1.0/xq-medium-031-won.png"
+    },
+    {
+      "sha256": "11154016af3939e544b60b19dd03f03670c8383a25a3de917dcb059512042028",
+      "path": "pixel/font-1.0/xq-medium-032-initial.png"
+    },
+    {
+      "sha256": "c5e1ca9c571f99dc84f50d57ea073e28e4cf8ff17b9a39ec1afb147654afae57",
+      "path": "pixel/font-1.0/xq-medium-032-won.png"
+    },
+    {
+      "sha256": "781fc9ab449b4290f7bab7c81a424d64ba2e5fbfb53636d9a1ee8ad74d5b33f3",
+      "path": "pixel/font-1.0/xq-medium-033-initial.png"
+    },
+    {
+      "sha256": "bda05c9fe396ed16b5a602c2bd85c1b425c9e8e12a4ae8eff84ba5cb771647ad",
+      "path": "pixel/font-1.0/xq-medium-033-won.png"
+    },
+    {
+      "sha256": "472b326deb107b7d65e78929b1b79d5965bd9ca747db796aaac6269066d2c992",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "f0a62bbe5fbc1873e1ffca56e526bde453b1069531564bc0e07bfdc6be15d76e",
+      "path": "pixel/font-1.5/xq-medium-022-initial.png"
+    },
+    {
+      "sha256": "a4d3f4b2c473d67bda6736f9962b1312695bf491780bced0b2a5d10aa046355f",
+      "path": "pixel/font-1.5/xq-medium-022-won.png"
+    },
+    {
+      "sha256": "9030598c277f9a9b08f332f3cc68089f5145216ba733ddf05f2e7b3f0dce4088",
+      "path": "pixel/font-1.5/xq-medium-023-initial.png"
+    },
+    {
+      "sha256": "382a37f26805b8159fde81864749f7fc4b0ac79a13870dbabfa57ebbd944c58d",
+      "path": "pixel/font-1.5/xq-medium-023-won.png"
+    },
+    {
+      "sha256": "5f0d2141d9ee0431ba335858d351c7b51f2e7064116b4d72c67c77f3b0657ee5",
+      "path": "pixel/font-1.5/xq-medium-024-initial.png"
+    },
+    {
+      "sha256": "377c56cc6e9b6bfa14a00c694132303cfa0baccba18db8ddac4bfab48030ac6c",
+      "path": "pixel/font-1.5/xq-medium-024-won.png"
+    },
+    {
+      "sha256": "ce6e09d84a58a3e6a5c8ecdc2dfd398421f710c34eaad0d743e4255d4f2d2606",
+      "path": "pixel/font-1.5/xq-medium-025-initial.png"
+    },
+    {
+      "sha256": "ac9ae598470997526c1845c2ed9c2c189b5fcc1bb1278aa6dee82f68445a53e8",
+      "path": "pixel/font-1.5/xq-medium-025-won.png"
+    },
+    {
+      "sha256": "35a9eb218a56fb46ccc9e081af4ee6329eca8217c7cd3b10de3bc8a5358ec0b9",
+      "path": "pixel/font-1.5/xq-medium-026-initial.png"
+    },
+    {
+      "sha256": "7075a4f73c13c2907c5bcdaa537d8b99d20f29a00fb64edb7e9c1202c7830d94",
+      "path": "pixel/font-1.5/xq-medium-026-won.png"
+    },
+    {
+      "sha256": "8bbe2e56bfa1e944a36db351fedf9f6dba7622290aa593fc492b77f5777f85b3",
+      "path": "pixel/font-1.5/xq-medium-027-initial.png"
+    },
+    {
+      "sha256": "f22c89c7e5636e3e55de3777a18c7e7e9cf64d7debc6b9a4c975df85c126f169",
+      "path": "pixel/font-1.5/xq-medium-027-won.png"
+    },
+    {
+      "sha256": "7670a9ab9be4f3b4c3b11e9f0b4e50370f70089aadfbdef105e0176ff2261c13",
+      "path": "pixel/font-1.5/xq-medium-028-initial.png"
+    },
+    {
+      "sha256": "1fb893a48a3439eb31dcbd9f62a4e8ff872e9c03bf4869c56803825079adb8ec",
+      "path": "pixel/font-1.5/xq-medium-028-won.png"
+    },
+    {
+      "sha256": "03b65d8cf1add9ffd028ce7ca0df91e183bf3acb36ff6aa9a44b3c187c1ff03c",
+      "path": "pixel/font-1.5/xq-medium-029-initial.png"
+    },
+    {
+      "sha256": "926278f7266c80a0852bbc854c36607b57f9c1d0950acc5f0697939fedfc2b68",
+      "path": "pixel/font-1.5/xq-medium-029-won.png"
+    },
+    {
+      "sha256": "e889cc3bc4caad49c2e4e970849e632a606ebf4c98a98eab38b885f0dd01c89d",
+      "path": "pixel/font-1.5/xq-medium-030-initial.png"
+    },
+    {
+      "sha256": "8672bb80553eb7e71c8ae900dcfb77b8534d87243abccedc255c4959e4062f1d",
+      "path": "pixel/font-1.5/xq-medium-030-won.png"
+    },
+    {
+      "sha256": "e31c2e736d7436a4908874bc7c9ca2e7554070629c131d900fb91c077cd685ba",
+      "path": "pixel/font-1.5/xq-medium-031-initial.png"
+    },
+    {
+      "sha256": "d2e18c6df0b43ec34a9702bff82fb07e3d84fefa6b1bd63d747deced22881efa",
+      "path": "pixel/font-1.5/xq-medium-031-won.png"
+    },
+    {
+      "sha256": "73e99a682b0ce27d95f593d7df2bc978e2000c2f37b405a5efd734f1706ee884",
+      "path": "pixel/font-1.5/xq-medium-032-initial.png"
+    },
+    {
+      "sha256": "d44dc6fe15192adf29fa217ef6f7593394784e7a8b847be94ec1a83e2ec50425",
+      "path": "pixel/font-1.5/xq-medium-032-won.png"
+    },
+    {
+      "sha256": "4bac1adbcaa1775d7770380ff6a25e69644b53ca1e246c74a324f65b34a7f566",
+      "path": "pixel/font-1.5/xq-medium-033-initial.png"
+    },
+    {
+      "sha256": "5cdcd1f1f3317779f620844b0242c8b31c10caec0b0cde0833eb12d085dd3088",
+      "path": "pixel/font-1.5/xq-medium-033-won.png"
+    },
+    {
+      "sha256": "59d70f7df482598d8e2f0fab5754f47388a4710eefcf37ecd8c7452c62847de4",
+      "path": "TEST-com.masterofchessstrategy.endgame.ChineseChessEndgamePackTest.xml"
+    },
+    {
+      "sha256": "56c1ca2bedc06eeb1ed043565b2f0857468418c8ff39e73f7829713eb0090e90",
+      "path": "TEST-com.masterofchessstrategy.endgame.ChineseChessEndgameViewModelTest.xml"
+    },
+    {
+      "sha256": "94e53fe3bfcb9546b73cf45c949e2b9ae454f0e810264f5f201c97300bc9833e",
+      "path": "host-tests.log"
+    }
+  ],
+  "overlays": [
+    {
+      "path": "app/src/main/assets/endgames/chinese_chess/endgames-v5.txt",
+      "sha256": "67f133de8af0de6e83fde57cd7b7556b0c4d326263497d4e52eb172d7bed5ff3"
+    },
+    {
+      "path": "content/manifests/chinese-chess-endgames-v5-december.md",
+      "sha256": "1da4eed5a417148cb2a49316d920ff869a33b0201e26242944c756a12dd606ff"
+    },
+    {
+      "path": "config/games/xiangqi/reviews/2026-12-25-two-move-variety.json",
+      "sha256": "6ba9adbb1b26b85b837929a40c97ffe975b943100260ed8888217193bd8de213"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/endgame/ChineseChessEndgamePackTest.kt",
+      "sha256": "e673506168d0772b7bedd2c4150b459c3f4aa6c4ee79d3e8bdf28941be94fc2b"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/endgame/ChineseChessEndgameViewModelTest.kt",
+      "sha256": "1affc90577560674d9e2489039e18dfd2cd9e830c1de572e22df24bec095aa43"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/endgame/ChineseChessEndgamePackInstrumentedTest.kt",
+      "sha256": "eabf35ff210748419b2bc1cfbeb610b2494253738a9c98f259d3197ec581ae78"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/xiangqi/XiangqiEndgameGameFlowInstrumentedTest.kt",
+      "sha256": "c1502555b00ba533ab048e7a656d1a7e79e2cd62f6d57c2f720c42253a962f3e"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/xiangqi/XiangqiEndgameRewardPersistenceTest.kt",
+      "sha256": "b6e47032296f99f7b5d9c7167c930d73a9f0f40d8f55323c5ed0a58debd2cb4e"
+    },
+    {
+      "path": "tools/python/test_verify_xiangqi_forced_win.py",
+      "sha256": "0d178a7a66401e4efaecdf7d7d797b4c60bc5327e3ee0d6afab705a8187ef0d6"
+    },
+    {
+      "path": "tools/python/test_audit_chinese_chess_endgames.py",
+      "sha256": "f52e03bfcd665714e7df1c7389b5094f0623ac704862ecb7d641380502f7a27a"
+    },
+    {
+      "path": "tools/python/test_prepare_xiangqi_endgames.py",
+      "sha256": "7983c4668e1463f372fb808c9efc525a80364aed91a5d06eefcc08e115a156bf"
+    },
+    {
+      "path": "content/manifests/release-content-v1.tsv",
+      "sha256": "69e353f73853dea319be8e12af6af928429021a1e4d0f40b4a98f42146ba323b"
+    }
+  ],
+  "distribution": "source-only",
+  "test": {
+    "lint_errors": 0,
+    "instrumented_tests": 6.0,
+    "runs": [
+      {
+        "count": 5,
+        "selector": "com.masterofchessstrategy.games.xiangqi.XiangqiEndgameGameFlowInstrumentedTest#december25MediumLevelsRenderAndWinThroughRealBoardTouchesInLandscape,com.masterofchessstrategy.endgame.ChineseChessEndgamePackInstrumentedTest#twoMoveLevelsWinAgainstEveryDefenseWithExactlyOneFirstMove,com.masterofchessstrategy.endgame.ChineseChessEndgamePackInstrumentedTest#everyBundledPrincipalVariationWinsWithinItsLimit,com.masterofchessstrategy.games.xiangqi.XiangqiEndgameRewardPersistenceTest#addedLevelsAwardOnceAndKeepOriginalRecordsAfterDatabaseReopen,com.masterofchessstrategy.games.xiangqi.XiangqiEndgameRewardPersistenceTest#legacyRewardAndAddedLevelsFollowRealRoomCatalogUnlocks",
+        "font": "1.0"
+      },
+      {
+        "count": 1,
+        "selector": "com.masterofchessstrategy.games.xiangqi.XiangqiEndgameGameFlowInstrumentedTest#december25MediumLevelsRenderAndWinThroughRealBoardTouchesInLandscape",
+        "font": "1.5"
+      }
+    ],
+    "restored_font": "1.0",
+    "apks": {
+      "app-debug.apk": "8c0845867d651a823b8944c168799c8371eac9800c81ec9df7d2fa67c0bcc648",
+      "app-debug-androidTest.apk": "85a31a2573b0d74c5d5b17140fe5e095bbf4075cd0010668cae21b268243ea53"
+    },
+    "model": "Pixel_7_Pro",
+    "lint_warnings": 25,
+    "unit_tests": 13
+  },
+  "tag": "v0.1.0-xiangqi-two-move-variety.1"
+}

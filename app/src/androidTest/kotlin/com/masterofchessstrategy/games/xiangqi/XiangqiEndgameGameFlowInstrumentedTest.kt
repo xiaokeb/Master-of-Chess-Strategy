@@ -90,6 +90,12 @@ class XiangqiEndgameGameFlowInstrumentedTest {
         renderAndWinThroughBoardTouches(ids)
     }
 
+    @Test
+    fun december25MediumLevelsRenderAndWinThroughRealBoardTouchesInLandscape() {
+        assertEquals(12, LATEST_MEDIUM_IDS.size)
+        renderAndWinThroughBoardTouches(LATEST_MEDIUM_IDS)
+    }
+
     private fun renderAndWinThroughBoardTouches(ids: List<String>) = runBlocking {
         var visibleGame by mutableStateOf<ChineseChessGameViewModel?>(null)
         val token = InstrumentationRegistry.getArguments().getString("mocsVisualToken")
@@ -177,12 +183,12 @@ class XiangqiEndgameGameFlowInstrumentedTest {
         Fixture().use { fixture ->
             // Prerequisite fixtures use real Native wins, not inserted reward rows.
             val coveredLevels = pack.levels.filter {
-                it.difficulty in setOf(Difficulty.EASY, Difficulty.MEDIUM)
+                it.difficulty in setOf(Difficulty.EASY, Difficulty.MEDIUM) && it.id !in LATEST_MEDIUM_IDS
             }
-            assertEquals(31, coveredLevels.size)
+            assertEquals(43, coveredLevels.size)
             assertEquals(12, NEW_IDS.size)
             val prerequisites = coveredLevels.filter { it.id !in NEW_IDS }
-            assertEquals(12, prerequisites.size)
+            assertEquals(31, prerequisites.size)
             prerequisites.forEach { fixture.repository.complete(terminal(it)) }
             fixture.catalog().use { catalog ->
                 awaitCatalog(catalog.model, prerequisites.size)
@@ -225,7 +231,7 @@ class XiangqiEndgameGameFlowInstrumentedTest {
                         instrumentation.runOnMainSync { assertEquals(1, commits.size) }
                     }
                 }
-                assertEquals(31, fixture.database.endgameProgressDao().listAll().size)
+                assertEquals(43, fixture.database.endgameProgressDao().listAll().size)
                 assertEquals(coveredLevels.size, fixture.database.endgameProgressDao().listAll().size)
                 assertTrue(fixture.database.matchOutcomeDao().listAll().isEmpty())
             }
@@ -512,5 +518,6 @@ class XiangqiEndgameGameFlowInstrumentedTest {
     private companion object {
         val NEW_IDS = (19..22).map { "xq-easy-${it.toString().padStart(3, '0')}" } +
             (14..21).map { "xq-medium-${it.toString().padStart(3, '0')}" }
+        val LATEST_MEDIUM_IDS = (22..33).map { "xq-medium-${it.toString().padStart(3, '0')}" }
     }
 }

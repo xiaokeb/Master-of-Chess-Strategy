@@ -24,6 +24,7 @@ HORSE_SECTION = "\n# Project-generated horse/cannon review batch."
 TRIM_SECTION = "\n# Project-generated horse/cannon trimmed review batch."
 DECEMBER_SECTION = "\n# Project-generated December mixed finish review batch."
 THREE_MOVE_SECTION = "\n# Project-authored three-move variants."
+DECEMBER_25_SECTION = "\n# Project-generated December 25 two-move review batch."
 
 
 class PrepareXiangqiEndgamesTest(unittest.TestCase):
@@ -79,6 +80,14 @@ class PrepareXiangqiEndgamesTest(unittest.TestCase):
         self.assertEqual(self.current.split(THREE_MOVE_SECTION, 1)[0], prepared)
         self.assertEqual(47, report["level_count"])
         self.assertIn("xq-medium-021", report["curated_ids"])
+
+    def test_december_25_review_reproduces_current_pack_byte_for_byte(self) -> None:
+        review_path = ROOT / "config/games/xiangqi/reviews/2026-12-25-two-move-variety.json"
+        review = json.loads(review_path.read_text(encoding="utf-8"))
+        prepared, report = prepare_pack(self.current.split(DECEMBER_25_SECTION, 1)[0], review, ROOT)
+        self.assertEqual(self.current, prepared)
+        self.assertEqual(63, report["level_count"])
+        self.assertEqual([f"xq-medium-{n:03d}" for n in range(22, 34)], report["curated_ids"])
 
     def test_explicit_piece_removal_reproves_the_transformed_puzzle(self) -> None:
         review = deepcopy(self.horse_review)

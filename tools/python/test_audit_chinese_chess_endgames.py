@@ -30,12 +30,12 @@ class ChineseChessEndgameAuditTest(unittest.TestCase):
         source = pack.read_bytes()
         report = audit(source.decode("utf-8"))
 
-        self.assertEqual(51, report["level_count"])
-        self.assertEqual(50, report["unique_symmetry_positions"])
+        self.assertEqual(63, report["level_count"])
+        self.assertEqual(62, report["unique_symmetry_positions"])
         self.assertEqual(1, report["legacy_mirror_duplicates"])
-        self.assertEqual({"BONUS": 46, "MAIN": 5}, report["by_track"])
-        self.assertEqual(51, len(report["index"]))
-        self.assertEqual(21, report["by_theme"]["两步强制胜"])
+        self.assertEqual({"BONUS": 58, "MAIN": 5}, report["by_track"])
+        self.assertEqual(63, len(report["index"]))
+        self.assertEqual(33, report["by_theme"]["两步强制胜"])
         self.assertEqual(4, report["by_theme"]["三步强制胜"])
         self.assertEqual("xq-easy-001", report["index"][0]["id"])
         self.assertEqual(hashlib.sha256(source).hexdigest(), report["source_sha256"])
@@ -84,6 +84,11 @@ class ChineseChessEndgameAuditTest(unittest.TestCase):
         self.assertEqual(
             "496de123ff8682baf9118e74dbab293cd2c71dc2604f4076c5ee13b87c2290bf",
             hashlib.sha256(previous_forty_seven).hexdigest(),
+        )
+        previous_fifty_one = source.split(b"\n# Project-generated December 25 two-move review batch.", 1)[0]
+        self.assertEqual(
+            "2047d90be1ed96bc81d2de0d12d4b84519fc41393b680be46fb02541ebdba92a",
+            hashlib.sha256(previous_fifty_one).hexdigest(),
         )
 
     def test_mixed_piece_levels_match_their_project_generated_sources(self) -> None:

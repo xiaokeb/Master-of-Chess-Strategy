@@ -38,7 +38,7 @@ class ChineseChessEndgamePackInstrumentedTest {
         val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
         val levels = ChineseChessEndgamePackParser.loadBundled(assets).levels
             .filter { it.theme == "两步强制胜" }
-        assertEquals(21, levels.size)
+        assertEquals(33, levels.size)
         var cooperativeOnlyMoves = 0
         levels.forEach { level ->
             assertEquals(2, level.maxPlayerMoves)
