@@ -18,13 +18,16 @@ class TigerGoatEndgameChallengesTest {
     private val sixth = TigerGoatEndgamePuzzle.PLACE_LAST_EXIT
     private val seventh = TigerGoatEndgamePuzzle.PLACE_SHARED_EXIT
     private val eighth = TigerGoatEndgamePuzzle.MOUNTAIN_DIAGONAL
+    private val forced = listOf(TigerGoatEndgamePuzzle.BOTTOM_EDGE, TigerGoatEndgamePuzzle.CORNER_TRAP,
+        TigerGoatEndgamePuzzle.SOUTH_TRAP)
 
     @Test fun catalogsKeepMainlineOrderAndMembership() {
-        assertEquals(listOf(first, second, third, fourth, fifth, sixth, seventh, eighth), TigerGoatEndgameChallenges.catalog(null))
+        assertEquals(listOf(first, second, third, fourth, fifth, sixth, seventh, eighth) + forced, TigerGoatEndgameChallenges.catalog(null))
+        assertEquals(forced, TigerGoatEndgamePuzzle.entries.filter { it.forcedTigerStep })
         val tiger = TigerGoatEndgameChallenges.catalog(TigerGoatEndgameTheme.TIGER_CAPTURE)
         assertEquals(listOf(first, third, fourth, fifth), tiger)
         assertEquals(listOf(1, 3, 4, 5), tiger.map { it.ordinal + 1 })
-        assertEquals(listOf(second, sixth, seventh, eighth), TigerGoatEndgameChallenges.catalog(TigerGoatEndgameTheme.GOAT_BLOCKADE))
+        assertEquals(listOf(second, sixth, seventh, eighth) + forced, TigerGoatEndgameChallenges.catalog(TigerGoatEndgameTheme.GOAT_BLOCKADE))
     }
 
     @Test fun randomPoolIntersectsThemeAndUnlocksWithoutDroppingCompletedPuzzles() {
@@ -49,7 +52,7 @@ class TigerGoatEndgameChallengesTest {
         assertEquals(fifth, progress.daily?.puzzle)
         assertEquals(listOf(second, sixth), TigerGoatEndgameChallenges.randomPool(goats, progress))
         assertFalse(progress.isOpen(seventh))
-        listOf(sixth, seventh, eighth).forEachIndexed { index, level ->
+        (listOf(sixth, seventh, eighth) + forced).forEachIndexed { index, level ->
             assertTrue(progress.isOpen(level))
             progress = progress.complete(level)
             assertEquals(progress, progress.complete(level).selectDaily(date))

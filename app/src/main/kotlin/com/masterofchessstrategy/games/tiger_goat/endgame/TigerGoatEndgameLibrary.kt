@@ -1,6 +1,7 @@
 package com.masterofchessstrategy.games.tiger_goat.endgame
 
 import com.masterofchessstrategy.engine.games.tiger_goat.NativeTigerGoatSession
+import com.masterofchessstrategy.games.tiger_goat.TigerGoatActionKind
 import com.masterofchessstrategy.games.tiger_goat.NativeTigerGoatRulesSession
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatGameController
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatPhase
@@ -27,6 +28,7 @@ internal enum class TigerGoatEndgamePuzzle(
     val maxActions: Int = 1,
     val chapter: TigerGoatEndgameChapter = TigerGoatEndgameChapter.SIMPLE,
     private val initialReserve: Int = 0,
+    val forcedTigerStep: Boolean = false,
 ) {
     FINAL_CAPTURE(
         "final-capture", "一跳制胜", "虎先，一步跳吃让剩余羊少于八只。", TigerGoatWinner.TIGER,
@@ -66,6 +68,24 @@ internal enum class TigerGoatEndgamePuzzle(
         TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
         "4d4f435402010102000302000202000102020200000000000201020202020202020000020000020200020000000002000051b21998",
         chapter = TigerGoatEndgameChapter.MEDIUM, initialReserve = 0,
+    ),
+    BOTTOM_EDGE(
+        "bottom-edge", "底线赶虎", "沿底线摆羊，逼虎平移后再堵住退路。",
+        TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
+        "4d4f4354020101020203020000000000000202000002020200000202020000010002020002000000020202010002020000133ad0b0",
+        maxActions = 3, chapter = TigerGoatEndgameChapter.MEDIUM, initialReserve = 2, forcedTigerStep = true,
+    ),
+    CORNER_TRAP(
+        "corner-trap", "角上合围", "先堵住角虎，再封住另一只虎的退路。",
+        TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
+        "4d4f43540201010203050000000201000202000100020202020002000202000000000200000202000000020000000000004a1856d2",
+        maxActions = 3, chapter = TigerGoatEndgameChapter.MEDIUM, initialReserve = 3, forcedTigerStep = true,
+    ),
+    SOUTH_TRAP(
+        "south-trap", "逼虎到底", "把虎逼到底线，再摆一只羊完成围堵。",
+        TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
+        "4d4f4354020101020402000000000200020202010002020202000102020202000202020000020000000000000000000000ac24b03a",
+        maxActions = 3, chapter = TigerGoatEndgameChapter.MEDIUM, initialReserve = 4, forcedTigerStep = true,
     );
 
     constructor(seed: TigerGoatIntermediateEndgameSeed) : this(
@@ -104,6 +124,7 @@ internal class TigerGoatEndgameAttempt(val puzzle: TigerGoatEndgamePuzzle) : Aut
     private val controller = TigerGoatGameController(rules)
     val boardSpec get() = controller.boardSpec
     val board get() = controller.uiState
+    val tigerReplied get() = puzzle.forcedTigerStep && rules.actionCount == 2
     val result: TigerGoatEndgameResult
         get() {
             val state = rules.snapshot()
@@ -117,7 +138,14 @@ internal class TigerGoatEndgameAttempt(val puzzle: TigerGoatEndgamePuzzle) : Aut
         }
 
     fun tap(point: Int) {
-        if (result == TigerGoatEndgameResult.PLAYING) controller.onPointTap(point)
+        if (result != TigerGoatEndgameResult.PLAYING) return
+        controller.onPointTap(point)
+        // 只执行题目要求的唯一虎步。有多种应手时，不能替玩家挑选有利分支。
+        if (!puzzle.forcedTigerStep || rules.actionCount != 1 || rules.snapshot().toMove != 1) return
+        val reply = rules.legalActions().singleOrNull() ?: return
+        if (reply.kind != TigerGoatActionKind.STEP) return
+        controller.onPointTap(reply.from)
+        controller.onPointTap(reply.to)
     }
 
     fun endChain() {

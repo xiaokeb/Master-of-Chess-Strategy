@@ -274,6 +274,9 @@ private fun TigerGoatEndgameBoard(
                 result == TigerGoatEndgameResult.MISSED -> Text("本次未达到目标，请重新挑战。",
                     Modifier.testTag("tiger_goat_endgame_missed"), color = MaterialTheme.colorScheme.error)
                 else -> {
+                    if (puzzle.forcedTigerStep) {
+                        Text(if (attempt.tigerReplied) "虎已应手，请摆第二只羊。" else "两次摆羊，虎方自动走唯一应手。")
+                    }
                     Text(board.message())
                     board.feedback?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     if (board.phase == TigerGoatPhase.CAPTURE_CHAIN) {

@@ -46,6 +46,62 @@ private val blockadeCases = listOf(
 )
 
 class TigerGoatBlockadeInstrumentedTest {
+    @Test fun twoPlacementsForceOneTigerStepFromReachableBoards() {
+        verifyForced(TigerGoatEndgamePuzzle.BOTTOM_EDGE, 18, 20, 21, 22,
+            "4d4f4354020100010e000000000000000202020001020002010002020200000000000000000000000000" +
+                "00000000001a00000bff01ff0c020e0901ff18020a0501ff1e02050001ff2402000101ff1f02090e01ff" +
+                "0003010b030b1501ff17020e2001ff1a02202101ff0b02212001ff1002151401ff2302202101ff200214" +
+                "15ded81576")
+        verifyForced(TigerGoatEndgamePuzzle.CORNER_TRAP, 21, 2, 9, 8,
+            "4d4f4354020100010e000000000000000202020001020002010002020200000000000000000000000000" +
+                "00000000001900000dff01ff18020e0901ff13030a0c030c1601ff2002161701ff1c03170d030d0301ff" +
+                "0d02090e01ff0c02030801ff1b020e0901ff1202090e01ff0b020e0901ff0e02090401ff03020809b391" +
+                "2b58")
+        verifyForced(TigerGoatEndgamePuzzle.SOUTH_TRAP, 19, 15, 16, 21,
+            "4d4f4354020100010e000000000000000202020001020002010002020200000000000000000000000000" +
+                "000000000016000011ff01ff18020e0901ff16020a0f01ff14030f1104ffff01ff0402111001ff130209" +
+                "0e01ff0c020e0901ff0e02101101ff1b02111001ff1102101501ff17021510248e584a")
+    }
+
+    private fun verifyForced(puzzle: TigerGoatEndgamePuzzle, count: Int, first: Int, from: Int, to: Int, replay: String) {
+        NativeTigerGoatSession().use { session ->
+            val opening = session.snapshot()
+            assertTrue(session.restore(replay.hexToByteArray()))
+            val reached = session.snapshot()
+            repeat(reached.actionCount) { assertTrue(session.undo()) }
+            assertEquals(opening, session.snapshot())
+            assertTrue(session.restore(puzzle.open().use { it.serialize() }))
+            val start = session.snapshot()
+            assertEquals(reached.copy(actionCount = 0), start)
+            val choices = session.legalActions()
+            assertEquals(count, choices.size)
+            val forced = choices.filter { placement ->
+                assertEquals(0, session.apply(placement))
+                assertEquals(TigerGoatOutcome.ONGOING, session.snapshot().outcome)
+                val replies = session.legalActions()
+                val coversAll = replies.isNotEmpty() && replies.all { reply ->
+                    assertEquals(0, session.apply(reply))
+                    val wins = if (session.snapshot().side != 2) emptyList() else session.legalActions().filter { last ->
+                        assertEquals(0, session.apply(last))
+                        val won = session.snapshot().outcome == TigerGoatOutcome.GOAT_WINS
+                        assertTrue(session.undo())
+                        won
+                    }
+                    if (placement.to == first) {
+                        assertEquals(listOf(TigerGoatAction(TigerGoatActionKind.STEP, from, to)), replies)
+                        assertEquals(listOf(TigerGoatAction(TigerGoatActionKind.PLACE_GOAT, -1, from)), wins)
+                    }
+                    assertTrue(session.undo())
+                    wins.isNotEmpty()
+                }
+                assertTrue(session.undo())
+                assertEquals(start, session.snapshot())
+                coversAll
+            }
+            assertEquals(listOf(TigerGoatAction(TigerGoatActionKind.PLACE_GOAT, -1, first)), forced)
+        }
+    }
+
     @Test fun reachableSeedsHaveOneWinningGoatAction() {
         for (case in blockadeCases) {
             val replayBytes = case.replay.hexToByteArray()
