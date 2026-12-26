@@ -47,6 +47,9 @@ internal object CompetitionMahjongPracticePosition {
     const val WIN_PRIORITY_TILE = 27
     const val WIN_PRIORITY_PAYER = 0
     const val CLOSEST_WIN_ID = "closest-winning-seat"
+    const val SHIFTED_PAIRS_DISCARD_ID = "discard-for-shifted-pairs"
+    const val GREATER_HONORS_DISCARD_ID = "discard-for-greater-honors"
+    const val DOUBLE_DRAGON_DISCARD_ID = "discard-for-three-suit-double-dragon"
     private const val KONG_TILE = 1
     const val NINE_GATES_PUZZLE_ID = "live-nine-gates-exclusion"
     const val ALL_GREEN_PUZZLE_ID = "live-all-green-half-flush"
@@ -72,6 +75,7 @@ internal object CompetitionMahjongPracticePosition {
         val patternPoints: Int,
         val fromDiscard: Boolean = false,
         val replacements: List<Int> = emptyList(),
+        val excludedFans: Set<Int> = emptySet(),
     )
 
     private val discards = mapOf(
@@ -107,6 +111,15 @@ internal object CompetitionMahjongPracticePosition {
         FLOWER_REPLACEMENT_ID to DiscardExercise(
             listOf(0, 1, 2, 9, 10, 11, 18, 19, 20, 24, 25, 26, 27, 31), listOf(14, 15, 16, 34),
             CompetitionMahjongScoring.WMO_2021_KONGS, MIXED_TRIPLE_CHOW, 8, replacements = listOf(35, 27)),
+        SHIFTED_PAIRS_DISCARD_ID to DiscardExercise(
+            listOf(19, 19, 20, 20, 21, 21, 22, 22, 23, 23, 24, 24, 25, 31), listOf(14, 15, 16, 25),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 6, 88, excludedFans = setOf(19, 22, 62, 75, 76, 79)),
+        GREATER_HONORS_DISCARD_ID to DiscardExercise(
+            listOf(1, 4, 7, 11, 14, 17, 18, 27, 28, 29, 30, 31, 32, 2), listOf(3, 16, 24, 33),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 20, 24, excludedFans = setOf(34, 52, 62, 79)),
+        DOUBLE_DRAGON_DISCARD_ID to DiscardExercise(
+            listOf(9, 10, 11, 15, 16, 17, 18, 19, 20, 24, 25, 26, 4, 31), listOf(3, 13, 21, 4),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 29, 16, excludedFans = setOf(63, 70, 72, 76)),
     )
 
     fun isDiscardTraining(id: String): Boolean = id in discards
@@ -641,6 +654,7 @@ internal object CompetitionMahjongPracticePosition {
                 result.winnerSeat == 0 && result.payerSeat == payer && result.winningTile == winningTile &&
                 result.winningFan.qualifies &&
                 result.winningFan.entries.any { it.id == puzzle.fanId && it.points == puzzle.patternPoints })
+            check(result.winningFan.entries.none { it.id in puzzle.excludedFans })
             if (id == TRIPLE_PUNG_DISCARD_ID) {
                 check(result.winningFan.entries.none { it.id == 65 })
             }

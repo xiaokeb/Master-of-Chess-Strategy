@@ -399,7 +399,7 @@ class CompetitionMahjongChallengeNavigationTest {
 
     private fun verifyDiscardExercise(
         puzzleId: String, wrong: Int, correct: Int, draw: String, resultText: String, rewardText: String, claim: Boolean = false,
-        expectedFlowers: List<Int> = emptyList(),
+        expectedFlowers: List<Int> = emptyList(), evidencePrefix: String = "discard",
     ) {
         val hand = CompetitionMahjongPracticePosition.discardOpeningHand(puzzleId)
         assertEquals(14, hand.size)
@@ -418,7 +418,7 @@ class CompetitionMahjongChallengeNavigationTest {
         compose.onNodeWithTag("competition_mahjong_challenge_feedback").performScrollTo()
             .assertTextContains("无法和牌", substring = true)
         assertEquals(prerequisites, runBlocking { store.load().completedIds })
-        capture("discard-rejected")
+        capture("$evidencePrefix-rejected")
 
         compose.onNodeWithTag("competition_mahjong_challenge_discard_$correct").performScrollTo().performClick()
         waitFor("competition_mahjong_challenge_confirm_win")
@@ -430,7 +430,7 @@ class CompetitionMahjongChallengeNavigationTest {
         compose.onNodeWithTag("competition_mahjong_challenge_confirm_win").assertTextEquals(if (claim) "点和" else "自摸")
         compose.onNodeWithTag("competition_mahjong_challenge_settlement").assertDoesNotExist()
         assertEquals(prerequisites, runBlocking { store.load().completedIds })
-        capture("discard-next-draw")
+        capture("$evidencePrefix-next-draw")
 
         compose.onNodeWithTag("competition_mahjong_challenge_confirm_win").performScrollTo().performClick()
         waitFor("competition_mahjong_challenge_completed")
@@ -474,7 +474,20 @@ class CompetitionMahjongChallengeNavigationTest {
                 putInt("flower_training_each_pays", each)
             })
         }
-        capture("discard-win")
+        if (!claim && expectedFlowers.isEmpty()) {
+            val result = checkNotNull(CompetitionMahjongPracticePosition.playDiscard(correct, puzzleId, settle = true))
+            val fan = checkNotNull(result.totalFan)
+            assertNull(result.payerSeat)
+            val each = 8 + fan
+            assertEquals(listOf(3 * each, -each, -each, -each), result.netScores)
+            val settlement = compose.onNodeWithTag("competition_mahjong_challenge_settlement")
+            settlement.performScrollTo().assertIsDisplayed()
+            for (label in listOf("本盘总番 $fan", "东 +${3 * each}", "南 -$each", "西 -$each", "北 -$each")) {
+                compose.onNode(hasText(label) and hasAnyAncestor(hasTestTag("competition_mahjong_challenge_settlement")))
+                    .assertExists()
+            }
+        }
+        capture("$evidencePrefix-win")
     }
 
     @Test fun pureStraightTrainingConfirmsItsNativeFan() = verifyDiscardExercise(
@@ -505,6 +518,21 @@ class CompetitionMahjongChallengeNavigationTest {
     @Test fun allTypesTrainingReachesEightFanWithConcealedSelfDraw() = verifyDiscardExercise(
         CompetitionMahjongPracticePosition.ALL_TYPES_DISCARD_ID, wrong = 0, correct = 29, draw = "中",
         resultText = "五门齐 6 番，不求人 4 番", rewardText = "36 星 · 2370 分",
+    )
+
+    @Test fun shiftedPairsTrainingUsesSevenConsecutivePairs() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.SHIFTED_PAIRS_DISCARD_ID, wrong = 19, correct = 31, draw = "8筒",
+        resultText = "连七对计 88 番", rewardText = "40 星 · 2690 分", evidencePrefix = "shifted-pairs",
+    )
+
+    @Test fun greaterHonorsTrainingCompletesAllSevenHonors() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.GREATER_HONORS_DISCARD_ID, wrong = 1, correct = 2, draw = "白",
+        resultText = "七星不靠计 24 番", rewardText = "41 星 · 2770 分", evidencePrefix = "greater-honors",
+    )
+
+    @Test fun threeSuitDoubleDragonTrainingSettlesTwoTerminalSequencePairs() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.DOUBLE_DRAGON_DISCARD_ID, wrong = 9, correct = 31, draw = "5万",
+        resultText = "三色双龙会计 16 番", rewardText = "42 星 · 2850 分", evidencePrefix = "double-dragon",
     )
 
     @Test fun triplePungTrainingExcludesDoublePungsUnderCurrentScoring() {

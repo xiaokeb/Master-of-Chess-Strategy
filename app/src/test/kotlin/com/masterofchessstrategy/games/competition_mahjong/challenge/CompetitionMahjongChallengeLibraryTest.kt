@@ -10,10 +10,10 @@ import kotlin.random.Random
 class CompetitionMahjongChallengeLibraryTest {
     @Test fun catalogHasFourLevelsThemesAndTraceableOfficialFanIds() {
         val values = CompetitionMahjongChallengeLibrary.challenges
-        assertEquals(39, values.size)
+        assertEquals(42, values.size)
         assertEquals(values.size, values.map { it.id }.toSet().size)
         CompetitionMahjongChallengeLevel.entries.forEach { level ->
-            assertEquals(if (level == CompetitionMahjongChallengeLevel.MASTER) 30 else 3, values.count { it.level == level })
+            assertEquals(if (level == CompetitionMahjongChallengeLevel.MASTER) 33 else 3, values.count { it.level == level })
         }
         CompetitionMahjongChallengeTheme.entries.forEach { theme ->
             assertTrue(values.any { it.theme == theme })
@@ -95,7 +95,10 @@ class CompetitionMahjongChallengeLibraryTest {
             CompetitionMahjongPracticePosition.ALL_TYPES_DISCARD_ID to 2370,
             CompetitionMahjongPracticePosition.PUNG_PRIORITY_ID to 2450,
             CompetitionMahjongPracticePosition.WIN_PRIORITY_ID to 2530,
-            CompetitionMahjongPracticePosition.CLOSEST_WIN_ID to 2610)) {
+            CompetitionMahjongPracticePosition.CLOSEST_WIN_ID to 2610,
+            CompetitionMahjongPracticePosition.SHIFTED_PAIRS_DISCARD_ID to 2690,
+            CompetitionMahjongPracticePosition.GREATER_HONORS_DISCARD_ID to 2770,
+            CompetitionMahjongPracticePosition.DOUBLE_DRAGON_DISCARD_ID to 2850)) {
             assertTrue(progress.isUnlocked(id))
             progress = progress.complete(id)
             assertEquals(EndgameRewardTotals(progress.completedIds.size, progress.completedIds.size, points),
@@ -104,17 +107,19 @@ class CompetitionMahjongChallengeLibraryTest {
     }
 
     @Test fun previousFinalPuzzleStillYieldsOnlyItsOriginalRewardAfterTheNewAppend() {
-        val id = CompetitionMahjongPracticePosition.CLOSEST_WIN_ID
+        val id = CompetitionMahjongPracticePosition.SHIFTED_PAIRS_DISCARD_ID
         val old = CompetitionMahjongChallengeLibrary.challenges.takeWhile { it.id != id }.map { it.id }
-        assertEquals(38, old.size)
-        assertEquals(CompetitionMahjongPracticePosition.WIN_PRIORITY_ID, old.last())
+        assertEquals(39, old.size)
+        assertEquals(CompetitionMahjongPracticePosition.CLOSEST_WIN_ID, old.last())
         val saved = CompetitionMahjongChallengeProgress(old.toSet(), old.last())
         val bytes = CompetitionMahjongChallengeProgressCodec.encode(saved)
         val restored = checkNotNull(CompetitionMahjongChallengeProgressCodec.decode(bytes))
         assertEquals(saved.completedIds, restored.completedIds)
         assertEquals(old.last(), restored.lastChallengeId)
         assertTrue(restored.isUnlocked(id))
-        assertEquals(EndgameRewardTotals(38, 38, 2530), competitionChallengeRewards(restored.completedIds))
+        assertEquals(EndgameRewardTotals(39, 39, 2610), competitionChallengeRewards(restored.completedIds))
+        assertFalse(restored.isUnlocked(CompetitionMahjongPracticePosition.GREATER_HONORS_DISCARD_ID))
+        assertFalse(restored.isUnlocked(CompetitionMahjongPracticePosition.DOUBLE_DRAGON_DISCARD_ID))
         assertArrayEquals(bytes, CompetitionMahjongChallengeProgressCodec.encode(restored))
     }
 

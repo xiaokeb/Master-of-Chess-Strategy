@@ -181,12 +181,11 @@ class CompetitionMahjongChallengeSession(
         }
         check(turn.hand == current.visibleHand && turn.tile == current.winningTile &&
             turn.payerSeat == current.discardFromSeat && turn.flowers == current.flowers)
-        val showSettlement = current.kongTraining || turn.payerSeat != null || turn.flowers.isNotEmpty()
         current = current.copy(completed = true, feedback = challenge.explanation,
             attempts = current.attempts + if (responseTraining || current.kongTraining) 1 else 0,
-            roundFan = turn.totalFan.takeIf { showSettlement },
+            roundFan = checkNotNull(turn.totalFan),
             qualifyingFan = turn.qualifyingFan.takeIf { turn.flowers.isNotEmpty() },
-            roundDeltas = if (showSettlement) Collections.unmodifiableList(turn.netScores.toList()) else emptyList())
+            roundDeltas = Collections.unmodifiableList(turn.netScores.toList()))
         return current
     }
 
@@ -415,6 +414,21 @@ object CompetitionMahjongChallengeLibrary {
             "南家以七对点和。本盘有两家合法报和，由行牌顺序更靠近东家的南家得分。",
             setOf(19), sourceRuleSection = "3.7.2（4）",
         ),
+        challenge(CompetitionMahjongPracticePosition.SHIFTED_PAIRS_DISCARD_ID, "留筒子连七对",
+            CompetitionMahjongChallengeTheme.EXCLUSION, CompetitionMahjongChallengeLevel.MASTER,
+            "打掉多余的一张牌，保留二至七筒六副对子和一张八筒。其他三家依次摸切，再轮到你摸牌。", "",
+            "自摸八筒后组成同色连续七对，连七对计 88 番。七对、清一色和单钓将不再另计。",
+            setOf(6, 19, 22, 62, 75, 76, 79)),
+        challenge(CompetitionMahjongPracticePosition.GREATER_HONORS_DISCARD_ID, "留七星不靠的一张听牌",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "保留二五八万、三六九条、一筒和六种字牌，打一张多余的牌，等待一轮后的摸牌。", "",
+            "自摸白板后七种字牌齐全，序数牌符合三色组合龙，七星不靠计 24 番。全不靠和五门齐不再另计。",
+            setOf(20, 34, 52, 62, 79)),
+        challenge(CompetitionMahjongPracticePosition.DOUBLE_DRAGON_DISCARD_ID, "留两门双龙会",
+            CompetitionMahjongChallengeTheme.EXCLUSION, CompetitionMahjongChallengeLevel.MASTER,
+            "打一张多余的字牌，保留条、筒各一副一二三和七八九，以及一张五万。", "",
+            "自摸五万作将，三色双龙会计 16 番。平和、喜相逢、老少副和无字不再另计。",
+            setOf(29, 63, 70, 72, 76)),
     ))
 
     init {
