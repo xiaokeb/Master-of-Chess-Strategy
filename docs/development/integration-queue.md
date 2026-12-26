@@ -2,6 +2,12 @@
 
 ## 2026-12-26 后续节点
 
+- 国标麻将全大、全中、全小已合入 `add69e06`，累计 45 题。14 项 JVM、7 次模拟器仪器测试和 18 张截图通过。每题分别验证 7 种弃牌和唯一解。[验收](../games/competition-mahjong/2026-12-26-rank-sets.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-competition-mahjong-rank-sets.1)
+
+- 兰州麻将暗杠补张已合入 `a2c3b5f5`，累计 6 关。16 项 JVM、13 次模拟器仪器测试和 6 张截图通过。已验证整包恢复后重玩、正式仓储第十课重试和冲突处理。[验收](../games/lanzhou-mahjong/2026-12-26-concealed-kong.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-lanzhou-mahjong-concealed-kong.1)
+
+- 虎羊棋第 6 至 8 关已合入 `c8556d05`，覆盖待摆阶段两种封锁和移羊阶段山口斜移。11 项 JVM、12 次模拟器调用和 12 张截图通过，三题共复核 83 个合法选择。[验收](../games/tiger-goat/2026-12-26-goat-blockades.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-tiger-goat-reserve-blockades.1)
+
 - 兰州方棋组合封锁三题已合入 `a858d38b`，累计 8 关。54 项 JVM、10 次模拟器仪器调用及 12 张截图通过。150% 字号下第 6 关需滚动查看完整返回按钮。[验收](../games/lanzhou-fangqi/2026-12-26-combined-blockades.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-fangqi-combined-blockades.1)
 - 围棋联合活棋审校工具已合入 `203afa31`。沿用每种首攻 60,000 个候选上限，补齐第 0 局双方各 43 种首攻，模拟器复算黑胜。累计正式复算 30 局，余 110 局、967 个棋块。另有 2 局中断和 2 局缺配对。实体设备和四档棋力仍待验收。[验收](../games/go/2026-12-26-sibling-reply-review.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-go-sibling-reply-review.1)
 
