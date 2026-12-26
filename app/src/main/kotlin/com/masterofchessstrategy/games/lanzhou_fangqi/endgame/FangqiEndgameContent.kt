@@ -21,6 +21,7 @@ internal class FangqiEndgame(
     black: List<FangqiPoint>,
     private val initialPlayer: FangqiSide = FangqiSide.RED,
     private val openingMoves: List<FangqiAction.Move> = emptyList(),
+    val rebuildSquare: Boolean = false,
 ) {
     private val board = List(49) { index ->
         when {
@@ -49,13 +50,18 @@ internal class FangqiEndgame(
         }
     }
 
-    /** A solution adds one red turn after the exact authored opening history. */
+    /** 普通题仍限一回合。拆方题须在唯一黑步后回位，并亲自吃掉黑子。 */
     fun requireWin(history: ByteArray) {
         val count = FangqiSessionAdmission.inspectHistory(history)
         val parts = history.toString(Charsets.US_ASCII).split('|', limit = 6)
         val actions = parts[5].split(';')
         val attempt = actions.drop(openingMoves.size)
-        if (count - openingMoves.size !in 1..15 || !attempt.first().startsWith("m,1,") ||
+        if (rebuildSquare) {
+            val stages = listOf("m,1,", "m,2,", "m,1,", "c,1,")
+            if (attempt.size != stages.size || !attempt.zip(stages).all { (step, prefix) -> step.startsWith(prefix) }) {
+                throw IOException("拆方题须完整记录红走、黑应、红回位和吃子")
+            }
+        } else if (count - openingMoves.size !in 1..15 || !attempt.first().startsWith("m,1,") ||
             attempt.drop(1).any { !it.startsWith("c,1,") }
         ) throw IOException("方棋残局需要在红方一回合内获胜")
         open().use { session ->
@@ -66,6 +72,14 @@ internal class FangqiEndgame(
             if (!session.restore(history) || !session.serialize().contentEquals(history) ||
                 session.snapshot().result != GameResult.FIRST_PLAYER_WIN
             ) throw IOException("方棋残局解法未通过原生规则验证")
+            if (rebuildSquare) {
+                val finalBoard = session.snapshot().board
+                // 原生悔棋按回合退回，第二次红走与吃子一起撤销。
+                if (finalBoard != board.map { if (it == FangqiSide.BLACK.pieceCode) 0 else it } ||
+                    !session.undo() || !session.undo() || session.snapshot().currentPlayer != FangqiSide.BLACK ||
+                    session.legalActions().singleOrNull() !is FangqiAction.Move
+                ) throw IOException("拆方题须逼出唯一黑步并重组原方")
+            }
         }
     }
 }
@@ -129,6 +143,27 @@ internal object FangqiEndgameContent {
             FangqiEndgameTheme.CHOOSE_CAPTURE,
             red = points(0 to 1, 0 to 5, 1 to 6, 2 to 3, 2 to 5, 3 to 5, 3 to 6, 4 to 1, 4 to 3, 4 to 4, 4 to 6),
             black = points(0 to 6, 1 to 0, 1 to 2, 1 to 3),
+        ),
+        FangqiEndgame(
+            "lfq-endgame-rebuild-corner", "拆角引路",
+            "拆开右上小方，逼黑子只剩一步。黑方自动应手后，回位成方并吃子。",
+            FangqiEndgameTheme.FORM_SQUARE,
+            red = points(5 to 0, 5 to 1, 6 to 0, 6 to 1), black = points(4 to 0),
+            rebuildSquare = true,
+        ),
+        FangqiEndgame(
+            "lfq-endgame-rebuild-edge", "让出边线",
+            "拆开两格方，把角上的黑子逼向底线。黑方自动应手后，回位成方并吃子。",
+            FangqiEndgameTheme.FORM_SQUARE,
+            red = points(4 to 2, 4 to 4, 6 to 2, 6 to 4), black = points(6 to 6),
+            rebuildSquare = true,
+        ),
+        FangqiEndgame(
+            "lfq-endgame-rebuild-center", "逼入内线",
+            "拆开三格方，迫使黑子离开左边线。黑方自动应手后，回位成方并吃子。",
+            FangqiEndgameTheme.FORM_SQUARE,
+            red = points(0 to 0, 0 to 3, 3 to 0, 3 to 3), black = points(0 to 1),
+            rebuildSquare = true,
         ),
     )
 

@@ -29,8 +29,24 @@ class FangqiLearningBackupAdapterTest {
         assertEquals(5, decoded.completedPractices.size)
         assertEquals(FangqiLearningCatalog.endgameIds.toSet(), decoded.completedEndgames)
         assertEquals("2", encoded.fields[1])
-        assertEquals(22, encoded.fields.size)
+        assertEquals(25, encoded.fields.size)
         assertEquals(encoded, adapter.encode(decoded))
+    }
+
+    @Test fun eightClearsKeepTheirDailyChoiceAndUnlockOnlyTheFirstRebuild() {
+        val ids = FangqiLearningCatalog.endgameIds
+        val prior = ids.take(8).map { row(FangqiLearningCatalog.endgameKey(it)) }
+        val choice = FangqiDailyEndgame(LocalDate.ofEpochDay(7), "lfq-endgame-triple-seal-01")
+        val saved = record(prior + FangqiLearningCatalog.dailyRow(choice))
+        val recovered = adapter.decode(saved)
+        assertEquals(choice, recovered.dailyEndgame)
+        assertEquals(EndgameRewardTotals(8, 8, 80), recovered.endgameRewards)
+        assertEquals(saved, adapter.encode(recovered))
+        val ninth = row(FangqiLearningCatalog.endgameKey("lfq-endgame-rebuild-corner"))
+        assertEquals(9, adapter.decode(record(prior + ninth)).completedEndgames.size)
+        ids.drop(9).forEach { locked ->
+            assertThrows(IOException::class.java) { record(prior + row(FangqiLearningCatalog.endgameKey(locked))) }
+        }
     }
 
     @Test fun previousFiveEndgamesKeepTheirDailyChoiceAndOnlyUnlockTheSixth() {
@@ -95,7 +111,7 @@ class FangqiLearningBackupAdapterTest {
         val completed = FangqiLearningCatalog.keys.map { row(it) }
         val encoded = record(completed + label)
         assertEquals("2", encoded.fields[1])
-        assertEquals(23, encoded.fields.size)
+        assertEquals(26, encoded.fields.size)
         assertEquals(choice, adapter.decode(encoded).dailyEndgame)
         assertEquals(encoded, adapter.encode(adapter.decode(encoded)))
         assertThrows(IOException::class.java) { record(listOf(label)) }

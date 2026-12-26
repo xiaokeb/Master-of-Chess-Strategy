@@ -32,6 +32,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.engine.GameResult
+import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiAction
+import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiPoint
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSide
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiBoard
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiFeedback
@@ -205,7 +207,20 @@ private fun FangqiEndgameRound(
         }
         return
     }
-    val interaction = remember(session) { LanzhouFangqiInteraction(session, humanSide = FangqiSide.RED) }
+    val interaction = remember(session) {
+        LanzhouFangqiInteraction(session, humanSide = if (puzzle.rebuildSquare) null else FangqiSide.RED)
+    }
+    var replied by remember(session) { mutableStateOf(false) }
+    fun play(point: FangqiPoint) {
+        if (session.snapshot().currentPlayer != FangqiSide.RED) return
+        interaction.tap(point)
+        if (!puzzle.rebuildSquare || replied || session.snapshot().currentPlayer != FangqiSide.BLACK) return
+        // 黑方只走原生引擎给出的唯一合法着，不替玩家选择配合解题的应手。
+        val reply = session.legalActions().singleOrNull() as? FangqiAction.Move ?: return
+        interaction.tap(reply.from)
+        interaction.tap(reply.to)
+        replied = session.snapshot().currentPlayer == FangqiSide.RED
+    }
     DisposableEffect(interaction) {
         onDispose {
             interaction.seal()
@@ -235,19 +250,21 @@ private fun FangqiEndgameRound(
         won && completed -> "本题已通关"
         saveFailed -> "通关进度保存失败"
         saving -> "正在保存通关进度"
+        !playable && puzzle.rebuildSquare && !replied -> "黑方仍有多种走法，请重试"
         !playable -> "本回合未能获胜，请重试"
         state.feedback == FangqiFeedback.REPEATED -> "这一步会重复本题已出现的局面"
         state.feedback == FangqiFeedback.SELECT_OWN -> "请先选一枚红子"
         state.feedback == FangqiFeedback.SELECT_CAPTURE -> "请选择一枚可吃的黑子"
         state.feedback != FangqiFeedback.NONE -> "这一步不能走"
         snapshot.pendingCaptures > 0 -> "红方待吃 ${snapshot.pendingCaptures} 子"
+        replied -> "黑方已应手，请回位成方"
         else -> "红方行棋"
     }
     Row(
         Modifier.fillMaxSize().padding(12.dp).testTag("fangqi_endgame_round"),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        FangqiBoard(state, if (playable) interaction::tap else null, Modifier.weight(1f).fillMaxHeight())
+        FangqiBoard(state, if (playable) ::play else null, Modifier.weight(1f).fillMaxHeight())
         Column(
             Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
