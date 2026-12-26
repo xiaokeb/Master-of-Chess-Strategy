@@ -2,6 +2,8 @@
 
 ## 2026-12-26 后续节点
 
+- 兰州方棋拆方与重组已合入 `e3855105`，累计 11 关。55 项 JVM、11 次模拟器仪器测试及 12 张截图通过。原生核验 28 个首着，真实红胜但未逼出唯一黑步的记录不能通过新题。[验收](../games/lanzhou-fangqi/2026-12-26-rebuild-square.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-fangqi-rebuild-square.1)
+
 - 虎羊棋两次摆羊已合入 `8e60f881`，累计 11 关。11 项 JVM、13 次模拟器仪器测试和 12 张截图通过。第 9 至 11 关逐一验证 58 个首摆、唯一虎步和唯一收尾。[验收](../games/tiger-goat/2026-12-26-forced-tiger-step.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-tiger-goat-forced-step.1)
 
 - 国标麻将全大、全中、全小已合入 `add69e06`，累计 45 题。14 项 JVM、7 次模拟器仪器测试和 18 张截图通过。每题分别验证 7 种弃牌和唯一解。[验收](../games/competition-mahjong/2026-12-26-rank-sets.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-competition-mahjong-rank-sets.1)
