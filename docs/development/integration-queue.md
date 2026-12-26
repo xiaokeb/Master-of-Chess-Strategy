@@ -1,5 +1,14 @@
 # 跨棋种集成与统一提交队列
 
+## 2026-12-25 合并与验收
+
+- 方棋第五关「禁重封三子」已发布，保留三步原生历史并验证重复着法及唯一封锁胜法。提交 `00ace796`，53 项 JVM 和 3 次模拟器仪器调用及双字号视觉通过。 [验收](../games/lanzhou-fangqi/2026-12-16-endgame-repetition-blockade.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-fangqi-endgame-repetition-blockade.1)
+- 象棋新增 12 道两步题，累计 63 关。提交 `2deee4d3`，44 项 Python、13 项 JVM、6 次模拟器仪器调用通过，已核验 12 个源文件和 58 份证据。 [验收](../games/xiangqi/2026-12-25-two-move-variety.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-xiangqi-two-move-variety.1)
+- 围棋共气解危与连接进阶三题已发布，累计 29 关。提交 `18bf7740`，50 项 JVM、3 次模拟器仪器调用及两档字号的六张截图核查通过。 [验收](../games/go/2026-12-25-shared-escape-and-connection-tactics.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-go-shared-escape-connection-tactics.1)
+- 国标麻将新增三道特殊牌型实战弃牌，累计 42 题。提交 `11cc4308`，13 项 JVM、7 次模拟器仪器调用通过。18 张截图核对了错误反馈、摸牌、自摸和四席净分。 [验收](../games/competition-mahjong/2026-12-25-special-pattern-discard-batch.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-competition-mahjong-special-pattern-discard-batch.1)
+- 兰州麻将每日残局与两道新题已发布，累计 5 关。提交 `b511a849`，27 项 JVM、6 次模拟器仪器调用和 12 张截图核查通过，整包备份覆盖无通关记录时的每日选题。 [验收](../games/lanzhou-mahjong/2026-12-25-daily-and-endgame-expansion.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-lanzhou-mahjong-daily-endgame-expansion.1)
+- 本批验收跨 12 月 25 日至 26 日。Pixel 7 Pro 模拟器已完成上述验收，ADB 未发现实体设备。
+
 ## 2026-12-16 合并与验收
 
 - 象棋的困难与大师篇各增加两道三手残局，正式题库共 51 关。提交 `83d02710`。30 项 Python、13 项 JVM 和 4 次模拟器仪器调用通过。双字号实盘通过触控、Pikafish 应手和成绩保存检查。 [验收](../games/xiangqi/2026-12-15-three-move-endgames.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-xiangqi-three-move-endgames.1)
