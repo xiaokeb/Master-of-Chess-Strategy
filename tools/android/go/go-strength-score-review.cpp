@@ -10,6 +10,7 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -263,15 +264,27 @@ void probe_gap(GoEngine& engine, const std::vector<GoPoint>& anchors, std::strin
     std::cout << "unknown," << move_label(attack) << ",-," << leaves << '\n';
 }
 
+// A sibling reply is only an ordering hint. It must still be legal and proven here.
+void prioritize_reply(std::vector<EngineAction>& replies, const EngineAction* preferred) {
+    if (!preferred) return;
+    const auto it = std::find_if(replies.begin(), replies.end(), [&](const auto& action) {
+        return action.kind == preferred->kind && action.arguments == preferred->arguments;
+    });
+    if (it != replies.end()) std::rotate(replies.begin(), it, it + 1);
+}
+
 class JointLifeSearch {
 public:
-    JointLifeSearch(const std::vector<GoPoint>& anchors, GoStone defender, bool focus_last_move)
-        : anchors_(anchors), defender_(defender), focus_last_move_(focus_last_move) {}
+    JointLifeSearch(const std::vector<GoPoint>& anchors, GoStone defender, std::string_view mode)
+        : anchors_(anchors), defender_(defender), focus_last_move_(mode != "--joint-gap-deep"),
+          prefer_sibling_(mode == "--joint-gap-sibling") {}
 
-    bool defend(const GoEngine& position, int remaining, std::vector<EngineAction>& path) {
+    bool defend(const GoEngine& position, int remaining, std::vector<EngineAction>& path,
+                const EngineAction* preferred = nullptr) {
         if (position.phase() != GoPhase::playing || !anchors_present(position, anchors_, defender_))
             return false;
-        const auto replies = ordered_actions(position, path.back());
+        auto replies = ordered_actions(position, path.back());
+        prioritize_reply(replies, preferred);
         if (focus_last_move_ && remaining > 1) {
             // Prove immediate life before spending the budget on a deeper variation.
             for (const auto& reply : replies) {
@@ -293,11 +306,15 @@ public:
             if (remaining > 1 && branch.phase() == GoPhase::playing) {
                 const auto start = witnesses.size();
                 const auto attacks = ordered_actions(branch, reply);
+                std::optional<EngineAction> previous;
                 const bool covered = !attacks.empty() && std::all_of(attacks.begin(), attacks.end(), [&](const auto& attack) {
                     auto counter = branch;
                     if (!counter.apply(attack).accepted) throw std::logic_error("listed deep attack was rejected");
                     path.push_back(attack);
-                    const bool won = defend(counter, remaining - 1, path);
+                    const auto first_leaf = witnesses.size();
+                    const bool won = defend(counter, remaining - 1, path, previous ? &*previous : nullptr);
+                    // Copy before the next recursion can grow or truncate the witness vector.
+                    if (prefer_sibling_ && won) previous = witnesses.at(first_leaf).at(path.size());
                     path.pop_back();
                     return won;
                 });
@@ -353,10 +370,11 @@ private:
     const std::vector<GoPoint>& anchors_;
     GoStone defender_;
     bool focus_last_move_;
+    bool prefer_sibling_;
 };
 
 void probe_deep_gap(GoEngine& engine, const std::vector<GoPoint>& anchors, std::string_view opening_attack,
-                    bool focus_last_move) {
+                    std::string_view mode) {
     const auto defender = engine.stone_at(anchors.front().x, anchors.front().y);
     if (!defender || *defender == GoStone::empty || !anchors_present(engine, anchors, *defender))
         throw std::invalid_argument("expected same-color group anchors");
@@ -368,7 +386,7 @@ void probe_deep_gap(GoEngine& engine, const std::vector<GoPoint>& anchors, std::
         attack = make_go_place(move.x, move.y);
     }
     if (!engine.apply(attack).accepted) throw std::invalid_argument("specified attack is illegal");
-    JointLifeSearch search(anchors, *defender, focus_last_move);
+    JointLifeSearch search(anchors, *defender, mode);
     std::vector<EngineAction> path{attack};
     const bool covered = search.defend(engine, 3, path);
     std::cout << "deep," << (covered ? "proven" : search.visited == search.limit ? "budget" : "unknown") << ','
@@ -632,7 +650,8 @@ int main(int argc, char** argv) {
                 "use: go-strength-score-review size input.mocg "
                 "[--groups | --resume-probe B|W x,y|pass [...] | --first-replies x,y [...] "
                 "| --joint-gap attack x,y [...] | --joint-gap-deep attack x,y [...] "
-                "| --joint-gap-focus attack x,y [...] | --atari-proof x,y [x,y ...] "
+                "| --joint-gap-focus attack x,y [...] | --joint-gap-sibling attack x,y [...] "
+                "| --atari-proof x,y [x,y ...] "
                 "| --two-capture-proof attack x,y [x,y ...] | --capture-and-hold attack x,y [x,y ...] "
                 "| --enclose-in-two attack x,y [x,y ...] "
                 "| output.mocg [x,y ...]]");
@@ -667,7 +686,7 @@ int main(int argc, char** argv) {
         if (mode != "--resume-probe" && mode != "--first-replies" && mode != "--single-gap" && mode != "--joint-gap" &&
             mode != "--atari-proof" && mode != "--two-capture-proof" && mode != "--capture-and-hold" &&
             mode != "--enclose-in-two" && mode != "--joint-gap-deep" && mode != "--joint-gap-focus" &&
-            std::filesystem::exists(argv[3])) {
+            mode != "--joint-gap-sibling" && std::filesystem::exists(argv[3])) {
             throw std::invalid_argument("review output already exists");
         }
         if (!engine.undo() || !engine.undo() || engine.phase() != GoPhase::scoring) {
@@ -689,12 +708,13 @@ int main(int argc, char** argv) {
             probe_gap(engine, {point(argv[4])}, argv[5]);
             return 0;
         }
-        if (mode == "--joint-gap" || mode == "--joint-gap-deep" || mode == "--joint-gap-focus") {
+        if (mode == "--joint-gap" || mode == "--joint-gap-deep" || mode == "--joint-gap-focus" ||
+            mode == "--joint-gap-sibling") {
             if (argc < 6) throw std::invalid_argument("--joint-gap requires one attack and one or more group anchors");
             std::vector<GoPoint> anchors;
             for (int i = 5; i < argc; ++i) anchors.push_back(point(argv[i]));
             if (mode == "--joint-gap") probe_gap(engine, anchors, argv[4]);
-            else probe_deep_gap(engine, anchors, argv[4], mode == "--joint-gap-focus");
+            else probe_deep_gap(engine, anchors, argv[4], mode);
             return 0;
         }
         if (mode == "--atari-proof") {
