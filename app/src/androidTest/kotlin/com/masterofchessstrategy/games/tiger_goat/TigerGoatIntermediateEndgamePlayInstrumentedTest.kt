@@ -35,7 +35,7 @@ import org.junit.Test
 class TigerGoatIntermediateEndgamePlayInstrumentedTest {
     @get:Rule val compose = createAndroidComposeRule<TigerGoatNavigationCheckActivity>()
 
-    @Test fun officialChaptersUnlockAndSaveTheTwoNativeChains() {
+    @Test fun officialChaptersUnlockNativeChainsAndGoatBlockades() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val database = compose.activity.ownedDatabase
         val databaseName = compose.activity.ownedDatabaseName
@@ -75,7 +75,7 @@ class TigerGoatIntermediateEndgamePlayInstrumentedTest {
             compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
             compose.onNodeWithTag("tiger_goat_modes_endgame").performScrollTo().performClick()
             awaitTag("tiger_goat_endgame_triple-capture-pivot")
-            compose.onNodeWithText("中等篇 · 已通关 0/2").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("中等篇 · 已通关 0/5").performScrollTo().assertIsDisplayed()
             fourth.performScrollTo().assertIsNotEnabled()
             fifth.performScrollTo().assertIsNotEnabled()
 
@@ -105,9 +105,39 @@ class TigerGoatIntermediateEndgamePlayInstrumentedTest {
             assertEquals(5, runBlocking { repository.load() }.completed)
             capture("tiger-endgame-medium-quadruple")
             compose.onNodeWithText("返回关卡").performClick()
-            compose.onNodeWithText("中等篇 · 已通关 2/2").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("中等篇 · 已通关 2/5").performScrollTo().assertIsDisplayed()
             compose.onNodeWithText("残局奖励 · 5 星 / 70 积分").performScrollTo().assertIsDisplayed()
             capture("tiger-endgame-medium-catalog")
+
+            compose.onNodeWithTag("tiger_goat_endgame_theme_GOAT_BLOCKADE").performScrollTo().performClick()
+            val levels = listOf("place-last-exit", "place-shared-exit", "mountain-diagonal")
+            val wrong = listOf(intArrayOf(1), intArrayOf(0), intArrayOf(25, 26))
+            val winning = listOf(intArrayOf(10), intArrayOf(14), intArrayOf(25, 10))
+            val prompts = listOf("羊放置一只，待摆 9 只", "羊放置一只，待摆 10 只", "羊沿线走一步")
+            levels.forEachIndexed { index, id ->
+                if (index < levels.lastIndex) {
+                    compose.onNodeWithTag("tiger_goat_endgame_${levels[index + 1]}")
+                        .performScrollTo().assertIsNotEnabled()
+                }
+                val entry = compose.onNodeWithTag("tiger_goat_endgame_$id")
+                begin(entry)
+                compose.onNodeWithText(prompts[index]).performScrollTo().assertIsDisplayed()
+                capture("tiger-$id-open")
+                play(*wrong[index])
+                awaitTag("tiger_goat_endgame_missed")
+                assertEquals(5 + index, runBlocking { repository.load() }.completed)
+                compose.onNodeWithText("重新挑战").performScrollTo().performClick()
+                awaitTag("tiger_goat_board")
+                play(*winning[index])
+                awaitTag(completion)
+                val reward = "残局奖励 · ${6 + index} 星 / ${90 + index * 20} 积分"
+                compose.onNodeWithText(reward).performScrollTo().assertIsDisplayed()
+                capture("tiger-$id-won")
+                assertEquals(6 + index, runBlocking { repository.load() }.completed)
+                compose.onNodeWithText("返回关卡").performClick()
+            }
+            compose.onNodeWithText("中等篇 · 已通关 5/5").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("残局奖励 · 8 星 / 130 积分").performScrollTo().assertIsDisplayed()
         } finally {
             compose.activityRule.scenario.close()
             runBlocking { awaitLocalDataWriters(LocalDataWriterRegistry.forDatabase(database).snapshot()) {} }

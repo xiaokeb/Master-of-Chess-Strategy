@@ -15,12 +15,16 @@ class TigerGoatEndgameChallengesTest {
     private val fourth = TigerGoatEndgamePuzzle.TRIPLE_CAPTURE_PIVOT
     private val fifth = TigerGoatEndgamePuzzle.QUADRUPLE_CAPTURE_SWEEP
 
+    private val sixth = TigerGoatEndgamePuzzle.PLACE_LAST_EXIT
+    private val seventh = TigerGoatEndgamePuzzle.PLACE_SHARED_EXIT
+    private val eighth = TigerGoatEndgamePuzzle.MOUNTAIN_DIAGONAL
+
     @Test fun catalogsKeepMainlineOrderAndMembership() {
-        assertEquals(listOf(first, second, third, fourth, fifth), TigerGoatEndgameChallenges.catalog(null))
+        assertEquals(listOf(first, second, third, fourth, fifth, sixth, seventh, eighth), TigerGoatEndgameChallenges.catalog(null))
         val tiger = TigerGoatEndgameChallenges.catalog(TigerGoatEndgameTheme.TIGER_CAPTURE)
         assertEquals(listOf(first, third, fourth, fifth), tiger)
         assertEquals(listOf(1, 3, 4, 5), tiger.map { it.ordinal + 1 })
-        assertEquals(listOf(second), TigerGoatEndgameChallenges.catalog(TigerGoatEndgameTheme.GOAT_BLOCKADE))
+        assertEquals(listOf(second, sixth, seventh, eighth), TigerGoatEndgameChallenges.catalog(TigerGoatEndgameTheme.GOAT_BLOCKADE))
     }
 
     @Test fun randomPoolIntersectsThemeAndUnlocksWithoutDroppingCompletedPuzzles() {
@@ -33,6 +37,26 @@ class TigerGoatEndgameChallengesTest {
         assertEquals(listOf(second), TigerGoatEndgameChallenges.randomPool(goat, TigerGoatEndgameProgress(1)))
         assertEquals(listOf(first, third), TigerGoatEndgameChallenges.randomPool(tiger, TigerGoatEndgameProgress(2)))
         assertEquals(listOf(first, second, third, fourth), TigerGoatEndgameChallenges.randomPool(all, TigerGoatEndgameProgress(3)))
+    }
+
+    @Test fun previousFiveClearsUnlockGoatPlacementsWithoutChangingDailyOrRewards() {
+        val goats = TigerGoatEndgameChallenges.catalog(TigerGoatEndgameTheme.GOAT_BLOCKADE)
+        val date = LocalDate.ofEpochDay(4)
+        val previous = TigerGoatEndgameProgress(5).selectDaily(date)
+        val saved = TigerGoatEndgameProgressCodec.encode(previous)
+        var progress = TigerGoatEndgameProgressCodec.decode(saved)
+        assertArrayEquals(saved, TigerGoatEndgameProgressCodec.encode(progress))
+        assertEquals(fifth, progress.daily?.puzzle)
+        assertEquals(listOf(second, sixth), TigerGoatEndgameChallenges.randomPool(goats, progress))
+        assertFalse(progress.isOpen(seventh))
+        listOf(sixth, seventh, eighth).forEachIndexed { index, level ->
+            assertTrue(progress.isOpen(level))
+            progress = progress.complete(level)
+            assertEquals(progress, progress.complete(level).selectDaily(date))
+            assertEquals(EndgameRewardTotals(6 + index, 6 + index, 90 + 20 * index), progress.endgameRewards)
+            assertEquals(progress, TigerGoatEndgameProgressCodec.decode(TigerGoatEndgameProgressCodec.encode(progress)))
+        }
+        assertEquals(goats, TigerGoatEndgameChallenges.randomPool(goats, progress))
     }
 
     @Test fun completedSimpleChapterKeepsLegacyBytesAndUnlocksTheFirstMediumPuzzle() {

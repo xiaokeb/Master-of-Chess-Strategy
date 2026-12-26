@@ -26,6 +26,7 @@ internal enum class TigerGoatEndgamePuzzle(
     private val seed: String,
     val maxActions: Int = 1,
     val chapter: TigerGoatEndgameChapter = TigerGoatEndgameChapter.SIMPLE,
+    private val initialReserve: Int = 0,
 ) {
     FINAL_CAPTURE(
         "final-capture", "一跳制胜", "虎先，一步跳吃让剩余羊少于八只。", TigerGoatWinner.TIGER,
@@ -47,7 +48,25 @@ internal enum class TigerGoatEndgamePuzzle(
         maxActions = 2,
     ),
     TRIPLE_CAPTURE_PIVOT(TigerGoatIntermediateEndgameSeed.TRIPLE_CAPTURE),
-    QUADRUPLE_CAPTURE_SWEEP(TigerGoatIntermediateEndgameSeed.QUADRUPLE_CAPTURE);
+    QUADRUPLE_CAPTURE_SWEEP(TigerGoatIntermediateEndgameSeed.QUADRUPLE_CAPTURE),
+    PLACE_LAST_EXIT(
+        "place-last-exit", "补住最后一口", "羊先，从待摆区放入一只羊，堵住还能行动的那只虎。",
+        TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
+        "4d4f4354020101020901020000000002020202000002000000010202020002000000000000000000000102020000000000c6d9bfdc",
+        chapter = TigerGoatEndgameChapter.MEDIUM, initialReserve = 9,
+    ),
+    PLACE_SHARED_EXIT(
+        "place-shared-exit", "一羊封双虎", "羊先，找到两只虎都能走到的空点，摆入一只羊围住双虎。",
+        TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
+        "4d4f4354020101020a03000002000200020202010000000000000002020100000000020000000002000000000000000000c74985a4",
+        chapter = TigerGoatEndgameChapter.MEDIUM, initialReserve = 10,
+    ),
+    MOUNTAIN_DIAGONAL(
+        "mountain-diagonal", "山口斜移", "羊已摆完。沿山口的一条斜线移动一只羊，封住双虎。",
+        TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
+        "4d4f435402010102000302000202000102020200000000000201020202020202020000020000020200020000000002000051b21998",
+        chapter = TigerGoatEndgameChapter.MEDIUM, initialReserve = 0,
+    );
 
     constructor(seed: TigerGoatIntermediateEndgameSeed) : this(
         seed.id, seed.title, seed.goal, TigerGoatWinner.TIGER, TigerGoatEndgameTheme.TIGER_CAPTURE,
@@ -61,7 +80,8 @@ internal enum class TigerGoatEndgamePuzzle(
             check(session.restore(seed.hexToByteArray()))
             val state = session.snapshot()
             check(state.phase == TigerGoatPhase.PLAY && state.winner == TigerGoatWinner.NONE)
-            check(state.reserve == 0 && session.actionCount == 0 && session.legalActions().isNotEmpty())
+            check(state.toMove == (if (winner == TigerGoatWinner.GOAT) 2 else 1))
+            check(state.reserve == initialReserve && session.actionCount == 0 && session.legalActions().isNotEmpty())
             return session
         } catch (failure: Throwable) {
             native.close()

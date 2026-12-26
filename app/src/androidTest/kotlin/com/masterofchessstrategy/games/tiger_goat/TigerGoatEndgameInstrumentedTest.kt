@@ -75,6 +75,9 @@ class TigerGoatEndgameInstrumentedTest {
         val solutions = listOf(
             TigerGoatAction(TigerGoatActionKind.CAPTURE, 6, 8),
             TigerGoatAction(TigerGoatActionKind.STEP, 8, 14),
+            TigerGoatAction(TigerGoatActionKind.PLACE_GOAT, -1, 10),
+            TigerGoatAction(TigerGoatActionKind.PLACE_GOAT, -1, 14),
+            TigerGoatAction(TigerGoatActionKind.STEP, 25, 10),
         )
         val oneMovePuzzles = TigerGoatEndgamePuzzle.entries.filter { it.maxActions == 1 }
         assertEquals(solutions.size, oneMovePuzzles.size)
