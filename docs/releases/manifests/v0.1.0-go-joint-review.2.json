@@ -1,0 +1,74 @@
+{
+  "test": {
+    "model": "Pixel_7_Pro",
+    "audited": 9,
+    "adjudicated": [
+      111
+    ],
+    "apks": {},
+    "abi": "x86_64"
+  },
+  "tag": "v0.1.0-go-joint-review.2",
+  "evidence": [
+    {
+      "path": "final/decisions-new.tsv",
+      "sha256": "2748ec226ed475aaa6a27e1d8e0788a11c0ca49a7cbcc926faa70e1f25ad02d4"
+    },
+    {
+      "path": "final/decisions-next.tsv",
+      "sha256": "30491a19ec27e63d0890c9764931aab09260efaff0d4cddd65ca96c1c828a549"
+    },
+    {
+      "path": "final/formal/adjudication.tsv",
+      "sha256": "488716f8a52f493441929f1b490f764526f791fd70513a979d3243d450df3330"
+    },
+    {
+      "path": "final/formal/match-111.json",
+      "sha256": "ae4ae0fafb1cdbcc3c45b359744ae6d0678e3b3cab8e313cc336ad4a181f3369"
+    },
+    {
+      "path": "final/formal/match-111.log",
+      "sha256": "605a576d2d967e5d9767c6200d37b5a228c7b3fdfc844095c25100c551cebb39"
+    },
+    {
+      "path": "final/formal/match-111.mocg",
+      "sha256": "19d6e0a1a996738a8970b4a6ef57dd7d55a3f48070bc0fd16bcea828916a624c"
+    },
+    {
+      "path": "final/worksheet-next.tsv",
+      "sha256": "bb9850bf0c0dad2c17dd05e279ebb118c7a5ee14f67971e449ca5e9918cf3630"
+    },
+    {
+      "path": "final/worksheet-receipt.json",
+      "sha256": "ef2be3e20cb86684baa8262c20b58721afe07c1ddc31b5ce72d1d7ff10c6d0ae"
+    },
+    {
+      "path": "full-coverage.json",
+      "sha256": "abb034685819d62345063af8b2081c375ec97a9a0c2f39ea100306d432960752"
+    },
+    {
+      "path": "review.tsv",
+      "sha256": "b9dc59312f823dbab45e554bb3099c38d4155d4516c367b4ab0cae81569d50f1"
+    }
+  ],
+  "review": [
+    {
+      "reviewer_sha256": "2996bacb8b976a90671b951f038d1dd3b4bc7bba3e19c88b634d28800277c958",
+      "raw_sha256": "19d6e0a1a996738a8970b4a6ef57dd7d55a3f48070bc0fd16bcea828916a624c",
+      "dead_groups": "-",
+      "review_log_sha256": "605a576d2d967e5d9767c6200d37b5a228c7b3fdfc844095c25100c551cebb39",
+      "reviewed_sha256": "19d6e0a1a996738a8970b4a6ef57dd7d55a3f48070bc0fd16bcea828916a624c",
+      "slot": 111
+    }
+  ],
+  "overlays": [
+    {
+      "path": "tools/android/go/go-strength-score-review.cpp",
+      "sha256": "dc89789daa4103a2e6b59b5060a5a1caeedacd2c726a3cac1d7508250dd7af06"
+    }
+  ],
+  "feature_branch": "codex/go-joint-review-dec27-b",
+  "baseline": "313c6eb9909ef5cf940b2596c7e0f822aecc4716",
+  "distribution": "source-only",
+  "evidence_root": ".build/go-joint-dec27-3"
+}
