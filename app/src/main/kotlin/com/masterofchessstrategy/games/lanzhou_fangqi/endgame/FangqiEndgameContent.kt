@@ -22,7 +22,9 @@ internal class FangqiEndgame(
     private val initialPlayer: FangqiSide = FangqiSide.RED,
     private val openingMoves: List<FangqiAction.Move> = emptyList(),
     val rebuildSquare: Boolean = false,
+    val forcedBlockade: Boolean = false,
 ) {
+    val forcedReply get() = rebuildSquare || forcedBlockade
     private val board = List(49) { index ->
         when {
             red.any { it.index == index } -> FangqiSide.RED.pieceCode
@@ -56,7 +58,12 @@ internal class FangqiEndgame(
         val parts = history.toString(Charsets.US_ASCII).split('|', limit = 6)
         val actions = parts[5].split(';')
         val attempt = actions.drop(openingMoves.size)
-        if (rebuildSquare) {
+        if (forcedBlockade) {
+            // 原生重放负责判定末步禁重封锁，题目另要求黑方只有一个合法应手。
+            if (attempt.map { it.take(4) } != listOf("m,1,", "m,2,", "m,1,")) {
+                throw IOException("禁重封角须依次记录红走、黑应、红封锁")
+            }
+        } else if (rebuildSquare) {
             val stages = listOf("m,1,", "m,2,", "m,1,", "c,1,")
             if (attempt.size != stages.size || !attempt.zip(stages).all { (step, prefix) -> step.startsWith(prefix) }) {
                 throw IOException("拆方题须完整记录红走、黑应、红回位和吃子")
@@ -72,6 +79,9 @@ internal class FangqiEndgame(
             if (!session.restore(history) || !session.serialize().contentEquals(history) ||
                 session.snapshot().result != GameResult.FIRST_PLAYER_WIN
             ) throw IOException("方棋残局解法未通过原生规则验证")
+            if (forcedBlockade && (!session.undo() || !session.undo() ||
+                session.snapshot().currentPlayer != FangqiSide.BLACK || session.legalActions().size != 1)
+            ) throw IOException("禁重封角须逼出唯一黑步")
             if (rebuildSquare) {
                 val finalBoard = session.snapshot().board
                 // 原生悔棋按回合退回，第二次红走与吃子一起撤销。
@@ -164,6 +174,19 @@ internal object FangqiEndgameContent {
             FangqiEndgameTheme.FORM_SQUARE,
             red = points(0 to 0, 0 to 3, 3 to 0, 3 to 3), black = points(0 to 1),
             rebuildSquare = true,
+        ),
+        FangqiEndgame(
+            "lfq-endgame-history-corner", "禁重封角",
+            "红方两步封住左上角黑子。黑方只在唯一应手时自动走子，双方都不能回到旧局面。",
+            FangqiEndgameTheme.BLOCKADE,
+            red = points(1 to 0, 2 to 0, 3 to 0), black = points(0 to 0),
+            initialPlayer = FangqiSide.BLACK,
+            openingMoves = listOf(
+                FangqiAction.Move(FangqiPoint(0, 0), FangqiPoint(0, 1)),
+                FangqiAction.Move(FangqiPoint(1, 0), FangqiPoint(1, 1)),
+                FangqiAction.Move(FangqiPoint(0, 1), FangqiPoint(0, 0)),
+            ),
+            forcedBlockade = true,
         ),
     )
 

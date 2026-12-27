@@ -29,7 +29,7 @@ class FangqiLearningBackupAdapterTest {
         assertEquals(5, decoded.completedPractices.size)
         assertEquals(FangqiLearningCatalog.endgameIds.toSet(), decoded.completedEndgames)
         assertEquals("2", encoded.fields[1])
-        assertEquals(25, encoded.fields.size)
+        assertEquals(26, encoded.fields.size)
         assertEquals(encoded, adapter.encode(decoded))
     }
 
@@ -111,7 +111,7 @@ class FangqiLearningBackupAdapterTest {
         val completed = FangqiLearningCatalog.keys.map { row(it) }
         val encoded = record(completed + label)
         assertEquals("2", encoded.fields[1])
-        assertEquals(26, encoded.fields.size)
+        assertEquals(27, encoded.fields.size)
         assertEquals(choice, adapter.decode(encoded).dailyEndgame)
         assertEquals(encoded, adapter.encode(adapter.decode(encoded)))
         assertThrows(IOException::class.java) { record(listOf(label)) }
