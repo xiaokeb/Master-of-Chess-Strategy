@@ -54,6 +54,20 @@ class LanzhouMahjongEndgameProgressCodecTest {
         assertEquals(tomorrow, LanzhouMahjongEndgameProgressCodec.decode(LanzhouMahjongEndgameProgressCodec.encode(tomorrow)))
     }
 
+    @Test fun robKongUnlocksBeforeReadyRobKongAndKeepsTheDailyChoice() {
+        val old = LanzhouMahjongEndgameProgress(6)
+        val first = LanzhouMahjongEndgame.ROB_KONG
+        val second = LanzhouMahjongEndgame.READY_ROB_KONG
+        val day = LocalDate.ofEpochDay(6)
+        assertThrows(IllegalArgumentException::class.java) { old.complete(second) }
+        val seventh = old.selectDaily(day).complete(first)
+        assertEquals(first, seventh.selectDaily(day).daily?.puzzle)
+        val eighth = seventh.selectDaily(day.plusDays(1)).complete(second)
+        assertEquals(second, eighth.daily?.puzzle)
+        assertEquals(EndgameRewardTotals(8, 8, 80), eighth.complete(second).rewards)
+        assertEquals(eighth, LanzhouMahjongEndgameProgressCodec.decode(LanzhouMahjongEndgameProgressCodec.encode(eighth)))
+    }
+
     @Test fun appendedPuzzlesKeepOldPrefixAndDailyCannotSkipLockedStages() {
         val expanded = LanzhouMahjongEndgameProgress(3)
         val fourth = LanzhouMahjongEndgame.ADDED_KONG

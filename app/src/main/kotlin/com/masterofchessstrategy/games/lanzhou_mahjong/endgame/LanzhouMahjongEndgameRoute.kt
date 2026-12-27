@@ -241,9 +241,14 @@ private fun LanzhouMahjongEndgamePlay(
         val board = attempt.board
         val local = board.seats.first()
         val hand = local.concealedTiles.sorted()
+        val robKong = puzzle.robsKong
         val turn = when (step) {
-            LanzhouMahjongEndgameStep.Claim -> "东家回应南家弃牌"
-            LanzhouMahjongEndgameStep.Discard -> if (puzzle == LanzhouMahjongEndgame.READY_WIN) "选牌报听" else "轮到东家出牌"
+            LanzhouMahjongEndgameStep.Claim -> when {
+                !robKong -> "东家回应南家弃牌"
+                local.ready -> "东家已报听，南家申请续杠"
+                else -> "南家申请续杠，东家回应"
+            }
+            LanzhouMahjongEndgameStep.Discard -> if (puzzle.requiresReady) "选牌报听" else "轮到东家出牌"
             LanzhouMahjongEndgameStep.AddedKong -> "东家已碰牌，选牌续杠"
             LanzhouMahjongEndgameStep.ConcealedKong -> "东家选牌暗杠"
             LanzhouMahjongEndgameStep.ReadyDiscard -> "已报听，刚摸到2筒，只能原张打出"
@@ -262,7 +267,7 @@ private fun LanzhouMahjongEndgamePlay(
         }
         if (step == LanzhouMahjongEndgameStep.Claim) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("南家弃牌")
+                Text(if (robKong) "南家续杠" else "南家弃牌")
                 LanzhouMahjongTile(checkNotNull(board.pendingTile), Modifier.testTag("lanzhou_mahjong_endgame_pending"))
             }
         }
@@ -297,7 +302,7 @@ private fun LanzhouMahjongEndgamePlay(
                     val label = when {
                         step == LanzhouMahjongEndgameStep.AddedKong -> "续杠"
                         step == LanzhouMahjongEndgameStep.ConcealedKong -> "暗杠"
-                        step == LanzhouMahjongEndgameStep.Discard && puzzle == LanzhouMahjongEndgame.READY_WIN -> "报听并打出"
+                        step == LanzhouMahjongEndgameStep.Discard && puzzle.requiresReady -> "报听并打出"
                         else -> "打出"
                     }
                     Text(selected?.let { "已选${tileName(it)}" } ?: if (label == "打出") "点选一张手牌，再确认弃牌。" else "点选一张手牌，再确认操作。",
@@ -326,7 +331,7 @@ private fun LanzhouMahjongEndgamePlay(
                         val respond = { play { claim(action) } }
                         when (action) {
                             LanzhouMahjongActionKind.WIN -> Button(respond,
-                                modifier = Modifier.testTag("lanzhou_mahjong_endgame_win")) { Text("胡牌") }
+                                modifier = Modifier.testTag("lanzhou_mahjong_endgame_win")) { Text(if (robKong) "抢杠胡" else "胡牌") }
                             LanzhouMahjongActionKind.EXPOSED_KONG -> Button(respond,
                                 modifier = Modifier.testTag("lanzhou_mahjong_endgame_kong")) { Text("明杠") }
                             LanzhouMahjongActionKind.PUNG -> OutlinedButton(respond,
@@ -348,6 +353,7 @@ private fun LanzhouMahjongEndgamePlay(
                 modifier = Modifier.testTag("lanzhou_mahjong_endgame_missed"))
             LanzhouMahjongEndgameStep.Won -> {
                 Text(when {
+                    robKong -> if (board.outcome.ready) "报听后抢杠胡，南家续杠未成立" else "抢杠胡，南家续杠未成立"
                     board.outcome.sevenPairs -> "七对自摸"
                     puzzle == LanzhouMahjongEndgame.ADDED_KONG -> "续杠后自摸，杠上开花"
                     puzzle == LanzhouMahjongEndgame.CONCEALED_KONG -> "暗杠后自摸，杠上开花"

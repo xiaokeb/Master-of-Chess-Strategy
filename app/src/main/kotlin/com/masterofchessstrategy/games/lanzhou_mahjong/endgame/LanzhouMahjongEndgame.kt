@@ -14,6 +14,7 @@ internal enum class LanzhouMahjongEndgameTheme(val id: String, val title: String
     SEVEN_PAIRS("seven-pairs", "七对自摸"),
     KONG_DRAW("kong-draw", "杠上开花"),
     READY("ready", "报听"),
+    ROB_KONG("rob-kong", "抢杠胡"),
 }
 
 internal enum class LanzhouMahjongEndgame(
@@ -34,6 +35,13 @@ internal enum class LanzhouMahjongEndgame(
         LanzhouMahjongEndgameTheme.READY),
     CONCEALED_KONG("concealed-kong", "暗杠补张", "从手牌中找出四张相同的牌暗杠，争取从牌墙尾补牌自摸。",
         LanzhouMahjongEndgameTheme.KONG_DRAW),
+    ROB_KONG("rob-kong", "截住南家续杠", "南家已碰四条，正用第四张四条续杠。判断东家能否抢杠胡。",
+        LanzhouMahjongEndgameTheme.ROB_KONG),
+    READY_ROB_KONG("ready-rob-kong", "报听后抢杠", "先打出一张牌报听。南家续杠时，判断这张牌是否正是你的等张。",
+        LanzhouMahjongEndgameTheme.ROB_KONG);
+
+    val requiresReady get() = this == READY_WIN || this == READY_ROB_KONG
+    val robsKong get() = this == ROB_KONG || this == READY_ROB_KONG
 }
 
 internal enum class LanzhouMahjongEndgameStep { Claim, Discard, AddedKong, ConcealedKong, ReadyDiscard, SelfDraw, Missed, Won }
@@ -41,6 +49,8 @@ internal enum class LanzhouMahjongEndgameStep { Claim, Discard, AddedKong, Conce
 /** Fixed authentic actions own an isolated Native history. A puzzle result never updates match statistics. */
 internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEndgame) {
     private var history = when (puzzle) {
+        LanzhouMahjongEndgame.ROB_KONG -> southOffersKong(apply(beforeRobKong(), 0, discard(18)))
+        LanzhouMahjongEndgame.READY_ROB_KONG -> beforeRobKong()
         LanzhouMahjongEndgame.DISCARD_WIN -> {
             val opening = fixedLanzhouPracticeRound(
                 (0..8).toList() + listOf(11, 12, 13, 14, 26), mapOf(53 to 11),
@@ -77,8 +87,9 @@ internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEn
             mapOf(53 to 24, 54 to 25, 55 to 26, 56 to READY_MISS, 57 to 24, 58 to 25, 59 to 26, 60 to 12),
         )
     }
-    val claimActions = when (puzzle) {
-        LanzhouMahjongEndgame.DISCARD_WIN -> listOf(LanzhouMahjongActionKind.WIN, LanzhouMahjongActionKind.PASS)
+    private val responses = when (puzzle) {
+        LanzhouMahjongEndgame.DISCARD_WIN, LanzhouMahjongEndgame.ROB_KONG, LanzhouMahjongEndgame.READY_ROB_KONG ->
+            listOf(LanzhouMahjongActionKind.WIN, LanzhouMahjongActionKind.PASS)
         LanzhouMahjongEndgame.SEVEN_PAIRS -> emptyList()
         LanzhouMahjongEndgame.ADDED_KONG, LanzhouMahjongEndgame.CONCEALED_KONG,
         LanzhouMahjongEndgame.READY_WIN -> emptyList()
@@ -88,23 +99,30 @@ internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEn
     var step = when {
         puzzle == LanzhouMahjongEndgame.ADDED_KONG -> LanzhouMahjongEndgameStep.AddedKong
         puzzle == LanzhouMahjongEndgame.CONCEALED_KONG -> LanzhouMahjongEndgameStep.ConcealedKong
-        claimActions.isEmpty() -> LanzhouMahjongEndgameStep.Discard
+        responses.isEmpty() || puzzle == LanzhouMahjongEndgame.READY_ROB_KONG -> LanzhouMahjongEndgameStep.Discard
         else -> LanzhouMahjongEndgameStep.Claim
     }
         private set
     var board = withLanzhouPracticeRound(history, 0) { it.snapshot() }
         private set
+    val claimActions get() = if (step == LanzhouMahjongEndgameStep.Claim) responses else emptyList()
     var replacementTile: Int? = null
         private set
 
     init {
         if (step == LanzhouMahjongEndgameStep.Claim) {
-            check(board.phase == LanzhouMahjongPhase.CLAIM && board.pendingSeat == 1)
-            val nativeClaims = withLanzhouPracticeRound(history, 0) { it.legalActions().map { action -> action.kind }.toSet() }
-            check(nativeClaims == claimActions.toSet())
+            checkResponses()
         } else {
             check(board.phase == LanzhouMahjongPhase.DISCARD && board.currentSeat == 0)
         }
+    }
+
+    private fun checkResponses() {
+        val phase = if (puzzle.robsKong)
+            LanzhouMahjongPhase.ROB_KONG else LanzhouMahjongPhase.CLAIM
+        check(board.phase == phase && board.pendingSeat == 1)
+        val nativeClaims = withLanzhouPracticeRound(history, 0) { it.legalActions().map { action -> action.kind }.toSet() }
+        check(nativeClaims == claimActions.toSet())
     }
 
     fun claim(kind: LanzhouMahjongActionKind) {
@@ -136,10 +154,16 @@ internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEn
                 showKongReplacement(resolved, tile, board.seats.first().melds.single().fromSeat)
             }
             LanzhouMahjongEndgameStep.Discard, LanzhouMahjongEndgameStep.ReadyDiscard -> {
-                val declareReady = puzzle == LanzhouMahjongEndgame.READY_WIN && step == LanzhouMahjongEndgameStep.Discard
+                val declareReady = puzzle.requiresReady && step == LanzhouMahjongEndgameStep.Discard
                 val kind = if (declareReady) LanzhouMahjongActionKind.READY_DISCARD else LanzhouMahjongActionKind.DISCARD
                 val offered = applyLanzhouPracticeAction(history, 0, LanzhouMahjongAction(kind, tile))
                 if (offered == null) { step = LanzhouMahjongEndgameStep.Missed; return }
+                if (puzzle == LanzhouMahjongEndgame.READY_ROB_KONG) {
+                    val pending = southOffersKong(offered)
+                    publish(pending, if (canWin(pending)) LanzhouMahjongEndgameStep.Claim else LanzhouMahjongEndgameStep.Missed)
+                    if (step == LanzhouMahjongEndgameStep.Claim) checkResponses()
+                    return
+                }
                 val drawn = nextEastDraw(passClaims(offered, from = 0))
                 val next = when {
                     canWin(drawn) -> LanzhouMahjongEndgameStep.SelfDraw
@@ -185,7 +209,7 @@ internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEn
         with(result.outcome) {
             check(result.phase == LanzhouMahjongPhase.WON && winnerSeat == 0 && !falseWin &&
                 payerSeat == payer && this.sevenPairs == sevenPairs && this.kongDraw == kongDraw &&
-                ready == (puzzle == LanzhouMahjongEndgame.READY_WIN))
+                ready == puzzle.requiresReady)
         }
         history = position
         board = result
@@ -214,6 +238,27 @@ internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEn
 
         fun passClaims(history: ByteArray, from: Int): ByteArray = (1..3).fold(history) { record, offset ->
             apply(record, (from + offset) % 4, PASS)
+        }
+
+        // 南家碰四条。东家下轮摸五条，打掉一筒后只剩万、条两门，三五条嵌听四条。
+        fun beforeRobKong(): ByteArray {
+            val opening = fixedLanzhouPracticeRound(
+                (0..8).toList() + listOf(11, 12, 16, 16, 18),
+                mapOf(1 to 12, 5 to 12, 9 to 24, 53 to 25, 54 to 26, 55 to 13, 56 to 12),
+            )
+            val claimed = apply(apply(opening, 0, discard(12)), 1, PUNG)
+            var position = apply(apply(claimed, 2, PASS), 3, PASS)
+            position = passClaims(apply(position, 1, discard(24)), from = 1)
+            for (seat in 2..3) {
+                position = apply(position, seat, DRAW)
+                position = passClaims(apply(position, seat, discard(23 + seat)), from = seat)
+            }
+            return apply(position, 0, DRAW)
+        }
+
+        fun southOffersKong(afterDiscard: ByteArray): ByteArray {
+            val drawn = apply(passClaims(afterDiscard, from = 0), 1, DRAW)
+            return apply(drawn, 1, LanzhouMahjongAction(LanzhouMahjongActionKind.ADDED_KONG, 12))
         }
 
         fun nextEastDraw(afterPass: ByteArray): ByteArray {
