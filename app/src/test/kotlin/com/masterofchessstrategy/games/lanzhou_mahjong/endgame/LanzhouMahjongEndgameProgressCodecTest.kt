@@ -11,6 +11,20 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class LanzhouMahjongEndgameProgressCodecTest {
+    @Test fun readyClaimUnlocksAfterNineAndKeepsOldDailyChoice() {
+        val tenth = LanzhouMahjongEndgame.READY_CLAIM
+        val day = LocalDate.ofEpochDay(9)
+        val before = LanzhouMahjongEndgameProgress(8).selectDaily(day)
+        assertFalse(before.isOpen(tenth))
+        val unlocked = before.complete(LanzhouMahjongEndgame.READY_SEVEN_PAIRS)
+        assertEquals(before.daily, unlocked.selectDaily(day).daily)
+        val selected = unlocked.selectDaily(day.plusDays(10))
+        assertEquals(tenth, selected.daily?.puzzle)
+        val won = selected.complete(tenth)
+        assertEquals(EndgameRewardTotals(10, 10, 100), won.complete(tenth).rewards)
+        assertEquals(won, LanzhouMahjongEndgameProgressCodec.decode(LanzhouMahjongEndgameProgressCodec.encode(won)))
+    }
+
     @Test fun publishedFilePayloadsStayByteIdentical() {
         val formats = listOf(
             "LZEP\n1\n\nab1d8471\n",

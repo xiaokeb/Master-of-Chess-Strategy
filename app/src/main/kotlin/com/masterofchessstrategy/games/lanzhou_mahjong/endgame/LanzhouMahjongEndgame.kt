@@ -40,9 +40,11 @@ internal enum class LanzhouMahjongEndgame(
     READY_ROB_KONG("ready-rob-kong", "报听后抢杠", "先打出一张牌报听。南家续杠时，判断这张牌是否正是你的等张。",
         LanzhouMahjongEndgameTheme.ROB_KONG),
     READY_SEVEN_PAIRS("ready-seven-pairs", "报听七对", "先弃一张牌报听七对。摸到不成对的牌时遵守报听限制，再等自摸。",
-        LanzhouMahjongEndgameTheme.SEVEN_PAIRS);
+        LanzhouMahjongEndgameTheme.SEVEN_PAIRS),
+    READY_CLAIM("ready-claim", "报听接炮", "打出一张牌报听。南家出牌后，判断是否能用这张牌补成顺子胡牌。",
+        LanzhouMahjongEndgameTheme.DISCARD_WIN);
 
-    val requiresReady get() = this == READY_WIN || this == READY_ROB_KONG || this == READY_SEVEN_PAIRS
+    val requiresReady get() = this == READY_WIN || this == READY_ROB_KONG || this == READY_SEVEN_PAIRS || this == READY_CLAIM
     val robsKong get() = this == ROB_KONG || this == READY_ROB_KONG
 }
 
@@ -89,13 +91,19 @@ internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEn
             listOf(0, 0, 3, 3, 6, 6, 9, 9, 12, 12, 15, 15, 17, 18),
             mapOf(53 to 24, 54 to 25, 55 to 26, 56 to READY_MISS, 57 to 24, 58 to 25, 59 to 26, 60 to 17),
         )
+        // 打九筒缺筒，二条作将，四条和六条嵌听南家即将摸打的五条。
+        LanzhouMahjongEndgame.READY_CLAIM -> fixedLanzhouPracticeRound(
+            listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 10, 12, 14, 26),
+            mapOf(53 to CLAIM_TILE),
+        )
         LanzhouMahjongEndgame.READY_WIN -> fixedLanzhouPracticeRound(
             (0..8).toList() + listOf(9, 9, 9, 12, 18),
             mapOf(53 to 24, 54 to 25, 55 to 26, 56 to READY_MISS, 57 to 24, 58 to 25, 59 to 26, 60 to 12),
         )
     }
     private val responses = when (puzzle) {
-        LanzhouMahjongEndgame.DISCARD_WIN, LanzhouMahjongEndgame.ROB_KONG, LanzhouMahjongEndgame.READY_ROB_KONG ->
+        LanzhouMahjongEndgame.DISCARD_WIN, LanzhouMahjongEndgame.READY_CLAIM,
+        LanzhouMahjongEndgame.ROB_KONG, LanzhouMahjongEndgame.READY_ROB_KONG ->
             listOf(LanzhouMahjongActionKind.WIN, LanzhouMahjongActionKind.PASS)
         LanzhouMahjongEndgame.SEVEN_PAIRS, LanzhouMahjongEndgame.READY_SEVEN_PAIRS -> emptyList()
         LanzhouMahjongEndgame.ADDED_KONG, LanzhouMahjongEndgame.CONCEALED_KONG,
@@ -106,7 +114,7 @@ internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEn
     var step = when {
         puzzle == LanzhouMahjongEndgame.ADDED_KONG -> LanzhouMahjongEndgameStep.AddedKong
         puzzle == LanzhouMahjongEndgame.CONCEALED_KONG -> LanzhouMahjongEndgameStep.ConcealedKong
-        responses.isEmpty() || puzzle == LanzhouMahjongEndgame.READY_ROB_KONG -> LanzhouMahjongEndgameStep.Discard
+        responses.isEmpty() || puzzle.requiresReady -> LanzhouMahjongEndgameStep.Discard
         else -> LanzhouMahjongEndgameStep.Claim
     }
         private set
@@ -165,8 +173,9 @@ internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEn
                 val kind = if (declareReady) LanzhouMahjongActionKind.READY_DISCARD else LanzhouMahjongActionKind.DISCARD
                 val offered = applyLanzhouPracticeAction(history, 0, LanzhouMahjongAction(kind, tile))
                 if (offered == null) { step = LanzhouMahjongEndgameStep.Missed; return }
-                if (puzzle == LanzhouMahjongEndgame.READY_ROB_KONG) {
-                    val pending = southOffersKong(offered)
+                if (declareReady && responses.isNotEmpty()) {
+                    // 先处理东家的报听弃牌，再让南家出牌或申请续杠，保留东家确认窗口。
+                    val pending = if (puzzle.robsKong) southOffersKong(offered) else southDrawAndDiscard(offered, CLAIM_TILE)
                     publish(pending, if (canWin(pending)) LanzhouMahjongEndgameStep.Claim else LanzhouMahjongEndgameStep.Missed)
                     if (step == LanzhouMahjongEndgameStep.Claim) checkResponses()
                     return
@@ -238,6 +247,7 @@ internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEn
         val WIN = LanzhouMahjongAction(LanzhouMahjongActionKind.WIN)
         val PUNG = LanzhouMahjongAction(LanzhouMahjongActionKind.PUNG)
         const val READY_MISS = 19
+        const val CLAIM_TILE = 13
 
         fun discard(tile: Int) = LanzhouMahjongAction(LanzhouMahjongActionKind.DISCARD, tile)
         fun apply(history: ByteArray, seat: Int, action: LanzhouMahjongAction) =
@@ -278,7 +288,11 @@ internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEn
         }
 
         fun southDiscard(opening: ByteArray, initialDiscard: Int, claimedTile: Int): ByteArray {
-            val afterEast = passClaims(apply(opening, 0, discard(initialDiscard)), from = 0)
+            return southDrawAndDiscard(apply(opening, 0, discard(initialDiscard)), claimedTile)
+        }
+
+        fun southDrawAndDiscard(offered: ByteArray, claimedTile: Int): ByteArray {
+            val afterEast = passClaims(offered, from = 0)
             return apply(apply(afterEast, 1, DRAW), 1, discard(claimedTile))
         }
     }

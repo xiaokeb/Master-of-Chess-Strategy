@@ -182,6 +182,53 @@ class LanzhouMahjongEndgameInstrumentedTest {
         }
     }
 
+    @Test fun readyClaimNeedsConfirmationAndOnlySouthPays() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = compose.activity.ownedDatabase
+        val name = compose.activity.ownedDatabaseName
+        val legacyDirectory = compose.activity.ownedLegacyDirectory
+        val dao = database.lanzhouMahjongEndgameProgressDao()
+        suspend fun completed() = LanzhouMahjongEndgameProgressCodec.decode(dao.readBoundedRows().single().payload).completed
+        fun choose(index: Int) {
+            node("hand_$index").performScrollTo().performTouchInput { click(center) }
+            click("discard")
+        }
+        try {
+            dao.save(LanzhouMahjongEndgameProgressRow(0, LanzhouMahjongEndgameProgressCodec.encode(LanzhouMahjongEndgameProgress(9))))
+            compose.onNodeWithText("兰州麻将").performScrollTo().performClick()
+            compose.onNodeWithTag("lanzhou_mahjong_entry_endgame").performScrollTo().performClick()
+            awaitTag("ready-claim")
+            click("ready-claim")
+            choose(0)
+            awaitTag("missed")
+            assertEquals(9, completed())
+            click("replay")
+            choose(13)
+            node("turn").performScrollTo().assertTextEquals("东家已报听，回应南家弃牌")
+            node("win").performScrollTo().assertTextEquals("胡牌")
+            capture("lz-ten-offer")
+            click("pass")
+            awaitTag("missed")
+            assertEquals(9, completed())
+            click("replay")
+            choose(13)
+            assertEquals(9, completed())
+            click("win")
+            awaitTag("complete")
+            compose.onNodeWithText("报听后胡牌，南家点炮").performScrollTo().assertIsDisplayed()
+            node("scores").performScrollTo().assertTextEquals("东家 6 · 南家 -6 · 西家 0 · 北家 0")
+            node("rewards").performScrollTo().assertTextEquals("残局奖励 10 星 · 100 分")
+            capture("lz-ten-win")
+            assertEquals(10, completed())
+            assertTrue(database.matchOutcomeDao().listAll().isEmpty())
+        } finally {
+            compose.activityRule.scenario.close()
+            GoLocalDataCheckActivity.closeOwnedDatabase(name)
+            assertTrue(context.deleteDatabase(name))
+            assertTrue(legacyDirectory.delete())
+        }
+    }
+
     @Test fun robKongAndReadyRobKongRequireConfirmedWins() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val database = compose.activity.ownedDatabase
@@ -545,6 +592,31 @@ class LanzhouMahjongEndgameInstrumentedTest {
 }
 
 class LanzhouMahjongEndgameRulesInstrumentedTest {
+    @Test fun nativeReadyClaimHasOneDiscardAndNoSelfDraw() {
+        val puzzle = LanzhouMahjongEndgame.READY_CLAIM
+        val tiles = LanzhouMahjongEndgameAttempt(puzzle).board.seats.first().concealedTiles.distinct()
+        assertEquals(13, tiles.size)
+        val claims = tiles.filter { tile ->
+            val attempt = LanzhouMahjongEndgameAttempt(puzzle).apply { discardTile(tile) }
+            if (attempt.step == LanzhouMahjongEndgameStep.Missed) return@filter false
+            assertEquals(LanzhouMahjongEndgameStep.Claim, attempt.step)
+            val board = attempt.board
+            assertTrue(board.seats.first().ready)
+            assertTrue(board.seats.drop(1).all { it.concealedTiles.isEmpty() })
+            assertEquals(13, board.pendingTile)
+            assertEquals(1, board.pendingSeat)
+            attempt.winFromDraw()
+            attempt.claim(LanzhouMahjongActionKind.PUNG)
+            assertEquals(board, attempt.board)
+            attempt.claim(LanzhouMahjongActionKind.WIN)
+            assertEquals(LanzhouMahjongEndgameStep.Won, attempt.step)
+            assertEquals(1, attempt.board.outcome.payerSeat)
+            assertEquals(listOf(6L, -6L, 0L, 0L), attempt.board.netScores)
+            true
+        }
+        assertEquals(listOf(26), claims)
+    }
+
     @Test fun robbingStopsTheKongPaymentAndTailDraw() {
         val ready = LanzhouMahjongEndgame.READY_ROB_KONG
         val choices = LanzhouMahjongEndgameAttempt(ready).board.seats.first().concealedTiles.distinct()

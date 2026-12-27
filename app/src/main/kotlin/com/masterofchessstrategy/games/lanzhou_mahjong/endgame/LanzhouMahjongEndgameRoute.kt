@@ -244,6 +244,7 @@ private fun LanzhouMahjongEndgamePlay(
         val robKong = puzzle.robsKong
         val turn = when (step) {
             LanzhouMahjongEndgameStep.Claim -> when {
+                !robKong && local.ready -> "东家已报听，回应南家弃牌"
                 !robKong -> "东家回应南家弃牌"
                 local.ready -> "东家已报听，南家申请续杠"
                 else -> "南家申请续杠，东家回应"
@@ -358,6 +359,7 @@ private fun LanzhouMahjongEndgamePlay(
                     puzzle == LanzhouMahjongEndgame.ADDED_KONG -> "续杠后自摸，杠上开花"
                     puzzle == LanzhouMahjongEndgame.CONCEALED_KONG -> "暗杠后自摸，杠上开花"
                     board.outcome.kongDraw -> "明杠后自摸，杠上开花"
+                    board.outcome.ready && board.outcome.payerSeat != null -> "报听后胡牌，南家点炮"
                     board.outcome.ready -> "报听后自摸"
                     else -> "南家点炮，东家胡牌"
                 })
