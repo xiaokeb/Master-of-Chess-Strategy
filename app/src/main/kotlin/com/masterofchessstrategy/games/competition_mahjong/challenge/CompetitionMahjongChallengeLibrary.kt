@@ -454,6 +454,21 @@ object CompetitionMahjongChallengeLibrary {
             CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
             "保留三门二三四顺子、一条刻和一张三万作将。哪张牌不在一到四之间？", "",
             "打九筒，自摸三万成将。有四就不算全小。小于五计 12 番，不再计无字。", setOf(37, 76)),
+        challenge(CompetitionMahjongPracticePosition.LITTLE_DRAGONS_DISCARD_ID, "留白板做小三元",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "红中和发财各有一刻。保留两副顺子，等第三种箭牌成将，该打哪张？", "",
+            "打九筒，自摸白板成将。两副箭刻加另一种箭牌作将，小三元计 64 番，不另计双箭刻和箭刻。",
+            setOf(10, 54, 59)),
+        challenge(CompetitionMahjongPracticePosition.BIG_DRAGONS_DISCARD_ID, "三副箭刻做大三元",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "中、发、白都已成刻。保留筒子顺子，等五条成将，该打哪张？", "",
+            "打一万，自摸五条成将。三种箭牌都成刻，大三元计 88 番，不另计双箭刻和箭刻。",
+            setOf(2, 54, 59)),
+        challenge(CompetitionMahjongPracticePosition.LITTLE_WINDS_DISCARD_ID, "留北风做小四喜",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "东、南、西各有一刻。要让第四种风牌作将，哪张条子不属于顺子？", "",
+            "打九条，自摸北风成将。三副风刻加第四种风牌作将，小四喜计 64 番，不另计三风刻。",
+            setOf(9, 38)),
     ))
 
     init {

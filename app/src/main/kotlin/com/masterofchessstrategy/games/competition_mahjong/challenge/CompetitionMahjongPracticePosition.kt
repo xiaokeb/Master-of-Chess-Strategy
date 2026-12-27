@@ -56,6 +56,9 @@ internal object CompetitionMahjongPracticePosition {
     const val ALL_FIVES_DISCARD_ID = "discard-for-all-fives"
     const val UPPER_FOUR_DISCARD_ID = "discard-for-upper-four"
     const val LOWER_FOUR_DISCARD_ID = "discard-for-lower-four"
+    const val LITTLE_DRAGONS_DISCARD_ID = "discard-for-little-dragons"
+    const val BIG_DRAGONS_DISCARD_ID = "discard-for-big-dragons"
+    const val LITTLE_WINDS_DISCARD_ID = "discard-for-little-winds"
     private const val KONG_TILE = 1
     const val NINE_GATES_PUZZLE_ID = "live-nine-gates-exclusion"
     const val ALL_GREEN_PUZZLE_ID = "live-all-green-half-flush"
@@ -146,6 +149,16 @@ internal object CompetitionMahjongPracticePosition {
         LOWER_FOUR_DISCARD_ID to DiscardExercise(
             listOf(1, 2, 2, 3, 9, 9, 9, 10, 11, 12, 19, 20, 21, 26), listOf(6, 7, 8, 2),
             CompetitionMahjongScoring.WMO_2021_KONGS, 37, 12, excludedFans = setOf(NO_HONORS)),
+        // 小三元和小四喜缺的字牌用作将牌，大三元则保留三副箭刻。
+        LITTLE_DRAGONS_DISCARD_ID to DiscardExercise(
+            listOf(0, 1, 2, 9, 10, 11, 26, 31, 31, 31, 32, 32, 32, 33), listOf(23, 24, 25, 33),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 10, 64, excludedFans = setOf(54, 59)),
+        BIG_DRAGONS_DISCARD_ID to DiscardExercise(
+            listOf(0, 13, 18, 19, 20, 31, 31, 31, 32, 32, 32, 33, 33, 33), listOf(26, 25, 24, 13),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 2, 88, excludedFans = setOf(54, 59)),
+        LITTLE_WINDS_DISCARD_ID to DiscardExercise(
+            listOf(9, 10, 11, 17, 27, 27, 27, 28, 28, 28, 29, 29, 29, 30), listOf(26, 25, 24, 30),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 9, 64, excludedFans = setOf(38)),
     )
 
     fun isDiscardTraining(id: String): Boolean = id in discards

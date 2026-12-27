@@ -1,0 +1,159 @@
+{
+  "evidence": [
+    {
+      "sha256": "d6c9967b660db47502692b0800dd3042293cfed3cba14163890e43c023be76ba",
+      "path": "build.log"
+    },
+    {
+      "sha256": "79fa9ff1cfb6bac63755c77a7996abbd42cf9f27bb35c0f18075a864dddf6af5",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "6ec56195a7930a5a9a29e686098c88483ce612e533fa1c354187271354283aa1",
+      "path": "pixel/font-1.0/big-dragons-next-draw.png"
+    },
+    {
+      "sha256": "44f2fcd3cfadb96e7370810105012285ae7f49b9843b47939ed7d6c0a85ab3e5",
+      "path": "pixel/font-1.0/big-dragons-rejected.png"
+    },
+    {
+      "sha256": "388e3e202b572dc11249e8e1769c7c4fd803eb040526318d3ee12d268fb03df8",
+      "path": "pixel/font-1.0/big-dragons-win.png"
+    },
+    {
+      "sha256": "9d01d46f107414db40b2ca261aaae8cd5b526402750d0635715b3792a4d2fce7",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "4161c54836418f2d2642e562aaf6b0040a0a3bd2c482498a021244ecd9d1de83",
+      "path": "pixel/font-1.0/little-dragons-next-draw.png"
+    },
+    {
+      "sha256": "ec9f081a2cf8f9826f019502f599c9d6f7b723a252ac76343791180498523f68",
+      "path": "pixel/font-1.0/little-dragons-rejected.png"
+    },
+    {
+      "sha256": "e772c9eb6e67fdcdb3000219df4c552e30a06bfa318feb56f39cd31def2ec45d",
+      "path": "pixel/font-1.0/little-dragons-win.png"
+    },
+    {
+      "sha256": "7d64f953a5e4704a3ce2caf59cee92c8db70983360a0b9b4e36fce3d182c23be",
+      "path": "pixel/font-1.0/little-winds-next-draw.png"
+    },
+    {
+      "sha256": "1bd13789217fae0b4fc3406dd3e5aa92b2fa9a448b1e593144617994c41f12e5",
+      "path": "pixel/font-1.0/little-winds-rejected.png"
+    },
+    {
+      "sha256": "1f0766d96b5a9e524cc220866d335c7b9b08c8a68809c095cceac7e99316acf4",
+      "path": "pixel/font-1.0/little-winds-win.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "df945e2454cf4ad9dfcce0780475d4b86d30ca548e3b9ad19089229be6b02915",
+      "path": "pixel/font-1.5/big-dragons-next-draw.png"
+    },
+    {
+      "sha256": "f56e9ebbfd42271243f77ff7f644d3280d7652186c6ce1c9f6b0715a53c968c0",
+      "path": "pixel/font-1.5/big-dragons-rejected.png"
+    },
+    {
+      "sha256": "b15e7d11f3d3288f967e7e59273876db7df8de72a45410b4fdfe6fcad580f8ed",
+      "path": "pixel/font-1.5/big-dragons-win.png"
+    },
+    {
+      "sha256": "0503660a1f122e09714eb35aeb075ab81feec04742d7c398c2057490768d2112",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "4a45223962ad6d62bed0bc6caeb8fa9a52bfffbc496a3c7b2c3a109f1aed6614",
+      "path": "pixel/font-1.5/little-dragons-next-draw.png"
+    },
+    {
+      "sha256": "ebe0adb72d33d98f5b8990fd9404422ad541c5bd43d5641c3133293701b219ce",
+      "path": "pixel/font-1.5/little-dragons-rejected.png"
+    },
+    {
+      "sha256": "27adb5be4c63842ac4092c2191e8967748d0d152b25ca952309259d71dc5b54c",
+      "path": "pixel/font-1.5/little-dragons-win.png"
+    },
+    {
+      "sha256": "ac64ed6920d9d08ed76b8cc6d9328cb4fc1c6d0ce2ac49fc68ef15eda50ca658",
+      "path": "pixel/font-1.5/little-winds-next-draw.png"
+    },
+    {
+      "sha256": "8c2ec13f55552900c7e43d29770f9a66ce860016101cd26ce703cef9bd408cf8",
+      "path": "pixel/font-1.5/little-winds-rejected.png"
+    },
+    {
+      "sha256": "3a54f99dd5678fcaaf64f011a9eddbf3b27e15bcd2d82cba594c987867df656e",
+      "path": "pixel/font-1.5/little-winds-win.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "fa751ee7c8cc78cd4421a4c54920e6ab7f9f4511fa482b6de75d517f3aac372f",
+      "path": "TEST-com.masterofchessstr-E07R487T4U5P4.games.competition_mahjong.challenge.CompetitionMahjongChallengeViewModelTest.xml"
+    },
+    {
+      "sha256": "accaf293aeaf8b8938c8d71d5a5623ca02e9cd9ccef11ea4842ff4eb944d1c1f",
+      "path": "TEST-com.masterofchessstrat-FU91LTSR2O05M.games.competition_mahjong.challenge.CompetitionMahjongChallengeLibraryTest.xml"
+    }
+  ],
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeLibrary.kt",
+      "sha256": "be836d98f3ea360361b060741a801c7f9f3e4635d4ae135490d5a9068068be35"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongPracticePosition.kt",
+      "sha256": "81363b94819288dd5d1325a6c6ca8a131f2903f2516836b10ce000c06f05a6d7"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeLibraryTest.kt",
+      "sha256": "da7301deb343baaa754931dd1c71ca7591ab08c1f6a3952ca69610727ce9bc74"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/CompetitionMahjongChallengeNavigationTest.kt",
+      "sha256": "f162a887bb6b09ca31da95fc1002e9c7fbcce3ab18f406e1d32b83c30d7fdb8e"
+    }
+  ],
+  "feature_branch": "codex/competition-mahjong-honors",
+  "evidence_root": ".build/competition-honors-december1",
+  "distribution": "source-only",
+  "tag": "v0.1.0-competition-mahjong-honors.1",
+  "test": {
+    "restored_font": "1.0",
+    "unit_tests": 16,
+    "lint_warnings": 25,
+    "runs": [
+      {
+        "count": 4,
+        "selector": "com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#littleDragonsKeepDragonPair,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#bigDragonsKeepThreePungs,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#littleWindsKeepWindPair,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#discardTrainingReplaysEveryChoiceAndSavesOnlyAfterConfirmedWin",
+        "font": "1.0"
+      },
+      {
+        "count": 3,
+        "selector": "com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#littleDragonsKeepDragonPair,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#bigDragonsKeepThreePungs,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#littleWindsKeepWindPair",
+        "font": "1.5"
+      }
+    ],
+    "model": "Pixel_7_Pro",
+    "apks": {
+      "app-debug.apk": "a66904eb1cfb828b1e1452f217ea2253f57af6d2a8047a9a3bce31fddac6d6d4",
+      "app-debug-androidTest.apk": "be42e5dd466c95f3744eb28274e2928f2a43f832397c840fad9fb2922ec46aff"
+    },
+    "instrumented_tests": 7.0,
+    "lint_errors": 0
+  },
+  "base": "843e76e68824f34dde92bfb9c46713cc584bed80"
+}
