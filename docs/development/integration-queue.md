@@ -2,6 +2,10 @@
 
 ## 2026-12-27 合并与验收
 
+- 围棋 18 局复核记录已合入 `4f0b2d27`。第 2、54、78 局通过正式复算，累计 33 局，余 107 局、954 个棋块。未判定四档棋力。[验收](../games/go/2026-12-27-joint-review.md) · [验证预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-go-joint-review.1)
+
+- 国标麻将全带五、大于五、小于五已合入 `a64a483c`，累计 48 题。15 项 JVM、7 次模拟器仪器测试和 18 张画面通过，32 种弃牌均经原生重放，旧 45 题存档校验通过。[验收](../games/competition-mahjong/2026-12-27-fives.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-competition-mahjong-fives.1)
+
 - 兰州麻将抢杠胡与报听后抢杠已合入 `00819e82`，累计 8 关。5 项 JVM、15 次模拟器仪器调用和 8 张画面通过。报听后须确认抢杠胡才计首通，普通及报听净得分别为 3 分和 6 分。实体设备待验。[验收](../games/lanzhou-mahjong/2026-12-26-rob-kong.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-lanzhou-mahjong-rob-kong.1)
 
 ## 2026-12-26 后续节点
