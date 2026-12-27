@@ -550,6 +550,21 @@ class CompetitionMahjongChallengeNavigationTest {
         resultText = "全小计 24 番", rewardText = "45 星 · 3090 分", evidencePrefix = "all-small",
     )
 
+    @Test fun allFivesTrainingKeepsFiveInEverySet() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.ALL_FIVES_DISCARD_ID, wrong = 13, correct = 0, draw = "5条",
+        resultText = "全带五计 16 番", rewardText = "46 星 · 3170 分", evidencePrefix = "all-fives",
+    )
+
+    @Test fun upperFourTrainingKeepsSixThroughNine() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.UPPER_FOUR_DISCARD_ID, wrong = 24, correct = 9, draw = "7筒",
+        resultText = "大于五计 12 番", rewardText = "47 星 · 3250 分", evidencePrefix = "upper-four",
+    )
+
+    @Test fun lowerFourTrainingKeepsOneThroughFour() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.LOWER_FOUR_DISCARD_ID, wrong = 2, correct = 26, draw = "3万",
+        resultText = "小于五计 12 番", rewardText = "48 星 · 3330 分", evidencePrefix = "lower-four",
+    )
+
     @Test fun triplePungTrainingExcludesDoublePungsUnderCurrentScoring() {
         val id = CompetitionMahjongPracticePosition.TRIPLE_PUNG_DISCARD_ID
         val win = checkNotNull(CompetitionMahjongPracticePosition.playDiscard(31, id, settle = true))

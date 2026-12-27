@@ -53,6 +53,9 @@ internal object CompetitionMahjongPracticePosition {
     const val ALL_BIG_DISCARD_ID = "discard-for-all-big"
     const val ALL_MIDDLE_DISCARD_ID = "discard-for-all-middle"
     const val ALL_SMALL_DISCARD_ID = "discard-for-all-small"
+    const val ALL_FIVES_DISCARD_ID = "discard-for-all-fives"
+    const val UPPER_FOUR_DISCARD_ID = "discard-for-upper-four"
+    const val LOWER_FOUR_DISCARD_ID = "discard-for-lower-four"
     private const val KONG_TILE = 1
     const val NINE_GATES_PUZZLE_ID = "live-nine-gates-exclusion"
     const val ALL_GREEN_PUZZLE_ID = "live-all-green-half-flush"
@@ -133,6 +136,16 @@ internal object CompetitionMahjongPracticePosition {
         ALL_SMALL_DISCARD_ID to DiscardExercise(
             listOf(0, 0, 0, 2, 2, 2, 10, 18, 18, 19, 19, 20, 20, 24), listOf(6, 7, 8, 10),
             CompetitionMahjongScoring.WMO_2021_KONGS, 27, 24, excludedFans = setOf(37, NO_HONORS)),
+        // 四张五万分属顺子与刻子。后两题分别保留六和四，避免被全大、全小取代。
+        ALL_FIVES_DISCARD_ID to DiscardExercise(
+            listOf(0, 2, 3, 4, 4, 4, 4, 12, 13, 13, 14, 22, 23, 24), listOf(6, 7, 8, 13),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 31, 16, excludedFans = setOf(68)),
+        UPPER_FOUR_DISCARD_ID to DiscardExercise(
+            listOf(5, 6, 7, 8, 8, 8, 9, 14, 15, 16, 23, 24, 24, 25), listOf(0, 1, 2, 24),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 36, 12, excludedFans = setOf(NO_HONORS)),
+        LOWER_FOUR_DISCARD_ID to DiscardExercise(
+            listOf(1, 2, 2, 3, 9, 9, 9, 10, 11, 12, 19, 20, 21, 26), listOf(6, 7, 8, 2),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 37, 12, excludedFans = setOf(NO_HONORS)),
     )
 
     fun isDiscardTraining(id: String): Boolean = id in discards

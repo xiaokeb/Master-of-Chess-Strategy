@@ -441,6 +441,19 @@ object CompetitionMahjongChallengeLibrary {
             CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
             "保留两副一二三筒、一万刻和三万刻，留二条等作将。该打哪一张？", "",
             "打七筒，自摸二条成将。全小计 24 番，小于五和无字不再另计。", setOf(27, 37, 76)),
+        challenge(CompetitionMahjongPracticePosition.ALL_FIVES_DISCARD_ID, "每副牌都带五",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "三门顺子、刻子和将牌都要带五。手里的四张五万能分给哪两副牌？该打哪张？", "",
+            "打一万，自摸五条成将。一张五万配三四万，另三张五万成刻。全带五计 16 番，不再计断幺。",
+            setOf(31, 68)),
+        challenge(CompetitionMahjongPracticePosition.UPPER_FOUR_DISCARD_ID, "留六至九做大于五",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "保留三门六七八顺子、九万刻和一张七筒作将。哪张牌不在六到九之间？", "",
+            "打一条，自摸七筒成将。有六就不算全大。大于五计 12 番，不再计无字。", setOf(36, 76)),
+        challenge(CompetitionMahjongPracticePosition.LOWER_FOUR_DISCARD_ID, "留一至四做小于五",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "保留三门二三四顺子、一条刻和一张三万作将。哪张牌不在一到四之间？", "",
+            "打九筒，自摸三万成将。有四就不算全小。小于五计 12 番，不再计无字。", setOf(37, 76)),
     ))
 
     init {
