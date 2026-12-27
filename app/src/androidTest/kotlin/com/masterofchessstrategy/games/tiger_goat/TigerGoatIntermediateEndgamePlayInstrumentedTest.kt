@@ -75,7 +75,7 @@ class TigerGoatIntermediateEndgamePlayInstrumentedTest {
             compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
             compose.onNodeWithTag("tiger_goat_modes_endgame").performScrollTo().performClick()
             awaitTag("tiger_goat_endgame_triple-capture-pivot")
-            compose.onNodeWithText("中等篇 · 已通关 0/8").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("中等篇 · 已通关 0/9").performScrollTo().assertIsDisplayed()
             fourth.performScrollTo().assertIsNotEnabled()
             fifth.performScrollTo().assertIsNotEnabled()
 
@@ -105,7 +105,7 @@ class TigerGoatIntermediateEndgamePlayInstrumentedTest {
             assertEquals(5, runBlocking { repository.load() }.completed)
             capture("tiger-endgame-medium-quadruple")
             compose.onNodeWithText("返回关卡").performClick()
-            compose.onNodeWithText("中等篇 · 已通关 2/8").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("中等篇 · 已通关 2/9").performScrollTo().assertIsDisplayed()
             compose.onNodeWithText("残局奖励 · 5 星 / 70 积分").performScrollTo().assertIsDisplayed()
             capture("tiger-endgame-medium-catalog")
 
@@ -136,7 +136,7 @@ class TigerGoatIntermediateEndgamePlayInstrumentedTest {
                 assertEquals(6 + index, runBlocking { repository.load() }.completed)
                 compose.onNodeWithText("返回关卡").performClick()
             }
-            compose.onNodeWithText("中等篇 · 已通关 5/8").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("中等篇 · 已通关 5/9").performScrollTo().assertIsDisplayed()
             compose.onNodeWithText("残局奖励 · 8 星 / 130 积分").performScrollTo().assertIsDisplayed()
             val pairs = listOf("bottom-edge", "corner-trap", "south-trap")
             val firstMoves = listOf(20, 2, 15)
@@ -158,6 +158,21 @@ class TigerGoatIntermediateEndgamePlayInstrumentedTest {
                 compose.onNodeWithText("返回关卡").performClick()
             }
             compose.onNodeWithText("残局奖励 · 11 星 / 190 积分").performScrollTo().assertIsDisplayed()
+            begin(compose.onNodeWithTag("tiger_goat_endgame_left-escape"))
+            play(32, 33)
+            awaitTag("tiger_goat_endgame_missed")
+            compose.onNodeWithText("重新挑战").performScrollTo().performClick()
+            awaitTag("tiger_goat_board")
+            play(21, 20)
+            compose.onNodeWithText("虎已应手，请移羊封住退路。").performScrollTo().assertIsDisplayed()
+            capture("tiger-left-escape-reply")
+            assertEquals(11, runBlocking { repository.load() }.completed)
+            play(11, 10)
+            awaitTag(completion)
+            capture("tiger-left-escape-won")
+            assertEquals(12, runBlocking { repository.load() }.completed)
+            compose.onNodeWithText("返回关卡").performClick()
+            compose.onNodeWithText("残局奖励 · 12 星 / 210 积分").performScrollTo().assertIsDisplayed()
         } finally {
             compose.activityRule.scenario.close()
             runBlocking { awaitLocalDataWriters(LocalDataWriterRegistry.forDatabase(database).snapshot()) {} }

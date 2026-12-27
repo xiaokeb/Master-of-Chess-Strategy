@@ -275,7 +275,13 @@ private fun TigerGoatEndgameBoard(
                     Modifier.testTag("tiger_goat_endgame_missed"), color = MaterialTheme.colorScheme.error)
                 else -> {
                     if (puzzle.forcedTigerStep) {
-                        Text(if (attempt.tigerReplied) "虎已应手，请摆第二只羊。" else "两次摆羊，虎方自动走唯一应手。")
+                        val placing = puzzle.startsWithPlacement
+                        Text(when {
+                            attempt.tigerReplied && placing -> "虎已应手，请摆第二只羊。"
+                            attempt.tigerReplied -> "虎已应手，请移羊封住退路。"
+                            placing -> "两次摆羊，虎方自动走唯一应手。"
+                            else -> "两次移羊，虎方自动走唯一应手。"
+                        })
                     }
                     Text(board.message())
                     board.feedback?.let { Text(it, color = MaterialTheme.colorScheme.error) }

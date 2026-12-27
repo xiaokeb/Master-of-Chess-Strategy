@@ -1,0 +1,111 @@
+{
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/endgame/TigerGoatEndgameLibrary.kt",
+      "sha256": "136b189e9b59aa902caa3e8df796ef9ab2dce19bed94ffa0cb667b718d20e084"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/tiger_goat/TigerGoatIntermediateEndgamePlayInstrumentedTest.kt",
+      "sha256": "9c0ed7b5aa5aca4e3aad1c9a2e9901df2873fa21c2ca83fabe1660b6f550bf11"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/endgame/TigerGoatEndgameRoute.kt",
+      "sha256": "926ccd419904e8646b370112079bb060696dc4b541054dd0804e8b3d2f67d731"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/tiger_goat/TigerGoatBlockadeInstrumentedTest.kt",
+      "sha256": "b146f8dbd0f31235626be4067db81d3af59863e59527bf8a5633e5b4c508385c"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/tiger_goat/endgame/TigerGoatEndgameChallengesTest.kt",
+      "sha256": "ded312ceafd1367252d73498de2c03e6ce45df37e0cb50b1fc884922a061f039"
+    }
+  ],
+  "feature_branch": "codex/tiger-goat-left-escape",
+  "tag": "v0.1.0-tiger-goat-left-escape.1",
+  "distribution": "source-only",
+  "evidence": [
+    {
+      "sha256": "a034e081b845b16c5d2650a16327198ed7f3220c601580029370a340ccdd2480",
+      "path": "build.log"
+    },
+    {
+      "sha256": "7a60f837015a4dba327b9bab408a3e80ede7ebd854349fe84fa027835908fd7c",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "95a9b2b57e75a65f50f74cf828f92fb93aac5742fcbf03051f2e181aaabd1b96",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "fc3df842590d1e73bd294d9579731f47028f0d9f823c7fe327e5046c8105c6e5",
+      "path": "pixel/font-1.0/tiger-left-escape-reply.png"
+    },
+    {
+      "sha256": "e026f8d800aa31842f9556ac3ecd90fe0c47b53058ca2dfe9e93234379661ccb",
+      "path": "pixel/font-1.0/tiger-left-escape-won.png"
+    },
+    {
+      "sha256": "55a58af9d5cf5325198199e98282b8f002c466d00f52364a20bc6c8ab40de178",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "181fc305e0f3d33c07d9a8534fa179555cc6af04671bd57d924d2d94ec5bc817",
+      "path": "pixel/font-1.5/tiger-left-escape-reply.png"
+    },
+    {
+      "sha256": "56330ff77750eaa67add4aa63742ddd6eaa94f60f45c438d4e9467640a853de6",
+      "path": "pixel/font-1.5/tiger-left-escape-won.png"
+    },
+    {
+      "sha256": "a7c330522e7e50d73735463d28f1fcb4844de276f87bbf6561fbd9438304d94d",
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatDailyEndgameTest.xml"
+    },
+    {
+      "sha256": "d1975b7a838d841a7cedb23d8a7645fbab11ed67c46d441df1bb0e540c310ca9",
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatDailyRotationTest.xml"
+    },
+    {
+      "sha256": "578644279f2eb0621aa36ad1743fd49ec9c329fe0021aff3f9a5b72205c5b607",
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameChallengesTest.xml"
+    }
+  ],
+  "evidence_root": ".build/tiger-movement-december3",
+  "test": {
+    "restored_font": "1.0",
+    "runs": [
+      {
+        "font": "1.0",
+        "selector": "com.masterofchessstrategy.games.tiger_goat.TigerGoatIntermediateEndgamePlayInstrumentedTest#officialChaptersUnlockNativeChainsAndGoatBlockades,com.masterofchessstrategy.games.tiger_goat.TigerGoatBlockadeInstrumentedTest,com.masterofchessstrategy.games.tiger_goat.TigerGoatEndgameInstrumentedTest,com.masterofchessstrategy.games.tiger_goat.TigerGoatIntermediateEndgamesInstrumentedTest",
+        "count": 13
+      },
+      {
+        "font": "1.5",
+        "selector": "com.masterofchessstrategy.games.tiger_goat.TigerGoatIntermediateEndgamePlayInstrumentedTest#officialChaptersUnlockNativeChainsAndGoatBlockades",
+        "count": 1
+      }
+    ],
+    "apks": {
+      "app-debug.apk": "5d7d716284fe1f88ddf7abede8a07669cd9f886334cba2f4d599ccccf462c9d6",
+      "app-debug-androidTest.apk": "d905feb5650223b326de0521d616ea6421494aed8d47a108fc0b17e838c3dcba"
+    },
+    "lint_warnings": 25,
+    "model": "Pixel_7_Pro",
+    "unit_tests": 11,
+    "lint_errors": 0,
+    "instrumented_tests": 14.0
+  },
+  "base": "4dcb23ae49efcfdcfe1b3730e4eed1816430f760"
+}

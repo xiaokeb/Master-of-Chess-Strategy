@@ -86,12 +86,20 @@ internal enum class TigerGoatEndgamePuzzle(
         TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
         "4d4f4354020101020402000000000200020202010002020202000102020202000202020000020000000000000000000000ac24b03a",
         maxActions = 3, chapter = TigerGoatEndgameChapter.MEDIUM, initialReserve = 4, forcedTigerStep = true,
+    ),
+    LEFT_ESCAPE(
+        "left-escape", "截住左路", "待摆羊已用完。移动一只羊逼虎沿左边线走，再移羊封住退路。",
+        TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
+        "4d4f435402010102000302000200020002020202010202000002000202020002000000000200020102020200000000000053f9d5b1",
+        maxActions = 3, chapter = TigerGoatEndgameChapter.MEDIUM, forcedTigerStep = true,
     );
 
     constructor(seed: TigerGoatIntermediateEndgameSeed) : this(
         seed.id, seed.title, seed.goal, TigerGoatWinner.TIGER, TigerGoatEndgameTheme.TIGER_CAPTURE,
         seed.seed, seed.maxActions, TigerGoatEndgameChapter.MEDIUM,
     )
+
+    val startsWithPlacement get() = initialReserve > 0
 
     fun open(): NativeTigerGoatRulesSession {
         val native = NativeTigerGoatSession()

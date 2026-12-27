@@ -63,7 +63,24 @@ class TigerGoatBlockadeInstrumentedTest {
                 "0e01ff0c020e0901ff0e02101101ff1b02111001ff1102101501ff17021510248e584a")
     }
 
-    private fun verifyForced(puzzle: TigerGoatEndgamePuzzle, count: Int, first: Int, from: Int, to: Int, replay: String) {
+    @Test fun twoGoatMovesForceOneTigerStepAfterReservesRunOut() {
+        verifyForced(TigerGoatEndgamePuzzle.LEFT_ESCAPE, 37, 20, 10, 5,
+            "4d4f4354020100010e000000000000000202020001020002010002020200000000000000000000000000" +
+                "000000000040000006ff01ff14020a0501ff16020e2001ff0602201f01ff02021f2001ff1f02200e01ff" +
+                "03030e0c030c0a01ff00020a1a01ff1902050a01ff1d020a0f01ff24021a0a01ff15020a0501ff130205" +
+                "0a01ff1c020a0501ff21020f0a02210e020a0f021d1e02050a020e09020a1a02110c021a1d021617020f" +
+                "0a022421021d1a02210e020a0b021716021a1d02191a020b0a020c0b020a0f02100c020f0a021611020a" +
+                "05020e2002050a020304020a0f021410020f0a021014020a0502140f02050a32af3019",
+            firstSource = 21, lastSource = 11)
+    }
+
+    private fun verifyForced(
+        puzzle: TigerGoatEndgamePuzzle, count: Int, first: Int, from: Int, to: Int, replay: String,
+        firstSource: Int = -1, lastSource: Int = -1,
+    ) {
+        val kind = if (puzzle.startsWithPlacement) TigerGoatActionKind.PLACE_GOAT else TigerGoatActionKind.STEP
+        val expectedFirst = TigerGoatAction(kind, firstSource, first)
+        val expectedLast = TigerGoatAction(kind, lastSource, from)
         NativeTigerGoatSession().use { session ->
             val opening = session.snapshot()
             assertTrue(session.restore(replay.hexToByteArray()))
@@ -87,9 +104,9 @@ class TigerGoatBlockadeInstrumentedTest {
                         assertTrue(session.undo())
                         won
                     }
-                    if (placement.to == first) {
+                    if (placement == expectedFirst) {
                         assertEquals(listOf(TigerGoatAction(TigerGoatActionKind.STEP, from, to)), replies)
-                        assertEquals(listOf(TigerGoatAction(TigerGoatActionKind.PLACE_GOAT, -1, from)), wins)
+                        assertEquals(listOf(expectedLast), wins)
                     }
                     assertTrue(session.undo())
                     wins.isNotEmpty()
@@ -98,7 +115,7 @@ class TigerGoatBlockadeInstrumentedTest {
                 assertEquals(start, session.snapshot())
                 coversAll
             }
-            assertEquals(listOf(TigerGoatAction(TigerGoatActionKind.PLACE_GOAT, -1, first)), forced)
+            assertEquals(listOf(expectedFirst), forced)
         }
     }
 
