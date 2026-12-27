@@ -1,0 +1,116 @@
+{
+  "overlays": [
+    {
+      "sha256": "dc89789daa4103a2e6b59b5060a5a1caeedacd2c726a3cac1d7508250dd7af06",
+      "path": "tools/android/go/go-strength-score-review.cpp"
+    }
+  ],
+  "evidence_root": ".build/go-joint-dec27-2",
+  "baseline": "a64a483caebb5452234ea4b3b289cf14b47048b1",
+  "feature_branch": "codex/go-joint-review-dec27",
+  "tag": "v0.1.0-go-joint-review.1",
+  "distribution": "source-only",
+  "review": [
+    {
+      "dead_groups": "-",
+      "slot": 2,
+      "reviewer_sha256": "2996bacb8b976a90671b951f038d1dd3b4bc7bba3e19c88b634d28800277c958",
+      "raw_sha256": "3c1394480a79caf1d191cfc889b4a519672b66e9033df41e5dc50dcf71323d13",
+      "reviewed_sha256": "3c1394480a79caf1d191cfc889b4a519672b66e9033df41e5dc50dcf71323d13",
+      "review_log_sha256": "cfa867d76737b402584eab784bc1c7a193af23b64031b149fa294500cde23629"
+    },
+    {
+      "dead_groups": "-",
+      "slot": 54,
+      "reviewer_sha256": "2996bacb8b976a90671b951f038d1dd3b4bc7bba3e19c88b634d28800277c958",
+      "raw_sha256": "56b84f6bebe44ad56b87f4fd3f25968ea1da08171654ff4f7c4add7f68ad5366",
+      "reviewed_sha256": "56b84f6bebe44ad56b87f4fd3f25968ea1da08171654ff4f7c4add7f68ad5366",
+      "review_log_sha256": "474cd5ed0c0fb8d4da7ac815d36258aead27e5cbbca9b7bcd12142a44469c8c6"
+    },
+    {
+      "dead_groups": "-",
+      "slot": 78,
+      "reviewer_sha256": "2996bacb8b976a90671b951f038d1dd3b4bc7bba3e19c88b634d28800277c958",
+      "raw_sha256": "7c02d7ce95311679ea567644b09a57e9141b43159c32df2e876414f6d6c0e324",
+      "reviewed_sha256": "7c02d7ce95311679ea567644b09a57e9141b43159c32df2e876414f6d6c0e324",
+      "review_log_sha256": "96dfc1ad54aa529a375cf3e67612b83a4d8c43afe3268eaaa85afa968a01eef9"
+    }
+  ],
+  "evidence": [
+    {
+      "sha256": "7081d2f3e133ee6e08a8bb384b5c928e356f74fe497455143ec803769776a544",
+      "path": "final/decisions-new.tsv"
+    },
+    {
+      "sha256": "09eab5aa0f6ba3cafd9a15cb3a5faa348f101f5f1e86577eac38b39f5c4cfb6b",
+      "path": "final/decisions-next.tsv"
+    },
+    {
+      "sha256": "823302a3a61aae5ceae649d9441b62a3e55fa3eefbb5bbe83a58c8f3d894365b",
+      "path": "final/formal/adjudication.tsv"
+    },
+    {
+      "sha256": "6603538e57360bfcd6beca4a84e59b906c77fc4fe7894fa1266dc687c3f45099",
+      "path": "final/formal/match-002.json"
+    },
+    {
+      "sha256": "cfa867d76737b402584eab784bc1c7a193af23b64031b149fa294500cde23629",
+      "path": "final/formal/match-002.log"
+    },
+    {
+      "sha256": "3c1394480a79caf1d191cfc889b4a519672b66e9033df41e5dc50dcf71323d13",
+      "path": "final/formal/match-002.mocg"
+    },
+    {
+      "sha256": "37d7219d48e5414fc91387d3a748cfa79daaa34c3c54c0d1b3789d42dbab0cba",
+      "path": "final/formal/match-054.json"
+    },
+    {
+      "sha256": "474cd5ed0c0fb8d4da7ac815d36258aead27e5cbbca9b7bcd12142a44469c8c6",
+      "path": "final/formal/match-054.log"
+    },
+    {
+      "sha256": "56b84f6bebe44ad56b87f4fd3f25968ea1da08171654ff4f7c4add7f68ad5366",
+      "path": "final/formal/match-054.mocg"
+    },
+    {
+      "sha256": "13313fb5781cefa030f308bbe267e9094ad526690cb3925d6050e9dbee1b1216",
+      "path": "final/formal/match-078.json"
+    },
+    {
+      "sha256": "96dfc1ad54aa529a375cf3e67612b83a4d8c43afe3268eaaa85afa968a01eef9",
+      "path": "final/formal/match-078.log"
+    },
+    {
+      "sha256": "7c02d7ce95311679ea567644b09a57e9141b43159c32df2e876414f6d6c0e324",
+      "path": "final/formal/match-078.mocg"
+    },
+    {
+      "sha256": "34ec299c582aac02ed2899cc6b78b5a1e9dfbd100afa643820c554c124031993",
+      "path": "final/worksheet-next.tsv"
+    },
+    {
+      "sha256": "ede582992063f5c4a5ed4211e499db97b58a51a30e20f5e8ad408207bba634e7",
+      "path": "final/worksheet-receipt.json"
+    },
+    {
+      "sha256": "1e8ad4e083c1f48d4378e5e3c812fff688269c99eb5cf7bbdae654d2d2355d7f",
+      "path": "full-coverage.json"
+    },
+    {
+      "sha256": "3c1a1d00b87fea8e1a4fd72225f783fa173ca1432e82ab88c4bcfd40e0a306a8",
+      "path": "review.tsv"
+    }
+  ],
+  "test": {
+    "abi": "x86_64",
+    "model": "Pixel_7_Pro",
+    "apks": {},
+    "audited": 18,
+    "adjudicated": [
+      2,
+      54,
+      78
+    ]
+  }
+}
