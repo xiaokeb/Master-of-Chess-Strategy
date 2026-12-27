@@ -2,6 +2,8 @@
 
 ## 2026-12-27 合并与验收
 
+- 国标麻将小三元、大三元、小四喜已合入 `0df8204d`，累计 51 题。16 项 JVM、7 次模拟器测试通过，核对 26 种弃牌与 18 张截图。实体设备未复测。[验收](../games/competition-mahjong/2026-12-27-honors.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-competition-mahjong-honors.1)
+
 - 围棋第二批核查 9 局，槽位 111 复算为白胜 ¼ 子。累计 34/140 局，106 局待审。已核对 `b92778d8` 的审校器源码及 10 份证据。[核验](../games/go/2026-12-27-joint-review-2.md) · [预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-go-joint-review.2)
 
 - 虎羊棋「截住左路」已合入 `1ff9952b`，累计 12 关。11 项 JVM、14 次模拟器仪器测试及 4 张画面通过。移羊阶段验证 37 个首步和唯一胜线。[验收](../games/tiger-goat/2026-12-27-left-escape.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-tiger-goat-left-escape.1)
