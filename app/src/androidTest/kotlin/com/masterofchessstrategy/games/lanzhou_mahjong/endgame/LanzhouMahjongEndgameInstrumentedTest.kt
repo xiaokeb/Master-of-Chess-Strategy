@@ -228,6 +228,26 @@ class LanzhouMahjongEndgameInstrumentedTest {
             node("rewards").performScrollTo().assertTextEquals("残局奖励 8 星 · 80 分")
             capture("lanzhou-ready-rob-win")
             assertEquals(8, completed())
+            click("back")
+            click("ready-seven-pairs")
+            choose(13)
+            node("turn").performScrollTo().assertTextEquals("已报听，刚摸到2筒，只能原张打出")
+            capture("lz-nine-lock")
+            choose(0)
+            awaitTag("missed")
+            assertEquals(8, completed())
+            click("replay")
+            choose(13)
+            choose(13)
+            node("turn").performScrollTo().assertTextEquals("报听后摸到等张")
+            assertEquals(8, completed())
+            click("win")
+            awaitTag("complete")
+            compose.onNodeWithText("报听后七对自摸").performScrollTo().assertIsDisplayed()
+            node("scores").performScrollTo().assertTextEquals("东家 24 · 南家 -8 · 西家 -8 · 北家 -8")
+            node("rewards").performScrollTo().assertTextEquals("残局奖励 9 星 · 90 分")
+            capture("lz-nine-win")
+            assertEquals(9, completed())
             assertTrue(database.matchOutcomeDao().listAll().isEmpty())
         } finally {
             compose.activityRule.scenario.close()
@@ -632,6 +652,35 @@ class LanzhouMahjongEndgameRulesInstrumentedTest {
         assertEquals(LanzhouMahjongEndgameStep.Missed, denied.step)
         assertEquals(before, denied.board)
     }
+    @Test
+    fun nativeReadySevenPairsChecksEveryDiscard() {
+        val ready = LanzhouMahjongEndgame.READY_SEVEN_PAIRS
+        val choices = LanzhouMahjongEndgameAttempt(ready).board.seats.first().concealedTiles.distinct()
+        assertEquals(8, choices.size)
+        val winningReadyDiscards = choices.filter { tile ->
+            val attempt = LanzhouMahjongEndgameAttempt(ready).apply { discardTile(tile) }
+            if (attempt.step != LanzhouMahjongEndgameStep.ReadyDiscard) false else {
+                assertTrue(attempt.board.seats.first().ready)
+                attempt.discardTile(19)
+                if (attempt.step != LanzhouMahjongEndgameStep.SelfDraw) false else {
+                    assertTrue(attempt.board.seats.drop(1).all { it.concealedTiles.isEmpty() })
+                attempt.winFromDraw()
+                assertEquals(LanzhouMahjongEndgameStep.Won, attempt.step)
+                    assertTrue(attempt.board.outcome.ready)
+                    assertTrue(attempt.board.outcome.sevenPairs)
+                    assertEquals(listOf(24L, -8L, -8L, -8L), attempt.board.netScores)
+                    true
+                }
+            }
+        }
+        assertEquals(listOf(18), winningReadyDiscards)
+        val denied = LanzhouMahjongEndgameAttempt(ready).apply { discardTile(18) }
+        val before = denied.board
+        denied.discardTile(0)
+        assertEquals(LanzhouMahjongEndgameStep.Missed, denied.step)
+        assertEquals(before, denied.board)
+    }
+
     @Test fun nativeChecksEveryDistinctSevenPairsDiscardAndBothDiscardClaimChoices() {
         val first = LanzhouMahjongEndgame.DISCARD_WIN
         val passed = LanzhouMahjongEndgameAttempt(first).apply { claim(LanzhouMahjongActionKind.PASS) }

@@ -38,9 +38,11 @@ internal enum class LanzhouMahjongEndgame(
     ROB_KONG("rob-kong", "截住南家续杠", "南家已碰四条，正用第四张四条续杠。判断东家能否抢杠胡。",
         LanzhouMahjongEndgameTheme.ROB_KONG),
     READY_ROB_KONG("ready-rob-kong", "报听后抢杠", "先打出一张牌报听。南家续杠时，判断这张牌是否正是你的等张。",
-        LanzhouMahjongEndgameTheme.ROB_KONG);
+        LanzhouMahjongEndgameTheme.ROB_KONG),
+    READY_SEVEN_PAIRS("ready-seven-pairs", "报听七对", "先弃一张牌报听七对。摸到不成对的牌时遵守报听限制，再等自摸。",
+        LanzhouMahjongEndgameTheme.SEVEN_PAIRS);
 
-    val requiresReady get() = this == READY_WIN || this == READY_ROB_KONG
+    val requiresReady get() = this == READY_WIN || this == READY_ROB_KONG || this == READY_SEVEN_PAIRS
     val robsKong get() = this == ROB_KONG || this == READY_ROB_KONG
 }
 
@@ -82,6 +84,11 @@ internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEn
             (0..6).toList() + listOf(18, 18, 18, 18, 21, 22, 23),
             mapOf(107 to 6),
         )
+        // 六对加九条单张，打掉一筒缺筒。先摸二筒，下一巡才摸到九条。
+        LanzhouMahjongEndgame.READY_SEVEN_PAIRS -> fixedLanzhouPracticeRound(
+            listOf(0, 0, 3, 3, 6, 6, 9, 9, 12, 12, 15, 15, 17, 18),
+            mapOf(53 to 24, 54 to 25, 55 to 26, 56 to READY_MISS, 57 to 24, 58 to 25, 59 to 26, 60 to 17),
+        )
         LanzhouMahjongEndgame.READY_WIN -> fixedLanzhouPracticeRound(
             (0..8).toList() + listOf(9, 9, 9, 12, 18),
             mapOf(53 to 24, 54 to 25, 55 to 26, 56 to READY_MISS, 57 to 24, 58 to 25, 59 to 26, 60 to 12),
@@ -90,7 +97,7 @@ internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEn
     private val responses = when (puzzle) {
         LanzhouMahjongEndgame.DISCARD_WIN, LanzhouMahjongEndgame.ROB_KONG, LanzhouMahjongEndgame.READY_ROB_KONG ->
             listOf(LanzhouMahjongActionKind.WIN, LanzhouMahjongActionKind.PASS)
-        LanzhouMahjongEndgame.SEVEN_PAIRS -> emptyList()
+        LanzhouMahjongEndgame.SEVEN_PAIRS, LanzhouMahjongEndgame.READY_SEVEN_PAIRS -> emptyList()
         LanzhouMahjongEndgame.ADDED_KONG, LanzhouMahjongEndgame.CONCEALED_KONG,
         LanzhouMahjongEndgame.READY_WIN -> emptyList()
         LanzhouMahjongEndgame.EXPOSED_KONG ->
@@ -183,7 +190,7 @@ internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEn
     fun winFromDraw() {
         if (step != LanzhouMahjongEndgameStep.SelfDraw) return
         publishWin(apply(history, 0, WIN), payer = null,
-            sevenPairs = puzzle == LanzhouMahjongEndgame.SEVEN_PAIRS,
+            sevenPairs = puzzle == LanzhouMahjongEndgame.SEVEN_PAIRS || puzzle == LanzhouMahjongEndgame.READY_SEVEN_PAIRS,
             kongDraw = replacementTile != null)
     }
 

@@ -6,6 +6,7 @@ import java.time.LocalDate
 import java.util.zip.CRC32
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
@@ -66,6 +67,16 @@ class LanzhouMahjongEndgameProgressCodecTest {
         assertEquals(second, eighth.daily?.puzzle)
         assertEquals(EndgameRewardTotals(8, 8, 80), eighth.complete(second).rewards)
         assertEquals(eighth, LanzhouMahjongEndgameProgressCodec.decode(LanzhouMahjongEndgameProgressCodec.encode(eighth)))
+    }
+
+    @Test fun eighthClearUnlocksReadyPairsAndPreservesTheSelectedDay() {
+        val ninth = LanzhouMahjongEndgame.READY_SEVEN_PAIRS
+        assertFalse(LanzhouMahjongEndgameProgress(7).isOpen(ninth))
+        val selected = LanzhouMahjongEndgameProgress(8).selectDaily(LocalDate.ofEpochDay(8))
+        assertEquals(ninth, selected.daily?.puzzle)
+        val won = selected.complete(ninth)
+        assertEquals(EndgameRewardTotals(9, 9, 90), won.complete(ninth).rewards)
+        assertEquals(won, LanzhouMahjongEndgameProgressCodec.decode(LanzhouMahjongEndgameProgressCodec.encode(won)))
     }
 
     @Test fun appendedPuzzlesKeepOldPrefixAndDailyCannotSkipLockedStages() {
