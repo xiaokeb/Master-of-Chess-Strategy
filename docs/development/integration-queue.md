@@ -2,6 +2,12 @@
 
 ## 2026-12-27 合并与验收
 
+- 虎羊棋「截住左路」已合入 `1ff9952b`，累计 12 关。11 项 JVM、14 次模拟器仪器测试及 4 张画面通过。移羊阶段验证 37 个首步和唯一胜线。[验收](../games/tiger-goat/2026-12-27-left-escape.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-tiger-goat-left-escape.1)
+
+- 兰州麻将报听七对已合入 `4dcb23ae`，累计 9 关。6 项 JVM、16 次模拟器仪器测试和 4 张画面通过。8 种弃牌中仅打一筒听九条成立。[验收](../games/lanzhou-mahjong/2026-12-27-ready-pairs.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-lanzhou-mahjong-ready-pairs.1)
+
+- 兰州方棋禁重封角已合入 `0ae62d45`，累计 12 关。55 项 JVM、12 次模拟器仪器测试和 4 张画面通过。原生穷举 7 个首着与 12 条黑方应手，去掉历史后黑方可回角。[验收](../games/lanzhou-fangqi/2026-12-27-corner-review.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-fangqi-history-corner.1)
+
 - 围棋 18 局复核记录已合入 `4f0b2d27`。第 2、54、78 局通过正式复算，累计 33 局，余 107 局、954 个棋块。未判定四档棋力。[验收](../games/go/2026-12-27-joint-review.md) · [验证预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-go-joint-review.1)
 
 - 国标麻将全带五、大于五、小于五已合入 `a64a483c`，累计 48 题。15 项 JVM、7 次模拟器仪器测试和 18 张画面通过，32 种弃牌均经原生重放，旧 45 题存档校验通过。[验收](../games/competition-mahjong/2026-12-27-fives.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-competition-mahjong-fives.1)
