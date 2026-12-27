@@ -1,5 +1,9 @@
 # 跨棋种集成与统一提交队列
 
+## 2026-12-27 合并与验收
+
+- 兰州麻将抢杠胡与报听后抢杠已合入 `00819e82`，累计 8 关。5 项 JVM、15 次模拟器仪器调用和 8 张画面通过。报听后须确认抢杠胡才计首通，普通及报听净得分别为 3 分和 6 分。实体设备待验。[验收](../games/lanzhou-mahjong/2026-12-26-rob-kong.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-lanzhou-mahjong-rob-kong.1)
+
 ## 2026-12-26 后续节点
 
 - 兰州方棋拆方与重组已合入 `e3855105`，累计 11 关。55 项 JVM、11 次模拟器仪器测试及 12 张截图通过。原生核验 28 个首着，真实红胜但未逼出唯一黑步的记录不能通过新题。[验收](../games/lanzhou-fangqi/2026-12-26-rebuild-square.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-fangqi-rebuild-square.1)
