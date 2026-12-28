@@ -217,9 +217,11 @@ private fun LanzhouMahjongEndgamePlay(
         }
     }
 
+    // 报听后切换到响应区，避免继承选牌时滚动到页面底部的位置。
+    val roundScroll = key(step == LanzhouMahjongEndgameStep.Claim) { rememberScrollState() }
     BackHandler { if (!saving) onList() }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)
+        Modifier.fillMaxSize().verticalScroll(roundScroll).padding(12.dp)
             .testTag("lanzhou_mahjong_endgame_round"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -267,9 +269,25 @@ private fun LanzhouMahjongEndgamePlay(
             Text(it, Modifier.testTag("lanzhou_mahjong_endgame_turn"), style = MaterialTheme.typography.titleMedium)
         }
         if (step == LanzhouMahjongEndgameStep.Claim) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(if (robKong) "南家续杠" else "南家弃牌")
-                LanzhouMahjongTile(checkNotNull(board.pendingTile), Modifier.testTag("lanzhou_mahjong_endgame_pending"))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (robKong) "南家续杠" else "南家弃牌")
+                    LanzhouMahjongTile(checkNotNull(board.pendingTile), Modifier.testTag("lanzhou_mahjong_endgame_pending"))
+                }
+                for (action in attempt.claimActions) {
+                    val respond = { play { claim(action) } }
+                    when (action) {
+                        LanzhouMahjongActionKind.WIN -> Button(respond,
+                            modifier = Modifier.testTag("lanzhou_mahjong_endgame_win")) { Text(if (robKong) "抢杠胡" else "胡牌") }
+                        LanzhouMahjongActionKind.EXPOSED_KONG -> Button(respond,
+                            modifier = Modifier.testTag("lanzhou_mahjong_endgame_kong")) { Text("明杠") }
+                        LanzhouMahjongActionKind.PUNG -> OutlinedButton(respond,
+                            modifier = Modifier.testTag("lanzhou_mahjong_endgame_pung")) { Text("碰") }
+                        LanzhouMahjongActionKind.PASS -> OutlinedButton(respond,
+                            modifier = Modifier.testTag("lanzhou_mahjong_endgame_pass")) { Text("过") }
+                        else -> error("Unsupported endgame claim: $action")
+                    }
+                }
             }
         }
         if (step == LanzhouMahjongEndgameStep.SelfDraw) attempt.replacementTile?.let { tile ->
@@ -326,24 +344,7 @@ private fun LanzhouMahjongEndgamePlay(
             }
         }
         when (step) {
-            LanzhouMahjongEndgameStep.Claim -> {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (action in attempt.claimActions) {
-                        val respond = { play { claim(action) } }
-                        when (action) {
-                            LanzhouMahjongActionKind.WIN -> Button(respond,
-                                modifier = Modifier.testTag("lanzhou_mahjong_endgame_win")) { Text(if (robKong) "抢杠胡" else "胡牌") }
-                            LanzhouMahjongActionKind.EXPOSED_KONG -> Button(respond,
-                                modifier = Modifier.testTag("lanzhou_mahjong_endgame_kong")) { Text("明杠") }
-                            LanzhouMahjongActionKind.PUNG -> OutlinedButton(respond,
-                                modifier = Modifier.testTag("lanzhou_mahjong_endgame_pung")) { Text("碰") }
-                            LanzhouMahjongActionKind.PASS -> OutlinedButton(respond,
-                                modifier = Modifier.testTag("lanzhou_mahjong_endgame_pass")) { Text("过") }
-                            else -> error("Unsupported endgame claim: $action")
-                        }
-                    }
-                }
-            }
+            LanzhouMahjongEndgameStep.Claim,
             LanzhouMahjongEndgameStep.Discard, LanzhouMahjongEndgameStep.AddedKong,
             LanzhouMahjongEndgameStep.ConcealedKong, LanzhouMahjongEndgameStep.ReadyDiscard -> Unit
             LanzhouMahjongEndgameStep.SelfDraw -> {
