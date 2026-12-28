@@ -1,5 +1,10 @@
 # 跨棋种集成与统一提交队列
 
+## 2026-12-28 合并与验收
+
+- 虎羊棋第十三关「逼虎入右角」合入 `fc123d00`。11 项 JVM、15 次模拟器测试和 4 张截图通过。[验收](../games/tiger-goat/2026-12-28-right-corner.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-tiger-goat-right-corner.1)
+- 围棋第 70 局已核对全部 39 种首应，现有深度下仍未证明。累计正式复算保持 34/140。[反攻诊断](../games/go/2026-12-28-slot-70.md)
+
 ## 2026-12-27 合并与验收
 
 - 兰州麻将第十关「报听接炮」已合入 `c6b0d12d`。7 项 JVM、18 次模拟器测试通过，核对两档字号共 4 张截图和整包备份恢复。[验收](../games/lanzhou-mahjong/2026-12-27-ready-claim.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-lanzhou-mahjong-ready-claim.1)
