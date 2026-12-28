@@ -1,0 +1,115 @@
+{
+  "distribution": "source-only",
+  "test": {
+    "instrumented_tests": 4.0,
+    "unit_tests": 45,
+    "model": "Pixel_7_Pro",
+    "runs": [
+      {
+        "count": 3,
+        "font": "1.0",
+        "selector": "com.masterofchessstrategy.games.go.GoEndgameNativeInstrumentedTest#diagonalPairHasOnlyOneWinningFirstMove,com.masterofchessstrategy.games.go.GoEndgameNativeInstrumentedTest#allAuthoredSetupsAndAnswersRunThroughRealNativeRules,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#diagonalPairResumesBeforeTheFinalCapture"
+      },
+      {
+        "count": 1,
+        "font": "1.5",
+        "selector": "com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#diagonalPairResumesBeforeTheFinalCapture"
+      }
+    ],
+    "restored_font": "1.0",
+    "lint_errors": 0,
+    "lint_warnings": 25,
+    "apks": {
+      "app-debug.apk": "a0d99d00fc3082078bccf21bfe51386ae44aa7dc4ac5cd91fe024e5b4f25c241",
+      "app-debug-androidTest.apk": "40f520ffd03151bf2dce06ca9f76c05e200f2fa1f80e79b187cd180fc494cd95"
+    }
+  },
+  "evidence_root": ".build/go-diagonal-december2",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoEndgameLibrary.kt",
+      "sha256": "5f680740017a8ef82fe2579f6e1e274e0a1451b11f174cf9ccc32a2cd20b2f61"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameLibraryTest.kt",
+      "sha256": "513d9dd4eca6db4feac7c2a9e7f7b89441fae5a6e8449255a2d16137b5dc28d4"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameChallengesTest.kt",
+      "sha256": "fd9a5d50bb6b69e12f1b3001dffac033ac206ce0d58a603d6666757f48faee8b"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/go/GoEndgameNativeInstrumentedTest.kt",
+      "sha256": "ee13c6ffa70ee7214eb34286456055414a2aacd8a0a3d23068b7f2ecde2eb4b2"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoLessonPracticeNavigationTest.kt",
+      "sha256": "420293aea34d28fa7f1d4ec97b19a000367af58768f342df507e2d7b1182db24"
+    }
+  ],
+  "tag": "v0.1.0-go-diagonal.1",
+  "base": "37aca1c4ff3b697fb6ca241c918a3a717f334a91",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "edafc5ec8842f82780dd36d09da4351335bb0fc940dc27b99ea79d39e75677ca"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "204736414b14b25faadbf534ad064d198d67bc7d02625f207b65629fb38c8125"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "7b420c9909954e98f91a0f30e379f8a98613a11895329fa3bd1b9eceb02807ea"
+    },
+    {
+      "path": "pixel/font-1.0/go-diagonal-completed.png",
+      "sha256": "e978d54bd2986dc5a99b11a950f917e9be5e1cc53fa1aa8bfc8c508a4e5eadd8"
+    },
+    {
+      "path": "pixel/font-1.0/go-diagonal-resumed.png",
+      "sha256": "88eb1378954670f2e699d3713e4146872f12eced13f80a5ec80afa6ab24bc81c"
+    },
+    {
+      "path": "pixel/font-1.0/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "17b0044dbcefd8af8e89a5058edfb1fcf3803e488d6658d4aac9788a515e21c5"
+    },
+    {
+      "path": "pixel/font-1.5/go-diagonal-completed.png",
+      "sha256": "28b58caf10dafd96a604736a4655609e5bafdc2c662d06ece93d98af615e93c1"
+    },
+    {
+      "path": "pixel/font-1.5/go-diagonal-resumed.png",
+      "sha256": "c9d523932838d24c2b23e23b7c87e7fcb120960e1da50639a07fcad91c8f4886"
+    },
+    {
+      "path": "pixel/font-1.5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameChallengesTest.xml",
+      "sha256": "73022a1e509917e28c8e538bbc6b48bcb982de521229e40ceefee09849f9e003"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameLibraryTest.xml",
+      "sha256": "0b1f1ba478dca58fd429b5fc2c023b936d6694c4393689be6e177e6cfe5f31f3"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameProgressTest.xml",
+      "sha256": "e6eb08e8b0dddca1e65179883cb520af5cf7ff0c5a055b18893145b93361e00b"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameViewModelTest.xml",
+      "sha256": "9003e47416ebe3686486390c11e4674e29afba04127881a2c2b890103f79bf51"
+    }
+  ],
+  "feature_branch": "codex/go-diagonal"
+}

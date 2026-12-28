@@ -27,8 +27,9 @@ class GoLessonPracticeNavigationTest {
     @get:Rule val compose = createAndroidComposeRule<GoLocalDataCheckActivity>()
     private val database get() = compose.activity.ownedDatabase
     private val imageDirectory by lazy {
+        val runId = InstrumentationRegistry.getArguments().getString("goPracticeRun")?.let { UUID.fromString(it) } ?: UUID.randomUUID()
         File(InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null),
-            "go-lesson-practice-qa/${UUID.randomUUID()}").apply { check(mkdirs()) }
+            "go-lesson-practice-qa/$runId").apply { check(mkdirs()) }
     }
 
     @After fun cleanup() {
@@ -760,6 +761,37 @@ class GoLessonPracticeNavigationTest {
         assertEquals(preceding + puzzle.id, saved.completedIds)
         compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 25 星 · 900 分")
         capture("go-endgame-attempt-completed")
+    }
+
+    @Test fun diagonalPairResumesBeforeTheFinalCapture() {
+        val puzzle = checkNotNull(GoEndgameLibrary.puzzle("diagonal-shared-exits"))
+        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val repository = RoomGoEndgameProgressRepository(database)
+        runBlocking {
+            preceding.forEach { repository.complete(it) }
+            repository.select(puzzle.id)
+        }
+        compose.onNodeWithTag(HOME_GO_TAG).performScrollTo().performClick()
+        val entry = compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG)
+        entry.performScrollTo().performClick()
+        awaitTitle(puzzle.title)
+        compose.onNodeWithTag("go_intersection_4_4").performClick()
+        compose.waitUntil(40_000) {
+            runBlocking { repository.load().blackMoves == listOf(puzzle.answer) } &&
+                compose.onAllNodesWithTag("go_endgame_pending_save").fetchSemanticsNodes().isEmpty()
+        }
+        assertEquals(preceding, runBlocking { repository.load().completedIds })
+        compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
+        entry.performScrollTo().performClick()
+        awaitTitle(puzzle.title)
+        compose.onNodeWithTag("go_endgame_feedback").performScrollTo().assertTextContains("剩余 1 手", substring = true)
+        capture("go-diagonal-resumed")
+        compose.onNodeWithTag("go_intersection_3_3").performClick()
+        awaitTag("go_endgame_completed")
+        assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
+        assertTrue(runBlocking { repository.load().blackMoves.isEmpty() })
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 30 星 · 1140 分")
+        capture("go-diagonal-completed")
     }
 
     @Test fun fourMoveEdgeChaseResumesAfterTheThirdMoveAndSavesTheFirstClear() {

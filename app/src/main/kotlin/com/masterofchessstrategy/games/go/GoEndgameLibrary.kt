@@ -227,6 +227,12 @@ object GoEndgameLibrary {
             0 to 0, 8 to 8, 1 to 0, 8 to 7, 1 to 1, 8 to 6, 0 to 2, 8 to 5,
             1 to 2, 7 to 8, 1 to 3, 7 to 7, 0 to 4, 7 to 6,
             answer = 1 to 4, targets = setOf(0 to 0, 0 to 4)),
+        GoEndgamePuzzle("diagonal-shared-exits", "斜邻封口", GoEndgameTheme.CAPTURE, GoEndgameLevel.HARD,
+            "黑先，两手内提掉斜邻的两颗白子。两口公气中，哪一口能让白棋接通后逃出？",
+            "先封住外侧公气，白棋在内侧接通也没有气。黑棋再收内侧，提走两子。", 9,
+            listOf(p(2, 4), p(3, 4), p(3, 5), p(4, 3), p(4, 2), p(0, 0),
+                p(5, 3), p(1, 0), p(2, 3), p(2, 0), p(3, 2), p(3, 0)),
+            p(4, 4), captured = setOf(p(3, 4), p(4, 3)), maxBlackMoves = 2),
     )
 
     init { require(puzzles.map { it.id }.toSet().size == puzzles.size) }

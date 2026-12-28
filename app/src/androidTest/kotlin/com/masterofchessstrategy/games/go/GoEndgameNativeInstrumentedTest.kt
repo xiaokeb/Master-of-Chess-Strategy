@@ -13,6 +13,24 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class GoEndgameNativeInstrumentedTest {
+    @Test fun diagonalPairHasOnlyOneWinningFirstMove() {
+        val puzzle = checkNotNull(GoEndgameLibrary.puzzle("diagonal-shared-exits"))
+        val plan = GoEndgameLibrary.open(puzzle)
+        val solver = GoCaptureSolver(checkNotNull(plan.tacticalCapture).puzzle)
+        NativeGoEngine(puzzle.boardSize).use { native ->
+            for (y in 0 until puzzle.boardSize) for (x in 0 until puzzle.boardSize) {
+                val point = BoardPosition(x, y)
+                if (point in puzzle.setup) continue
+                assertEquals(RestoreResult.Restored, native.restore(plan.copyInitialBytes()))
+                assertEquals(ActionResult.Accepted, native.apply(GoAction.Place(point)))
+                val proof = solver.afterBlackMove(native.serialize(), 1)
+                val expected = if (point == BoardPosition(4, 4)) GoCaptureProofResult.PROVEN
+                    else GoCaptureProofResult.REFUTED
+                assertEquals(point.toString(), expected, proof.result)
+            }
+        }
+    }
+
     @Test fun fourMoveEdgeChaseNeedsTheEntireLineAndRejectsPushingWhiteTheWrongWay() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("edge-four-move-chase"))
         val plan = GoEndgameLibrary.open(puzzle)
@@ -114,6 +132,7 @@ class GoEndgameNativeInstrumentedTest {
                         "sealed-interior-liberties" -> BoardPosition(5, 4)
                         "edge-extension-net" -> BoardPosition(0, 6)
                         "shared-liberty-squeeze" -> BoardPosition(4, 4)
+                    "diagonal-shared-exits" -> BoardPosition(3, 3)
                         else -> BoardPosition(8, 7)
                     })
                 }
