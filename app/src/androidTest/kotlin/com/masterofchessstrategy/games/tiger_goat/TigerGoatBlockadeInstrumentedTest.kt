@@ -74,6 +74,18 @@ class TigerGoatBlockadeInstrumentedTest {
             firstSource = 21, lastSource = 11)
     }
 
+    @Test fun rightCornerHasOneForcedLineAfterAllGoatsArePlaced() {
+        // 从标准开局重放 66 手，核对题面与唯一两步封锁。
+        verifyForced(TigerGoatEndgamePuzzle.RIGHT_CORNER, 38, 14, 9, 4,
+            "4d4f4354020100010e000000000000000202020001020002010002020200000000000000000000000000" +
+                "000000000042000008ff01ff18020e0901ff16020a1a01ff08021a1901ff0202191a01ff19021a0a01ff" +
+                "01030a0c030c0e01ff04020e2001ff1f02090e01ff23020e1301ff1e02200e01ff17020e0901ff0f0209" +
+                "0e01ff22020e0901ff1b02130e021b0a020e1302232402090e020a05020e2002110c0220230216150213" +
+                "0e021e1b022320021b0a020e0d021516022023021f20020d0e020c0d020e1302120c02130e021611020e" +
+                "09020a1a02090e020100020e1302181202130e021218020e0902181302090e020403020e095026638e",
+            firstSource = 13, lastSource = 8)
+    }
+
     private fun verifyForced(
         puzzle: TigerGoatEndgamePuzzle, count: Int, first: Int, from: Int, to: Int, replay: String,
         firstSource: Int = -1, lastSource: Int = -1,

@@ -92,6 +92,12 @@ internal enum class TigerGoatEndgamePuzzle(
         TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
         "4d4f435402010102000302000200020002020202010202000002000202020002000000000200020102020200000000000053f9d5b1",
         maxActions = 3, chapter = TigerGoatEndgameChapter.MEDIUM, forcedTigerStep = true,
+    ),
+    RIGHT_CORNER(
+        "right-corner", "逼虎入右角", "羊已全部上场。先堵住右侧山口，逼虎进角，再堵住它的退路。",
+        TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
+        "4d4f4354020101020003020002020002020202010000020200020202000200000002000202000000000002000201020000497856a6",
+        maxActions = 3, chapter = TigerGoatEndgameChapter.MEDIUM, forcedTigerStep = true,
     );
 
     constructor(seed: TigerGoatIntermediateEndgameSeed) : this(
