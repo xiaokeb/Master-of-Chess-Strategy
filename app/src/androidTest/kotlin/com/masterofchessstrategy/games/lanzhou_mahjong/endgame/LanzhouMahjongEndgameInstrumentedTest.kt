@@ -227,6 +227,10 @@ class LanzhouMahjongEndgameInstrumentedTest {
             node("pending").assertIsDisplayed()
             node("win").assertIsDisplayed()
             node("pass").assertIsDisplayed()
+            // assertIsDisplayed 允许局部可见，另核对手牌区没有被视口裁切。
+            val hand = node("hand").assertIsDisplayed().fetchSemanticsNode()
+            assertEquals(hand.size.height.toFloat(), hand.boundsInRoot.height, 1f)
+            assertEquals(hand.size.width.toFloat(), hand.boundsInRoot.width, 1f)
             capture("lz-eleven-offer")
             node("pass").performTouchInput { click(center) }
             awaitTag("missed")

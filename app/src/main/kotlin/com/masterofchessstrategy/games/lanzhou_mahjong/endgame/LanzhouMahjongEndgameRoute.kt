@@ -225,15 +225,16 @@ private fun LanzhouMahjongEndgamePlay(
             .testTag("lanzhou_mahjong_endgame_round"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // 横屏时标题与导航共用一行，窄屏或超大字号下自然换行。
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onList, enabled = !saving, modifier = Modifier.testTag("lanzhou_mahjong_endgame_back")) {
                 Text("返回关卡")
             }
             OutlinedButton(onReplay, enabled = !saving, modifier = Modifier.testTag("lanzhou_mahjong_endgame_replay")) {
                 Text("重来")
             }
+            Text(puzzle.title, Modifier.align(Alignment.CenterVertically), style = MaterialTheme.typography.titleLarge)
         }
-        Text(puzzle.title, style = MaterialTheme.typography.titleLarge)
         if (dailyDate != null) Text("每日挑战 · $dailyDate", Modifier.testTag("lanzhou_mahjong_endgame_daily_date"))
         Text(puzzle.goal)
         if (attempt == null || actionFailed) {
