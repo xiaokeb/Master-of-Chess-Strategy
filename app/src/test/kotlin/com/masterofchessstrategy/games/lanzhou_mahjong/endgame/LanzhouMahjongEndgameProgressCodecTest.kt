@@ -11,6 +11,16 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class LanzhouMahjongEndgameProgressCodecTest {
+    @Test fun readyPairsClaimRequiresTenClearsAndRewardsOnce() {
+        val puzzle = LanzhouMahjongEndgame.READY_PAIRS_CLAIM
+        assertFalse(LanzhouMahjongEndgameProgress(9).isOpen(puzzle))
+        val selected = LanzhouMahjongEndgameProgress(10).selectDaily(LocalDate.ofEpochDay(10))
+        assertEquals(puzzle, selected.daily?.puzzle)
+        val won = selected.complete(puzzle)
+        assertEquals(EndgameRewardTotals(11, 11, 110), won.complete(puzzle).rewards)
+        assertEquals(won, LanzhouMahjongEndgameProgressCodec.decode(LanzhouMahjongEndgameProgressCodec.encode(won)))
+    }
+
     @Test fun readyClaimUnlocksAfterNineAndKeepsOldDailyChoice() {
         val tenth = LanzhouMahjongEndgame.READY_CLAIM
         val day = LocalDate.ofEpochDay(9)

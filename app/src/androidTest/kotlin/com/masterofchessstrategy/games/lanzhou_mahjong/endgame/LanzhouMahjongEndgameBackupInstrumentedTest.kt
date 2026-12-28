@@ -265,6 +265,13 @@ class LanzhouMahjongEndgameBackupInstrumentedTest {
         target.reopen()
         assertEquals(finishedTen, progress(target.db).load())
         assertEquals(EndgameRewardTotals(10, 10, 100), progress(target.db).complete(tenth).rewards)
+        val eleventh = LanzhouMahjongEndgame.READY_PAIRS_CLAIM
+        assertEquals(eleventh, upgraded.selectDaily(day.plusDays(5)).daily?.puzzle)
+        val finishedEleven = upgraded.complete(eleventh)
+        backup(target.db).restore(backup(source.db).export(707))
+        target.reopen()
+        assertEquals(finishedEleven, progress(target.db).load())
+        assertEquals(EndgameRewardTotals(11, 11, 110), progress(target.db).complete(eleventh).rewards)
     }
 
     @Test fun publishedTwoPuzzleBackupUnlocksTheThirdAndExpandedProgressRoundTrips() = runBlocking {

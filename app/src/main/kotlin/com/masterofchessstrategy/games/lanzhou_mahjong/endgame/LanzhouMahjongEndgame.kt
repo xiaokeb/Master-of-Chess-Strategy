@@ -42,9 +42,12 @@ internal enum class LanzhouMahjongEndgame(
     READY_SEVEN_PAIRS("ready-seven-pairs", "报听七对", "先弃一张牌报听七对。摸到不成对的牌时遵守报听限制，再等自摸。",
         LanzhouMahjongEndgameTheme.SEVEN_PAIRS),
     READY_CLAIM("ready-claim", "报听接炮", "打出一张牌报听。南家出牌后，判断是否能用这张牌补成顺子胡牌。",
+        LanzhouMahjongEndgameTheme.DISCARD_WIN),
+    READY_PAIRS_CLAIM("ready-pairs-claim", "七对接炮", "保留六对，打出一张牌报听。判断南家的弃牌能否补齐最后一对。",
         LanzhouMahjongEndgameTheme.DISCARD_WIN);
 
-    val requiresReady get() = this == READY_WIN || this == READY_ROB_KONG || this == READY_SEVEN_PAIRS || this == READY_CLAIM
+    val requiresReady get() = this == READY_WIN || this == READY_ROB_KONG || this == READY_SEVEN_PAIRS ||
+        this == READY_CLAIM || this == READY_PAIRS_CLAIM
     val robsKong get() = this == ROB_KONG || this == READY_ROB_KONG
 }
 
@@ -96,13 +99,18 @@ internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEn
             listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 10, 12, 14, 26),
             mapOf(53 to CLAIM_TILE),
         )
+        // 同样接南家的五条，这次将单张配成第七对。
+        LanzhouMahjongEndgame.READY_PAIRS_CLAIM -> fixedLanzhouPracticeRound(
+            listOf(0, 0, 3, 3, 6, 6, 9, 9, 12, 12, 13, 16, 16, 26),
+            mapOf(53 to CLAIM_TILE),
+        )
         LanzhouMahjongEndgame.READY_WIN -> fixedLanzhouPracticeRound(
             (0..8).toList() + listOf(9, 9, 9, 12, 18),
             mapOf(53 to 24, 54 to 25, 55 to 26, 56 to READY_MISS, 57 to 24, 58 to 25, 59 to 26, 60 to 12),
         )
     }
     private val responses = when (puzzle) {
-        LanzhouMahjongEndgame.DISCARD_WIN, LanzhouMahjongEndgame.READY_CLAIM,
+        LanzhouMahjongEndgame.DISCARD_WIN, LanzhouMahjongEndgame.READY_CLAIM, LanzhouMahjongEndgame.READY_PAIRS_CLAIM,
         LanzhouMahjongEndgame.ROB_KONG, LanzhouMahjongEndgame.READY_ROB_KONG ->
             listOf(LanzhouMahjongActionKind.WIN, LanzhouMahjongActionKind.PASS)
         LanzhouMahjongEndgame.SEVEN_PAIRS, LanzhouMahjongEndgame.READY_SEVEN_PAIRS -> emptyList()
@@ -145,7 +153,8 @@ internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEn
         val east = apply(history, 0, LanzhouMahjongAction(kind))
         val resolved = apply(apply(east, 2, PASS), 3, PASS)
         when (kind) {
-            LanzhouMahjongActionKind.WIN -> publishWin(resolved, payer = 1, sevenPairs = false)
+            LanzhouMahjongActionKind.WIN -> publishWin(resolved, payer = 1,
+                sevenPairs = puzzle == LanzhouMahjongEndgame.READY_PAIRS_CLAIM)
             LanzhouMahjongActionKind.EXPOSED_KONG -> showKongReplacement(resolved)
             else -> publish(resolved, LanzhouMahjongEndgameStep.Missed)
         }

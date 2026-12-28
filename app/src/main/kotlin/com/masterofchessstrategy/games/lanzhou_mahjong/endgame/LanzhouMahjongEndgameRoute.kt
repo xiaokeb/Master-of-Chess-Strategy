@@ -355,6 +355,7 @@ private fun LanzhouMahjongEndgamePlay(
             LanzhouMahjongEndgameStep.Won -> {
                 Text(when {
                     robKong -> if (board.outcome.ready) "报听后抢杠胡，南家续杠未成立" else "抢杠胡，南家续杠未成立"
+                    board.outcome.sevenPairs && board.outcome.payerSeat != null -> "报听后七对胡牌，南家点炮"
                     board.outcome.sevenPairs -> if (board.outcome.ready) "报听后七对自摸" else "七对自摸"
                     puzzle == LanzhouMahjongEndgame.ADDED_KONG -> "续杠后自摸，杠上开花"
                     puzzle == LanzhouMahjongEndgame.CONCEALED_KONG -> "暗杠后自摸，杠上开花"

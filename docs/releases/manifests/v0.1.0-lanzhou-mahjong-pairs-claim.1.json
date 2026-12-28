@@ -1,0 +1,103 @@
+{
+  "distribution": "source-only",
+  "tag": "v0.1.0-lanzhou-mahjong-pairs-claim.1",
+  "feature_branch": "codex/lanzhou-mahjong-pairs-claim",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgame.kt",
+      "sha256": "8d85d4cd420b554e9eb68cbbbcb2fd48ff3e312f38cd5c08749d79a196c70726"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameRoute.kt",
+      "sha256": "5db1f3de5f6acb86b883c9b54b2e5c1dce69a68c3aa744621272a4d7134a0d70"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameProgressCodecTest.kt",
+      "sha256": "67be7ca07698386fcac90aec8ae7dd9aa98fcdf60c5529ce2ea20d810e12e47a"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameInstrumentedTest.kt",
+      "sha256": "286de928f9028368057eefb6785492d734c21e5d033ef41bdb05cd084ffc2f36"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameBackupInstrumentedTest.kt",
+      "sha256": "d23f7080a7dfe18ff1beba65ed4cd45526f62608e1d3cb9ca377340442b61b4c"
+    }
+  ],
+  "test": {
+    "lint_errors": 0,
+    "apks": {
+      "app-debug.apk": "5b7a548d1b7879abdcc4e1405c95a6068b463afc2a78008b5b55b98ba39d920d",
+      "app-debug-androidTest.apk": "0c7823a83448a7b3cb2517f47ca118f7e2cb2ef52cf177a379b74429fec91aed"
+    },
+    "unit_tests": 8,
+    "lint_warnings": 25,
+    "instrumented_tests": 19.0,
+    "restored_font": "1.0",
+    "model": "Pixel_7_Pro",
+    "runs": [
+      {
+        "font": "1.0",
+        "count": 18,
+        "selector": "com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameInstrumentedTest,com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameRulesInstrumentedTest,com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameBackupInstrumentedTest#sixthDailySurvivesWholeBackupWithoutAwardingASecondClear"
+      },
+      {
+        "font": "1.5",
+        "count": 1,
+        "selector": "com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameInstrumentedTest#readyClaimNeedsConfirmationAndOnlySouthPays"
+      }
+    ]
+  },
+  "evidence_root": ".build/lanzhou-eleven-december1",
+  "base": "2b4904ac2e2d409234d49710c97481c78bafd2ed",
+  "evidence": [
+    {
+      "sha256": "37bc519309329502d01aa483d91678a691e38e51b4630536bf550db82c158ac9",
+      "path": "build.log"
+    },
+    {
+      "sha256": "ecceb4ab40118bc090f1e7b1c19e99835903de293ed63993d5a6547518cfdc4e",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "86992a686d9d5f7e78129e3de9732181128b89cfcba18310ee54a1e0fd7810d5",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "7c400eedc1fb60b100b60fc1f588db9891e8d11c8800a8f5b8bd4c71b3113b40",
+      "path": "pixel/font-1.0/lz-eleven-offer.png"
+    },
+    {
+      "sha256": "c9852a6e80b3c88c54c11f42118026d70d95c1d26e90ef61c972d1c219b900b4",
+      "path": "pixel/font-1.0/lz-eleven-win.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "07220278a93c9601435c483c7b620ba4d3215eec0b694a66e04252e62441b513",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "4abc74d5f1bb277d55671dba93fe11b8cf04773e6669d7e4c57834e76014aedc",
+      "path": "pixel/font-1.5/lz-eleven-offer.png"
+    },
+    {
+      "sha256": "1861f1a73a4053fdbdf3f2968269b06374ab36e10179ba9c6f386677f0bc9700",
+      "path": "pixel/font-1.5/lz-eleven-win.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "af051388e0b5ca2d5f83eb4f4471460f0d824aae96521418c8d9c75575375a99",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameProgressCodecTest.xml"
+    }
+  ]
+}
