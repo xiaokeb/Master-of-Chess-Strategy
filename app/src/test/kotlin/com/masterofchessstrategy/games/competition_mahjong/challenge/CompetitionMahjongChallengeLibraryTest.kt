@@ -10,10 +10,10 @@ import kotlin.random.Random
 class CompetitionMahjongChallengeLibraryTest {
     @Test fun catalogHasFourLevelsThemesAndTraceableOfficialFanIds() {
         val values = CompetitionMahjongChallengeLibrary.challenges
-        assertEquals(51, values.size)
+        assertEquals(54, values.size)
         assertEquals(values.size, values.map { it.id }.toSet().size)
         CompetitionMahjongChallengeLevel.entries.forEach { level ->
-            assertEquals(if (level == CompetitionMahjongChallengeLevel.MASTER) 42 else 3, values.count { it.level == level })
+            assertEquals(if (level == CompetitionMahjongChallengeLevel.MASTER) 45 else 3, values.count { it.level == level })
         }
         CompetitionMahjongChallengeTheme.entries.forEach { theme ->
             assertTrue(values.any { it.theme == theme })
@@ -107,7 +107,10 @@ class CompetitionMahjongChallengeLibraryTest {
             CompetitionMahjongPracticePosition.LOWER_FOUR_DISCARD_ID to 3330,
             CompetitionMahjongPracticePosition.LITTLE_DRAGONS_DISCARD_ID to 3410,
             CompetitionMahjongPracticePosition.BIG_DRAGONS_DISCARD_ID to 3490,
-            CompetitionMahjongPracticePosition.LITTLE_WINDS_DISCARD_ID to 3570)) {
+            CompetitionMahjongPracticePosition.LITTLE_WINDS_DISCARD_ID to 3570,
+            CompetitionMahjongPracticePosition.MIXED_SHIFT_DISCARD_ID to 3650,
+            CompetitionMahjongPracticePosition.PURE_SHIFT_DISCARD_ID to 3730,
+            CompetitionMahjongPracticePosition.FOUR_SHIFT_DISCARD_ID to 3810)) {
             assertTrue(progress.isUnlocked(id))
             progress = progress.complete(id)
             assertEquals(EndgameRewardTotals(progress.completedIds.size, progress.completedIds.size, points),
@@ -124,6 +127,20 @@ class CompetitionMahjongChallengeLibraryTest {
         assertFalse(restored.isUnlocked(CompetitionMahjongPracticePosition.ALL_MIDDLE_DISCARD_ID))
         assertFalse(restored.isUnlocked(CompetitionMahjongPracticePosition.ALL_SMALL_DISCARD_ID))
         assertEquals(EndgameRewardTotals(42, 42, 2850), competitionChallengeRewards(restored.completedIds))
+        assertArrayEquals(bytes, CompetitionMahjongChallengeProgressCodec.encode(restored))
+    }
+
+    @Test fun honorsSaveUnlocksOnlyMixedShift() {
+        // 校验值取自第 51 题发布版，固定旧主线顺序。
+        val old = CompetitionMahjongChallengeLibrary.challenges.take(51).map { it.id }
+        val last = CompetitionMahjongPracticePosition.LITTLE_WINDS_DISCARD_ID
+        val bytes = "MCPZ1\n1\n1\n$last\n${old.joinToString(",")}\nMAINLINE\n-\n-\ndba02af6\n".toByteArray()
+        val restored = checkNotNull(CompetitionMahjongChallengeProgressCodec.decode(bytes))
+        assertEquals(last, restored.lastChallengeId)
+        assertEquals(EndgameRewardTotals(51, 51, 3570), competitionChallengeRewards(restored.completedIds))
+        assertTrue(restored.isUnlocked(CompetitionMahjongPracticePosition.MIXED_SHIFT_DISCARD_ID))
+        assertFalse(restored.isUnlocked(CompetitionMahjongPracticePosition.PURE_SHIFT_DISCARD_ID))
+        assertFalse(restored.isUnlocked(CompetitionMahjongPracticePosition.FOUR_SHIFT_DISCARD_ID))
         assertArrayEquals(bytes, CompetitionMahjongChallengeProgressCodec.encode(restored))
     }
 

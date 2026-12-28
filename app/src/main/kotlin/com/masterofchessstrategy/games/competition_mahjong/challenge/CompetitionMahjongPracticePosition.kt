@@ -58,6 +58,9 @@ internal object CompetitionMahjongPracticePosition {
     const val LOWER_FOUR_DISCARD_ID = "discard-for-lower-four"
     const val LITTLE_DRAGONS_DISCARD_ID = "discard-for-little-dragons"
     const val BIG_DRAGONS_DISCARD_ID = "discard-for-big-dragons"
+    const val MIXED_SHIFT_DISCARD_ID = "discard-for-mixed-shift"
+    const val PURE_SHIFT_DISCARD_ID = "discard-for-pure-shift"
+    const val FOUR_SHIFT_DISCARD_ID = "discard-for-four-shift"
     const val LITTLE_WINDS_DISCARD_ID = "discard-for-little-winds"
     private const val KONG_TILE = 1
     const val NINE_GATES_PUZZLE_ID = "live-nine-gates-exclusion"
@@ -159,6 +162,15 @@ internal object CompetitionMahjongPracticePosition {
         LITTLE_WINDS_DISCARD_ID to DiscardExercise(
             listOf(9, 10, 11, 17, 27, 27, 27, 28, 28, 28, 29, 29, 29, 30), listOf(26, 25, 24, 30),
             CompetitionMahjongScoring.WMO_2021_KONGS, 9, 64, excludedFans = setOf(38)),
+        MIXED_SHIFT_DISCARD_ID to DiscardExercise(
+            listOf(1, 2, 3, 11, 12, 13, 21, 22, 23, 26, 27, 31, 31, 31), listOf(6, 7, 8, 27),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 51, 6),
+        PURE_SHIFT_DISCARD_ID to DiscardExercise(
+            listOf(1, 2, 2, 3, 3, 3, 4, 4, 5, 25, 27, 31, 31, 31), listOf(6, 7, 8, 25),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 30, 16),
+        FOUR_SHIFT_DISCARD_ID to DiscardExercise(
+            listOf(0, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 14, 33), listOf(6, 7, 8, 14),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 16, 32, excludedFans = setOf(30, 71, 72)),
     )
 
     fun isDiscardTraining(id: String): Boolean = id in discards
@@ -694,6 +706,10 @@ internal object CompetitionMahjongPracticePosition {
                 result.winningFan.qualifies &&
                 result.winningFan.entries.any { it.id == puzzle.fanId && it.points == puzzle.patternPoints })
             check(result.winningFan.entries.none { it.id in puzzle.excludedFans })
+            // 三色三步高只有六番，本题还须验证红中刻子的两番。
+            if (id == MIXED_SHIFT_DISCARD_ID) {
+                check(result.winningFan.entries.any { it.id == 59 && it.points == 2 })
+            }
             if (id == TRIPLE_PUNG_DISCARD_ID) {
                 check(result.winningFan.entries.none { it.id == 65 })
             }

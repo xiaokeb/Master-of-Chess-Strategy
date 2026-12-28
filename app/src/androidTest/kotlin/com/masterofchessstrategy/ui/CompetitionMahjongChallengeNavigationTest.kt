@@ -575,6 +575,21 @@ class CompetitionMahjongChallengeNavigationTest {
         resultText = "大三元计 88 番", rewardText = "50 星 · 3490 分", evidencePrefix = "big-dragons",
     )
 
+    @Test fun mixedShiftKeepsSteppedChows() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.MIXED_SHIFT_DISCARD_ID, wrong = 27, correct = 26, draw = "东",
+        resultText = "三色三步高计 6 番", rewardText = "52 星 · 3650 分", evidencePrefix = "mixed-shift",
+    )
+
+    @Test fun pureShiftKeepsSteppedChows() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.PURE_SHIFT_DISCARD_ID, wrong = 25, correct = 27, draw = "8筒",
+        resultText = "一色三步高计 16 番", rewardText = "53 星 · 3730 分", evidencePrefix = "pure-shift",
+    )
+
+    @Test fun fourShiftKeepsSteppedChows() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.FOUR_SHIFT_DISCARD_ID, wrong = 14, correct = 33, draw = "6条",
+        resultText = "一色四步高计 32 番", rewardText = "54 星 · 3810 分", evidencePrefix = "four-shift",
+    )
+
     @Test fun littleWindsKeepWindPair() = verifyDiscardExercise(
         CompetitionMahjongPracticePosition.LITTLE_WINDS_DISCARD_ID, wrong = 30, correct = 17, draw = "北",
         resultText = "小四喜计 64 番", rewardText = "51 星 · 3570 分", evidencePrefix = "little-winds",

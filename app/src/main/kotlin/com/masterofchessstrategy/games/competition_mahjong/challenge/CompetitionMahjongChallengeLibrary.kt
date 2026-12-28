@@ -469,6 +469,18 @@ object CompetitionMahjongChallengeLibrary {
             "东、南、西各有一刻。要让第四种风牌作将，哪张条子不属于顺子？", "",
             "打九条，自摸北风成将。三副风刻加第四种风牌作将，小四喜计 64 番，不另计三风刻。",
             setOf(9, 38)),
+        challenge(CompetitionMahjongPracticePosition.MIXED_SHIFT_DISCARD_ID, "三门顺子步步高",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "找出万、条、筒各一副顺子，起点依次是二、三、四。保留红中刻子和东风，该打哪张？", "",
+            "打九筒，自摸东风成将。三色三步高计 6 番，配合箭刻达到八番。", setOf(51, 59)),
+        challenge(CompetitionMahjongPracticePosition.PURE_SHIFT_DISCARD_ID, "同门顺子步步高",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "万子中有二三四、三四五、四五六三副顺子。保留红中刻子，等八筒作将，该打哪张？", "",
+            "打东风，自摸八筒成将。三副万子顺子的起点逐次加一，一色三步高计 16 番。", setOf(30)),
+        challenge(CompetitionMahjongPracticePosition.FOUR_SHIFT_DISCARD_ID, "四副顺子连成阶梯",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "用万子组成起点为一、二、三、四的四副顺子，留六条等作将，该打哪张？", "",
+            "打白板，自摸六条成将。一色四步高计 32 番，不另计一色三步高、连六和老少副。", setOf(16, 30, 71, 72)),
     ))
 
     init {
