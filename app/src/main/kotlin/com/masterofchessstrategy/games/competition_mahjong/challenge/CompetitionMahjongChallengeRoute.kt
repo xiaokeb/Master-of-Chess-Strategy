@@ -77,13 +77,17 @@ internal fun CompetitionMahjongChallengeScreen(
     Surface(modifier.fillMaxSize().testTag("competition_mahjong_challenge_screen")) {
         BoxWithConstraints(Modifier.fillMaxSize().padding(12.dp)) {
             val question: @Composable (Modifier) -> Unit = { panel ->
-                Column(panel.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                // 结算时将最终手牌移到奖励旁，避免沿用答题时的滚动位置。
+                val settled = exercise?.roundFan != null
+                val questionScroll = key(exercise?.challenge?.id, settled) { rememberScrollState() }
+                Column(panel.verticalScroll(questionScroll), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("国标麻将 · 牌型训练", style = MaterialTheme.typography.titleLarge,
                             modifier = Modifier.weight(1f))
                         TextButton(onClick = onBack, enabled = !state.loading) { Text("返回") }
                     }
                     Text("已完成 ${state.completedIds.size}/${CompetitionMahjongChallengeLibrary.challenges.size}")
+                    if (settled && exercise != null) ChallengeHand(exercise.visibleHand)
                     val rewards = competitionChallengeRewards(state.completedIds)
                     Text("训练奖励 ${rewards.stars} 星 · ${rewards.score} 分",
                         modifier = Modifier.testTag("competition_mahjong_challenge_rewards"))
@@ -104,13 +108,7 @@ internal fun CompetitionMahjongChallengeScreen(
                         Text("${exercise.challenge.level.label} · ${exercise.challenge.theme.label}")
                         Text(exercise.challenge.prompt,
                             modifier = Modifier.testTag("competition_mahjong_challenge_prompt"))
-                        if (exercise.visibleHand.isNotEmpty()) {
-                            FlowRow(Modifier.testTag("competition_mahjong_challenge_hand"),
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                exercise.visibleHand.forEach { MahjongTile(it, faceUp = true) }
-                            }
-                        }
+                        if (!settled) ChallengeHand(exercise.visibleHand)
                         if (exercise.flowers.isNotEmpty()) {
                             Text("补花 " + exercise.flowers.joinToString("、", transform = ::competitionMahjongTileName),
                                 modifier = Modifier.testTag("competition_mahjong_challenge_flowers"))
@@ -305,4 +303,16 @@ internal fun CompetitionMahjongChallengeScreen(
         },
         confirmButton = { TextButton(onClick = { catalogOpen = false }) { Text("关闭") } },
     )
+}
+
+@Composable
+private fun ChallengeHand(tiles: List<Int>) {
+    if (tiles.isEmpty()) return
+    FlowRow(
+        Modifier.testTag("competition_mahjong_challenge_hand"),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        tiles.forEach { MahjongTile(it, faceUp = true) }
+    }
 }

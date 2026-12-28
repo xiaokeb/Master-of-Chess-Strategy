@@ -487,6 +487,10 @@ class CompetitionMahjongChallengeNavigationTest {
                     .assertExists()
             }
         }
+        // 无需再次滚动题面即可对照最终手牌和结算。
+        val finalHand = compose.onNodeWithTag("competition_mahjong_challenge_hand").assertIsDisplayed().fetchSemanticsNode()
+        assertEquals(finalHand.size.height.toFloat(), finalHand.boundsInRoot.height, 1f)
+        assertEquals(finalHand.size.width.toFloat(), finalHand.boundsInRoot.width, 1f)
         capture("$evidencePrefix-win")
     }
 
