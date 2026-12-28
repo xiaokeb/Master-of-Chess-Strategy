@@ -2,6 +2,8 @@
 
 ## 2026-12-28 合并与验收
 
+- 国标麻将[步步高训练](../games/competition-mahjong/2026-12-28-shift.md) `6e4b53b5` 与[结算手牌显示](../games/competition-mahjong/2026-12-28-hand.md) `498e0f81` 已发布。主线共 54 题。两个节点各通过 17 项单测和 7 次模拟器测试，实体设备待验收。
+- 兰州麻将第十一关[七对接炮](../games/lanzhou-mahjong/2026-12-28-pairs-claim.md) `4fcb6ea8`、[响应按钮](../games/lanzhou-mahjong/2026-12-28-response.md) `1e3d745a` 与[手牌显示](../games/lanzhou-mahjong/2026-12-28-header.md) `5cb92712` 已发布。两档字号均能直接响应来牌。
 - 虎羊棋第十三关「逼虎入右角」合入 `fc123d00`。11 项 JVM、15 次模拟器测试和 4 张截图通过。[验收](../games/tiger-goat/2026-12-28-right-corner.md) · [源码预发布](https://github.com/xiaokeb/Master-of-Chess-Strategy/releases/tag/v0.1.0-tiger-goat-right-corner.1)
 - 围棋第 70 局已核对全部 39 种首应，现有深度下仍未证明。累计正式复算保持 34/140。[反攻诊断](../games/go/2026-12-28-slot-70.md)
 
