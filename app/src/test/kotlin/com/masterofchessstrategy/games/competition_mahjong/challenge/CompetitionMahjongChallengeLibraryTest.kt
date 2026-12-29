@@ -150,6 +150,36 @@ class CompetitionMahjongChallengeLibraryTest {
         assertArrayEquals(bytes, CompetitionMahjongChallengeProgressCodec.encode(restored))
     }
 
+    @Test fun allOfficialFanNumbersAreReferencedAcrossTheCatalog() {
+        val references = CompetitionMahjongChallengeLibrary.challenges.flatMap { it.sourceFanIds }
+        assertEquals((1..81).toSet(), references.toSet())
+    }
+
+    @Test fun savedDailyChoiceSurvivesOpenClaimExpansionAndUnlocksInOrder() {
+        // fc476077 的 66 题旧档。扩容后若重新抽题，同一天会选中第 67 题。
+        val ids = CompetitionMahjongChallengeLibrary.challenges.take(66).map { it.id }
+        val selected = "discard-for-three-suit-double-dragon"
+        val date = LocalDate.of(2026, 2, 16)
+        val bytes = "MCPZ1\n1\n1\n$selected\n${ids.joinToString(",")}\nDAILY\n$date\n$selected\n23467107\n".toByteArray()
+        val codec = CompetitionMahjongChallengeProgressCodec
+        val saved = checkNotNull(codec.decode(bytes))
+        assertArrayEquals(bytes, codec.encode(saved))
+        val chicken = CompetitionMahjongPracticePosition.CHICKEN_ID
+        val melded = CompetitionMahjongPracticePosition.MELDED_ID
+        val unpinned = CompetitionMahjongChallengeProgress(ids.toSet())
+        assertEquals(chicken, CompetitionMahjongChallenges.daily(unpinned, date).id)
+        assertEquals(selected, CompetitionMahjongChallenges.daily(saved, date).id)
+        assertEquals(EndgameRewardTotals(66, 66, 4770), competitionChallengeRewards(saved.completedIds))
+        assertTrue(saved.isUnlocked(chicken))
+        assertFalse(saved.isUnlocked(melded))
+        val advanced = saved.complete(chicken)
+        assertTrue(advanced.isUnlocked(melded))
+        val full = advanced.complete(melded)
+        val restored = checkNotNull(codec.decode(codec.encode(full)))
+        assertEquals(selected, CompetitionMahjongChallenges.daily(restored, date).id)
+        assertEquals(EndgameRewardTotals(68, 68, 4930), competitionChallengeRewards(restored.completedIds))
+    }
+
     @Test fun honorsSaveUnlocksOnlyMixedShift() {
         // 校验值取自第 51 题发布版，固定旧主线顺序。
         val old = CompetitionMahjongChallengeLibrary.challenges.take(51).map { it.id }
