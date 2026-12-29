@@ -61,6 +61,9 @@ internal object CompetitionMahjongPracticePosition {
     const val MIXED_SHIFT_DISCARD_ID = "discard-for-mixed-shift"
     const val PURE_SHIFT_DISCARD_ID = "discard-for-pure-shift"
     const val FOUR_SHIFT_DISCARD_ID = "discard-for-four-shift"
+    const val MIXED_PUNGS_DISCARD_ID = "discard-for-mixed-pungs"
+    const val PURE_PUNGS_DISCARD_ID = "discard-for-pure-pungs"
+    const val FOUR_PUNGS_DISCARD_ID = "discard-for-four-pungs"
     const val LITTLE_WINDS_DISCARD_ID = "discard-for-little-winds"
     private const val KONG_TILE = 1
     const val NINE_GATES_PUZZLE_ID = "live-nine-gates-exclusion"
@@ -171,6 +174,15 @@ internal object CompetitionMahjongPracticePosition {
         FOUR_SHIFT_DISCARD_ID to DiscardExercise(
             listOf(0, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 14, 33), listOf(6, 7, 8, 14),
             CompetitionMahjongScoring.WMO_2021_KONGS, 16, 32, excludedFans = setOf(30, 71, 72)),
+        MIXED_PUNGS_DISCARD_ID to DiscardExercise(
+            listOf(1, 1, 1, 11, 11, 11, 13, 14, 15, 21, 21, 21, 27, 33), listOf(6, 7, 8, 27),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 42, 8),
+        PURE_PUNGS_DISCARD_ID to DiscardExercise(
+            listOf(1, 1, 1, 2, 2, 2, 3, 3, 3, 13, 14, 15, 24, 27), listOf(6, 7, 8, 24),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 24, 24, excludedFans = setOf(23)),
+        FOUR_PUNGS_DISCARD_ID to DiscardExercise(
+            listOf(1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 14, 31), listOf(6, 7, 8, 14),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 15, 48, excludedFans = setOf(23, 24, 49)),
     )
 
     fun isDiscardTraining(id: String): Boolean = id in discards

@@ -10,10 +10,10 @@ import kotlin.random.Random
 class CompetitionMahjongChallengeLibraryTest {
     @Test fun catalogHasFourLevelsThemesAndTraceableOfficialFanIds() {
         val values = CompetitionMahjongChallengeLibrary.challenges
-        assertEquals(54, values.size)
+        assertEquals(57, values.size)
         assertEquals(values.size, values.map { it.id }.toSet().size)
         CompetitionMahjongChallengeLevel.entries.forEach { level ->
-            assertEquals(if (level == CompetitionMahjongChallengeLevel.MASTER) 45 else 3, values.count { it.level == level })
+            assertEquals(if (level == CompetitionMahjongChallengeLevel.MASTER) 48 else 3, values.count { it.level == level })
         }
         CompetitionMahjongChallengeTheme.entries.forEach { theme ->
             assertTrue(values.any { it.theme == theme })
@@ -110,7 +110,10 @@ class CompetitionMahjongChallengeLibraryTest {
             CompetitionMahjongPracticePosition.LITTLE_WINDS_DISCARD_ID to 3570,
             CompetitionMahjongPracticePosition.MIXED_SHIFT_DISCARD_ID to 3650,
             CompetitionMahjongPracticePosition.PURE_SHIFT_DISCARD_ID to 3730,
-            CompetitionMahjongPracticePosition.FOUR_SHIFT_DISCARD_ID to 3810)) {
+            CompetitionMahjongPracticePosition.FOUR_SHIFT_DISCARD_ID to 3810,
+            CompetitionMahjongPracticePosition.MIXED_PUNGS_DISCARD_ID to 3890,
+            CompetitionMahjongPracticePosition.PURE_PUNGS_DISCARD_ID to 3970,
+            CompetitionMahjongPracticePosition.FOUR_PUNGS_DISCARD_ID to 4050)) {
             assertTrue(progress.isUnlocked(id))
             progress = progress.complete(id)
             assertEquals(EndgameRewardTotals(progress.completedIds.size, progress.completedIds.size, points),

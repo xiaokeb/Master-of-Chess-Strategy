@@ -481,6 +481,18 @@ object CompetitionMahjongChallengeLibrary {
             CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
             "用万子组成起点为一、二、三、四的四副顺子，留六条等作将，该打哪张？", "",
             "打白板，自摸六条成将。一色四步高计 32 番，不另计一色三步高、连六和老少副。", setOf(16, 30, 71, 72)),
+        challenge(CompetitionMahjongPracticePosition.MIXED_PUNGS_DISCARD_ID, "三门刻子连升",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "二万、三条、四筒各有一刻，另有五六七条。留东风作将，该打哪张？", "",
+            "打白板，自摸东风成将。三门刻子的数字依次加一，三色三节高计 8 番。", setOf(42)),
+        challenge(CompetitionMahjongPracticePosition.PURE_PUNGS_DISCARD_ID, "一门三刻连升",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "二万、三万、四万各三张，另有五六七条。留七筒作将，该打哪张？", "",
+            "打东风，自摸七筒成将。一色三节高计 24 番，同组牌不再计一色三同顺。", setOf(24, 23)),
+        challenge(CompetitionMahjongPracticePosition.FOUR_PUNGS_DISCARD_ID, "一门四刻连升",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "万子从二到五各有三张，留六条作将，该打哪张？", "",
+            "打红中，自摸六条成将。一色四节高计 48 番，不另计一色三同顺、一色三节高和碰碰和。", setOf(15, 23, 24, 49)),
     ))
 
     init {

@@ -594,6 +594,21 @@ class CompetitionMahjongChallengeNavigationTest {
         resultText = "一色四步高计 32 番", rewardText = "54 星 · 3810 分", evidencePrefix = "four-shift",
     )
 
+    @Test fun mixedPungsKeepConsecutiveRanks() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.MIXED_PUNGS_DISCARD_ID, wrong = 27, correct = 33, draw = "东",
+        resultText = "三色三节高计 8 番", rewardText = "55 星 · 3890 分", evidencePrefix = "mixed-pungs",
+    )
+
+    @Test fun purePungsKeepConsecutiveRanks() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.PURE_PUNGS_DISCARD_ID, wrong = 24, correct = 27, draw = "7筒",
+        resultText = "一色三节高计 24 番", rewardText = "56 星 · 3970 分", evidencePrefix = "pure-pungs",
+    )
+
+    @Test fun fourPungsKeepConsecutiveRanks() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.FOUR_PUNGS_DISCARD_ID, wrong = 14, correct = 31, draw = "6条",
+        resultText = "一色四节高计 48 番", rewardText = "57 星 · 4050 分", evidencePrefix = "four-pungs",
+    )
+
     @Test fun littleWindsKeepWindPair() = verifyDiscardExercise(
         CompetitionMahjongPracticePosition.LITTLE_WINDS_DISCARD_ID, wrong = 30, correct = 17, draw = "北",
         resultText = "小四喜计 64 番", rewardText = "51 星 · 3570 分", evidencePrefix = "little-winds",
