@@ -632,6 +632,26 @@ class CompetitionMahjongChallengeNavigationTest {
         resultText = "三暗刻计 16 番，不另计双暗刻。四张二万分作一刻和一顺，四归一计 2 番", rewardText = "61 星 · 4370 分", evidencePrefix = "hidden-sets",
     )
 
+    @Test fun twinTrainingChecksPattern() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.TWIN_DRAGON_DISCARD_ID, wrong = 13, correct = 27, draw = "5条",
+        resultText = "一色双龙会计 64 番", rewardText = "62 星 · 4450 分", evidencePrefix = "twin-dragon",
+    )
+
+    @Test fun knittedTrainingChecksPattern() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.KNITTED_DRAGON_DISCARD_ID, wrong = 31, correct = 33, draw = "中",
+        resultText = "组合龙计 12 番", rewardText = "63 星 · 4530 分", evidencePrefix = "knitted-dragon",
+    )
+
+    @Test fun doubleTrainingChecksPattern() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.DOUBLE_HIDDEN_DISCARD_ID, wrong = 27, correct = 26, draw = "东",
+        resultText = "双暗刻计 2 番", rewardText = "64 星 · 4610 分", evidencePrefix = "double-hidden",
+    )
+
+    @Test fun matchingTrainingChecksPattern() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.MATCHING_CHOW_DISCARD_ID, wrong = 27, correct = 33, draw = "东",
+        resultText = "一般高计 1 番", rewardText = "65 星 · 4690 分", evidencePrefix = "matching-chow",
+    )
+
     @Test fun littleWindsKeepWindPair() = verifyDiscardExercise(
         CompetitionMahjongPracticePosition.LITTLE_WINDS_DISCARD_ID, wrong = 30, correct = 17, draw = "北",
         resultText = "小四喜计 64 番", rewardText = "51 星 · 3570 分", evidencePrefix = "little-winds",

@@ -509,6 +509,22 @@ object CompetitionMahjongChallengeLibrary {
             CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
             "保留二万、五条、八筒三副暗刻和一二三万顺子，等东风作将，该打哪张？", "",
             "打白板，自摸东风成将。三暗刻计 16 番，不另计双暗刻。四张二万分作一刻和一顺，四归一计 2 番。", setOf(33, 64, 66)),
+        challenge(CompetitionMahjongPracticePosition.TWIN_DRAGON_DISCARD_ID, "同门两对老少副",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "条子的一二三和七八九各有两副，保留五条作将，该打哪张？", "",
+            "打东风，自摸五条成将。一色双龙会计 64 番，不另计七对、清一色、平和、一般高、老少副和无字。", setOf(13, 19, 22, 63, 69, 72, 76)),
+        challenge(CompetitionMahjongPracticePosition.KNITTED_DRAGON_DISCARD_ID, "三门交错成龙",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "万子一四七、条子二五八、筒子三六九配东风刻子。留红中作将，该打哪张？", "",
+            "打白板，自摸红中成将。三门各取一组间隔为三的数牌，合齐一至九，组合龙计 12 番。", setOf(35)),
+        challenge(CompetitionMahjongPracticePosition.DOUBLE_HIDDEN_DISCARD_ID, "两副刻子不碰出",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "保留红中、发财两副暗刻，另有一二三万和四五六条，留东风作将，该打哪张？", "",
+            "打九筒，自摸东风成将。两副刻子均未碰出，双暗刻计 2 番。", setOf(66)),
+        challenge(CompetitionMahjongPracticePosition.MATCHING_CHOW_DISCARD_ID, "同门同数两顺",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "保留两副二三四万、一副四五六条和红中刻子，等东风作将，该打哪张？", "",
+            "打白板，自摸东风成将。两副二三四万花色和数字相同，一般高计 1 番。", setOf(69)),
     ))
 
     init {
