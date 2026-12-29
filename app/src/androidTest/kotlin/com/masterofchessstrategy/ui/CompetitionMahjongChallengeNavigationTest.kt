@@ -609,6 +609,26 @@ class CompetitionMahjongChallengeNavigationTest {
         resultText = "一色四节高计 48 番", rewardText = "57 星 · 4050 分", evidencePrefix = "four-pungs",
     )
 
+    @Test fun honorSetsSettleWithExclusions() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.HONOR_SETS_DISCARD_ID, wrong = 27, correct = 22, draw = "东",
+        resultText = "字一色计 64 番", rewardText = "58 星 · 4130 分", evidencePrefix = "honor-sets",
+    )
+
+    @Test fun outsideSetsSettleWithExclusions() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.OUTSIDE_SETS_DISCARD_ID, wrong = 26, correct = 13, draw = "9筒",
+        resultText = "混幺九计 32 番", rewardText = "59 星 · 4210 分", evidencePrefix = "outside-sets",
+    )
+
+    @Test fun evenSetsSettleWithExclusions() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.EVEN_SETS_DISCARD_ID, wrong = 14, correct = 27, draw = "6条",
+        resultText = "全双刻计 24 番", rewardText = "60 星 · 4290 分", evidencePrefix = "even-sets",
+    )
+
+    @Test fun hiddenSetsSettleWithExclusions() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.HIDDEN_SETS_DISCARD_ID, wrong = 27, correct = 33, draw = "东",
+        resultText = "三暗刻计 16 番", rewardText = "61 星 · 4370 分", evidencePrefix = "hidden-sets",
+    )
+
     @Test fun littleWindsKeepWindPair() = verifyDiscardExercise(
         CompetitionMahjongPracticePosition.LITTLE_WINDS_DISCARD_ID, wrong = 30, correct = 17, draw = "北",
         resultText = "小四喜计 64 番", rewardText = "51 星 · 3570 分", evidencePrefix = "little-winds",

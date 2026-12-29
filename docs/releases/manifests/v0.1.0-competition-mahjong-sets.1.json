@@ -1,0 +1,183 @@
+{
+  "distribution": "source-only",
+  "test": {
+    "unit_tests": 17,
+    "restored_font": "1.0",
+    "instrumented_tests": 9.0,
+    "lint_errors": 0,
+    "apks": {
+      "app-debug.apk": "3b2e0558f0e6a08438cf1c7cc6257b22708db0997a5e6c760e90a3532fa8fb7a",
+      "app-debug-androidTest.apk": "6e83b7fc6eb7b6d896d708dd795b9e7ea0156a502961097b968b2231c80bb646"
+    },
+    "model": "Pixel_7_Pro",
+    "runs": [
+      {
+        "count": 5,
+        "font": "1.0",
+        "selector": "com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#honorSetsSettleWithExclusions,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#outsideSetsSettleWithExclusions,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#evenSetsSettleWithExclusions,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#hiddenSetsSettleWithExclusions,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#discardTrainingReplaysEveryChoiceAndSavesOnlyAfterConfirmedWin"
+      },
+      {
+        "count": 4,
+        "font": "1.5",
+        "selector": "com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#honorSetsSettleWithExclusions,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#outsideSetsSettleWithExclusions,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#evenSetsSettleWithExclusions,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#hiddenSetsSettleWithExclusions"
+      }
+    ],
+    "lint_warnings": 25
+  },
+  "base": "8b6986f831149765252b202d9d7451068a0014c3",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "b8af11c666c988a669c38f16d8bd153215c269b3eb344a5c3d283cb30d58e837"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "f5c89b70af9e9c8ad9a9b7aa5e2eeb579909bad16499460a1c8944230740e387"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "556d92e750e1a2c97ed45678ba780fd62ee1a493d6c19729d4ad486afd825f37"
+    },
+    {
+      "path": "pixel/font-1.0/even-sets-next-draw.png",
+      "sha256": "737640ab19b4e54df3e41b9bf713ce4b7b456137a32fa3ea6782255b7842cb86"
+    },
+    {
+      "path": "pixel/font-1.0/even-sets-rejected.png",
+      "sha256": "9af7c22bba154b81aaeebb0b549ee59eb28fe454727106854821b861a50b5218"
+    },
+    {
+      "path": "pixel/font-1.0/even-sets-win.png",
+      "sha256": "65f4942a9a08165ae0bcd43e78a01327a1fbdcdc1ac0474d72f49a8e42fb123e"
+    },
+    {
+      "path": "pixel/font-1.0/hidden-sets-next-draw.png",
+      "sha256": "f169e70943d6cb36745ce3194b8e2c0123680f4760f4389988eec1ebd9ec7677"
+    },
+    {
+      "path": "pixel/font-1.0/hidden-sets-rejected.png",
+      "sha256": "d90fcc3fc357d2b689c327777fec8c1d739d7fffa22d46e141da6e485241e48d"
+    },
+    {
+      "path": "pixel/font-1.0/hidden-sets-win.png",
+      "sha256": "449accac354d9cb0e94dc17d8ba074c916025b153a8fcaaa085000dddc4033b5"
+    },
+    {
+      "path": "pixel/font-1.0/honor-sets-next-draw.png",
+      "sha256": "601e5a14ac6361dda12e2c921b839e823f225026d0dec16655b1a1d2968ecf16"
+    },
+    {
+      "path": "pixel/font-1.0/honor-sets-rejected.png",
+      "sha256": "a6b5f0cd52d6b5841f6782a59e1382115156edec351025de8216dfb88cf7d4eb"
+    },
+    {
+      "path": "pixel/font-1.0/honor-sets-win.png",
+      "sha256": "f2619e26c08eadd2c4a97fc1c9a221d4bdc5958b2cc3679203fd8e06e2576f3f"
+    },
+    {
+      "path": "pixel/font-1.0/outside-sets-next-draw.png",
+      "sha256": "1aaf56d00ad9d19f8a0ba06a5fb151e587faf711ec989f7863d9a6d57b041c70"
+    },
+    {
+      "path": "pixel/font-1.0/outside-sets-rejected.png",
+      "sha256": "9b8a72738e2770ab2280c644377bb9e88f67b46d7368e1ba3fc065374c2d8fb7"
+    },
+    {
+      "path": "pixel/font-1.0/outside-sets-win.png",
+      "sha256": "a11185d135a508ea08e696b6d19059703a98ec27b6b344f61cc9dfcb1c07d02e"
+    },
+    {
+      "path": "pixel/font-1.0/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "baf345349d9a90417ec564805398ccc0720991e35e3141408a1f36b0a5904203"
+    },
+    {
+      "path": "pixel/font-1.5/even-sets-next-draw.png",
+      "sha256": "2c51853af383a123aa6fbded0135308d71f5946f101a4cb050150977edb2a9fd"
+    },
+    {
+      "path": "pixel/font-1.5/even-sets-rejected.png",
+      "sha256": "bd543fd1edc2b9ec27a6ba3f49c8c105dc14b2250cfd66a0eff5aad1b9a04c80"
+    },
+    {
+      "path": "pixel/font-1.5/even-sets-win.png",
+      "sha256": "9c86d73a41a8250ddc9e843be58fdd25dc1a441940448f6e9a983719a5af0e97"
+    },
+    {
+      "path": "pixel/font-1.5/hidden-sets-next-draw.png",
+      "sha256": "8c9ceb648883a90d0dd15b0ba179c4c9986e18569e4429da4b80f21a24eec827"
+    },
+    {
+      "path": "pixel/font-1.5/hidden-sets-rejected.png",
+      "sha256": "15c44b7eb1b3222b2ea24babb15bfd8f231aed041c3af838905c9b9fbb0eacad"
+    },
+    {
+      "path": "pixel/font-1.5/hidden-sets-win.png",
+      "sha256": "2bd29bccb7c84330e4beb47790c5080a7fa59c2f76ef625902289a9779c98971"
+    },
+    {
+      "path": "pixel/font-1.5/honor-sets-next-draw.png",
+      "sha256": "9ea063533d7fb171cae013b8c75a74a917ddd06282095a15fe1fff51becf04f9"
+    },
+    {
+      "path": "pixel/font-1.5/honor-sets-rejected.png",
+      "sha256": "48e2774f96f9c619ce5551d5d37ffb7ed988c2671c02eb395247bf48dd12c2d3"
+    },
+    {
+      "path": "pixel/font-1.5/honor-sets-win.png",
+      "sha256": "fbddf7bb12da065af7d7c5b13250d9339c2afd34ca34e3fccd231402851e0052"
+    },
+    {
+      "path": "pixel/font-1.5/outside-sets-next-draw.png",
+      "sha256": "b23d24f906f168544015e354e4b5821d0724c7267d3160da95796c5e3f8abb5f"
+    },
+    {
+      "path": "pixel/font-1.5/outside-sets-rejected.png",
+      "sha256": "446214c97acb99cac8ae9d12e5380ac09ccd87e20dd700fb82bd631b32690036"
+    },
+    {
+      "path": "pixel/font-1.5/outside-sets-win.png",
+      "sha256": "f18ece545a8e794b64d9af4a3da423a82b521cb72cdb8d5eb3dd12d1236fcb5c"
+    },
+    {
+      "path": "pixel/font-1.5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TEST-com.masterofchessstr-E07R487T4U5P4.games.competition_mahjong.challenge.CompetitionMahjongChallengeViewModelTest.xml",
+      "sha256": "f5b2333a0efa70844990c22134058913043d5e68ac3c779caed33563462f7e80"
+    },
+    {
+      "path": "TEST-com.masterofchessstrat-FU91LTSR2O05M.games.competition_mahjong.challenge.CompetitionMahjongChallengeLibraryTest.xml",
+      "sha256": "9f72f0a870b61c62ea325c1a91f3760244f19b1dc7f399834c77f039e1e4ca95"
+    }
+  ],
+  "tag": "v0.1.0-competition-mahjong-sets.1",
+  "evidence_root": ".build/competition-sets-december1",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeLibrary.kt",
+      "sha256": "026fd0bc308cc4d81d03c7423b3e5f69227b1afbf744ace70f7ee563aedcaafb"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongPracticePosition.kt",
+      "sha256": "f724a21f64d1d0cf465b3cc7389806508c20447daac0f67ff7d19c7fd5ab519d"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeLibraryTest.kt",
+      "sha256": "935e49cc3cc9c0cd4526bc06a049086f0dad15c0aa679d2278181102e493d7be"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/CompetitionMahjongChallengeNavigationTest.kt",
+      "sha256": "e88a96e028bb9e6a765499ca7a3eaca74d87b01fbd1b17263a8814b7285e701d"
+    }
+  ],
+  "feature_branch": "codex/competition-mahjong-sets"
+}

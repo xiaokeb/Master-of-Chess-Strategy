@@ -64,6 +64,10 @@ internal object CompetitionMahjongPracticePosition {
     const val MIXED_PUNGS_DISCARD_ID = "discard-for-mixed-pungs"
     const val PURE_PUNGS_DISCARD_ID = "discard-for-pure-pungs"
     const val FOUR_PUNGS_DISCARD_ID = "discard-for-four-pungs"
+    const val HONOR_SETS_DISCARD_ID = "discard-for-honor-sets"
+    const val OUTSIDE_SETS_DISCARD_ID = "discard-for-outside-sets"
+    const val EVEN_SETS_DISCARD_ID = "discard-for-even-sets"
+    const val HIDDEN_SETS_DISCARD_ID = "discard-for-hidden-sets"
     const val LITTLE_WINDS_DISCARD_ID = "discard-for-little-winds"
     private const val KONG_TILE = 1
     const val NINE_GATES_PUZZLE_ID = "live-nine-gates-exclusion"
@@ -183,6 +187,18 @@ internal object CompetitionMahjongPracticePosition {
         FOUR_PUNGS_DISCARD_ID to DiscardExercise(
             listOf(1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 14, 31), listOf(6, 7, 8, 14),
             CompetitionMahjongScoring.WMO_2021_KONGS, 15, 48, excludedFans = setOf(23, 24, 49)),
+        HONOR_SETS_DISCARD_ID to DiscardExercise(
+            listOf(22, 27, 28, 28, 28, 29, 29, 29, 31, 31, 31, 32, 32, 32), listOf(6, 7, 8, 27),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 11, 64, excludedFans = setOf(49, 55, 73)),
+        OUTSIDE_SETS_DISCARD_ID to DiscardExercise(
+            listOf(0, 0, 0, 13, 17, 17, 17, 26, 27, 27, 27, 31, 31, 31), listOf(6, 7, 8, 26),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 18, 32, excludedFans = setOf(49, 55, 73)),
+        EVEN_SETS_DISCARD_ID to DiscardExercise(
+            listOf(1, 1, 1, 12, 12, 12, 14, 23, 23, 23, 25, 25, 25, 27), listOf(6, 7, 8, 14),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 21, 24, excludedFans = setOf(49, 68, 76)),
+        HIDDEN_SETS_DISCARD_ID to DiscardExercise(
+            listOf(0, 1, 1, 1, 1, 2, 13, 13, 13, 25, 25, 25, 27, 33), listOf(6, 7, 8, 27),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 33, 16, excludedFans = setOf(66)),
     )
 
     fun isDiscardTraining(id: String): Boolean = id in discards

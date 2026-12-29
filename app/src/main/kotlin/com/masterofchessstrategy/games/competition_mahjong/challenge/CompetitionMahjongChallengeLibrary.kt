@@ -493,6 +493,22 @@ object CompetitionMahjongChallengeLibrary {
             CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
             "万子从二到五各有三张，留六条作将，该打哪张？", "",
             "打红中，自摸六条成将。一色四节高计 48 番，不另计一色三同顺、一色三节高和碰碰和。", setOf(15, 23, 24, 49)),
+        challenge(CompetitionMahjongPracticePosition.HONOR_SETS_DISCARD_ID, "四刻与将全用字牌",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "南风、西风、红中、发财各有三张，保留东风作将，该打哪张？", "",
+            "打五筒，自摸东风成将。字一色计 64 番，不另计碰碰和、全带幺和幺九刻。", setOf(11, 49, 55, 73)),
+        challenge(CompetitionMahjongPracticePosition.OUTSIDE_SETS_DISCARD_ID, "幺九与字牌成刻",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "保留一万、九条、东风和红中四副刻子，等九筒作将，该打哪张？", "",
+            "打五条，自摸九筒成将。混幺九计 32 番，不另计碰碰和、全带幺和幺九刻。", setOf(18, 49, 55, 73)),
+        challenge(CompetitionMahjongPracticePosition.EVEN_SETS_DISCARD_ID, "偶数牌成刻",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "二万、四条、六筒、八筒各有三张。要让将牌也是偶数牌，该打哪张？", "",
+            "打东风，自摸六条成将。全双刻计 24 番，不另计碰碰和、断幺和无字。", setOf(21, 49, 68, 76)),
+        challenge(CompetitionMahjongPracticePosition.HIDDEN_SETS_DISCARD_ID, "三副暗刻配一顺",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "保留二万、五条、八筒三副暗刻和一二三万顺子，等东风作将，该打哪张？", "",
+            "打白板，自摸东风成将。三暗刻计 16 番，不另计双暗刻。", setOf(33, 66)),
     ))
 
     init {
