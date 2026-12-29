@@ -362,6 +362,7 @@ private fun LanzhouMahjongEndgamePlay(
                     puzzle == LanzhouMahjongEndgame.ADDED_KONG -> "续杠后自摸，杠上开花"
                     puzzle == LanzhouMahjongEndgame.CONCEALED_KONG -> "暗杠后自摸，杠上开花"
                     board.outcome.kongDraw -> "明杠后自摸，杠上开花"
+                    puzzle == LanzhouMahjongEndgame.THREE_SIDED -> "听二、五、八条，南家五条点炮"
                     board.outcome.ready && board.outcome.payerSeat != null -> "报听后胡牌，南家点炮"
                     board.outcome.ready -> "报听后自摸"
                     else -> "南家点炮，东家胡牌"

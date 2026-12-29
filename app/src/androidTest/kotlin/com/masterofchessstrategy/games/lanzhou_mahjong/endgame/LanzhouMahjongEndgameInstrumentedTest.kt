@@ -245,6 +245,23 @@ class LanzhouMahjongEndgameInstrumentedTest {
             node("rewards").performScrollTo().assertTextEquals("残局奖励 11 星 · 110 分")
             capture("lz-eleven-win")
             assertEquals(11, completed())
+            click("back")
+            click("three-sided")
+            choose(13)
+            node("win").assertIsDisplayed()
+            capture("lz-twelve-offer")
+            click("pass")
+            awaitTag("missed")
+            assertEquals(11, completed())
+            click("replay")
+            choose(13)
+            click("win")
+            awaitTag("complete")
+            compose.onNodeWithText("听二、五、八条，南家五条点炮").performScrollTo().assertIsDisplayed()
+            node("scores").performScrollTo().assertTextEquals("东家 6 · 南家 -6 · 西家 0 · 北家 0")
+            node("rewards").performScrollTo().assertTextEquals("残局奖励 12 星 · 120 分")
+            capture("lz-twelve-win")
+            assertEquals(12, completed())
             assertTrue(database.matchOutcomeDao().listAll().isEmpty())
         } finally {
             compose.activityRule.scenario.close()
@@ -636,7 +653,11 @@ class LanzhouMahjongEndgameRulesInstrumentedTest {
     }
 
     @Test fun nativeReadyClaimHasOneDiscardAndNoSelfDraw() {
-        val puzzle = LanzhouMahjongEndgame.READY_CLAIM
+        verifyReadyClaim(LanzhouMahjongEndgame.READY_CLAIM)
+        verifyReadyClaim(LanzhouMahjongEndgame.THREE_SIDED)
+    }
+
+    private fun verifyReadyClaim(puzzle: LanzhouMahjongEndgame) {
         val tiles = LanzhouMahjongEndgameAttempt(puzzle).board.seats.first().concealedTiles.distinct()
         assertEquals(13, tiles.size)
         val claims = tiles.filter { tile ->

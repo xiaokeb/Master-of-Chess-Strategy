@@ -44,10 +44,12 @@ internal enum class LanzhouMahjongEndgame(
     READY_CLAIM("ready-claim", "报听接炮", "打出一张牌报听。南家出牌后，判断是否能用这张牌补成顺子胡牌。",
         LanzhouMahjongEndgameTheme.DISCARD_WIN),
     READY_PAIRS_CLAIM("ready-pairs-claim", "七对接炮", "保留六对，打出一张牌报听。判断南家的弃牌能否补齐最后一对。",
+        LanzhouMahjongEndgameTheme.DISCARD_WIN),
+    THREE_SIDED("three-sided", "三面听接炮", "保留三至七条的连张，打出一张牌报听。判断南家的弃牌能否组成两副顺子。",
         LanzhouMahjongEndgameTheme.DISCARD_WIN);
 
     val requiresReady get() = this == READY_WIN || this == READY_ROB_KONG || this == READY_SEVEN_PAIRS ||
-        this == READY_CLAIM || this == READY_PAIRS_CLAIM
+        this == READY_CLAIM || this == READY_PAIRS_CLAIM || this == THREE_SIDED
     val robsKong get() = this == ROB_KONG || this == READY_ROB_KONG
 }
 
@@ -104,13 +106,19 @@ internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEn
             listOf(0, 0, 3, 3, 6, 6, 9, 9, 12, 12, 13, 16, 16, 26),
             mapOf(53 to CLAIM_TILE),
         )
+        // 三至七条听二、五、八条。南家打五条，分别配入三四五和五六七。
+        LanzhouMahjongEndgame.THREE_SIDED -> fixedLanzhouPracticeRound(
+            listOf(0, 1, 2, 4, 4, 6, 7, 8, 11, 12, 13, 14, 15, 26),
+            mapOf(53 to CLAIM_TILE),
+        )
         LanzhouMahjongEndgame.READY_WIN -> fixedLanzhouPracticeRound(
             (0..8).toList() + listOf(9, 9, 9, 12, 18),
             mapOf(53 to 24, 54 to 25, 55 to 26, 56 to READY_MISS, 57 to 24, 58 to 25, 59 to 26, 60 to 12),
         )
     }
     private val responses = when (puzzle) {
-        LanzhouMahjongEndgame.DISCARD_WIN, LanzhouMahjongEndgame.READY_CLAIM, LanzhouMahjongEndgame.READY_PAIRS_CLAIM,
+        LanzhouMahjongEndgame.THREE_SIDED, LanzhouMahjongEndgame.DISCARD_WIN,
+        LanzhouMahjongEndgame.READY_CLAIM, LanzhouMahjongEndgame.READY_PAIRS_CLAIM,
         LanzhouMahjongEndgame.ROB_KONG, LanzhouMahjongEndgame.READY_ROB_KONG ->
             listOf(LanzhouMahjongActionKind.WIN, LanzhouMahjongActionKind.PASS)
         LanzhouMahjongEndgame.SEVEN_PAIRS, LanzhouMahjongEndgame.READY_SEVEN_PAIRS -> emptyList()

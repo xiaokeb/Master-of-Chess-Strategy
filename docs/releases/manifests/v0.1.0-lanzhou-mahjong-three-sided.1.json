@@ -1,0 +1,103 @@
+{
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgame.kt",
+      "sha256": "2dd66f15cb4e36bf6e7f26753e8d361eb27fa5dc7a071d17282022b6f1d3417c"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameRoute.kt",
+      "sha256": "a9b0743959cc5297c1e25d8fe7fd7ccdbd5a36bd0a7dacbb197acaa1cfeca2f5"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameProgressCodecTest.kt",
+      "sha256": "fbfd6a812219a5f73a084bc5007d615fd513875edcce6a826f85aea25a9957d4"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameInstrumentedTest.kt",
+      "sha256": "33fc1975c59deca9e03d3c54e25bf5421c07ff16a8c6a2e6f058151c88512614"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameBackupInstrumentedTest.kt",
+      "sha256": "d7bb35c0a447f4afa1de72bf0c763434e1a912374534fd41903d0cb161a21f62"
+    }
+  ],
+  "feature_branch": "codex/lanzhou-mahjong-three-sided",
+  "distribution": "source-only",
+  "tag": "v0.1.0-lanzhou-mahjong-three-sided.1",
+  "evidence": [
+    {
+      "sha256": "4de7bd84f4af769ac97bc7335dd509921513d3d82f9ba8876e5812c229fc94d3",
+      "path": "build.log"
+    },
+    {
+      "sha256": "cf7b3620936254ec4c7b82f1f9074d5fff190505e61b23dc4c12b42609cc428a",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "0010fbf0003dbb3cf81760c39d01d4d7116341ea70ab1489fae5db53dd7f64d8",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "7b31cd7e179898e01b3a12f1ada12c7eb49703e3cfd45cdba1d27461512cb7b7",
+      "path": "pixel/font-1.0/lz-twelve-offer.png"
+    },
+    {
+      "sha256": "75a13182fd83a73d1a670a5bb8275d239ce96e3dfa229a8ea79aa8f28c47ccb1",
+      "path": "pixel/font-1.0/lz-twelve-win.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "b59481115f23fa4d5e22a6bc374cc5a6baf483e7ab1c7ed09a21072a0e0540ad",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "87d29fac1e8c4408f71d4df5f5cbcaa2ac33edbd425213c6a31ed2497d53b4ff",
+      "path": "pixel/font-1.5/lz-twelve-offer.png"
+    },
+    {
+      "sha256": "5226c5f106331f74e006078cc58975fd067d733cad29e46d4cc935d33e47c33b",
+      "path": "pixel/font-1.5/lz-twelve-win.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "9e954ad7ee6779d8960d0ea8b236fee67a180c4091f201d37051e8adbabead51",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameProgressCodecTest.xml"
+    }
+  ],
+  "test": {
+    "restored_font": "1.0",
+    "model": "Pixel_7_Pro",
+    "lint_errors": 0,
+    "unit_tests": 9,
+    "runs": [
+      {
+        "font": "1.0",
+        "count": 18,
+        "selector": "com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameInstrumentedTest,com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameRulesInstrumentedTest,com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameBackupInstrumentedTest#sixthDailySurvivesWholeBackupWithoutAwardingASecondClear"
+      },
+      {
+        "font": "1.5",
+        "count": 1,
+        "selector": "com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameInstrumentedTest#readyClaimNeedsConfirmationAndOnlySouthPays"
+      }
+    ],
+    "instrumented_tests": 19.0,
+    "lint_warnings": 25,
+    "apks": {
+      "app-debug.apk": "10fdb66b8cbbc5fc2b6acb36ef35272ba6a357d8000e9427766ba835e9eff7c5",
+      "app-debug-androidTest.apk": "63051c41408070c9ca022adf83d6f9258a876ea440fc0330b09afe3c3e566d02"
+    }
+  },
+  "evidence_root": ".build/lanzhou-twelve-december1",
+  "base": "4df9e37bb0d93452c49e4b804c77b0746a3c24af"
+}
