@@ -38,6 +38,13 @@ internal object CompetitionMahjongPracticePosition {
     const val LAST_WALL_SELF_DRAW_ID = "live-final-wall-self-draw"
     const val LAST_WALL_TILE = 27
     const val LAST_WALL_PAYER = 3
+    const val CHICKEN_ID = "open-hand-no-other-fan"
+    const val MELDED_ID = "four-open-sets-claim"
+    fun openClaimTile(id: String): Int? = when (id) {
+        CHICKEN_ID -> 23
+        MELDED_ID -> 28
+        else -> null
+    }
     const val DOUBLE_KONG_ID = "double-concealed-kong-draw"
     const val CONCEALED_KONG_DRAW_ID = "self-draw-after-concealed-kong"
     const val EXPOSED_KONG_DRAW_ID = "self-draw-after-exposed-kong"
@@ -223,7 +230,7 @@ internal object CompetitionMahjongPracticePosition {
     fun isDiscardTraining(id: String): Boolean = id in discards
     fun isResponseTraining(id: String): Boolean =
         id == ROB_KONG_ID || id == LAST_WALL_CLAIM_ID || id == LAST_WALL_SELF_DRAW_ID ||
-            id == WIN_PRIORITY_ID || id == CLOSEST_WIN_ID
+            id == WIN_PRIORITY_ID || id == CLOSEST_WIN_ID || openClaimTile(id) != null
 
     fun isKongDrawTraining(id: String) =
         id == DOUBLE_KONG_ID || id == CONCEALED_KONG_DRAW_ID || id == EXPOSED_KONG_DRAW_ID || id == ADDED_KONG_DRAW_ID
@@ -564,6 +571,77 @@ internal object CompetitionMahjongPracticePosition {
                     result.winningFan.entries.none { it.id == 58 })
                 option.copy(totalFan = result.winningFan.totalFan, netScores = result.netScores)
             }
+        }
+    }
+
+    /** 南家吃一万，随后按题面逐轮碰牌。末次东家弃牌只待南家决定。 */
+    fun openClaim(id: String, decision: CompetitionMahjongRoundActionKind? = null): WinningTurn {
+        val tile = requireNotNull(openClaimTile(id))
+        val melded = id == MELDED_ID
+        val offers = if (melded) listOf(0, 13, 25, 31) else listOf(0)
+        val drops = if (melded) listOf(3, 4, 5, 7) else listOf(3)
+        val remaining = if (melded) listOf(28) else listOf(6, 6, 6, 12, 13, 14, 24, 25, 30, 30)
+        val hand = listOf(1, 2) + offers.drop(1).flatMap { listOf(it, it) } + remaining + drops
+        val slots = (4..7).toList() + (20..23) + (36..39) + 50
+        val fixed = slots.zip(hand).toMutableList()
+        fixed.add(49 to 0)
+        val journal = TrainingJournal().apply {
+            for ((index, offer) in offers.withIndex()) {
+                event(CompetitionMahjongRoundActionKind.DISCARD, 0, offer)
+                event(if (index == 0) CompetitionMahjongRoundActionKind.CHOW else CompetitionMahjongRoundActionKind.PUNG,
+                    1, offer)
+                event(CompetitionMahjongRoundActionKind.PASS, 2, offer)
+                event(CompetitionMahjongRoundActionKind.PASS, 3, offer)
+                event(CompetitionMahjongRoundActionKind.DISCARD, 1, drops[index])
+                passAfter(1, drops[index])
+                val slot = 53 + 3 * index
+                for (seat in 2..3) {
+                    val drawn = if (seat == 2) 15 else 16
+                    fixed.add(slot + seat - 2 to drawn)
+                    event(CompetitionMahjongRoundActionKind.DRAW, seat)
+                    event(CompetitionMahjongRoundActionKind.DISCARD, seat, drawn)
+                    passAfter(seat, drawn)
+                }
+                fixed.add(slot + 2 to (offers.getOrNull(index + 1) ?: tile))
+                event(CompetitionMahjongRoundActionKind.DRAW, 0)
+            }
+            event(CompetitionMahjongRoundActionKind.DISCARD, 0, tile)
+            event(CompetitionMahjongRoundActionKind.PASS, 2, tile)
+            event(CompetitionMahjongRoundActionKind.PASS, 3, tile)
+        }
+        val scoring = CompetitionMahjongScoring.WMO_2021_KONGS
+        return NativeCompetitionMahjongSession(0, viewerSeat = 1, scoring = scoring).use { session ->
+            val opening = withJournal(roundOpening(fixed, scoring), journal.bytes(), 1)
+            check(session.restore(opening) == RestoreResult.Restored)
+            val frame = session.snapshot()
+            val south = frame.seats[1]
+            check(frame.pendingSeat == 0 && frame.pendingTile == tile && south.concealedTiles.sorted() == remaining)
+            check(south.melds.map { it.tile } == offers && south.melds.all { it.fromSeat == 0 })
+            val turn = WinningTurn(remaining, tile, 0)
+            val win = CompetitionMahjongAction(CompetitionMahjongRoundActionKind.WIN, tile)
+            val pass = CompetitionMahjongAction(CompetitionMahjongRoundActionKind.PASS, tile)
+            check(win in session.legalActions() && pass in session.legalActions())
+            if (decision == null) return@use turn
+            require(decision == win.kind || decision == pass.kind)
+            val applied = session.apply(if (decision == win.kind) win else pass)
+            check(applied.accepted && !applied.falseWin)
+            val result = session.snapshot()
+            if (decision == pass.kind) {
+                check(result.winnerSeat == null && result.netScores.all { it == 0 } && result.currentSeat == 1)
+                return@use turn
+            }
+            val fan = result.winningFan
+            check(result.phase == CompetitionMahjongRoundPhase.WON && result.winnerSeat == 1 &&
+                result.payerSeat == 0 && result.winningTile == tile && fan.qualifies)
+            if (melded) {
+                check(fan.totalFan == 14 && fan.entries.any { it.id == 53 && it.points == 6 } &&
+                    fan.entries.any { it.id == 52 && it.points == 6 } &&
+                    fan.entries.any { it.id == 59 && it.points == 2 } && fan.entries.none { it.id == 79 })
+            } else {
+                check(fan.totalFan == 8 && fan.entries.single().id == 43)
+            }
+            check(result.netScores == listOf(-8 - fan.totalFan, 24 + fan.totalFan, -8, -8))
+            turn.copy(totalFan = fan.totalFan, netScores = result.netScores)
         }
     }
 

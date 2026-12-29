@@ -671,6 +671,45 @@ class CompetitionMahjongChallengeNavigationTest {
         resultText = "不计入起和", rewardText = "26 星 · 1570 分", expectedFlowers = listOf(34, 35),
     )
 
+    @Test fun chickenHandWinsWithOnlyEightFan() =
+        verifyOpenClaim(CompetitionMahjongPracticePosition.CHICKEN_ID, "chicken", "无番和计 8 番", "67 星 · 4850 分")
+
+    @Test fun meldedHandCombinesAllTypesAndDragonPung() =
+        verifyOpenClaim(CompetitionMahjongPracticePosition.MELDED_ID, "melded", "全求人计 6 番，五门齐计 6 番", "68 星 · 4930 分")
+
+    private fun verifyOpenClaim(id: String, label: String, explanation: String, reward: String) {
+        val result = CompetitionMahjongPracticePosition.openClaim(id, CompetitionMahjongRoundActionKind.WIN)
+        val fan = checkNotNull(result.totalFan)
+        assertEquals(listOf(-8 - fan, 24 + fan, -8, -8), result.netScores)
+        val before = CompetitionMahjongChallengeLibrary.challenges.takeWhile { it.id != id }.map { it.id }.toSet()
+        val store = RoomCompetitionMahjongChallengeProgress(database)
+        runBlocking {
+            before.forEach { store.complete(it) }
+            store.select(id)
+        }
+        compose.onNodeWithTag(HOME_COMPETITION_MAHJONG_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("competition_challenge_entry").performScrollTo().performClick()
+        waitFor("competition_mahjong_challenge_hand")
+        val offer = if (label == "chicken") "东家弃牌 6筒" else "东家弃牌 南"
+        compose.onNodeWithText(offer, substring = true).performScrollTo().assertIsDisplayed()
+        capture("$label-open")
+        compose.onNodeWithTag("competition_mahjong_challenge_pass_discard").performScrollTo().performClick()
+        compose.onNodeWithTag("competition_mahjong_challenge_feedback").performScrollTo()
+            .assertTextContains("轮到南家摸牌", substring = true)
+        assertEquals(before, runBlocking { store.load().completedIds })
+        capture("$label-pass")
+        compose.onNodeWithTag("competition_mahjong_challenge_confirm_win").performScrollTo().performClick()
+        waitFor("competition_mahjong_challenge_completed")
+        compose.onNodeWithTag("competition_mahjong_challenge_feedback").performScrollTo()
+            .assertTextContains(explanation, substring = true)
+        compose.onNodeWithText("本盘总番 $fan").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("competition_mahjong_challenge_rewards").performScrollTo()
+            .assertTextEquals("训练奖励 $reward")
+        assertEquals(before + id, runBlocking { store.load().completedIds })
+        assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
+        capture("$label-win")
+    }
+
     @Test fun lastWallClaimShowsExhaustiveDrawOrNativeSettlementAndAwardsOnce() {
         val id = CompetitionMahjongPracticePosition.LAST_WALL_CLAIM_ID
         val before = CompetitionMahjongChallengeLibrary.challenges.takeWhile { it.id != id }.map { it.id }.toSet()

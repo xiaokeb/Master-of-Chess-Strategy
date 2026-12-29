@@ -149,6 +149,8 @@ class CompetitionMahjongChallengeViewModel(
     private fun createSession(id: String): CompetitionMahjongChallengeSession {
         val challenge = checkNotNull(CompetitionMahjongChallengeLibrary.challenge(id)) { "牌型题不存在" }
         val opening = when (id) {
+            CompetitionMahjongPracticePosition.CHICKEN_ID, CompetitionMahjongPracticePosition.MELDED_ID ->
+                CompetitionMahjongPracticePosition.openClaim(id)
             CompetitionMahjongPracticePosition.LAST_WALL_CLAIM_ID -> CompetitionMahjongPracticePosition.lastWallClaim()
             CompetitionMahjongPracticePosition.LAST_WALL_SELF_DRAW_ID -> CompetitionMahjongPracticePosition.lastWallSelfDraw()
             else -> null

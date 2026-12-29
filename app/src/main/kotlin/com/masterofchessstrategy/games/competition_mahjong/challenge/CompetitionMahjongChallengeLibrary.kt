@@ -82,6 +82,7 @@ class CompetitionMahjongChallengeSession(
 ) {
     private val discardTraining = CompetitionMahjongPracticePosition.isDiscardTraining(challenge.id)
     private val robbingKong = challenge.id == CompetitionMahjongPracticePosition.ROB_KONG_ID
+    private val openTile = CompetitionMahjongPracticePosition.openClaimTile(challenge.id)
     private val lastWall = challenge.id == CompetitionMahjongPracticePosition.LAST_WALL_CLAIM_ID
     private val lastWallSelfDraw = challenge.id == CompetitionMahjongPracticePosition.LAST_WALL_SELF_DRAW_ID
     private val pungPriority = challenge.id == CompetitionMahjongPracticePosition.PUNG_PRIORITY_ID
@@ -91,6 +92,7 @@ class CompetitionMahjongChallengeSession(
     private val initial = CompetitionMahjongChallengeState(challenge, visibleHand = Collections.unmodifiableList(hand.toList()),
         discardTraining = discardTraining,
         winningTile = when {
+            openTile != null -> openTile
             robbingKong -> CompetitionMahjongPracticePosition.ROB_KONG_TILE
             lastWall || lastWallSelfDraw -> CompetitionMahjongPracticePosition.LAST_WALL_TILE
             pungPriority -> CompetitionMahjongPracticePosition.PUNG_PRIORITY_TILE
@@ -100,7 +102,7 @@ class CompetitionMahjongChallengeSession(
         discardFromSeat = when {
             robbingKong -> CompetitionMahjongPracticePosition.ROB_KONG_PAYER
             lastWall -> CompetitionMahjongPracticePosition.LAST_WALL_PAYER
-            pungPriority -> 0
+            pungPriority || openTile != null -> 0
             winPriority || closestWin -> CompetitionMahjongPracticePosition.WIN_PRIORITY_PAYER
             else -> null
         },
@@ -110,7 +112,7 @@ class CompetitionMahjongChallengeSession(
             lastWall -> "牌墙已空，请回应北家的弃牌。"
             lastWallSelfDraw -> "牌墙已空，请选择自摸或打出刚摸到的东风。"
             pungPriority -> "请选择吃牌或过牌。"
-            winPriority || closestWin -> "请回应东家的弃牌。"
+            openTile != null || winPriority || closestWin -> "请回应东家的弃牌。"
             challenge.id == CompetitionMahjongPracticePosition.ADDED_KONG_DRAW_ID -> "南家摸到第四张二万，可以把原碰加成杠。"
             challenge.id == CompetitionMahjongPracticePosition.EXPOSED_KONG_DRAW_ID -> "东家弃二万，请用手中的三张二万直明杠。"
             challenge.id == CompetitionMahjongPracticePosition.DOUBLE_KONG_ID ||
@@ -206,6 +208,7 @@ class CompetitionMahjongChallengeSession(
             roundFan = turn.totalFan.takeIf { closestWin },
             roundDeltas = if (closestWin) Collections.unmodifiableList(turn.netScores.toList()) else emptyList(),
             feedback = when {
+                openTile != null -> "过牌后轮到南家摸牌，本题尚未完成。可重新选择点和。"
                 robbingKong -> "过牌后，南家完成加杠并补牌。重新选择可练习抢杠和。"
                 winPriority -> "南家过牌后，西家碰东风并接手出牌。四席本盘分仍为 0。"
                 closestWin -> "南家过牌后，西家以七对点和。可以重新选择点和，观察两家都报和时的裁定。"
@@ -216,6 +219,7 @@ class CompetitionMahjongChallengeSession(
     }
 
     private fun applyResponse(kind: CompetitionMahjongRoundActionKind) = when {
+        openTile != null -> CompetitionMahjongPracticePosition.openClaim(challenge.id, kind)
         robbingKong -> CompetitionMahjongPracticePosition.robKong(kind)
         winPriority -> CompetitionMahjongPracticePosition.winPriority(kind)
         closestWin -> CompetitionMahjongPracticePosition.closestWin(kind)
@@ -540,6 +544,14 @@ object CompetitionMahjongChallengeLibrary {
             "你坐东家。暗杠二万后，观察补牌是否能再开一杠。", "",
             "双暗杠计 8 番，不另计暗杠和双暗刻。再补东风成将，杠上开花计 8 番，不另计自摸。",
             setOf(48, 46, 66, 67, 74, 80)),
+        challenge(CompetitionMahjongPracticePosition.CHICKEN_ID, "没有其他番种能和吗",
+            CompetitionMahjongChallengeTheme.CONTEXT, CompetitionMahjongChallengeLevel.MASTER,
+            "南家已吃一二三万，七八筒可等六筒或九筒。东家打出六筒，能否点和？", "",
+            "已吃牌，非门前清。两面听牌，北风作将，未形成其他番种。无番和计 8 番。", setOf(43)),
+        challenge(CompetitionMahjongPracticePosition.MELDED_ID, "四组副露等将牌",
+            CompetitionMahjongChallengeTheme.CONTEXT, CompetitionMahjongChallengeLevel.MASTER,
+            "南家已吃一二三万，碰五条、八筒和红中，只留一张南风。东家打出南风，能否点和？", "",
+            "全求人计 6 番，五门齐计 6 番，红中箭刻计 2 番。单钓将不重复计。", setOf(53, 52, 59, 79)),
     ))
 
     init {

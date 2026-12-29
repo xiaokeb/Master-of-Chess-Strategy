@@ -16,10 +16,10 @@ class CompetitionMahjongChallengeLibraryTest {
 
     @Test fun catalogHasFourLevelsThemesAndTraceableOfficialFanIds() {
         val values = CompetitionMahjongChallengeLibrary.challenges
-        assertEquals(66, values.size)
+        assertEquals(68, values.size)
         assertEquals(values.size, values.map { it.id }.toSet().size)
         CompetitionMahjongChallengeLevel.entries.forEach { level ->
-            assertEquals(if (level == CompetitionMahjongChallengeLevel.MASTER) 57 else 3, values.count { it.level == level })
+            assertEquals(if (level == CompetitionMahjongChallengeLevel.MASTER) 59 else 3, values.count { it.level == level })
         }
         CompetitionMahjongChallengeTheme.entries.forEach { theme ->
             assertTrue(values.any { it.theme == theme })
@@ -128,7 +128,9 @@ class CompetitionMahjongChallengeLibraryTest {
             CompetitionMahjongPracticePosition.KNITTED_DRAGON_DISCARD_ID to 4530,
             CompetitionMahjongPracticePosition.DOUBLE_HIDDEN_DISCARD_ID to 4610,
             CompetitionMahjongPracticePosition.MATCHING_CHOW_DISCARD_ID to 4690,
-            CompetitionMahjongPracticePosition.DOUBLE_KONG_ID to 4770)) {
+            CompetitionMahjongPracticePosition.DOUBLE_KONG_ID to 4770,
+            CompetitionMahjongPracticePosition.CHICKEN_ID to 4850,
+            CompetitionMahjongPracticePosition.MELDED_ID to 4930)) {
             assertTrue(progress.isUnlocked(id))
             progress = progress.complete(id)
             assertEquals(EndgameRewardTotals(progress.completedIds.size, progress.completedIds.size, points),

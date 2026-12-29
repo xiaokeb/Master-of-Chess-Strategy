@@ -117,6 +117,10 @@ internal fun CompetitionMahjongChallengeScreen(
                             val name = competitionMahjongTileName(tile)
                             val source = exercise.discardFromSeat
                             Text(when {
+                                exercise.challenge.id == CompetitionMahjongPracticePosition.CHICKEN_ID ->
+                                    "吃 123万 · 东家弃牌 $name"
+                                exercise.challenge.id == CompetitionMahjongPracticePosition.MELDED_ID ->
+                                    "吃 123万 · 碰 5条、8筒、中 · 东家弃牌 $name"
                                 source == null -> "本次摸牌 $name"
                                 exercise.robbingKong -> "${competitionMahjongTileName(27 + source)}家加杠 $name"
                                 else -> "${competitionMahjongTileName(27 + source)}家弃牌 $name"
