@@ -33,6 +33,32 @@ class FangqiLearningBackupAdapterTest {
         assertEquals(encoded, adapter.encode(decoded))
     }
 
+    @Test fun twelveClearBackupPreservesTodaysChoiceAndRotatesToTheNewPairTomorrow() {
+        // Fixed version-2 fields from the twelve-puzzle catalog, independent of today's encoder.
+        val saved = GameBackupRecord("FANGQI_LEARNING", listOf(
+            "4", "2", "13",
+            "daily:lfq-endgame-seal-01,1,2073600000",
+            "endgame:lfq-endgame-capture-block-01,1,10",
+            "endgame:lfq-endgame-double-pair-01,1,10",
+            "endgame:lfq-endgame-double-square-01,1,10",
+            "endgame:lfq-endgame-history-corner,1,10",
+            "endgame:lfq-endgame-rebuild-center,1,10",
+            "endgame:lfq-endgame-rebuild-corner,1,10",
+            "endgame:lfq-endgame-rebuild-edge,1,10",
+            "endgame:lfq-endgame-reform-01,1,10",
+            "endgame:lfq-endgame-repetition-block-01,1,10",
+            "endgame:lfq-endgame-seal-01,1,10",
+            "endgame:lfq-endgame-triple-seal-01,1,10",
+            "endgame:lfq-endgame-wide-pair-01,1,10",
+        ))
+        val date = LocalDate.ofEpochDay(24)
+        val restored = adapter.decode(saved)
+        assertEquals(saved, adapter.encode(restored))
+        assertEquals(EndgameRewardTotals(12, 12, 120), restored.endgameRewards)
+        assertEquals("lfq-endgame-seal-01", restored.dailySelection(date).puzzleId)
+        assertEquals("lfq-endgame-history-pair", restored.dailySelection(date.plusDays(1)).puzzleId)
+    }
+
     @Test fun eightClearsKeepTheirDailyChoiceAndUnlockOnlyTheFirstRebuild() {
         val ids = FangqiLearningCatalog.endgameIds
         val prior = ids.take(8).map { row(FangqiLearningCatalog.endgameKey(it)) }
