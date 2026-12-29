@@ -188,6 +188,19 @@ internal object FangqiEndgameContent {
             ),
             forcedBlockade = true,
         ),
+        FangqiEndgame(
+            "lfq-endgame-history-pair", "双子锁边",
+            "红方两步封锁两颗黑子。守住角上黑子的出口，再利用禁重封住另一颗的退路。",
+            FangqiEndgameTheme.BLOCKADE,
+            red = points(1 to 1, 3 to 1, 4 to 0, 0 to 1), black = points(0 to 0, 2 to 0),
+            initialPlayer = FangqiSide.BLACK,
+            openingMoves = listOf(
+                FangqiAction.Move(FangqiPoint(2, 0), FangqiPoint(2, 1)),
+                FangqiAction.Move(FangqiPoint(1, 1), FangqiPoint(1, 0)),
+                FangqiAction.Move(FangqiPoint(2, 1), FangqiPoint(2, 0)),
+            ),
+            forcedBlockade = true,
+        ),
     )
 
     fun requirePuzzle(id: String) = requireNotNull(puzzles.find { it.id == id }) { "未知方棋残局" }
