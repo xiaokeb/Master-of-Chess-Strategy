@@ -1,0 +1,123 @@
+{
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoLessonPracticeLink.kt",
+      "sha256": "8b1a7dd38e6b38f41cea85c570020e14e1834d4f6ea9a36b1273730bd7045abf"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoLessonPracticeLinkTest.kt",
+      "sha256": "e61be78c52c7e532927a833b653a5bb319f7424eb1ceb1db905afa0882cc22c3"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoLessonPracticeNavigationTest.kt",
+      "sha256": "1ab38602300d279cdc0ecaf142159f8d70fc19f6e8ae6de8e58a322f77a8ce7f"
+    }
+  ],
+  "feature_branch": "codex/go-shared-practice",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "8288a5834c1c914a5857cbc8a07edfc084a2bbba492fadc89348078aa4c7be2b"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "7efb3ea4c7638facf024c2bf6ca0b5a74206932dfe61c694f57d44f08d9506dd"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/capture-lesson-corner-bent-chain-capture.png",
+      "sha256": "8280386e85321894233a8c43b8f343f0d87654adebb69d34276951eaba3b82c7"
+    },
+    {
+      "path": "pixel/font-1.0/capture-lesson-diagonal-shared-exits.png",
+      "sha256": "d2ab620f4c6f039b6fb51482c564c6e4d934bcb081460ba12fb2392f50e15c89"
+    },
+    {
+      "path": "pixel/font-1.0/capture-lesson-edge-four-move-chase.png",
+      "sha256": "8c29ab538129c80ca9d0d1494fb726a873c328103359fec456782eab5ecadd6c"
+    },
+    {
+      "path": "pixel/font-1.0/capture-lesson-shared-liberty-squeeze.png",
+      "sha256": "4568ce0cc2ece9377bec9645a827854426466af875877db5491aeb2c913896d2"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "6e1cf3509d1477c6f133f6976c8fe89f6a02c498bf35da666e5fead3e6ed3c90"
+    },
+    {
+      "path": "pixel/font-1.0/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.5/capture-lesson-corner-bent-chain-capture.png",
+      "sha256": "1742c9faf68aa99e802205a3ada9dd485b9b46c6f00c220c9fe8e123aa84f007"
+    },
+    {
+      "path": "pixel/font-1.5/capture-lesson-diagonal-shared-exits.png",
+      "sha256": "d995116e1e7db51c8849b079d1cdba9ea30f71788ac7a1851033b366cca8d41d"
+    },
+    {
+      "path": "pixel/font-1.5/capture-lesson-edge-four-move-chase.png",
+      "sha256": "4e4e593b1cb8f623f1decc985b76da7e94eb065f5bbf61eaa94d5d67e5c05e4c"
+    },
+    {
+      "path": "pixel/font-1.5/capture-lesson-shared-liberty-squeeze.png",
+      "sha256": "4c0cbd77baf87e3425576be33a4a31f4baf20ab808a21ae636a7b677cbbd91a3"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "05f368f6d1e942542e78bf530eaffe289db4b48ee4814d6a8434c2189f999f91"
+    },
+    {
+      "path": "pixel/font-1.5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.data.GoLearningProgressCodecTest.xml",
+      "sha256": "0a8991d26fa4a4126f643f27d9f39a286543e905cb102c188b3192294dec07d3"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoLearningProgressTest.xml",
+      "sha256": "6a75a4cbc82391bf0a0ea5697f9e6fbb11715ab05df25daf22083af827bb38d7"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoLearningViewModelTest.xml",
+      "sha256": "1c8bcd73af5c131a7b286cb1e938ef0d3b04651a84b1de6f399b30e048c5326b"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoLessonPracticeLinkTest.xml",
+      "sha256": "32da34641228e39c37701e4040f5e2bb4b142b0072c74586fafafe711cc4c64e"
+    }
+  ],
+  "tag": "v0.1.0-go-shared-practice.1",
+  "base": "13f8e034fa732bd0910ee252f86b15016a9c991d",
+  "distribution": "source-only",
+  "evidence_root": ".build/go-public-liberties-december1",
+  "test": {
+    "unit_tests": 20,
+    "lint_errors": 0,
+    "model": "Pixel_7_Pro",
+    "apks": {
+      "app-debug.apk": "407a34154547f49fc125e52a31751f537336ef561eacc790d36725e84df6fe42",
+      "app-debug-androidTest.apk": "235e7135d0d793ce1560896d761b7a6f79244509a903f2e73f61e9e1d5034a61"
+    },
+    "lint_warnings": 25,
+    "instrumented_tests": 2.0,
+    "runs": [
+      {
+        "font": "1.0",
+        "count": 1,
+        "selector": "com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#captureLessonTeachesBentChainAndFourMoveChaseWithoutBypassingMainline"
+      },
+      {
+        "font": "1.5",
+        "count": 1,
+        "selector": "com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#captureLessonTeachesBentChainAndFourMoveChaseWithoutBypassingMainline"
+      }
+    ],
+    "restored_font": "1.0"
+  }
+}

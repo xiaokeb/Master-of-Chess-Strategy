@@ -8,7 +8,7 @@ import com.masterofchessstrategy.engine.GoPlayer
 class GoLessonPracticeLinkTest {
     @Test fun reviewedBasicAndAdvancedLinksPreserveLessonOrder() {
         val links = GoLearningLibrary.lessons.flatMap { GoLessonPracticeLink.forLesson(it.id) }
-        assertEquals(15, links.size)
+        assertEquals(17, links.size)
         links.forEach { link ->
             assertNotNull(GoLearningLibrary.lesson(link.lessonId))
             assertNotNull(GoEndgameLibrary.puzzle(link.puzzleId))
@@ -22,7 +22,8 @@ class GoLessonPracticeLinkTest {
             GoLessonPracticeLink.forLesson("connection").map { it.puzzleId },
         )
         assertEquals(
-            listOf("corner-capture", "shared-liberty-double-capture", "corner-bent-chain-capture", "edge-four-move-chase"),
+            listOf("corner-capture", "shared-liberty-double-capture", "corner-bent-chain-capture",
+                "shared-liberty-squeeze", "edge-four-move-chase", "diagonal-shared-exits"),
             GoLessonPracticeLink.forLesson("capture").map { it.puzzleId },
         )
         assertEquals(listOf("corner-counter-capture"), GoLessonPracticeLink.forLesson("suicide").map { it.puzzleId })

@@ -255,9 +255,11 @@ class GoLessonPracticeNavigationTest {
 
         val cases = listOf(
             "corner-bent-chain-capture" to listOf(BoardPosition(12, 2)),
+            "shared-liberty-squeeze" to listOf(BoardPosition(3, 3), BoardPosition(4, 4)),
             "edge-four-move-chase" to listOf(
                 BoardPosition(0, 3), BoardPosition(1, 5), BoardPosition(1, 6), BoardPosition(0, 7),
             ),
+            "diagonal-shared-exits" to listOf(BoardPosition(4, 4), BoardPosition(3, 3)),
         )
         cases.forEach { (id, moves) ->
             val puzzle = checkNotNull(GoEndgameLibrary.puzzle(id))
