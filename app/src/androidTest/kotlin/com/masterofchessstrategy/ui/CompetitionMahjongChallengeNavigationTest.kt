@@ -403,6 +403,9 @@ class CompetitionMahjongChallengeNavigationTest {
     ) {
         val hand = CompetitionMahjongPracticePosition.discardOpeningHand(puzzleId)
         assertEquals(14, hand.size)
+        if (puzzleId == CompetitionMahjongPracticePosition.HIDDEN_SETS_DISCARD_ID) {
+            assertEquals(4, hand.count { it == 1 })
+        }
         val winningDiscards = hand.distinct().filter { CompetitionMahjongPracticePosition.playDiscard(it, puzzleId) != null }
         assertEquals(listOf(correct), winningDiscards)
         val store = RoomCompetitionMahjongChallengeProgress(database)
@@ -626,7 +629,7 @@ class CompetitionMahjongChallengeNavigationTest {
 
     @Test fun hiddenSetsSettleWithExclusions() = verifyDiscardExercise(
         CompetitionMahjongPracticePosition.HIDDEN_SETS_DISCARD_ID, wrong = 27, correct = 33, draw = "东",
-        resultText = "三暗刻计 16 番", rewardText = "61 星 · 4370 分", evidencePrefix = "hidden-sets",
+        resultText = "三暗刻计 16 番，不另计双暗刻。四张二万分作一刻和一顺，四归一计 2 番", rewardText = "61 星 · 4370 分", evidencePrefix = "hidden-sets",
     )
 
     @Test fun littleWindsKeepWindPair() = verifyDiscardExercise(

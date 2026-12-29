@@ -508,7 +508,7 @@ object CompetitionMahjongChallengeLibrary {
         challenge(CompetitionMahjongPracticePosition.HIDDEN_SETS_DISCARD_ID, "三副暗刻配一顺",
             CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
             "保留二万、五条、八筒三副暗刻和一二三万顺子，等东风作将，该打哪张？", "",
-            "打白板，自摸东风成将。三暗刻计 16 番，不另计双暗刻。", setOf(33, 66)),
+            "打白板，自摸东风成将。三暗刻计 16 番，不另计双暗刻。四张二万分作一刻和一顺，四归一计 2 番。", setOf(33, 64, 66)),
     ))
 
     init {

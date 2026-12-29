@@ -95,6 +95,7 @@ internal object CompetitionMahjongPracticePosition {
         val fromDiscard: Boolean = false,
         val replacements: List<Int> = emptyList(),
         val excludedFans: Set<Int> = emptySet(),
+        val additionalFanPoints: Map<Int, Int> = emptyMap(),
     )
 
     private val discards = mapOf(
@@ -120,7 +121,7 @@ internal object CompetitionMahjongPracticePosition {
             CompetitionMahjongScoring.WMO_2021, 40, 8),
         ALL_TYPES_DISCARD_ID to DiscardExercise(
             listOf(0, 1, 2, 12, 13, 14, 21, 22, 23, 27, 27, 27, 31, 29), listOf(3, 16, 24, 31),
-            CompetitionMahjongScoring.WMO_2021, 52, 6),
+            CompetitionMahjongScoring.WMO_2021, 52, 6, additionalFanPoints = mapOf(FULLY_CONCEALED_SELF_DRAW to 4)),
         FOUR_CONCEALED_CLAIM_ID to DiscardExercise(
             listOf(0, 0, 0, 3, 3, 3, 12, 12, 12, 25, 25, 25, 27, 31), listOf(27),
             CompetitionMahjongScoring.WMO_2021, FOUR_CONCEALED_PUNGS, 64, fromDiscard = true),
@@ -171,7 +172,7 @@ internal object CompetitionMahjongPracticePosition {
             CompetitionMahjongScoring.WMO_2021_KONGS, 9, 64, excludedFans = setOf(38)),
         MIXED_SHIFT_DISCARD_ID to DiscardExercise(
             listOf(1, 2, 3, 11, 12, 13, 21, 22, 23, 26, 27, 31, 31, 31), listOf(6, 7, 8, 27),
-            CompetitionMahjongScoring.WMO_2021_KONGS, 51, 6),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 51, 6, additionalFanPoints = mapOf(59 to 2)),
         PURE_SHIFT_DISCARD_ID to DiscardExercise(
             listOf(1, 2, 2, 3, 3, 3, 4, 4, 5, 25, 27, 31, 31, 31), listOf(6, 7, 8, 25),
             CompetitionMahjongScoring.WMO_2021_KONGS, 30, 16),
@@ -198,7 +199,8 @@ internal object CompetitionMahjongPracticePosition {
             CompetitionMahjongScoring.WMO_2021_KONGS, 21, 24, excludedFans = setOf(49, 68, 76)),
         HIDDEN_SETS_DISCARD_ID to DiscardExercise(
             listOf(0, 1, 1, 1, 1, 2, 13, 13, 13, 25, 25, 25, 27, 33), listOf(6, 7, 8, 27),
-            CompetitionMahjongScoring.WMO_2021_KONGS, 33, 16, excludedFans = setOf(66)),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 33, 16, excludedFans = setOf(66),
+            additionalFanPoints = mapOf(64 to 2)),
     )
 
     fun isDiscardTraining(id: String): Boolean = id in discards
@@ -734,9 +736,9 @@ internal object CompetitionMahjongPracticePosition {
                 result.winningFan.qualifies &&
                 result.winningFan.entries.any { it.id == puzzle.fanId && it.points == puzzle.patternPoints })
             check(result.winningFan.entries.none { it.id in puzzle.excludedFans })
-            // 三色三步高只有六番，本题还须验证红中刻子的两番。
-            if (id == MIXED_SHIFT_DISCARD_ID) {
-                check(result.winningFan.entries.any { it.id == 59 && it.points == 2 })
+            // 逐项核对配番，避免其他番种凑足起和分后掩盖漏计。
+            puzzle.additionalFanPoints.forEach { (fanId, points) ->
+                check(result.winningFan.entries.any { it.id == fanId && it.points == points })
             }
             if (id == TRIPLE_PUNG_DISCARD_ID) {
                 check(result.winningFan.entries.none { it.id == 65 })
@@ -746,9 +748,6 @@ internal object CompetitionMahjongPracticePosition {
             }
             if (id == REVERSIBLE_DISCARD_ID) {
                 check(result.winningFan.entries.none { it.id == 75 })
-            }
-            if (id == ALL_TYPES_DISCARD_ID) {
-                check(result.winningFan.entries.any { it.id == FULLY_CONCEALED_SELF_DRAW && it.points == 4 })
             }
             if (flowers.isNotEmpty()) {
                 val fan = result.winningFan

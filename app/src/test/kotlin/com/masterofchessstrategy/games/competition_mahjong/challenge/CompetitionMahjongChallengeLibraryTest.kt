@@ -8,6 +8,12 @@ import java.util.zip.CRC32
 import kotlin.random.Random
 
 class CompetitionMahjongChallengeLibraryTest {
+    @Test fun hiddenPungsReferenceTileHogAndExcludeTwoConcealedPungs() {
+        val id = CompetitionMahjongPracticePosition.HIDDEN_SETS_DISCARD_ID
+        val challenge = CompetitionMahjongChallengeLibrary.challenges.single { it.id == id }
+        assertEquals(setOf(33, 64, 66), challenge.sourceFanIds)
+    }
+
     @Test fun catalogHasFourLevelsThemesAndTraceableOfficialFanIds() {
         val values = CompetitionMahjongChallengeLibrary.challenges
         assertEquals(61, values.size)
