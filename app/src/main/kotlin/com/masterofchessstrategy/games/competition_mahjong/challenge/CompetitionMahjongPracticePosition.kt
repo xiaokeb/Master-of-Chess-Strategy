@@ -38,6 +38,7 @@ internal object CompetitionMahjongPracticePosition {
     const val LAST_WALL_SELF_DRAW_ID = "live-final-wall-self-draw"
     const val LAST_WALL_TILE = 27
     const val LAST_WALL_PAYER = 3
+    const val DOUBLE_KONG_ID = "double-concealed-kong-draw"
     const val CONCEALED_KONG_DRAW_ID = "self-draw-after-concealed-kong"
     const val EXPOSED_KONG_DRAW_ID = "self-draw-after-exposed-kong"
     const val ADDED_KONG_DRAW_ID = "self-draw-after-added-kong"
@@ -225,7 +226,7 @@ internal object CompetitionMahjongPracticePosition {
             id == WIN_PRIORITY_ID || id == CLOSEST_WIN_ID
 
     fun isKongDrawTraining(id: String) =
-        id == CONCEALED_KONG_DRAW_ID || id == EXPOSED_KONG_DRAW_ID || id == ADDED_KONG_DRAW_ID
+        id == DOUBLE_KONG_ID || id == CONCEALED_KONG_DRAW_ID || id == EXPOSED_KONG_DRAW_ID || id == ADDED_KONG_DRAW_ID
 
     /** South responds to East's discard before West's competing pung is resolved. */
     fun pungPriority(decision: CompetitionMahjongRoundActionKind? = null): List<Int> {
@@ -371,13 +372,17 @@ internal object CompetitionMahjongPracticePosition {
     }
 
     /** Replays the same wall for the opening, the declared kong and the final settlement. */
-    fun kongDraw(id: String, declare: Boolean = false, settle: Boolean = false, holdForResponses: Boolean = false): WinningTurn {
+    fun kongDraw(id: String, declare: Boolean = false, settle: Boolean = false, holdForResponses: Boolean = false,
+        stopAfterFirst: Boolean = false): WinningTurn {
         require(isKongDrawTraining(id))
+        val doubleKong = id == DOUBLE_KONG_ID
+        require(!stopAfterFirst || (doubleKong && declare && !settle))
         val exposed = id == EXPOSED_KONG_DRAW_ID
         val added = id == ADDED_KONG_DRAW_ID
         require(!holdForResponses || (added && declare && !settle))
         val viewer = if (exposed || added) 1 else 0
-        val tiles = listOf(9, 10, 11, 21, 22, 23, 25, 25, 25, 27)
+        val tiles = if (doubleKong) listOf(9, 10, 11, 13, 13, 13, 21, 22, 23, 27)
+            else listOf(9, 10, 11, 21, 22, 23, 25, 25, 25, 27)
         val hand = List(if (added) 1 else if (exposed) 3 else 4) { KONG_TILE } + tiles
         val scoring = CompetitionMahjongScoring.WMO_2021_KONGS
         val opening = if (exposed) {
@@ -390,7 +395,7 @@ internal object CompetitionMahjongPracticePosition {
             }
             withJournal(wall, journal.bytes(), viewer)
         } else if (added) addedKongOpening(tiles, scoring)
-        else dealerOpening(hand, scoring = scoring, replacements = listOf(27))
+        else dealerOpening(hand, scoring = scoring, replacements = if (doubleKong) listOf(13, 27) else listOf(27))
         return NativeCompetitionMahjongSession(0, viewerSeat = viewer, scoring = scoring).use { session ->
             check(session.restore(opening) == RestoreResult.Restored)
             val initial = session.snapshot()
@@ -418,12 +423,28 @@ internal object CompetitionMahjongPracticePosition {
                 if (holdForResponses) return@use WinningTurn(hand, KONG_TILE, null)
                 check(session.advanceBots(0, 0, 3) == 3)
             }
+            if (doubleKong) {
+                // 第一次补牌只形成第二副暗杠，等待玩家再次声明。
+                val middle = session.snapshot()
+                val seat = middle.seats[viewer]
+                val second = CompetitionMahjongAction(kind, 13)
+                check(middle.drawnTile == 13 && middle.wallRemaining == initial.wallRemaining - 1 &&
+                    seat.melds.single().tile == KONG_TILE && seat.concealedTiles.count { it == 13 } == 4 &&
+                    second in session.legalActions())
+                if (stopAfterFirst) return@use WinningTurn(seat.concealedTiles.sorted(), 13, null)
+                check(session.apply(second).accepted)
+            }
             val frame = session.snapshot()
             val local = frame.seats[viewer]
-            val meld = local.melds.single()
+            val kongCount = if (doubleKong) 2 else 1
+            check(local.melds.size == kongCount)
+            if (doubleKong) check(local.melds.last().let {
+                it.kind == CompetitionMahjongMeldKind.KONG && it.tile == 13 && it.fromSeat == viewer && !it.addedKong
+            })
+            val meld = local.melds.first()
             val win = CompetitionMahjongAction(CompetitionMahjongRoundActionKind.WIN, 27)
             check(frame.phase == CompetitionMahjongRoundPhase.DISCARD && frame.currentSeat == viewer &&
-                frame.drawnTile == 27 && frame.wallRemaining == initial.wallRemaining - 1 &&
+                frame.drawnTile == 27 && frame.wallRemaining == initial.wallRemaining - kongCount &&
                 meld.kind == CompetitionMahjongMeldKind.KONG && meld.tile == KONG_TILE &&
                 meld.fromSeat == 0 && meld.addedKong == added && local.flowers.isEmpty() &&
                 frame.seats.filter { it.seat != viewer }.all { it.concealedTiles.isEmpty() } && win in session.legalActions())
@@ -434,6 +455,12 @@ internal object CompetitionMahjongPracticePosition {
             val result = session.snapshot()
             val fan = result.winningFan
             val payment = 8 + fan.totalFan
+            if (doubleKong) {
+                check(fan.entries.any { it.id == 48 && it.points == 8 && it.count == 1 })
+                check(fan.entries.none { it.id in setOf(66, 67, 74) })
+            } else if (!added && !exposed) {
+                check(fan.entries.any { it.id == 67 && it.points == 2 && it.count == 1 })
+            }
             check(applied.accepted && !applied.falseWin && result.phase == CompetitionMahjongRoundPhase.WON &&
                 result.winnerSeat == viewer && result.payerSeat == null && result.winningTile == 27 && fan.qualifies &&
                 fan.entries.any { it.id == 46 && it.points == 8 && it.count == 1 } &&

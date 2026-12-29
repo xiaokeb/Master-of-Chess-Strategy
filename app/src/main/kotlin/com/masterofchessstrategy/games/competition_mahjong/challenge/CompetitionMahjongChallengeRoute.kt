@@ -122,8 +122,11 @@ internal fun CompetitionMahjongChallengeScreen(
                                 else -> "${competitionMahjongTileName(27 + source)}家弃牌 $name"
                             })
                         }
-                        if (exercise.kongTraining && exercise.winningTile != null) {
+                        if (exercise.awaitingSecondKong) {
+                            Text("已暗杠 2万 · 补牌 5条", modifier = Modifier.testTag("competition_mahjong_challenge_first_kong"))
+                        } else if (exercise.kongTraining && exercise.winningTile != null) {
                             val meld = when {
+                                exercise.doubleKong -> "已暗杠 2万、5条"
                                 exercise.addedKong -> "已加杠 2万 · 原碰来自东家"
                                 exercise.exposedKong -> "已直明杠 2万 · 来自东家"
                                 else -> "已暗杠 2万"
@@ -149,7 +152,11 @@ internal fun CompetitionMahjongChallengeScreen(
                         if (exercise.kongTraining && !exercise.completed) {
                             if (exercise.winningTile == null) Button(onClick = onDeclareKong, enabled = state.canOperate,
                                 modifier = Modifier.testTag("competition_mahjong_challenge_declare_kong")) {
-                                Text(if (exercise.awaitingKongResponses) "查看三家回应" else "${exercise.kongLabel} 2万")
+                                Text(when {
+                                    exercise.awaitingKongResponses -> "查看三家回应"
+                                    exercise.awaitingSecondKong -> "暗杠 5条"
+                                    else -> "${exercise.kongLabel} 2万"
+                                })
                             } else Button(onClick = onConfirmWin, enabled = state.canOperate,
                                 modifier = Modifier.testTag("competition_mahjong_challenge_confirm_win")) { Text("自摸") }
                         }

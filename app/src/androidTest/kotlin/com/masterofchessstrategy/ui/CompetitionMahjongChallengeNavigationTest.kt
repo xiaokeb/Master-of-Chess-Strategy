@@ -820,10 +820,15 @@ class CompetitionMahjongChallengeNavigationTest {
         capture("added-kong-settlement")
     }
 
+    @Test fun doubleKongWaitsForBothDeclarationsBeforeWinning() {
+        verifyKongReplacement(CompetitionMahjongPracticePosition.DOUBLE_KONG_ID, exposed = false)
+    }
+
     private fun verifyKongReplacement(id: String, exposed: Boolean) {
+        val doubleKong = id == CompetitionMahjongPracticePosition.DOUBLE_KONG_ID
         val before = CompetitionMahjongChallengeLibrary.challenges.takeWhile { it.id != id }.map { it.id }.toSet()
         val caption = if (exposed) "直明杠" else "暗杠"
-        val evidence = if (exposed) "exposed-kong" else "concealed-kong"
+        val evidence = if (doubleKong) "double-kong" else if (exposed) "exposed-kong" else "concealed-kong"
         val store = RoomCompetitionMahjongChallengeProgress(database)
         runBlocking {
             before.forEach { store.complete(it) }
@@ -840,9 +845,17 @@ class CompetitionMahjongChallengeNavigationTest {
         capture("$evidence-start")
 
         kong.performClick()
+        if (doubleKong) {
+            waitFor("competition_mahjong_challenge_first_kong")
+            confirm.assertDoesNotExist()
+            assertEquals(before, runBlocking { store.load().completedIds })
+            kong.performScrollTo().assertTextEquals("暗杠 5条")
+            capture("double-kong-first")
+            kong.performClick()
+        }
         waitFor("competition_mahjong_challenge_kong_meld")
         compose.onNodeWithTag("competition_mahjong_challenge_kong_meld").performScrollTo()
-            .assertTextEquals(if (exposed) "已直明杠 2万 · 来自东家" else "已暗杠 2万")
+            .assertTextEquals(if (doubleKong) "已暗杠 2万、5条" else if (exposed) "已直明杠 2万 · 来自东家" else "已暗杠 2万")
         compose.onNodeWithText("本次摸牌 东").performScrollTo().assertIsDisplayed()
         assertEquals(before, runBlocking { store.load().completedIds })
         capture("$evidence-replacement")
@@ -864,7 +877,7 @@ class CompetitionMahjongChallengeNavigationTest {
         assertEquals(before + id, runBlocking { store.load().completedIds })
         assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
         compose.onNodeWithTag("competition_mahjong_challenge_rewards").performScrollTo()
-            .assertTextEquals(if (exposed) "训练奖励 30 星 · 1890 分" else "训练奖励 29 星 · 1810 分")
+            .assertTextEquals(if (doubleKong) "训练奖励 66 星 · 4770 分" else if (exposed) "训练奖励 30 星 · 1890 分" else "训练奖励 29 星 · 1810 分")
         capture("$evidence-settlement")
     }
 
