@@ -11,6 +11,11 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class LanzhouMahjongEndgameProgressCodecTest {
+    @Test fun threeSidedWaitsCycleWithoutChangingTheFirstDeal() {
+        val cycle = generateSequence(ThreeSidedWait.MIDDLE) { it.next() }.take(4).map { it.tile }.toList()
+        assertEquals(listOf(13, 10, 16, 13), cycle)
+    }
+
     @Test fun threeSidedClaimKeepsPreviousDailyAndRequiresElevenClears() {
         val puzzle = LanzhouMahjongEndgame.THREE_SIDED
         assertFalse(LanzhouMahjongEndgameProgress(10).isOpen(puzzle))

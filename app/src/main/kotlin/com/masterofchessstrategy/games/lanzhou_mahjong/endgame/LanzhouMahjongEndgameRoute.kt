@@ -83,8 +83,9 @@ private fun LanzhouMahjongEndgameContent(
     val puzzle = selected
     val ready = progress
     if (!retired && puzzle != null && ready != null) {
-        key(repository, puzzle, attempt) {
-            LanzhouMahjongEndgamePlay(puzzle, ready, dailyDate,
+        var wait by remember(repository, puzzle) { mutableStateOf(ThreeSidedWait.MIDDLE) }
+        key(repository, puzzle, attempt, wait) {
+            LanzhouMahjongEndgamePlay(puzzle, ready, dailyDate, wait, onNextWait = { wait = wait.next() },
                 onComplete = { progress = repository.complete(puzzle) }, onReplay = { attempt++ }, onList = {
                     selected = null
                     dailyDate = null
@@ -174,13 +175,15 @@ private fun LanzhouMahjongEndgamePlay(
     puzzle: LanzhouMahjongEndgame,
     progress: LanzhouMahjongEndgameProgress,
     dailyDate: LocalDate?,
+    wait: ThreeSidedWait,
+    onNextWait: () -> Unit,
     onComplete: suspend () -> Unit,
     onReplay: () -> Unit,
     onList: () -> Unit,
 ) {
-    val attempt = remember(puzzle) {
+    val attempt = remember(puzzle, wait) {
         try {
-            LanzhouMahjongEndgameAttempt(puzzle)
+            LanzhouMahjongEndgameAttempt(puzzle, wait)
         } catch (_: Exception) {
             null
         } catch (_: LinkageError) {
@@ -362,7 +365,7 @@ private fun LanzhouMahjongEndgamePlay(
                     puzzle == LanzhouMahjongEndgame.ADDED_KONG -> "续杠后自摸，杠上开花"
                     puzzle == LanzhouMahjongEndgame.CONCEALED_KONG -> "暗杠后自摸，杠上开花"
                     board.outcome.kongDraw -> "明杠后自摸，杠上开花"
-                    puzzle == LanzhouMahjongEndgame.THREE_SIDED -> "听二、五、八条，南家五条点炮"
+                    puzzle == LanzhouMahjongEndgame.THREE_SIDED -> "听二、五、八条，南家${wait.label}点炮"
                     board.outcome.ready && board.outcome.payerSeat != null -> "报听后胡牌，南家点炮"
                     board.outcome.ready -> "报听后自摸"
                     else -> "南家点炮，东家胡牌"
@@ -373,6 +376,12 @@ private fun LanzhouMahjongEndgamePlay(
                 else if (saveFailed) Button(onClick = { saveFailed = false; retry++ },
                     modifier = Modifier.testTag("lanzhou_mahjong_endgame_retry_save")) { Text("重试保存") }
                 else Text("正在保存通关进度…")
+                if (completed && puzzle == LanzhouMahjongEndgame.THREE_SIDED) {
+                    Text("组成顺子：${wait.sequences}")
+                    OutlinedButton(onNextWait, modifier = Modifier.testTag("lanzhou_mahjong_endgame_next_wait")) {
+                        Text("换一张练习")
+                    }
+                }
             }
             null -> Unit
         }

@@ -55,8 +55,20 @@ internal enum class LanzhouMahjongEndgame(
 
 internal enum class LanzhouMahjongEndgameStep { Claim, Discard, AddedKong, ConcealedKong, ReadyDiscard, SelfDraw, Missed, Won }
 
+internal enum class ThreeSidedWait(val tile: Int, val label: String, val sequences: String) {
+    MIDDLE(13, "五条", "三四五条、五六七条"),
+    LOW(10, "二条", "二三四条、五六七条"),
+    HIGH(16, "八条", "三四五条、六七八条");
+
+    fun next() = entries[(ordinal + 1) % entries.size]
+}
+
 /** Fixed authentic actions own an isolated Native history. A puzzle result never updates match statistics. */
-internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEndgame) {
+internal class LanzhouMahjongEndgameAttempt(
+    private val puzzle: LanzhouMahjongEndgame,
+    wait: ThreeSidedWait = ThreeSidedWait.MIDDLE,
+) {
+    private val claimTile = if (puzzle == LanzhouMahjongEndgame.THREE_SIDED) wait.tile else CLAIM_TILE
     private var history = when (puzzle) {
         LanzhouMahjongEndgame.ROB_KONG -> southOffersKong(apply(beforeRobKong(), 0, discard(18)))
         LanzhouMahjongEndgame.READY_ROB_KONG -> beforeRobKong()
@@ -106,10 +118,10 @@ internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEn
             listOf(0, 0, 3, 3, 6, 6, 9, 9, 12, 12, 13, 16, 16, 26),
             mapOf(53 to CLAIM_TILE),
         )
-        // 三至七条听二、五、八条。南家打五条，分别配入三四五和五六七。
+        // 固定东家手牌，只改变南家下一张摸牌及随后打出的牌。
         LanzhouMahjongEndgame.THREE_SIDED -> fixedLanzhouPracticeRound(
             listOf(0, 1, 2, 4, 4, 6, 7, 8, 11, 12, 13, 14, 15, 26),
-            mapOf(53 to CLAIM_TILE),
+            mapOf(53 to claimTile),
         )
         LanzhouMahjongEndgame.READY_WIN -> fixedLanzhouPracticeRound(
             (0..8).toList() + listOf(9, 9, 9, 12, 18),
@@ -192,7 +204,7 @@ internal class LanzhouMahjongEndgameAttempt(private val puzzle: LanzhouMahjongEn
                 if (offered == null) { step = LanzhouMahjongEndgameStep.Missed; return }
                 if (declareReady && responses.isNotEmpty()) {
                     // 先处理东家的报听弃牌，再让南家出牌或申请续杠，保留东家确认窗口。
-                    val pending = if (puzzle.robsKong) southOffersKong(offered) else southDrawAndDiscard(offered, CLAIM_TILE)
+                    val pending = if (puzzle.robsKong) southOffersKong(offered) else southDrawAndDiscard(offered, claimTile)
                     publish(pending, if (canWin(pending)) LanzhouMahjongEndgameStep.Claim else LanzhouMahjongEndgameStep.Missed)
                     if (step == LanzhouMahjongEndgameStep.Claim) checkResponses()
                     return

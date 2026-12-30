@@ -1,0 +1,107 @@
+{
+  "tag": "v0.1.0-lanzhou-mahjong-rotate.1",
+  "feature_branch": "codex/lanzhou-mahjong-rotate",
+  "test": {
+    "unit_tests": 10,
+    "lint_errors": 0,
+    "lint_warnings": 25,
+    "apks": {
+      "app-debug.apk": "e3e6656e0d3dcc25501e361f488d93baa7b59d3d7be17f00d25ac41c01d2c9d0",
+      "app-debug-androidTest.apk": "3d130874d976218219b2e8495af3ab71816fdc30ecd4a40587fd9c59e7684a5a"
+    },
+    "model": "Pixel_7_Pro",
+    "restored_font": "1.0",
+    "runs": [
+      {
+        "selector": "com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameInstrumentedTest,com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameRulesInstrumentedTest,com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameBackupInstrumentedTest#sixthDailySurvivesWholeBackupWithoutAwardingASecondClear",
+        "font": "1.0",
+        "count": 18
+      },
+      {
+        "selector": "com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameInstrumentedTest#readyClaimNeedsConfirmationAndOnlySouthPays",
+        "font": "1.5",
+        "count": 1
+      }
+    ],
+    "instrumented_tests": 19.0
+  },
+  "base": "a392aed32c7c02b33d6f7eccd52b3247799c12e1",
+  "evidence": [
+    {
+      "sha256": "85f0c76246b95ba9578665c6a4974d34adfa1a7e05f26786ea9d5374c37ad1ed",
+      "path": "build.log"
+    },
+    {
+      "sha256": "5a2a3e60139f7e3eb222621e3a8eca5262fd0bee6fc207e06d203a55b5260e90",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "4f8e5374ebc18b0191f1b5a07f0c9662b2e132ea13476738911192bfd28d840c",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "7b9606363bb3f07bac54bd98c36999e2247b28c64babf644248a7cdff72a9dec",
+      "path": "pixel/font-1.0/lz-high.png"
+    },
+    {
+      "sha256": "0d1e591dcb19c77a11c6ea5075154b011dcf0808e0fa150a9677f40d1d99e9d2",
+      "path": "pixel/font-1.0/lz-low.png"
+    },
+    {
+      "sha256": "75a13182fd83a73d1a670a5bb8275d239ce96e3dfa229a8ea79aa8f28c47ccb1",
+      "path": "pixel/font-1.0/lz-twelve-win.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "9dd5f6501ebc3a3ec22c4dd17d0c94fe63e97f79bd617d85b2927649c15f0dd6",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "7e22d2a6914f1fd15477c7dc183b57ae55ec0172e75f9cf3ba317d0031ec5295",
+      "path": "pixel/font-1.5/lz-high.png"
+    },
+    {
+      "sha256": "a841c7ff3952c4e0128e88a6f6edb72816760841f4b4480a36db8f050d110911",
+      "path": "pixel/font-1.5/lz-low.png"
+    },
+    {
+      "sha256": "5226c5f106331f74e006078cc58975fd067d733cad29e46d4cc935d33e47c33b",
+      "path": "pixel/font-1.5/lz-twelve-win.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "95b2fd2a2cc53d6949b43d6ba6699d081cb061dbb8c5683f75699cd2de36304f",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameProgressCodecTest.xml"
+    }
+  ],
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgame.kt",
+      "sha256": "82284bc9238cf95f60f44485b50fee7649d228e79403890d938bd649570fdae7"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameRoute.kt",
+      "sha256": "781159889e4684a24635f5edcb16fe972e9c2ccadc8042b32fdbeb593d7d37bc"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameProgressCodecTest.kt",
+      "sha256": "c2e86ee5b70af52417c8a35594e3998ba0911be4c596fe24a849132bf8018ce9"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameInstrumentedTest.kt",
+      "sha256": "ca5bab391d79ebf3e8d919456835b211e99fa0e31688dc4c2433ccf6764b1bf0"
+    }
+  ],
+  "evidence_root": ".build/lanzhou-rotate-december1",
+  "distribution": "source-only"
+}

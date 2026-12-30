@@ -261,6 +261,17 @@ class LanzhouMahjongEndgameInstrumentedTest {
             node("scores").performScrollTo().assertTextEquals("东家 6 · 南家 -6 · 西家 0 · 北家 0")
             node("rewards").performScrollTo().assertTextEquals("残局奖励 12 星 · 120 分")
             capture("lz-twelve-win")
+            for ((tile, groups) in listOf("二条" to "二三四条、五六七条", "八条" to "三四五条、六七八条")) {
+                click("next_wait")
+                choose(13)
+                click("win")
+                awaitTag("complete")
+                compose.onNodeWithText("听二、五、八条，南家${tile}点炮").performScrollTo().assertIsDisplayed()
+                compose.onNodeWithText("组成顺子：$groups").performScrollTo().assertIsDisplayed()
+                node("rewards").assertTextEquals("残局奖励 12 星 · 120 分")
+                node("next_wait").performScrollTo()
+                capture(if (tile == "二条") "lz-low" else "lz-high")
+            }
             assertEquals(12, completed())
             assertTrue(database.matchOutcomeDao().listAll().isEmpty())
         } finally {
@@ -654,20 +665,22 @@ class LanzhouMahjongEndgameRulesInstrumentedTest {
 
     @Test fun nativeReadyClaimHasOneDiscardAndNoSelfDraw() {
         verifyReadyClaim(LanzhouMahjongEndgame.READY_CLAIM)
-        verifyReadyClaim(LanzhouMahjongEndgame.THREE_SIDED)
+        for (wait in ThreeSidedWait.entries) {
+            verifyReadyClaim(LanzhouMahjongEndgame.THREE_SIDED, wait)
+        }
     }
 
-    private fun verifyReadyClaim(puzzle: LanzhouMahjongEndgame) {
-        val tiles = LanzhouMahjongEndgameAttempt(puzzle).board.seats.first().concealedTiles.distinct()
+    private fun verifyReadyClaim(puzzle: LanzhouMahjongEndgame, wait: ThreeSidedWait = ThreeSidedWait.MIDDLE) {
+        val tiles = LanzhouMahjongEndgameAttempt(puzzle, wait).board.seats.first().concealedTiles.distinct()
         assertEquals(13, tiles.size)
         val claims = tiles.filter { tile ->
-            val attempt = LanzhouMahjongEndgameAttempt(puzzle).apply { discardTile(tile) }
+            val attempt = LanzhouMahjongEndgameAttempt(puzzle, wait).apply { discardTile(tile) }
             if (attempt.step == LanzhouMahjongEndgameStep.Missed) return@filter false
             assertEquals(LanzhouMahjongEndgameStep.Claim, attempt.step)
             val board = attempt.board
             assertTrue(board.seats.first().ready)
             assertTrue(board.seats.drop(1).all { it.concealedTiles.isEmpty() })
-            assertEquals(13, board.pendingTile)
+            assertEquals(wait.tile, board.pendingTile)
             assertEquals(1, board.pendingSeat)
             attempt.winFromDraw()
             attempt.claim(LanzhouMahjongActionKind.PUNG)
