@@ -677,7 +677,17 @@ class CompetitionMahjongChallengeNavigationTest {
     @Test fun meldedHandCombinesAllTypesAndDragonPung() =
         verifyOpenClaim(CompetitionMahjongPracticePosition.MELDED_ID, "melded", "全求人计 6 番，五门齐计 6 番", "68 星 · 4930 分")
 
-    private fun verifyOpenClaim(id: String, label: String, explanation: String, reward: String) {
+    @Test fun edgeClaimRequiresSeven() =
+        verifyOpenClaim(CompetitionMahjongPracticePosition.EDGE_CLAIM_ID, "edge", "边张计 1 番", "69 星 · 5010 分", 77, "7万")
+
+    @Test fun middleClaimRequiresEight() =
+        verifyOpenClaim(CompetitionMahjongPracticePosition.CLOSED_CLAIM_ID, "middle", "嵌张计 1 番", "70 星 · 5090 分", 78, "8万")
+
+    @Test fun pairClaimRequiresEast() =
+        verifyOpenClaim(CompetitionMahjongPracticePosition.PAIR_CLAIM_ID, "pair", "单钓计 1 番", "71 星 · 5170 分", 79, "东")
+
+    private fun verifyOpenClaim(id: String, label: String, explanation: String, reward: String,
+                                waitFan: Int? = null, offered: String = if (label == "chicken") "6筒" else "南") {
         val result = CompetitionMahjongPracticePosition.openClaim(id, CompetitionMahjongRoundActionKind.WIN)
         val fan = checkNotNull(result.totalFan)
         assertEquals(listOf(-8 - fan, 24 + fan, -8, -8), result.netScores)
@@ -690,7 +700,7 @@ class CompetitionMahjongChallengeNavigationTest {
         compose.onNodeWithTag(HOME_COMPETITION_MAHJONG_TAG).performScrollTo().performClick()
         compose.onNodeWithTag("competition_challenge_entry").performScrollTo().performClick()
         waitFor("competition_mahjong_challenge_hand")
-        val offer = if (label == "chicken") "东家弃牌 6筒" else "东家弃牌 南"
+        val offer = "东家弃牌 $offered"
         compose.onNodeWithText(offer, substring = true).performScrollTo().assertIsDisplayed()
         capture("$label-open")
         compose.onNodeWithTag("competition_mahjong_challenge_pass_discard").performScrollTo().performClick()
@@ -698,7 +708,16 @@ class CompetitionMahjongChallengeNavigationTest {
             .assertTextContains("轮到南家摸牌", substring = true)
         assertEquals(before, runBlocking { store.load().completedIds })
         capture("$label-pass")
-        compose.onNodeWithTag("competition_mahjong_challenge_confirm_win").performScrollTo().performClick()
+        if (waitFan != null) {
+            assertEquals(14, fan)
+            val wrong = if (waitFan == 77) 78 else 77
+            compose.onNodeWithTag("competition_mahjong_challenge_wait_$wrong").performScrollTo().performClick()
+            compose.waitUntil(15_000) {
+                compose.onAllNodesWithText("听法不对", substring = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            assertEquals(before, runBlocking { store.load().completedIds })
+            compose.onNodeWithTag("competition_mahjong_challenge_wait_$waitFan").performScrollTo().performClick()
+        } else compose.onNodeWithTag("competition_mahjong_challenge_confirm_win").performScrollTo().performClick()
         waitFor("competition_mahjong_challenge_completed")
         compose.onNodeWithTag("competition_mahjong_challenge_feedback").performScrollTo()
             .assertTextContains(explanation, substring = true)

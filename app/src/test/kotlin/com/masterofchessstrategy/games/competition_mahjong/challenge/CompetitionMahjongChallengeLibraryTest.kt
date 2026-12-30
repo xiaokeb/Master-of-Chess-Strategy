@@ -16,10 +16,10 @@ class CompetitionMahjongChallengeLibraryTest {
 
     @Test fun catalogHasFourLevelsThemesAndTraceableOfficialFanIds() {
         val values = CompetitionMahjongChallengeLibrary.challenges
-        assertEquals(68, values.size)
+        assertEquals(71, values.size)
         assertEquals(values.size, values.map { it.id }.toSet().size)
         CompetitionMahjongChallengeLevel.entries.forEach { level ->
-            assertEquals(if (level == CompetitionMahjongChallengeLevel.MASTER) 59 else 3, values.count { it.level == level })
+            assertEquals(if (level == CompetitionMahjongChallengeLevel.MASTER) 62 else 3, values.count { it.level == level })
         }
         CompetitionMahjongChallengeTheme.entries.forEach { theme ->
             assertTrue(values.any { it.theme == theme })
@@ -130,7 +130,10 @@ class CompetitionMahjongChallengeLibraryTest {
             CompetitionMahjongPracticePosition.MATCHING_CHOW_DISCARD_ID to 4690,
             CompetitionMahjongPracticePosition.DOUBLE_KONG_ID to 4770,
             CompetitionMahjongPracticePosition.CHICKEN_ID to 4850,
-            CompetitionMahjongPracticePosition.MELDED_ID to 4930)) {
+            CompetitionMahjongPracticePosition.MELDED_ID to 4930,
+            CompetitionMahjongPracticePosition.EDGE_CLAIM_ID to 5010,
+            CompetitionMahjongPracticePosition.CLOSED_CLAIM_ID to 5090,
+            CompetitionMahjongPracticePosition.PAIR_CLAIM_ID to 5170)) {
             assertTrue(progress.isUnlocked(id))
             progress = progress.complete(id)
             assertEquals(EndgameRewardTotals(progress.completedIds.size, progress.completedIds.size, points),
@@ -153,6 +156,27 @@ class CompetitionMahjongChallengeLibraryTest {
     @Test fun allOfficialFanNumbersAreReferencedAcrossTheCatalog() {
         val references = CompetitionMahjongChallengeLibrary.challenges.flatMap { it.sourceFanIds }
         assertEquals((1..81).toSet(), references.toSet())
+    }
+
+    @Test fun waitClassificationRequiresTheRightAnswerBeforeSettlement() {
+        val library = CompetitionMahjongChallengeLibrary.challenges
+        val codec = CompetitionMahjongChallengeProgressCodec
+        val old = CompetitionMahjongChallengeProgress(library.take(68).map { it.id }.toSet())
+        var progress = checkNotNull(codec.decode(codec.encode(old)))
+        for ((index, challenge) in library.drop(68).withIndex()) {
+            assertTrue(progress.isUnlocked(challenge.id))
+            library.drop(69 + index).forEach { assertFalse(progress.isUnlocked(it.id)) }
+            val session = CompetitionMahjongChallengeSession(challenge)
+            assertThrows(IllegalArgumentException::class.java) { session.confirmWin() }
+            for (fan in (77..79).filter { it != 77 + index }) {
+                val wrong = session.answer(fan.toString())
+                assertFalse(wrong.completed)
+                assertNull(wrong.roundFan)
+                assertTrue(wrong.feedback.orEmpty().contains("听法不对"))
+            }
+            progress = progress.complete(challenge.id)
+        }
+        assertEquals(EndgameRewardTotals(71, 71, 5170), competitionChallengeRewards(progress.completedIds))
     }
 
     @Test fun savedDailyChoiceSurvivesOpenClaimExpansionAndUnlocksInOrder() {

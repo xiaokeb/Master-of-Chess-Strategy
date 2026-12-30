@@ -40,9 +40,23 @@ internal object CompetitionMahjongPracticePosition {
     const val LAST_WALL_PAYER = 3
     const val CHICKEN_ID = "open-hand-no-other-fan"
     const val MELDED_ID = "four-open-sets-claim"
+    const val EDGE_CLAIM_ID = "open-claim-edge"
+    const val CLOSED_CLAIM_ID = "open-claim-middle"
+    const val PAIR_CLAIM_ID = "open-claim-pair"
+
+    fun waitFan(id: String): Int? = when (id) {
+        EDGE_CLAIM_ID -> 77
+        CLOSED_CLAIM_ID -> 78
+        PAIR_CLAIM_ID -> 79
+        else -> null
+    }
+
     fun openClaimTile(id: String): Int? = when (id) {
         CHICKEN_ID -> 23
         MELDED_ID -> 28
+        EDGE_CLAIM_ID -> 6
+        CLOSED_CLAIM_ID -> 7
+        PAIR_CLAIM_ID -> 27
         else -> null
     }
     const val DOUBLE_KONG_ID = "double-concealed-kong-draw"
@@ -580,7 +594,13 @@ internal object CompetitionMahjongPracticePosition {
         val melded = id == MELDED_ID
         val offers = if (melded) listOf(0, 13, 25, 31) else listOf(0)
         val drops = if (melded) listOf(3, 4, 5, 7) else listOf(3)
-        val remaining = if (melded) listOf(28) else listOf(6, 6, 6, 12, 13, 14, 24, 25, 30, 30)
+        // 三种独听共用同一副完成牌，只抽走本题东家要打出的那张牌。
+        val wait = waitFan(id)
+        val remaining = when {
+            melded -> listOf(28)
+            wait != null -> listOf(6, 7, 8, 9, 10, 11, 18, 19, 20, 27, 27) - tile
+            else -> listOf(6, 6, 6, 12, 13, 14, 24, 25, 30, 30)
+        }
         val hand = listOf(1, 2) + offers.drop(1).flatMap { listOf(it, it) } + remaining + drops
         val slots = (4..7).toList() + (20..23) + (36..39) + 50
         val fixed = slots.zip(hand).toMutableList()
@@ -637,6 +657,9 @@ internal object CompetitionMahjongPracticePosition {
                 check(fan.totalFan == 14 && fan.entries.any { it.id == 53 && it.points == 6 } &&
                     fan.entries.any { it.id == 52 && it.points == 6 } &&
                     fan.entries.any { it.id == 59 && it.points == 2 } && fan.entries.none { it.id == 79 })
+            } else if (wait != null) {
+                val points = fan.entries.associate { it.id to it.points }
+                check(fan.totalFan == 14 && points == mapOf(41 to 8, 55 to 4, 72 to 1, wait to 1)) { "独听计番不符 $points" }
             } else {
                 check(fan.totalFan == 8 && fan.entries.single().id == 43)
             }

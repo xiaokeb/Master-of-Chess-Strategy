@@ -117,7 +117,8 @@ internal fun CompetitionMahjongChallengeScreen(
                             val name = competitionMahjongTileName(tile)
                             val source = exercise.discardFromSeat
                             Text(when {
-                                exercise.challenge.id == CompetitionMahjongPracticePosition.CHICKEN_ID ->
+                                exercise.challenge.id == CompetitionMahjongPracticePosition.CHICKEN_ID ||
+                                    CompetitionMahjongPracticePosition.waitFan(exercise.challenge.id) != null ->
                                     "吃 123万 · 东家弃牌 $name"
                                 exercise.challenge.id == CompetitionMahjongPracticePosition.MELDED_ID ->
                                     "吃 123万 · 碰 5条、8筒、中 · 东家弃牌 $name"
@@ -181,7 +182,7 @@ internal fun CompetitionMahjongChallengeScreen(
                             }
                         }
                         if (exercise.responseTraining && !exercise.completed) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 val selfDraw = exercise.discardFromSeat == null
                                 OutlinedButton(onPassClaim, enabled = state.canOperate, modifier = Modifier.testTag(
                                     when {
@@ -190,7 +191,14 @@ internal fun CompetitionMahjongChallengeScreen(
                                         else -> "competition_mahjong_challenge_pass_discard"
                                     },
                                 )) { Text(if (selfDraw) "打出东风" else "过") }
-                                Button(onConfirmWin, enabled = state.canOperate,
+                                if (CompetitionMahjongPracticePosition.waitFan(exercise.challenge.id) != null) {
+                                    for ((fan, label) in listOf(77 to "边张", 78 to "嵌张", 79 to "单钓")) {
+                                        Button(onClick = { onAnswer(fan.toString()) }, enabled = state.canOperate,
+                                            modifier = Modifier.testTag("competition_mahjong_challenge_wait_$fan")) {
+                                            Text("${label}点和")
+                                        }
+                                    }
+                                } else Button(onConfirmWin, enabled = state.canOperate,
                                     modifier = Modifier.testTag("competition_mahjong_challenge_confirm_win")) {
                                     Text(when {
                                         exercise.robbingKong -> "抢杠和"
