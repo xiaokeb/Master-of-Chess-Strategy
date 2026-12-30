@@ -372,16 +372,21 @@ private fun LanzhouMahjongEndgamePlay(
                 })
                 EndgameScores(board.netScores, directions)
                 EndgameRewards(progress)
-                if (completed) Text("本题已通关", modifier = Modifier.testTag("lanzhou_mahjong_endgame_complete"))
-                else if (saveFailed) Button(onClick = { saveFailed = false; retry++ },
+                if (completed) {
+                    // 横屏保留手牌对照空间，窄屏允许顺子说明和换题按钮换行。
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("本题已通关", Modifier.align(Alignment.CenterVertically)
+                            .testTag("lanzhou_mahjong_endgame_complete"))
+                        if (puzzle == LanzhouMahjongEndgame.THREE_SIDED) {
+                            Text("组成顺子：${wait.sequences}", Modifier.align(Alignment.CenterVertically))
+                            OutlinedButton(onNextWait, modifier = Modifier.testTag("lanzhou_mahjong_endgame_next_wait")) {
+                                Text("换一张练习")
+                            }
+                        }
+                    }
+                } else if (saveFailed) Button(onClick = { saveFailed = false; retry++ },
                     modifier = Modifier.testTag("lanzhou_mahjong_endgame_retry_save")) { Text("重试保存") }
                 else Text("正在保存通关进度…")
-                if (completed && puzzle == LanzhouMahjongEndgame.THREE_SIDED) {
-                    Text("组成顺子：${wait.sequences}")
-                    OutlinedButton(onNextWait, modifier = Modifier.testTag("lanzhou_mahjong_endgame_next_wait")) {
-                        Text("换一张练习")
-                    }
-                }
             }
             null -> Unit
         }

@@ -260,6 +260,13 @@ class LanzhouMahjongEndgameInstrumentedTest {
             compose.onNodeWithText("听二、五、八条，南家五条点炮").performScrollTo().assertIsDisplayed()
             node("scores").performScrollTo().assertTextEquals("东家 6 · 南家 -6 · 西家 0 · 北家 0")
             node("rewards").performScrollTo().assertTextEquals("残局奖励 12 星 · 120 分")
+            fun checkWaitLayout() {
+                node("next_wait").performScrollTo().assertIsDisplayed()
+                val finalHand = node("hand").assertIsDisplayed().fetchSemanticsNode()
+                assertEquals(finalHand.size.height.toFloat(), finalHand.boundsInRoot.height, 1f)
+                assertEquals(finalHand.size.width.toFloat(), finalHand.boundsInRoot.width, 1f)
+            }
+            checkWaitLayout()
             capture("lz-twelve-win")
             for ((tile, groups) in listOf("二条" to "二三四条、五六七条", "八条" to "三四五条、六七八条")) {
                 click("next_wait")
@@ -269,7 +276,7 @@ class LanzhouMahjongEndgameInstrumentedTest {
                 compose.onNodeWithText("听二、五、八条，南家${tile}点炮").performScrollTo().assertIsDisplayed()
                 compose.onNodeWithText("组成顺子：$groups").performScrollTo().assertIsDisplayed()
                 node("rewards").assertTextEquals("残局奖励 12 星 · 120 分")
-                node("next_wait").performScrollTo()
+                checkWaitLayout()
                 capture(if (tile == "二条") "lz-low" else "lz-high")
             }
             assertEquals(12, completed())
