@@ -400,13 +400,14 @@ void probe_deep_gap(GoEngine& engine, const std::vector<GoPoint>& anchors, std::
 
 // A defense may capture elsewhere. Check every legal move, including pass, before
 // reporting an immediate capture. This diagnostic never adjudicates territory.
-void probe_atari_defenses(GoEngine& engine, GoPoint anchor) {
+void probe_atari_defenses(GoEngine& engine, GoPoint anchor, bool check_control) {
     const auto defender = engine.stone_at(anchor.x, anchor.y);
     if (!defender || *defender == GoStone::empty) throw std::invalid_argument("expected a group anchor");
     const auto size = engine.board_size();
     const auto loc = Location::getLoc(anchor.x, anchor.y, size);
     std::vector<Move> setup;
-    if (analysis_board(engine, setup).getNumLiberties(loc) != 1)
+    const auto original = analysis_board(engine, setup);
+    if (original.getNumLiberties(loc) != 1)
         throw std::invalid_argument("expected a group in atari");
     if (!engine.apply(make_go_resume_play(*defender == GoStone::black ? 0 : 1)).accepted)
         throw std::runtime_error("cannot resume defense");
@@ -420,6 +421,7 @@ void probe_atari_defenses(GoEngine& engine, GoPoint anchor) {
         const auto board = analysis_board(branch, stones);
         const int liberties = board.getNumLiberties(loc);
         std::string reply = "-";
+        auto capture = Board::NULL_LOC;
         if (liberties == 1) {
             auto stone = loc;
             Loc last = Board::NULL_LOC;
@@ -436,6 +438,7 @@ void probe_atari_defenses(GoEngine& engine, GoPoint anchor) {
                 if (branch.stone_at(anchor.x, anchor.y) != GoStone::empty)
                     throw std::logic_error("capture did not remove the group");
                 reply = move_label(attack);
+                capture = last;
                 ++captured;
             }
         }
@@ -443,12 +446,33 @@ void probe_atari_defenses(GoEngine& engine, GoPoint anchor) {
         GoEngine replay(size);
         if (!replay.restore(record).restored || replay.serialize() != record)
             throw std::runtime_error("cannot replay atari defense");
-        std::cout << "defense," << move_label(defense) << ',' << liberties << ',' << reply << '\n';
+        std::cout << "defense," << move_label(defense) << ',' << liberties << ',' << reply;
+        if (check_control) {
+            bool controlled = false;
+            if (capture != Board::NULL_LOC) {
+                std::vector<Move> final_stones;
+                const auto final_board = analysis_board(replay, final_stones);
+                Color area[Board::MAX_ARR_SIZE];
+                final_board.calculateArea(area, false, false, false, false);
+                const auto attacker = getOpp(original.colors[loc]);
+                controlled = final_board.colors[capture] == attacker && area[capture] == attacker;
+                // Follow the original chain even when the defense connected extra stones.
+                auto target = loc;
+                do {
+                    controlled &= final_board.colors[target] == C_EMPTY && area[target] == attacker;
+                    target = original.next_in_chain[target];
+                } while (target != loc);
+            }
+            std::cout << ',' << controlled;
+        }
+        std::cout << '\n';
     }
     std::cout << "immediate-captures," << captured << ',' << defenses.size() << '\n';
 }
 
-void probe_atari(GoEngine& engine, const std::vector<GoPoint>& anchors) {
+enum class AtariMode { enclosed_proof, counterplay };
+
+void probe_atari(GoEngine& engine, const std::vector<GoPoint>& anchors, AtariMode mode) {
     const auto defender = engine.stone_at(anchors.front().x, anchors.front().y);
     if (!defender || *defender == GoStone::empty) throw std::invalid_argument("expected a group anchor");
     const auto attacker = *defender == GoStone::black ? GoStone::white : GoStone::black;
@@ -477,7 +501,7 @@ void probe_atari(GoEngine& engine, const std::vector<GoPoint>& anchors) {
         }
         auto stone = loc;
         do {
-            if (area[stone] != color) {
+            if (mode == AtariMode::enclosed_proof && area[stone] != color) {
                 std::cout << "result,unknown,original-territory\n";
                 return;
             }
@@ -513,6 +537,29 @@ void probe_atari(GoEngine& engine, const std::vector<GoPoint>& anchors) {
             return controlled[Location::getLoc(point.x, point.y, size)] == color;
         });
     };
+    // Counterplay outside settled territory is diagnostic only. A capture or
+    // even local control after every reply cannot certify the original area.
+    if (mode == AtariMode::counterplay) {
+        const auto replies = engine.legal_actions();
+        std::cout << "capture," << move_label(capture_action) << ',' << group.size() << ','
+                  << held(engine) << ',' << replies.size() << '\n';
+        for (const auto& reply : replies) {
+            auto branch = engine;
+            if (!branch.apply(reply).accepted) throw std::logic_error("listed counterplay was rejected");
+            const auto record = branch.serialize();
+            GoEngine replay(size);
+            if (!replay.restore(record).restored || replay.serialize() != record)
+                throw std::runtime_error("cannot replay counterplay");
+            std::vector<Move> stones;
+            const auto board = analysis_board(replay, stones);
+            const auto liberties = board.colors[liberty] == color ? board.getNumLiberties(liberty) : 0;
+            const bool reoccupied = !anchors_present(replay, group, GoStone::empty);
+            std::cout << "reply," << move_label(reply) << ',' << liberties << ',' << reoccupied
+                      << ',' << held(replay) << '\n';
+        }
+        std::cout << "result,diagnostic,counterplay\n";
+        return;
+    }
     if (!held(engine)) {
         std::cout << "result,unknown,territory-after-capture\n";
         return;
@@ -701,7 +748,8 @@ int main(int argc, char** argv) {
                 "[--groups | --resume-probe B|W x,y|pass [...] | --first-replies x,y [...] "
                 "| --joint-gap attack x,y [...] | --joint-gap-deep attack x,y [...] "
                 "| --joint-gap-focus attack x,y [...] | --joint-gap-sibling attack x,y [...] "
-                "| --atari-defenses x,y | --atari-proof x,y [x,y ...] "
+                "| --atari-defenses x,y | --atari-defense-control x,y | --atari-counterplay x,y "
+                "| --atari-proof x,y [x,y ...] "
                 "| --two-capture-proof attack x,y [x,y ...] | --capture-and-hold attack x,y [x,y ...] "
                 "| --enclose-in-two attack x,y [x,y ...] "
                 "| output.mocg [x,y ...]]");
@@ -734,7 +782,9 @@ int main(int argc, char** argv) {
         }
         const std::string_view mode = argv[3];
         if (mode != "--resume-probe" && mode != "--first-replies" && mode != "--single-gap" && mode != "--joint-gap" &&
-            mode != "--atari-defenses" && mode != "--atari-proof" && mode != "--two-capture-proof" && mode != "--capture-and-hold" &&
+            mode != "--atari-defenses" && mode != "--atari-defense-control" &&
+            mode != "--atari-counterplay" && mode != "--atari-proof" &&
+            mode != "--two-capture-proof" && mode != "--capture-and-hold" &&
             mode != "--enclose-in-two" && mode != "--joint-gap-deep" && mode != "--joint-gap-focus" &&
             mode != "--joint-gap-sibling" && std::filesystem::exists(argv[3])) {
             throw std::invalid_argument("review output already exists");
@@ -742,9 +792,9 @@ int main(int argc, char** argv) {
         if (!engine.undo() || !engine.undo() || engine.phase() != GoPhase::scoring) {
             throw std::runtime_error("cannot reopen the raw agreement");
         }
-        if (mode == "--atari-defenses") {
+        if (mode == "--atari-defenses" || mode == "--atari-defense-control") {
             if (argc != 5) throw std::invalid_argument("expected a single atari anchor");
-            probe_atari_defenses(engine, point(argv[4]));
+            probe_atari_defenses(engine, point(argv[4]), mode == "--atari-defense-control");
             return 0;
         }
         if (mode == "--resume-probe") {
@@ -772,11 +822,16 @@ int main(int argc, char** argv) {
             else probe_deep_gap(engine, anchors, argv[4], mode);
             return 0;
         }
+        if (mode == "--atari-counterplay") {
+            if (argc != 5) throw std::invalid_argument("expected a single counterplay anchor");
+            probe_atari(engine, {point(argv[4])}, AtariMode::counterplay);
+            return 0;
+        }
         if (mode == "--atari-proof") {
             if (argc < 5) throw std::invalid_argument("--atari-proof requires a group anchor");
             std::vector<GoPoint> anchors;
             for (int index = 4; index < argc; ++index) anchors.push_back(point(argv[index]));
-            probe_atari(engine, anchors);
+            probe_atari(engine, anchors, AtariMode::enclosed_proof);
             return 0;
         }
         if (mode == "--two-capture-proof" || mode == "--capture-and-hold" || mode == "--enclose-in-two") {

@@ -1,0 +1,305 @@
+{
+  "evidence_root": ".build/go-counterplay-dec30-2",
+  "tag": "v0.1.0-go-atari-counterplay.1",
+  "review": {
+    "fully_controlled_groups": 5,
+    "changes_to_adjudication": 0,
+    "branches": 5381,
+    "targets": 25,
+    "slots": 13
+  },
+  "baseline": "38b7113c99fce281a39f400c4eb2c86b650c4887",
+  "evidence": [
+    {
+      "sha256": "20b9275c941cee714c6196a2aaae4d8247a6edd7c38d648df03f732b6d79d97a",
+      "path": "032-1-0.log"
+    },
+    {
+      "sha256": "4214880334ac01eca0c987ec5729c34523e15ba6734655a45185856d9f5f5459",
+      "path": "032-17-16.log"
+    },
+    {
+      "sha256": "db24768a8fcf2ba76c64b06ef3ad7c6d40d41e0424967b407265dce1f9f0debf",
+      "path": "032-2-9.log"
+    },
+    {
+      "sha256": "97c7258819e265d40fc2d1a50ed1d4007cb594c8f91b6933c9ccb7214cfd7c13",
+      "path": "037-10-6.log"
+    },
+    {
+      "sha256": "74cb0f4514111e07970beb879358c8ffc70499c9ffea514a224c6ca98a44b452",
+      "path": "039-11-16.log"
+    },
+    {
+      "sha256": "f3e1145c28dd17bbdb9214fe613ef82a014a6f366a6f62ccce2a919942fa2df7",
+      "path": "043-7-13.log"
+    },
+    {
+      "sha256": "0a00690e96e582c483f6a67bb76b506564503c26fb74c87395de16a6f5124fc9",
+      "path": "047-12-16.log"
+    },
+    {
+      "sha256": "f056679282820676d65ea91d57021b0006a35b130e74b0aaa813772d872fa58a",
+      "path": "047-4-2.log"
+    },
+    {
+      "sha256": "72b171a8633b9c086d3c49182c188b4a81aad964ad08c4d111e2fe7a0014a282",
+      "path": "056-1-0.log"
+    },
+    {
+      "sha256": "f5a388b2c6bfe9e2ecbd369b0b77c0c9f999e0c2efd8edd53216214fbf5040b0",
+      "path": "080-0-3.log"
+    },
+    {
+      "sha256": "5a0c394ad0d60480526907f11e30f122ade9d0f1d4443b227888cb04ae07680a",
+      "path": "080-10-1.log"
+    },
+    {
+      "sha256": "4e08e48c9b4a2b21512e2f3145489db98532ae5aa2a1d2a19c7118cc1f18a866",
+      "path": "080-10-4.log"
+    },
+    {
+      "sha256": "3a954a22451b7eeb1c25fff81db8788ecea9390af57c88f6c5e31e6aec421c32",
+      "path": "080-11-9.log"
+    },
+    {
+      "sha256": "0e52d241bc29616dde777eb11ca37cdb7fbc4c3a1af6a295775808c5c41c186e",
+      "path": "080-18-1.log"
+    },
+    {
+      "sha256": "715c1c10229ecdfe672987bc86751e8ff4f68a2b09f7039c1f110792639637e5",
+      "path": "080-3-0.log"
+    },
+    {
+      "sha256": "b8e39ae4a8de9f1e636ac478175ef081ff0d344f1c2ef28a1d21859cd67be704",
+      "path": "080-5-2.log"
+    },
+    {
+      "sha256": "90365d67cc9d545c73726d3f022486574f3ea291430ab8f282477a0f3a86c204",
+      "path": "081-3-0.log"
+    },
+    {
+      "sha256": "931d0029b4ce9216fbadc6e662674e1cc20673d29d90cd7355e88ebfedd40825",
+      "path": "086-15-16.log"
+    },
+    {
+      "sha256": "f6d984b95d6e4ae514b59c54975d6b72a82dab3a27db8bba975b2d2a99ae54ac",
+      "path": "090-18-1.log"
+    },
+    {
+      "sha256": "3bb97879af1f46af0b3c07a99a0039652e9e9f5efb158cddd52e281374717e87",
+      "path": "090-2-6.log"
+    },
+    {
+      "sha256": "6f71767305a945bcd94216946d26e47ac7b80b23d119c253d3f63d1d0e090124",
+      "path": "091-17-13.log"
+    },
+    {
+      "sha256": "9b74cbdffd2c2875a65c4cf3a40d05b09b5bf462ffe35ee10c942921f9b909d1",
+      "path": "134-16-9.log"
+    },
+    {
+      "sha256": "409193e9547078e196b1b431fe098fe26d6715d4feb0235ee4bda2c481a72938",
+      "path": "142-0-15.log"
+    },
+    {
+      "sha256": "ef75ff9032b3f3fc2351e886a82b5de5968d7c8df5c308033d4e4cc4fbab262b",
+      "path": "142-0-8.log"
+    },
+    {
+      "sha256": "e71692e23b62586b87896a5669614d3ffb6b1f8033da433a980766393478421d",
+      "path": "142-7-1.log"
+    },
+    {
+      "sha256": "f3bea6e57e8883f282ecf26df49d1ed35c26351c4e2c8bce2e56732d46d7de4b",
+      "path": "audit.tsv"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "build-arm64-v8a.log"
+    },
+    {
+      "sha256": "4418e5c362f043d50614ab343c426eb892b88163fffc7dc5e1e2ae0ae3d39520",
+      "path": "build-receipt.json"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "build-x86_64.log"
+    },
+    {
+      "sha256": "db57cbad62c3b848ee9a64e03d371f97e9abed5e0ebd90a4281f9445dd551a8f",
+      "path": "control-032-1-0.log"
+    },
+    {
+      "sha256": "b7518cfa5dbfd0dcc8053e25e475a58103b7bdd7cd3ad6fdf8936e2ef742a4f0",
+      "path": "control-032-17-16.log"
+    },
+    {
+      "sha256": "5c2bf0bfe82aed0637eb2bc1c23896e6003c2c4fdfabfefe27432e33163cfa7c",
+      "path": "control-032-2-9.log"
+    },
+    {
+      "sha256": "3b397008d347ce0225783180c6ea6be7fcdcf92a51a06905b86e7a4aa9a9af74",
+      "path": "control-037-10-6.log"
+    },
+    {
+      "sha256": "b4c95aa91ef8e6ea51d618c1d8ff12bab3b6e057c64d1d51a0492ee5939e0e83",
+      "path": "control-039-11-16.log"
+    },
+    {
+      "sha256": "50c7f5a8e88089ef34bf3f169c3dfe4f9ec3a100629d420b480b39c012dda321",
+      "path": "control-043-7-13.log"
+    },
+    {
+      "sha256": "8fdf54005480544d6f9e915d85dc017eede18f9fd51358f8b6900a1782e821f9",
+      "path": "control-047-12-16.log"
+    },
+    {
+      "sha256": "9f0800e41537f64c4a75cfff50af48c7780dce55fa535f80f4b08b35a2286090",
+      "path": "control-047-4-2.log"
+    },
+    {
+      "sha256": "e90a0ca831759a16c00378bd701e5e50029957363a6dea0fa36a13bbbe392a97",
+      "path": "control-056-1-0.log"
+    },
+    {
+      "sha256": "afba860dabdce6c00652d8750a8285df5b0291669a0fab8b01fdf9b1ee28ff32",
+      "path": "control-080-0-3.log"
+    },
+    {
+      "sha256": "cc8974bf7c553396ecc83ca934a4add4872262bcd3656e2b27788e67cf849bfc",
+      "path": "control-080-10-1.log"
+    },
+    {
+      "sha256": "b203d844d97618446c71a7188ef7f67e432c78365b0a28d5abe386c4f6b4ef11",
+      "path": "control-080-10-4.log"
+    },
+    {
+      "sha256": "359aa1e68a322bcc87bd15907a36331959b420c049ee4cf8878c8e3a103c1bc0",
+      "path": "control-080-11-9.log"
+    },
+    {
+      "sha256": "335c58a4576115453caaada283e7f6b70785674ef4b11f498a8b3391146b59f8",
+      "path": "control-080-18-1.log"
+    },
+    {
+      "sha256": "2704c696b7342e16cb498f4bc02d9dc5b94f69396a1a93a3457390ae917124db",
+      "path": "control-080-3-0.log"
+    },
+    {
+      "sha256": "ffde0e8002988c1916ed6fe636ce71c35366f59a188b7a9a05164521eb445f5a",
+      "path": "control-080-5-2.log"
+    },
+    {
+      "sha256": "6e7d6f326781455fd7e0786c1589796dd0149fdd415646f05c789402824ccead",
+      "path": "control-081-3-0.log"
+    },
+    {
+      "sha256": "11a5eaaa2e38542398700679d9d61445de7fe74d18ec4fb448c51a4b9f2fb2dd",
+      "path": "control-086-15-16.log"
+    },
+    {
+      "sha256": "4fbe71152be5bc98ef1d6d82b2aa928f20bf9a849835cca80124b42d328afe5e",
+      "path": "control-090-18-1.log"
+    },
+    {
+      "sha256": "8c0eb820b0c855fd7242a312000b81b805ae784ef5443b83794acce2d3eec10b",
+      "path": "control-090-2-6.log"
+    },
+    {
+      "sha256": "dd07b3e9f5cffe28921d928aeb9dc474b680c12109e4060005da230b1be58257",
+      "path": "control-091-17-13.log"
+    },
+    {
+      "sha256": "755335d1677d90b5c11327424b29378baeccff6c2ae1ab35b34b625c4b99e296",
+      "path": "control-134-16-9.log"
+    },
+    {
+      "sha256": "096d36a4950ec2ec69222af2681b8c935a867d3714cb06a98c3a0ae445c74659",
+      "path": "control-142-0-15.log"
+    },
+    {
+      "sha256": "9d8af9224f051306c21ada52d970e8806c27546586c5b7d6d3ae319b1ee38ca2",
+      "path": "control-142-0-8.log"
+    },
+    {
+      "sha256": "a9632dc83c40a81d8cd3eee3fa69687b07b16e006774a1d525d56050fe289135",
+      "path": "control-142-7-1.log"
+    },
+    {
+      "sha256": "b8001e471a234dca295f94483fd2dbddf1283e73a28e7d824744010d64225612",
+      "path": "control-counter.log"
+    },
+    {
+      "sha256": "53c8ccf8d18b620d42d068bac29d544b26f6aa39514caf548c1dfbd94fddcb6d",
+      "path": "control-proof.log"
+    },
+    {
+      "sha256": "8fc313952c18f9b07bb9884aa7f67b5a66f3807819af9a9028afb645bd506350",
+      "path": "go-strength-score-review.cpp"
+    },
+    {
+      "sha256": "1fc7e4ee96276344d16d20212c694a28735a1171cd9fb10473587882897678fc",
+      "path": "legacy.log"
+    },
+    {
+      "sha256": "f28563cb93495fd568321cac2e9790e4e9e0156b528edaf4be41aa43d385f3c6",
+      "path": "nonatari.log"
+    },
+    {
+      "sha256": "1b97ac96bc493c6aff2426f787ac712848da49d69365f111b1831f2b2bdc8b8f",
+      "path": "run.py"
+    },
+    {
+      "sha256": "54512d5396366bbaa73b8d9d8e7fefd2d32ae0e9a555b1f4fe7460d1c3102dd3",
+      "path": "score-review-arm64-v8a"
+    },
+    {
+      "sha256": "5c5fede9a9028e81349e4c1cd89e710dd8d4e7335f2c218daa6dab134ab1ef49",
+      "path": "score-review-x86_64"
+    },
+    {
+      "sha256": "a11bf624963f62ef4f2fd94247b57289cd2469549188bd475154cf0ba83b0080",
+      "path": "unsettled.log"
+    },
+    {
+      "sha256": "a3044305708b0ff578841058576430c665dede0fbe335b40b1d71ffadd1459a5",
+      "path": "verify.py"
+    }
+  ],
+  "feature_branch": "codex/go-atari-counterplay",
+  "overlays": [
+    {
+      "sha256": "8fc313952c18f9b07bb9884aa7f67b5a66f3807819af9a9028afb645bd506350",
+      "path": "tools/android/go/go-strength-score-review.cpp"
+    }
+  ],
+  "test": {
+    "audit": "25 groups, 2690 counterplays and 2691 defenses with legacy comparisons",
+    "model": "Pixel_7_Pro",
+    "apks": {},
+    "abi": "x86_64"
+  },
+  "build": {
+    "products": [
+      {
+        "path": "score-review-x86_64",
+        "katago_sha256": "2b489feb98bbdecc74da18684c3fd9f7c8840f2ed6416b57d10937b1c962e55c",
+        "core_sha256": "d5aeb080ca6501aac50cd3a1271e43392fa673c16bba7a7ad82b4140af34289c",
+        "sha256": "5c5fede9a9028e81349e4c1cd89e710dd8d4e7335f2c218daa6dab134ab1ef49",
+        "abi": "x86_64"
+      },
+      {
+        "path": "score-review-arm64-v8a",
+        "katago_sha256": "b8e5e4629f106a259757909a147e4777e1ab25e1411dd487b1843605299a9d4d",
+        "core_sha256": "2ff984b2c87679badbb3b3c3ce1811a7aa01c5ca7383039587e8de1c461f1752",
+        "sha256": "54512d5396366bbaa73b8d9d8e7fefd2d32ae0e9a555b1f4fe7460d1c3102dd3",
+        "abi": "arm64-v8a"
+      }
+    ],
+    "source_sha256": "8fc313952c18f9b07bb9884aa7f67b5a66f3807819af9a9028afb645bd506350",
+    "working_sha256": "8fc313952c18f9b07bb9884aa7f67b5a66f3807819af9a9028afb645bd506350",
+    "ndk": "30.0.16138531"
+  },
+  "distribution": "source-only"
+}
