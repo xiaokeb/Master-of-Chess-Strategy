@@ -44,19 +44,31 @@ internal object CompetitionMahjongPracticePosition {
     const val CLOSED_CLAIM_ID = "open-claim-middle"
     const val PAIR_CLAIM_ID = "open-claim-pair"
 
-    fun waitFan(id: String): Int? = when (id) {
-        EDGE_CLAIM_ID -> 77
-        CLOSED_CLAIM_ID -> 78
-        PAIR_CLAIM_ID -> 79
+    const val MULTI_EDGE_ID = "open-claim-multi-edge"
+    const val MULTI_MIDDLE_ID = "open-claim-multi-middle"
+    const val MULTI_PAIR_ID = "open-claim-multi-pair"
+
+    // 多面听没有独听番，单独使用选项标识，避免混入正式番种编号。
+    enum class WaitKind(val key: String, val label: String, val fan: Int?) {
+        EDGE("77", "边张", 77), MIDDLE("78", "嵌张", 78), PAIR("79", "单钓", 79),
+        MULTIPLE("multi", "多面听", null),
+    }
+
+    fun waitKind(id: String): WaitKind? = when (id) {
+        EDGE_CLAIM_ID -> WaitKind.EDGE
+        CLOSED_CLAIM_ID -> WaitKind.MIDDLE
+        PAIR_CLAIM_ID -> WaitKind.PAIR
+        MULTI_EDGE_ID, MULTI_MIDDLE_ID, MULTI_PAIR_ID -> WaitKind.MULTIPLE
         else -> null
     }
 
     fun openClaimTile(id: String): Int? = when (id) {
         CHICKEN_ID -> 23
         MELDED_ID -> 28
-        EDGE_CLAIM_ID -> 6
-        CLOSED_CLAIM_ID -> 7
+        EDGE_CLAIM_ID, MULTI_EDGE_ID -> 6
+        CLOSED_CLAIM_ID, MULTI_MIDDLE_ID -> 7
         PAIR_CLAIM_ID -> 27
+        MULTI_PAIR_ID -> 8
         else -> null
     }
     const val DOUBLE_KONG_ID = "double-concealed-kong-draw"
@@ -594,11 +606,14 @@ internal object CompetitionMahjongPracticePosition {
         val melded = id == MELDED_ID
         val offers = if (melded) listOf(0, 13, 25, 31) else listOf(0)
         val drops = if (melded) listOf(3, 4, 5, 7) else listOf(3)
-        // 三种独听共用同一副完成牌，只抽走本题东家要打出的那张牌。
-        val wait = waitFan(id)
+        // 只替换将牌，再抽走东家弃牌。九万既可作将也可组成顺子。
+        val wait = waitKind(id)
         val remaining = when {
             melded -> listOf(28)
-            wait != null -> listOf(6, 7, 8, 9, 10, 11, 18, 19, 20, 27, 27) - tile
+            wait != null -> {
+                val pair = if (wait == WaitKind.MULTIPLE) 8 else 27
+                (listOf(6, 7, 8, 9, 10, 11, 18, 19, 20) + listOf(pair, pair) - tile).sorted()
+            }
             else -> listOf(6, 6, 6, 12, 13, 14, 24, 25, 30, 30)
         }
         val hand = listOf(1, 2) + offers.drop(1).flatMap { listOf(it, it) } + remaining + drops
@@ -659,7 +674,9 @@ internal object CompetitionMahjongPracticePosition {
                     fan.entries.any { it.id == 59 && it.points == 2 } && fan.entries.none { it.id == 79 })
             } else if (wait != null) {
                 val points = fan.entries.associate { it.id to it.points }
-                check(fan.totalFan == 14 && points == mapOf(41 to 8, 55 to 4, 72 to 1, wait to 1)) { "独听计番不符 $points" }
+                val expected = mapOf(41 to 8, 55 to 4, 72 to 1) +
+                    (wait.fan?.let { it to 1 } ?: (63 to 2))
+                check(fan.totalFan == expected.values.sum() && points == expected) { "听牌计番不符 $points" }
             } else {
                 check(fan.totalFan == 8 && fan.entries.single().id == 43)
             }

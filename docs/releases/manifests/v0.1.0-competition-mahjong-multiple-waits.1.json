@@ -1,0 +1,167 @@
+{
+  "evidence_root": ".build/competition-multi-december2",
+  "base": "5668e1a2cb646b25dbd99a965ec0c143acc446e1",
+  "distribution": "source-only",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeLibrary.kt",
+      "sha256": "d5b2c24723935b552d7b9802810816141cd508e9c14b15e8b7f33be3adca4656"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongPracticePosition.kt",
+      "sha256": "c445a502cfd255e526eb48c8b997cdb6ea54892ea2ff8645ac8ddc6c54c712da"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeRoute.kt",
+      "sha256": "fc0b59fa80cf36d6331fa0884f1de1ec00433d983c63188bfa634ce736a8d32a"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeViewModel.kt",
+      "sha256": "0de393dad6f8c5d6083840dd53c3c9eff40b8bbaaf8271e29cf862e1696be4a0"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeLibraryTest.kt",
+      "sha256": "c005de815451032f732ffcbd6e78930120a41448b2c83e0e8d75cba9fb0f316c"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/CompetitionMahjongChallengeNavigationTest.kt",
+      "sha256": "0127f6c7c7773f985cd1347a616127ea384fc843979650d1e2a992b680df50e0"
+    }
+  ],
+  "tag": "v0.1.0-competition-mahjong-multiple-waits.1",
+  "test": {
+    "lint_errors": 0,
+    "instrumented_tests": 9.0,
+    "lint_warnings": 25,
+    "unit_tests": 21,
+    "apks": {
+      "app-debug.apk": "0453b27a6a09529bf6409fd943c476752ff20116215ccd7fe5ded1f55be0b757",
+      "app-debug-androidTest.apk": "a66b3ed68441af039833fd19ee8b2dcc522cfe7e23f5cf938930d1f608799078"
+    },
+    "model": "Pixel_7_Pro",
+    "restored_font": "1.0",
+    "runs": [
+      {
+        "count": 6,
+        "font": "1.0",
+        "selector": "com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#multipleWaitExcludesEdge,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#multipleWaitExcludesMiddle,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#multipleWaitExcludesPair,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#edgeClaimRequiresSeven,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#middleClaimRequiresEight,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#pairClaimRequiresEast"
+      },
+      {
+        "count": 3,
+        "font": "1.5",
+        "selector": "com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#multipleWaitExcludesEdge,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#multipleWaitExcludesMiddle,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#multipleWaitExcludesPair"
+      }
+    ]
+  },
+  "feature_branch": "codex/competition-mahjong-multiple-waits",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "f4d6a454ecff68de0927d8087dc5fab9a11a9e02dbd04f4b9614d982519a4c95"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "ab306603662674f7d72c336cde694f8eaeb959510c72875eec6fc7f81f9b4330"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "244ad386b11b570e2ed998e2a5a3b977189f7c4ea459802617d8478d3221b40c"
+    },
+    {
+      "path": "pixel/font-1.0/multi-edge-open.png",
+      "sha256": "64da3e5ef6b00272b26d438d9336cdd12cf88e814476279ca1d95eaa999a69bc"
+    },
+    {
+      "path": "pixel/font-1.0/multi-edge-pass.png",
+      "sha256": "d160f5362a6ec3732bc17ea5d9ed70470221190a217720fcdf543a149d34a212"
+    },
+    {
+      "path": "pixel/font-1.0/multi-edge-win.png",
+      "sha256": "7090b4b9590673a71bc2f570c90160b0acba1c50d36d2310f0db4edb5fb51ab5"
+    },
+    {
+      "path": "pixel/font-1.0/multi-middle-open.png",
+      "sha256": "af35042e4be10c8667c1972b3b0743988354b2a89d0344ffa2b920f9200cbad4"
+    },
+    {
+      "path": "pixel/font-1.0/multi-middle-pass.png",
+      "sha256": "710f27f4a03b02a56bc958ef28b2ba79eb50cd594b784f5a9dade4a8e1b96fdb"
+    },
+    {
+      "path": "pixel/font-1.0/multi-middle-win.png",
+      "sha256": "4323ba1338db006a07d635384c4d8d0fd863563ec3659dc70f635719fab436ab"
+    },
+    {
+      "path": "pixel/font-1.0/multi-pair-open.png",
+      "sha256": "863a67ef6f4be040fa3ae162031014ff367d9ba1ddaa092073464885f424f39c"
+    },
+    {
+      "path": "pixel/font-1.0/multi-pair-pass.png",
+      "sha256": "0e16360733462b61a9ce65aa54b4ec4901f75f61fbcd8d28a6d66a9bcfebde5a"
+    },
+    {
+      "path": "pixel/font-1.0/multi-pair-win.png",
+      "sha256": "00b08b53731cafc3b7fbf836c5bd7de81d35763c8a50e29ae11114130e3c7b37"
+    },
+    {
+      "path": "pixel/font-1.0/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "84f5ae50eb914e7c70d0a858c486f90c03212f38f56d079959cbeaa65812da0b"
+    },
+    {
+      "path": "pixel/font-1.5/multi-edge-open.png",
+      "sha256": "1b90dceb6609d704be61a06683547176a8dd950dae84cc2bb48e432151584c23"
+    },
+    {
+      "path": "pixel/font-1.5/multi-edge-pass.png",
+      "sha256": "02bc7142313a2d6f8db78927ad00f9e4c19a40ae64e97cba418e886ef62c289f"
+    },
+    {
+      "path": "pixel/font-1.5/multi-edge-win.png",
+      "sha256": "67191db22034cbfd3624950e62880344829745ef8a19d3c06a8a62ec2e7a5a76"
+    },
+    {
+      "path": "pixel/font-1.5/multi-middle-open.png",
+      "sha256": "789f3290d0c9b3cdadef7a6a43a3ba0fb8565ac02926547b139ead93787d9415"
+    },
+    {
+      "path": "pixel/font-1.5/multi-middle-pass.png",
+      "sha256": "3e27a5523aea965c9abfdc02982e40bc5571fe5e7384c9d8c0668b21a610d984"
+    },
+    {
+      "path": "pixel/font-1.5/multi-middle-win.png",
+      "sha256": "a46d732ec17a1194e9441aa56f8bb2e2e053270683b6254c33893b9a0b6b9789"
+    },
+    {
+      "path": "pixel/font-1.5/multi-pair-open.png",
+      "sha256": "b07c9020685e92ee4553b4a3e06b807587a5b361ee321f91d11e121236a04085"
+    },
+    {
+      "path": "pixel/font-1.5/multi-pair-pass.png",
+      "sha256": "bf6b3c9d44cd20a8083e2a50c1c18e30f41c236973ceaa793d8ff71c1423764a"
+    },
+    {
+      "path": "pixel/font-1.5/multi-pair-win.png",
+      "sha256": "71a7b32116c5ab51e9c7ece7011df9ac241bebcc7df0283476345b0db9c1e4c0"
+    },
+    {
+      "path": "pixel/font-1.5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TEST-com.masterofchessstr-E07R487T4U5P4.games.competition_mahjong.challenge.CompetitionMahjongChallengeViewModelTest.xml",
+      "sha256": "d891d05f9c801fc43c8ab0331c40abf7be7ee0a3e0b0911b111f9bd970a32a5e"
+    },
+    {
+      "path": "TEST-com.masterofchessstrat-FU91LTSR2O05M.games.competition_mahjong.challenge.CompetitionMahjongChallengeLibraryTest.xml",
+      "sha256": "d523b06d732a32c1341ef0739fbddd8e4ebe0f3868d1479af694078c3865e6be"
+    }
+  ]
+}

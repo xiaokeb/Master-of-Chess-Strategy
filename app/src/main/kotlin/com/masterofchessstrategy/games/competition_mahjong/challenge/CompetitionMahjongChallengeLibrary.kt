@@ -128,13 +128,12 @@ class CompetitionMahjongChallengeSession(
     }
     fun answer(choiceId: String): CompetitionMahjongChallengeState {
         if (current.completed) return current
-        val wait = CompetitionMahjongPracticePosition.waitFan(challenge.id)
+        val wait = CompetitionMahjongPracticePosition.waitKind(challenge.id)
         if (wait != null) {
-            val selected = choiceId.toInt()
-            require(selected in 77..79)
+            val selected = requireNotNull(CompetitionMahjongPracticePosition.WaitKind.entries.find { it.key == choiceId })
             if (selected == wait) return confirmWin(selected)
             current = current.copy(attempts = current.attempts + 1,
-                feedback = "听法不对。先看来牌是成将，还是补顺子的中间或边端。")
+                feedback = "听法不对。试着重新拆分顺子和将牌，看看还有没有别的和牌。")
             return current
         }
         require(!discardTraining && !responseTraining && !current.kongTraining)
@@ -189,8 +188,8 @@ class CompetitionMahjongChallengeSession(
         return current
     }
 
-    internal fun confirmWin(waitFan: Int? = null): CompetitionMahjongChallengeState {
-        require(waitFan == CompetitionMahjongPracticePosition.waitFan(challenge.id))
+    internal fun confirmWin(wait: CompetitionMahjongPracticePosition.WaitKind? = null): CompetitionMahjongChallengeState {
+        require(wait == CompetitionMahjongPracticePosition.waitKind(challenge.id))
         require((discardTraining || responseTraining || current.kongTraining) && !current.completed)
         val turn = when {
             responseTraining -> applyResponse(CompetitionMahjongRoundActionKind.WIN)
@@ -574,6 +573,18 @@ object CompetitionMahjongChallengeLibrary {
             CompetitionMahjongChallengeTheme.CONTEXT, CompetitionMahjongChallengeLevel.MASTER,
             "南家已吃一二三万。东家打东风，选出正确的听法点和。", "",
             "四副顺子已齐，只等东风作将，单钓计 1 番。三色三同顺 8 番，全带幺 4 番，老少副 1 番。", setOf(41, 55, 72, 79)),
+        challenge(CompetitionMahjongPracticePosition.MULTI_EDGE_ID, "八万与三张九万",
+            CompetitionMahjongChallengeTheme.CONTEXT, CompetitionMahjongChallengeLevel.MASTER,
+            "南家已吃一二三万。东家打七万，选出正确的听法点和。", "",
+            "七万补七八九万，八万也能作将配九万刻子。听七万、八万，不计边张。三色三同顺 8 番，全带幺 4 番，平和 2 番，老少副 1 番。", setOf(41, 55, 63, 72, 77)),
+        challenge(CompetitionMahjongPracticePosition.MULTI_MIDDLE_ID, "七万与三张九万",
+            CompetitionMahjongChallengeTheme.CONTEXT, CompetitionMahjongChallengeLevel.MASTER,
+            "南家已吃一二三万。东家打八万，选出正确的听法点和。", "",
+            "八万补七八九万，七万也能作将配九万刻子。听七万、八万，不计嵌张。三色三同顺 8 番，全带幺 4 番，平和 2 番，老少副 1 番。", setOf(41, 55, 63, 72, 78)),
+        challenge(CompetitionMahjongPracticePosition.MULTI_PAIR_ID, "七八万与一对九万",
+            CompetitionMahjongChallengeTheme.CONTEXT, CompetitionMahjongChallengeLevel.MASTER,
+            "南家已吃一二三万。东家打九万，选出正确的听法点和。", "",
+            "九万作将，六万也能补六七八万，留下九万作将。听六万、九万，不计单钓。三色三同顺 8 番，全带幺 4 番，平和 2 番，老少副 1 番。", setOf(41, 55, 63, 72, 79)),
     ))
 
     init {

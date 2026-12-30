@@ -118,7 +118,7 @@ internal fun CompetitionMahjongChallengeScreen(
                             val source = exercise.discardFromSeat
                             Text(when {
                                 exercise.challenge.id == CompetitionMahjongPracticePosition.CHICKEN_ID ||
-                                    CompetitionMahjongPracticePosition.waitFan(exercise.challenge.id) != null ->
+                                    CompetitionMahjongPracticePosition.waitKind(exercise.challenge.id) != null ->
                                     "吃 123万 · 东家弃牌 $name"
                                 exercise.challenge.id == CompetitionMahjongPracticePosition.MELDED_ID ->
                                     "吃 123万 · 碰 5条、8筒、中 · 东家弃牌 $name"
@@ -191,11 +191,11 @@ internal fun CompetitionMahjongChallengeScreen(
                                         else -> "competition_mahjong_challenge_pass_discard"
                                     },
                                 )) { Text(if (selfDraw) "打出东风" else "过") }
-                                if (CompetitionMahjongPracticePosition.waitFan(exercise.challenge.id) != null) {
-                                    for ((fan, label) in listOf(77 to "边张", 78 to "嵌张", 79 to "单钓")) {
-                                        Button(onClick = { onAnswer(fan.toString()) }, enabled = state.canOperate,
-                                            modifier = Modifier.testTag("competition_mahjong_challenge_wait_$fan")) {
-                                            Text("${label}点和")
+                                if (CompetitionMahjongPracticePosition.waitKind(exercise.challenge.id) != null) {
+                                    for (kind in CompetitionMahjongPracticePosition.WaitKind.entries) {
+                                        Button(onClick = { onAnswer(kind.key) }, enabled = state.canOperate,
+                                            modifier = Modifier.testTag("competition_mahjong_challenge_wait_${kind.key}")) {
+                                            Text("${kind.label}点和")
                                         }
                                     }
                                 } else Button(onConfirmWin, enabled = state.canOperate,
@@ -225,7 +225,10 @@ internal fun CompetitionMahjongChallengeScreen(
                         exercise.roundFan?.let { fan ->
                             Column(Modifier.testTag("competition_mahjong_challenge_settlement"),
                                 verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("本盘总番 $fan")
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                    Text("本盘总番 $fan")
+                                    Text("尝试 ${exercise.attempts} 次")
+                                }
                                 exercise.qualifyingFan?.let { qualifying ->
                                     Text("计入起和 $qualifying 番 · 花牌 ${fan - qualifying} 分")
                                 }
@@ -237,7 +240,7 @@ internal fun CompetitionMahjongChallengeScreen(
                                 }
                             }
                         }
-                        Text("尝试 ${exercise.attempts} 次")
+                        if (exercise.roundFan == null) Text("尝试 ${exercise.attempts} 次")
                         if (exercise.completed && !state.needsSave) {
                             val index = CompetitionMahjongChallengeLibrary.challenges.indexOfFirst {
                                 it.id == exercise.challenge.id }
