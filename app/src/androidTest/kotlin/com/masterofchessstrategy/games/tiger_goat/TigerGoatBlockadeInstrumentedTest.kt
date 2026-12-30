@@ -86,6 +86,55 @@ class TigerGoatBlockadeInstrumentedTest {
             firstSource = 13, lastSource = 8)
     }
 
+    @Test fun doubleRetreatRequiresExactlyTwoForcedReplies() {
+        val puzzle = TigerGoatEndgamePuzzle.DOUBLE_RETREAT
+        val replay = "4d4f4354020100010e000000000000000202020001020002010002020200000000000000000000000000" +
+                "000000000044000008ff01ff18020e0901ff16020a1a01ff08021a1901ff0202191a01ff19021a0a01ff" +
+                "01030a0c030c0e01ff04020e2001ff1f02090e01ff23020e1301ff1e02200e01ff17020e0901ff0f0209" +
+                "0e01ff22020e0901ff1b02130e021b0a020e1302232402090e020a05020e2002110c0220230216150213" +
+                "0e021e1b022320021b0a020e0d021516022023021f20020d0e020c0d020e1302120c02130e021611020e" +
+                "09020a1a02090e020100020e1302181202130e021218020e0902181302090e020403020e090200010209" +
+                "0eb8e352e9"
+        NativeTigerGoatSession().use { session ->
+            val opening = session.snapshot()
+            assertTrue(session.restore(replay.hexToByteArray()))
+            val reached = session.snapshot()
+            assertEquals(68, reached.actionCount)
+            repeat(68) { assertTrue(session.undo()) }
+            assertEquals(opening, session.snapshot())
+            assertTrue(session.restore(puzzle.open().use { it.serialize() }))
+            assertEquals(reached.copy(actionCount = 0), session.snapshot())
+
+            // 只沿唯一虎步递归，保留所有更短的胜法以检查是否存在捷径。
+            val wins = mutableListOf<List<TigerGoatAction>>()
+            val counts = mutableListOf<Int>()
+            fun search(path: List<TigerGoatAction>) {
+                val start = session.snapshot()
+                val choices = session.legalActions()
+                counts.add(choices.size)
+                for (move in choices) {
+                    assertEquals(0, session.apply(move))
+                    if (session.snapshot().outcome == TigerGoatOutcome.GOAT_WINS) {
+                        wins.add(path + move)
+                    } else if (path.size + 1 < puzzle.maxActions) {
+                        val reply = session.legalActions().singleOrNull()
+                        if (reply?.kind == TigerGoatActionKind.STEP) {
+                            assertEquals(0, session.apply(reply))
+                            search(path + move + reply)
+                            assertTrue(session.undo())
+                        }
+                    }
+                    assertTrue(session.undo())
+                    assertEquals(start, session.snapshot())
+                }
+            }
+            search(emptyList())
+            fun step(from: Int, to: Int) = TigerGoatAction(TigerGoatActionKind.STEP, from, to)
+            assertEquals(listOf(35, 36, 37), counts)
+            assertEquals(listOf(listOf(step(23, 24), step(14, 9), step(13, 14), step(9, 4), step(8, 9))), wins)
+        }
+    }
+
     private fun verifyForced(
         puzzle: TigerGoatEndgamePuzzle, count: Int, first: Int, from: Int, to: Int, replay: String,
         firstSource: Int = -1, lastSource: Int = -1,

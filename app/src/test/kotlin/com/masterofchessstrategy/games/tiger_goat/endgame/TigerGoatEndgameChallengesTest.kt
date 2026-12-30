@@ -20,7 +20,7 @@ class TigerGoatEndgameChallengesTest {
     private val eighth = TigerGoatEndgamePuzzle.MOUNTAIN_DIAGONAL
     private val forced = listOf(TigerGoatEndgamePuzzle.BOTTOM_EDGE, TigerGoatEndgamePuzzle.CORNER_TRAP,
         TigerGoatEndgamePuzzle.SOUTH_TRAP, TigerGoatEndgamePuzzle.LEFT_ESCAPE,
-        TigerGoatEndgamePuzzle.RIGHT_CORNER)
+        TigerGoatEndgamePuzzle.RIGHT_CORNER, TigerGoatEndgamePuzzle.DOUBLE_RETREAT)
 
     @Test fun catalogsKeepMainlineOrderAndMembership() {
         assertEquals(listOf(first, second, third, fourth, fifth, sixth, seventh, eighth) + forced, TigerGoatEndgameChallenges.catalog(null))

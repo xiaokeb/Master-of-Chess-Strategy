@@ -98,6 +98,12 @@ internal enum class TigerGoatEndgamePuzzle(
         TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
         "4d4f4354020101020003020002020002020202010000020200020202000200000002000202000000000002000201020000497856a6",
         maxActions = 3, chapter = TigerGoatEndgameChapter.MEDIUM, forcedTigerStep = true,
+    ),
+    DOUBLE_RETREAT(
+        "double-retreat", "连逼两步", "羊先，连续两次只留一条虎路，第三步封住双虎。",
+        TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
+        "4d4f4354020101020003000202020002020202000000020201020202000200000002000202000000000002000201020000ab3b25c5",
+        maxActions = 5, chapter = TigerGoatEndgameChapter.MEDIUM, forcedTigerStep = true,
     );
 
     constructor(seed: TigerGoatIntermediateEndgameSeed) : this(
@@ -138,7 +144,7 @@ internal class TigerGoatEndgameAttempt(val puzzle: TigerGoatEndgamePuzzle) : Aut
     private val controller = TigerGoatGameController(rules)
     val boardSpec get() = controller.boardSpec
     val board get() = controller.uiState
-    val tigerReplied get() = puzzle.forcedTigerStep && rules.actionCount == 2
+    val tigerReplies get() = if (puzzle.forcedTigerStep) rules.actionCount / 2 else 0
     val result: TigerGoatEndgameResult
         get() {
             val state = rules.snapshot()
@@ -155,7 +161,9 @@ internal class TigerGoatEndgameAttempt(val puzzle: TigerGoatEndgamePuzzle) : Aut
         if (result != TigerGoatEndgameResult.PLAYING) return
         controller.onPointTap(point)
         // 只执行题目要求的唯一虎步。有多种应手时，不能替玩家挑选有利分支。
-        if (!puzzle.forcedTigerStep || rules.actionCount != 1 || rules.snapshot().toMove != 1) return
+        if (!puzzle.forcedTigerStep || rules.actionCount >= puzzle.maxActions) return
+        val state = rules.snapshot()
+        if (state.toMove != 1 || state.winner != TigerGoatWinner.NONE) return
         val reply = rules.legalActions().singleOrNull() ?: return
         if (reply.kind != TigerGoatActionKind.STEP) return
         controller.onPointTap(reply.from)
