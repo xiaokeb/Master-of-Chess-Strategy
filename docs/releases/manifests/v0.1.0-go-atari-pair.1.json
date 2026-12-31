@@ -1,0 +1,137 @@
+{
+  "overlays": [
+    {
+      "sha256": "d3f0e0fc1c43378f4fe6471a79058a6778f57c049c9fe820fb685acbd37f665c",
+      "path": "tools/android/go/go-strength-score-review.cpp"
+    }
+  ],
+  "feature_branch": "codex/go-atari-pair",
+  "test": {
+    "apks": {},
+    "audit": "2 capture orders, 184 intervening defenses, 16370 replies and 2 refill witnesses",
+    "abi": "x86_64",
+    "model": "Pixel_7_Pro"
+  },
+  "evidence_root": ".build/go-pair-dec31-1",
+  "tag": "v0.1.0-go-atari-pair.1",
+  "distribution": "source-only",
+  "evidence": [
+    {
+      "sha256": "3a954a22451b7eeb1c25fff81db8788ecea9390af57c88f6c5e31e6aec421c32",
+      "path": "atari-counterplay-11-9.log"
+    },
+    {
+      "sha256": "0e52d241bc29616dde777eb11ca37cdb7fbc4c3a1af6a295775808c5c41c186e",
+      "path": "atari-counterplay-18-1.log"
+    },
+    {
+      "sha256": "359aa1e68a322bcc87bd15907a36331959b420c049ee4cf8878c8e3a103c1bc0",
+      "path": "atari-defense-control-11-9.log"
+    },
+    {
+      "sha256": "335c58a4576115453caaada283e7f6b70785674ef4b11f498a8b3391146b59f8",
+      "path": "atari-defense-control-18-1.log"
+    },
+    {
+      "sha256": "b7378c9934ad6818c3042bf81e0d21b3fe33f8872de67a1bd910bc11c7de8647",
+      "path": "atari-proof-11-9.log"
+    },
+    {
+      "sha256": "b7378c9934ad6818c3042bf81e0d21b3fe33f8872de67a1bd910bc11c7de8647",
+      "path": "atari-proof-18-1.log"
+    },
+    {
+      "sha256": "400952c3870ee9fd7662dd5a6bfaf83a5294eed685f2a45b7ec9658e9af138b3",
+      "path": "audit.tsv"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "build-arm64-v8a.log"
+    },
+    {
+      "sha256": "d4009234cc4ba367e9cc882eb02f0d8889f0edf12d3fc7c67da93fd7900fb3bb",
+      "path": "build-receipt.json"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "build-x86_64.log"
+    },
+    {
+      "sha256": "d3f0e0fc1c43378f4fe6471a79058a6778f57c049c9fe820fb685acbd37f665c",
+      "path": "go-strength-score-review.cpp"
+    },
+    {
+      "sha256": "a77ec5a55279f75f506a4fd7764a33396bd188969920383af057fa8a0f0431da",
+      "path": "invalid-18-0.log"
+    },
+    {
+      "sha256": "fe712a4668ca4003611b49f017ab714084656dcea31dcc9f13e31ff7ea24c97e",
+      "path": "invalid-18-1.log"
+    },
+    {
+      "sha256": "a903f971bcb1e35ca539e24ecf1a4edaacfa970e9a2932e15422e2b88d52becf",
+      "path": "invalid-19-1.log"
+    },
+    {
+      "sha256": "05e74b55e08a8583b5d2541eb8482bba9c6e80c4848493aaadcfa3bd577e177e",
+      "path": "pair-11-9.log"
+    },
+    {
+      "sha256": "ffe4382012efb965ee3848c0acb9739a13d492243279cf51d574750dcf2f7534",
+      "path": "pair-18-1.log"
+    },
+    {
+      "sha256": "8a3c4578f8f375f37764fe58bfda06c8b22fe1d26af8d60ad1426aa4c12a4252",
+      "path": "refill-12-9-4.log"
+    },
+    {
+      "sha256": "3a02fb3dc50c484269fce867ee0403d17ecdf1b0d9a73546dc406287880aa569",
+      "path": "refill-12-9-5.log"
+    },
+    {
+      "sha256": "873b935691ea11f35750e629c7d5740dbd30678f1eee9d1670a056d613323645",
+      "path": "refill-18-0-4.log"
+    },
+    {
+      "sha256": "cfce29a1dd58858f4434c8e58c263c2a30c1246127d6bd4a3c1cc254f3a71e81",
+      "path": "refill-18-0-5.log"
+    },
+    {
+      "sha256": "5e3ebbf9ca788e7f3dd4be25c6a4117ca6586ef88ee1dc2741e0dcbab3105d1a",
+      "path": "score-review-arm64-v8a"
+    },
+    {
+      "sha256": "36ecd155e4ee9dc698fa64877e21f91607645956c60d5bcdbf4882468c54c146",
+      "path": "score-review-x86_64"
+    }
+  ],
+  "build": {
+    "working_sha256": "d3f0e0fc1c43378f4fe6471a79058a6778f57c049c9fe820fb685acbd37f665c",
+    "ndk": "30.0.16138531",
+    "products": [
+      {
+        "core_sha256": "d5aeb080ca6501aac50cd3a1271e43392fa673c16bba7a7ad82b4140af34289c",
+        "sha256": "36ecd155e4ee9dc698fa64877e21f91607645956c60d5bcdbf4882468c54c146",
+        "path": "score-review-x86_64",
+        "katago_sha256": "2b489feb98bbdecc74da18684c3fd9f7c8840f2ed6416b57d10937b1c962e55c",
+        "abi": "x86_64"
+      },
+      {
+        "core_sha256": "2ff984b2c87679badbb3b3c3ce1811a7aa01c5ca7383039587e8de1c461f1752",
+        "sha256": "5e3ebbf9ca788e7f3dd4be25c6a4117ca6586ef88ee1dc2741e0dcbab3105d1a",
+        "path": "score-review-arm64-v8a",
+        "katago_sha256": "b8e5e4629f106a259757909a147e4777e1ab25e1411dd487b1843605299a9d4d",
+        "abi": "arm64-v8a"
+      }
+    ],
+    "source_sha256": "d3f0e0fc1c43378f4fe6471a79058a6778f57c049c9fe820fb685acbd37f665c"
+  },
+  "baseline": "25e9848fef3cc7c95167a9edcadad4de72a2cfc2",
+  "review": {
+    "changes_to_adjudication": 0,
+    "branches": 16370,
+    "targets": 2,
+    "strictly_covered": 16368,
+    "slots": 1
+  }
+}

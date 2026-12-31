@@ -398,6 +398,19 @@ void probe_deep_gap(GoEngine& engine, const std::vector<GoPoint>& anchors, std::
     }
 }
 
+Loc last_liberty(const Board& board, Loc loc) {
+    if (board.getNumLiberties(loc) != 1) return Board::NULL_LOC;
+    auto stone = loc;
+    do {
+        for (int i = 0; i < 4; ++i) {
+            const auto adjacent = stone + board.adj_offsets[i];
+            if (board.colors[adjacent] == C_EMPTY) return adjacent;
+        }
+        stone = board.next_in_chain[stone];
+    } while (stone != loc);
+    throw std::logic_error("missing last liberty");
+}
+
 // A defense may capture elsewhere. Check every legal move, including pass, before
 // reporting an immediate capture. This diagnostic never adjudicates territory.
 void probe_atari_defenses(GoEngine& engine, GoPoint anchor, bool check_control) {
@@ -423,16 +436,7 @@ void probe_atari_defenses(GoEngine& engine, GoPoint anchor, bool check_control) 
         std::string reply = "-";
         auto capture = Board::NULL_LOC;
         if (liberties == 1) {
-            auto stone = loc;
-            Loc last = Board::NULL_LOC;
-            do {
-                for (int i = 0; i < 4; ++i) {
-                    const auto adjacent = stone + board.adj_offsets[i];
-                    if (board.colors[adjacent] == C_EMPTY) last = adjacent;
-                }
-                stone = board.next_in_chain[stone];
-            } while (stone != loc);
-            if (last == Board::NULL_LOC) throw std::logic_error("missing last liberty");
+            const auto last = last_liberty(board, loc);
             const auto attack = make_go_place(Location::getX(last, size), Location::getY(last, size));
             if (branch.apply(attack).accepted) {
                 if (branch.stone_at(anchor.x, anchor.y) != GoStone::empty)
@@ -468,6 +472,88 @@ void probe_atari_defenses(GoEngine& engine, GoPoint anchor, bool check_control) 
         std::cout << '\n';
     }
     std::cout << "immediate-captures," << captured << ',' << defenses.size() << '\n';
+}
+
+// Two separate captures with an intervening defense. Even full tactical
+// coverage does not establish ownership on the original double-pass board.
+void probe_atari_pair(GoEngine& engine, GoPoint first, GoPoint second) {
+    const auto defender = engine.stone_at(first.x, first.y);
+    if (!defender || *defender == GoStone::empty || engine.stone_at(second.x, second.y) != defender)
+        throw std::invalid_argument("expected two same-color groups");
+    const auto color = *defender == GoStone::white ? C_BLACK : C_WHITE;
+    const auto size = engine.board_size();
+    std::vector<Move> setup;
+    const auto original = analysis_board(engine, setup);
+    const auto a = Location::getLoc(first.x, first.y, size);
+    const auto b = Location::getLoc(second.x, second.y, size);
+    const auto opening = last_liberty(original, a);
+    const auto other = last_liberty(original, b);
+    if (opening == Board::NULL_LOC || other == Board::NULL_LOC || opening == other)
+        throw std::invalid_argument("expected two distinct last liberties");
+    Color area[Board::MAX_ARR_SIZE];
+    original.calculateArea(area, false, false, false, false);
+    std::vector<Loc> targets;
+    for (const auto anchor : {a, b}) {
+        auto stone = anchor;
+        do {
+            targets.push_back(stone);
+            stone = original.next_in_chain[stone];
+        } while (stone != anchor);
+    }
+    const auto owned = [&] {
+        return std::all_of(targets.begin(), targets.end(), [&](Loc loc) { return area[loc] == color; });
+    };
+    const auto place = [&](Loc loc) {
+        return make_go_place(Location::getX(loc, size), Location::getY(loc, size));
+    };
+    if (!engine.apply(make_go_resume_play(color == C_BLACK ? 0 : 1)).accepted ||
+        !engine.apply(place(opening)).accepted || engine.stone_at(first.x, first.y) != GoStone::empty ||
+        engine.stone_at(second.x, second.y) != defender)
+        throw std::invalid_argument("cannot isolate first capture");
+    const auto defenses = engine.legal_actions();
+    if (defenses.empty()) throw std::logic_error("no defenses");
+    std::cout << "pair," << move_label(place(opening)) << ',' << targets.size() << ',' << owned()
+              << ',' << defenses.size() << '\n';
+    for (const auto& defense : defenses) {
+        auto branch = engine;
+        if (!branch.apply(defense).accepted || branch.stone_at(second.x, second.y) != defender)
+            throw std::logic_error("invalid intervening defense");
+        std::vector<Move> stones;
+        const auto board = analysis_board(branch, stones);
+        // An extension can move the last liberty or escape atari entirely.
+        const auto finish = last_liberty(board, b);
+        std::cout << "defense," << move_label(defense) << ',';
+        if (finish == Board::NULL_LOC || !branch.apply(place(finish)).accepted) {
+            std::cout << "-,0,0,0,-\n";
+            continue;
+        }
+        const auto held = [&](const GoEngine& position) {
+            std::vector<Move> current;
+            const auto final = analysis_board(position, current);
+            if (final.colors[opening] != color || final.colors[finish] != color ||
+                !std::all_of(targets.begin(), targets.end(), [&](Loc loc) { return final.colors[loc] == C_EMPTY; }))
+                return false;
+            final.calculateArea(area, false, false, false, false);
+            return area[opening] == color && area[finish] == color && owned();
+        };
+        const auto replies = branch.legal_actions();
+        if (replies.empty()) throw std::logic_error("no counterplay");
+        std::size_t covered = 0;
+        std::string gap = "-";
+        for (const auto& reply : replies) {
+            auto leaf = branch;
+            if (!leaf.apply(reply).accepted) throw std::logic_error("invalid final reply");
+            const auto record = leaf.serialize();
+            GoEngine replay(size);
+            if (!replay.restore(record).restored || replay.serialize() != record)
+                throw std::runtime_error("cannot replay paired capture");
+            if (held(replay)) ++covered;
+            else if (gap == "-") gap = move_label(reply);
+        }
+        std::cout << move_label(place(finish)) << ',' << held(branch) << ',' << replies.size()
+                  << ',' << covered << ',' << gap << '\n';
+    }
+    std::cout << "result,diagnostic,atari-pair\n";
 }
 
 enum class AtariMode { enclosed_proof, counterplay };
@@ -749,7 +835,7 @@ int main(int argc, char** argv) {
                 "| --joint-gap attack x,y [...] | --joint-gap-deep attack x,y [...] "
                 "| --joint-gap-focus attack x,y [...] | --joint-gap-sibling attack x,y [...] "
                 "| --atari-defenses x,y | --atari-defense-control x,y | --atari-counterplay x,y "
-                "| --atari-proof x,y [x,y ...] "
+                "| --atari-proof x,y [x,y ...] | --atari-pair x,y x,y "
                 "| --two-capture-proof attack x,y [x,y ...] | --capture-and-hold attack x,y [x,y ...] "
                 "| --enclose-in-two attack x,y [x,y ...] "
                 "| output.mocg [x,y ...]]");
@@ -783,7 +869,7 @@ int main(int argc, char** argv) {
         const std::string_view mode = argv[3];
         if (mode != "--resume-probe" && mode != "--first-replies" && mode != "--single-gap" && mode != "--joint-gap" &&
             mode != "--atari-defenses" && mode != "--atari-defense-control" &&
-            mode != "--atari-counterplay" && mode != "--atari-proof" &&
+            mode != "--atari-counterplay" && mode != "--atari-proof" && mode != "--atari-pair" &&
             mode != "--two-capture-proof" && mode != "--capture-and-hold" &&
             mode != "--enclose-in-two" && mode != "--joint-gap-deep" && mode != "--joint-gap-focus" &&
             mode != "--joint-gap-sibling" && std::filesystem::exists(argv[3])) {
@@ -791,6 +877,11 @@ int main(int argc, char** argv) {
         }
         if (!engine.undo() || !engine.undo() || engine.phase() != GoPhase::scoring) {
             throw std::runtime_error("cannot reopen the raw agreement");
+        }
+        if (mode == "--atari-pair") {
+            if (argc != 6) throw std::invalid_argument("expected two atari anchors");
+            probe_atari_pair(engine, point(argv[4]), point(argv[5]));
+            return 0;
         }
         if (mode == "--atari-defenses" || mode == "--atari-defense-control") {
             if (argc != 5) throw std::invalid_argument("expected a single atari anchor");
