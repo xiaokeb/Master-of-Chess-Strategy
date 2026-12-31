@@ -16,10 +16,10 @@ class CompetitionMahjongChallengeLibraryTest {
 
     @Test fun catalogHasFourLevelsThemesAndTraceableOfficialFanIds() {
         val values = CompetitionMahjongChallengeLibrary.challenges
-        assertEquals(80, values.size)
+        assertEquals(83, values.size)
         assertEquals(values.size, values.map { it.id }.toSet().size)
         CompetitionMahjongChallengeLevel.entries.forEach { level ->
-            assertEquals(if (level == CompetitionMahjongChallengeLevel.MASTER) 71 else 3, values.count { it.level == level })
+            assertEquals(if (level == CompetitionMahjongChallengeLevel.MASTER) 74 else 3, values.count { it.level == level })
         }
         CompetitionMahjongChallengeTheme.entries.forEach { theme ->
             assertTrue(values.any { it.theme == theme })
@@ -142,12 +142,25 @@ class CompetitionMahjongChallengeLibraryTest {
             CompetitionMahjongPracticePosition.TERMINALS_DISCARD_ID to 5650,
             CompetitionMahjongPracticePosition.GATES_FIVE_DISCARD_ID to 5730,
             CompetitionMahjongPracticePosition.FOUR_CHOWS_DISCARD_ID to 5810,
-            CompetitionMahjongPracticePosition.GATES_ONE_DISCARD_ID to 5890)) {
+            CompetitionMahjongPracticePosition.GATES_ONE_DISCARD_ID to 5890,
+            CompetitionMahjongPracticePosition.LESSER_HONORS_DISCARD_ID to 5970,
+            CompetitionMahjongPracticePosition.THREE_WINDS_DISCARD_ID to 6050,
+            CompetitionMahjongPracticePosition.TWO_DRAGONS_DISCARD_ID to 6130)) {
             assertTrue(progress.isUnlocked(id))
             progress = progress.complete(id)
             assertEquals(EndgameRewardTotals(progress.completedIds.size, progress.completedIds.size, points),
                 competitionChallengeRewards(progress.completedIds))
         }
+    }
+
+    @Test fun existingEightyClearsUnlockOnlyTheNextHonorsPuzzle() {
+        val old = CompetitionMahjongChallengeLibrary.challenges.take(80).map { it.id }
+        val codec = CompetitionMahjongChallengeProgressCodec
+        val restored = checkNotNull(codec.decode(codec.encode(CompetitionMahjongChallengeProgress(old.toSet(), old.last()))))
+        assertEquals(EndgameRewardTotals(80, 80, 5890), competitionChallengeRewards(restored.completedIds))
+        assertTrue(restored.isUnlocked(CompetitionMahjongPracticePosition.LESSER_HONORS_DISCARD_ID))
+        assertFalse(restored.isUnlocked(CompetitionMahjongPracticePosition.THREE_WINDS_DISCARD_ID))
+        assertFalse(restored.isUnlocked(CompetitionMahjongPracticePosition.TWO_DRAGONS_DISCARD_ID))
     }
 
     @Test fun highFanProgressResumesAtNineGatesWithExistingRewards() {

@@ -113,6 +113,9 @@ internal object CompetitionMahjongPracticePosition {
     const val GATES_FIVE_DISCARD_ID = "discard-for-gates-five"
     const val FOUR_CHOWS_DISCARD_ID = "discard-for-four-chows"
     const val GATES_ONE_DISCARD_ID = "discard-for-gates-one"
+    const val LESSER_HONORS_DISCARD_ID = "discard-for-lesser-honors"
+    const val THREE_WINDS_DISCARD_ID = "discard-for-three-winds"
+    const val TWO_DRAGONS_DISCARD_ID = "discard-for-two-dragons"
     private const val KONG_TILE = 1
     const val NINE_GATES_PUZZLE_ID = "live-nine-gates-exclusion"
     const val ALL_GREEN_PUZZLE_ID = "live-all-green-half-flush"
@@ -235,6 +238,15 @@ internal object CompetitionMahjongPracticePosition {
             listOf(0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 8, 31), listOf(20, 21, 22, 0),
             CompetitionMahjongScoring.WMO_2021_KONGS, 4, 88, excludedFans = setOf(22, 73),
             additionalFans = listOf(ExpectedFan(28, 16), ExpectedFan(64, 2))),
+        LESSER_HONORS_DISCARD_ID to DiscardExercise(
+            listOf(1, 4, 7, 11, 14, 17, 18, 21, 27, 28, 29, 30, 31, 2), listOf(3, 16, 24, 33),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 34, 12, excludedFans = setOf(20, 52)),
+        THREE_WINDS_DISCARD_ID to DiscardExercise(
+            listOf(0, 1, 2, 17, 22, 27, 27, 27, 28, 28, 28, 29, 29, 29), listOf(5, 6, 7, 22),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 38, 12, excludedFans = setOf(9)),
+        TWO_DRAGONS_DISCARD_ID to DiscardExercise(
+            listOf(0, 1, 2, 13, 24, 25, 26, 27, 31, 31, 31, 32, 32, 32), listOf(5, 6, 7, 13),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 54, 6, excludedFans = setOf(59, 10)),
         LITTLE_WINDS_DISCARD_ID to DiscardExercise(
             listOf(9, 10, 11, 17, 27, 27, 27, 28, 28, 28, 29, 29, 29, 30), listOf(26, 25, 24, 30),
             CompetitionMahjongScoring.WMO_2021_KONGS, 9, 64, excludedFans = setOf(38)),

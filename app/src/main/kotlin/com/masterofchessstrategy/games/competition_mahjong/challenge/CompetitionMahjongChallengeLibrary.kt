@@ -615,6 +615,21 @@ object CompetitionMahjongChallengeLibrary {
             "保留九面听，等第四张一万。哪张牌不能留？", "",
             "打红中，自摸一万。九莲宝灯计 88 番，另计清龙 16 番、四归一 2 番，不另计清一色和幺九刻。",
             setOf(4, 28, 64, 22, 73)),
+        challenge(CompetitionMahjongPracticePosition.LESSER_HONORS_DISCARD_ID, "六字散星",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "保留三色错位的序数牌，等白板补齐第六种字牌。哪张多余？", "",
+            "打三万，自摸白板。全不靠计 12 番。只有六种字牌，不是七星不靠，也不另计五门齐。",
+            setOf(34, 20, 52)),
+        challenge(CompetitionMahjongPracticePosition.THREE_WINDS_DISCARD_ID, "风起三方",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "已有东南西三副刻子，保留一二三万和五筒。该打哪张？", "",
+            "打九条，自摸五筒成将。三风刻计 12 番。将牌不是北风，不计小四喜。",
+            setOf(38, 9)),
+        challenge(CompetitionMahjongPracticePosition.TWO_DRAGONS_DISCARD_ID, "双箭留将",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "保留红中和发财两副刻子，等五条作将。该打哪张？", "",
+            "打东风，自摸五条成将。双箭刻计 6 番，不再分别计箭刻。将牌不是白板，不计小三元。",
+            setOf(54, 59, 10)),
     ))
 
     init {
