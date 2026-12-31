@@ -1,0 +1,131 @@
+{
+  "tag": "v0.1.0-go-distant.1",
+  "distribution": "source-only",
+  "evidence_root": ".build/go-distant-december2",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "8043ba030d871a1ed70349cb8b708d8b9f8346d9669a01779c0b8c311f925919"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "5adf10483783fc9720669f2675237ce5d8543d9bdc107b9ffb09a29b614502c7"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "1491dc24887408d894ade38f5b0b6fb6daf32a87e5e0ef0b22191332997e4012"
+    },
+    {
+      "path": "pixel/font-1.0/go-distant-completed.png",
+      "sha256": "c870f6dc6fb11b444485dd8af264ff22bf41dd669067b4558a8533d242a7b816"
+    },
+    {
+      "path": "pixel/font-1.0/go-distant-refuted.png",
+      "sha256": "896daa2086515af62e6e475195531a55f444bc50648bd3013c7bece6394a5c18"
+    },
+    {
+      "path": "pixel/font-1.0/go-distant-resumed.png",
+      "sha256": "35fb928d4d46f12bf297517544093b5a8cf0ef85624ca9ab68f8090c9c38fe18"
+    },
+    {
+      "path": "pixel/font-1.0/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "7e4a0bbab9d8af48def1648c6cc7097b2127ba6e0a37e5d5a939dc1a0df339b9"
+    },
+    {
+      "path": "pixel/font-1.5/go-distant-completed.png",
+      "sha256": "d2e9b3fc2046342e2eeb8a10900e433f667176684df165096b77394ec6093033"
+    },
+    {
+      "path": "pixel/font-1.5/go-distant-refuted.png",
+      "sha256": "6f984a88edd4ad1f7b6f0126b5dd3863c5f9eda3566fd640123560f75a9093fc"
+    },
+    {
+      "path": "pixel/font-1.5/go-distant-resumed.png",
+      "sha256": "f72acf49e89dc76288df3742202be43a93b95387a6dd4063cb9c376f738b0866"
+    },
+    {
+      "path": "pixel/font-1.5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameChallengesTest.xml",
+      "sha256": "797e76f147de07f206e7ba8cb612bfab208290ad458c20ef7d3b0b253d04c885"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameLibraryTest.xml",
+      "sha256": "b890eec77d7f375b27c96f1988fff13ee8cee86d2625403b28ebbad8c6d2a024"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameProgressTest.xml",
+      "sha256": "1a79d1d963da1f1469a809042f523edb292054321909c261991ee00b0f3ca4f1"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameViewModelTest.xml",
+      "sha256": "71099e653f9b6c3907a9f744f5e3be1da60dc792dee36138f15203a00b5155cb"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoTacticalCaptureTest.xml",
+      "sha256": "f21337d4394a0c9e9a245d08f810debc99412082a3e1f654f89860aa0a3f3682"
+    }
+  ],
+  "base": "b90ef164ed166afb810adceae52c4eed2c7d5f7a",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoEndgameLibrary.kt",
+      "sha256": "1340da949c4b04a2af4eb8ba07c6cb4854f46a922c2c92d15e6c10144c3b015d"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoTacticalCapture.kt",
+      "sha256": "0f8ace148edd879a2faf3e56fe3e26a4b162992b5aa0cb25ff3abc210cffdec0"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameLibraryTest.kt",
+      "sha256": "838f03d0f09a0d5f27893ecdae740f96531abc7161a9e985e4e4b882207db5e6"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameChallengesTest.kt",
+      "sha256": "547b129167db92c8616c1473095177c17e23657fd3cc3d4add00deb1eafe7069"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/go/GoEndgameNativeInstrumentedTest.kt",
+      "sha256": "631c160c1dca43b0a64e645fc12934520d93e0ce03036d3725512987a9bf73a3"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoLessonPracticeNavigationTest.kt",
+      "sha256": "3c4d4fe7902af38a9992e94c8f03a5017de329537198bf792a87336c64423bdd"
+    }
+  ],
+  "test": {
+    "lint_warnings": 25,
+    "instrumented_tests": 4.0,
+    "lint_errors": 0,
+    "runs": [
+      {
+        "count": 3,
+        "font": "1.0",
+        "selector": "com.masterofchessstrategy.games.go.GoEndgameNativeInstrumentedTest#distantCountercapturePunishesTakingTheCornerFirst,com.masterofchessstrategy.games.go.GoEndgameNativeInstrumentedTest#allAuthoredSetupsAndAnswersRunThroughRealNativeRules,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#distantCountercaptureShowsRefutationAndResumes"
+      },
+      {
+        "count": 1,
+        "font": "1.5",
+        "selector": "com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#distantCountercaptureShowsRefutationAndResumes"
+      }
+    ],
+    "unit_tests": 56,
+    "apks": {
+      "app-debug.apk": "b50291ac2a6d4eb97dadb3e33359ca4c2f7a1192e97435ec5eaeb1bddbe21345",
+      "app-debug-androidTest.apk": "972fe2bc9c05fc8ca26687df40726efea7b91022a953c0f9886d4b1d5d46e7aa"
+    },
+    "restored_font": "1.0",
+    "model": "Pixel_7_Pro"
+  },
+  "feature_branch": "codex/go-distant"
+}

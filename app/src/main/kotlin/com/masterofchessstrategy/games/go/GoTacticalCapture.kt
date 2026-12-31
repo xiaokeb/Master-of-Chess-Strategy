@@ -223,10 +223,13 @@ class GoTacticalCaptureSession(
         }
         val result = proof?.result
         if (!accepted || result != GoCaptureProofResult.PROVEN) {
+            // Match the one-based row and column announced by the board.
+            val defense = proof?.defense
             current = current.copy(attempts = current.attempts + 1, feedback = when {
                 !accepted -> "这手不符合围棋规则，局面保持不变。"
                 result == GoCaptureProofResult.UNRESOLVED -> "变化验证超过限额，本次未推进，请重试或重置。"
-                proof?.defense == null -> "这手没有在剩余步数内完成目标，局面保持不变。"
+                defense is GoAction.Place -> "白棋可在第${defense.point.y + 1}行第${defense.point.x + 1}列防守，使你无法在剩余步数内完成目标。请重试。"
+                defense == null -> "这手没有在剩余步数内完成目标，局面保持不变。"
                 else -> "对手有防守使目标无法在剩余步数内完成，局面保持不变。"
             })
             return state()

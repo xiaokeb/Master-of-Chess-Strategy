@@ -233,6 +233,13 @@ object GoEndgameLibrary {
             listOf(p(2, 4), p(3, 4), p(3, 5), p(4, 3), p(4, 2), p(0, 0),
                 p(5, 3), p(1, 0), p(2, 3), p(2, 0), p(3, 2), p(3, 0)),
             p(4, 4), captured = setOf(p(3, 4), p(4, 3)), maxBlackMoves = 2),
+        GoEndgamePuzzle("distant-countercapture", "远处解围", GoEndgameTheme.CAPTURE, GoEndgameLevel.HARD,
+            "黑先，两手内提掉上边和左下角的两颗白子。两处都只剩一气，先提哪一处？",
+            "先提上边，右侧三颗黑子就多了一口气。若先提左下角，白棋可在右上角提掉三颗黑子，为上边解围。", 9,
+            listOf(p(2, 0), p(4, 0), p(3, 1), p(5, 1), p(4, 1), p(6, 1),
+                p(5, 0), p(7, 1), p(6, 0), p(0, 8), p(7, 0), p(8, 8),
+                p(1, 8), p(7, 8), p(1, 7), p(8, 7), p(0, 6), p(7, 7)),
+            p(3, 0), captured = setOf(p(4, 0), p(0, 8)), maxBlackMoves = 2),
     )
 
     init { require(puzzles.map { it.id }.toSet().size == puzzles.size) }

@@ -765,6 +765,45 @@ class GoLessonPracticeNavigationTest {
         capture("go-endgame-attempt-completed")
     }
 
+    @Test fun distantCountercaptureShowsRefutationAndResumes() {
+        val puzzle = checkNotNull(GoEndgameLibrary.puzzle("distant-countercapture"))
+        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val repository = RoomGoEndgameProgressRepository(database)
+        runBlocking {
+            preceding.forEach { repository.complete(it) }
+            repository.select(puzzle.id)
+        }
+        compose.onNodeWithTag(HOME_GO_TAG).performScrollTo().performClick()
+        val entry = compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG)
+        entry.performScrollTo().performClick()
+        awaitTitle(puzzle.title)
+        compose.onNodeWithTag("go_intersection_0_7").performClick()
+        compose.waitUntil(40_000) {
+            compose.onAllNodes(hasTestTag("go_endgame_feedback") and hasText("第1行第9列", substring = true))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        assertTrue(runBlocking { repository.load().blackMoves.isEmpty() })
+        compose.onNodeWithTag("go_endgame_feedback").performScrollTo().assertIsDisplayed()
+        capture("go-distant-refuted")
+        compose.onNodeWithTag("go_intersection_3_0").performClick()
+        compose.waitUntil(40_000) {
+            runBlocking { repository.load().blackMoves == listOf(puzzle.answer) } &&
+                compose.onAllNodesWithTag("go_endgame_pending_save").fetchSemanticsNodes().isEmpty()
+        }
+        assertEquals(preceding, runBlocking { repository.load().completedIds })
+        compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
+        entry.performScrollTo().performClick()
+        awaitTitle(puzzle.title)
+        compose.onNodeWithTag("go_endgame_feedback").performScrollTo().assertTextContains("剩余 1 手", substring = true)
+        capture("go-distant-resumed")
+        compose.onNodeWithTag("go_intersection_0_7").performClick()
+        awaitTag("go_endgame_completed")
+        assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
+        assertTrue(runBlocking { repository.load().blackMoves.isEmpty() })
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 31 星 · 1180 分")
+        capture("go-distant-completed")
+    }
+
     @Test fun diagonalPairResumesBeforeTheFinalCapture() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("diagonal-shared-exits"))
         val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()

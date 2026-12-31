@@ -8,7 +8,7 @@ import org.junit.Test
 class GoEndgameLibraryTest {
     @Test fun catalogHasStableUniqueMetadataAndLinearDifficultyOrder() {
         val puzzles = GoEndgameLibrary.puzzles
-        assertEquals(30, puzzles.size); assertEquals(puzzles.size, puzzles.map { it.id }.toSet().size)
+        assertEquals(31, puzzles.size); assertEquals(puzzles.size, puzzles.map { it.id }.toSet().size)
         assertTrue(puzzles.all { it.setup.size % 2 == 0 })
         assertEquals(setOf(9, 13, 19), puzzles.map { it.boardSize }.toSet())
         assertEquals(GoEndgameLevel.entries, puzzles.map { it.level }.distinct())
@@ -51,7 +51,8 @@ class GoEndgameLibraryTest {
         assertEquals(EndgameRewardTotals(25, 25, 900), GoEndgameLibrary.rewards(puzzles.take(25).map { it.id }.toSet()))
         assertEquals(EndgameRewardTotals(26, 26, 980), GoEndgameLibrary.rewards(puzzles.take(26).map { it.id }.toSet()))
         assertEquals(EndgameRewardTotals(29, 29, 1100), GoEndgameLibrary.rewards(puzzles.take(29).map { it.id }.toSet()))
-        assertEquals(EndgameRewardTotals(30, 30, 1140), GoEndgameLibrary.rewards(puzzles.map { it.id }.toSet()))
+        assertEquals(EndgameRewardTotals(30, 30, 1140), GoEndgameLibrary.rewards(puzzles.take(30).map { it.id }.toSet()))
+        assertEquals(EndgameRewardTotals(31, 31, 1180), GoEndgameLibrary.rewards(puzzles.map { it.id }.toSet()))
         assertEquals(EndgameRewardTotals(), GoEndgameLibrary.rewards(setOf("unknown")))
         assertEquals(GoEndgameLibrary.rewards(older.completedIds),
             GoEndgameLibrary.rewards(older.complete(puzzles.first().id).completedIds))

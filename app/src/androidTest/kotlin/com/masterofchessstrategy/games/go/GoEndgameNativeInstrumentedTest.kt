@@ -13,6 +13,31 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class GoEndgameNativeInstrumentedTest {
+    @Test fun distantCountercapturePunishesTakingTheCornerFirst() {
+        val puzzle = checkNotNull(GoEndgameLibrary.puzzle("distant-countercapture"))
+        val plan = GoEndgameLibrary.open(puzzle)
+        val solver = GoCaptureSolver(checkNotNull(plan.tacticalCapture).puzzle)
+        NativeGoEngine(puzzle.boardSize).use { native ->
+            assertEquals(RestoreResult.Restored, native.restore(plan.copyInitialBytes()))
+            val candidates = native.legalActions().filterIsInstance<GoAction.Place>()
+            assertEquals(63, candidates.size)
+            for (move in candidates) {
+                assertEquals(RestoreResult.Restored, native.restore(plan.copyInitialBytes()))
+                assertEquals(ActionResult.Accepted, native.apply(move))
+                val proof = solver.afterBlackMove(native.serialize(), 1)
+                val expected = if (move.point == puzzle.answer) GoCaptureProofResult.PROVEN else GoCaptureProofResult.REFUTED
+                assertEquals(move.toString(), expected, proof.result)
+                if (move.point != BoardPosition(0, 7)) continue
+                val rescue = GoAction.Place(BoardPosition(8, 0))
+                assertEquals(rescue, proof.defense)
+                assertEquals(ActionResult.Accepted, native.apply(rescue))
+                for (x in 5..7) assertEquals(GoStone.EMPTY, native.stoneAt(BoardPosition(x, 0)))
+                assertEquals(ActionResult.Accepted, native.apply(GoAction.Place(puzzle.answer)))
+                assertEquals(GoStone.WHITE, native.stoneAt(BoardPosition(4, 0)))
+            }
+        }
+    }
+
     @Test fun diagonalPairHasOnlyOneWinningFirstMove() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("diagonal-shared-exits"))
         val plan = GoEndgameLibrary.open(puzzle)
@@ -132,7 +157,8 @@ class GoEndgameNativeInstrumentedTest {
                         "sealed-interior-liberties" -> BoardPosition(5, 4)
                         "edge-extension-net" -> BoardPosition(0, 6)
                         "shared-liberty-squeeze" -> BoardPosition(4, 4)
-                    "diagonal-shared-exits" -> BoardPosition(3, 3)
+                        "diagonal-shared-exits" -> BoardPosition(3, 3)
+                        "distant-countercapture" -> BoardPosition(0, 7)
                         else -> BoardPosition(8, 7)
                     })
                 }
