@@ -29,8 +29,17 @@ class FangqiLearningBackupAdapterTest {
         assertEquals(5, decoded.completedPractices.size)
         assertEquals(FangqiLearningCatalog.endgameIds.toSet(), decoded.completedEndgames)
         assertEquals("2", encoded.fields[1])
-        assertEquals(27, encoded.fields.size)
+        assertEquals(3 + rows.size, encoded.fields.size)
         assertEquals(encoded, adapter.encode(decoded))
+    }
+
+    @Test fun thirteenClearsUnlockFourCapturesWithoutChangingEarlierRewards() {
+        val ids = FangqiLearningCatalog.endgameIds.take(13)
+        val saved = record(ids.map { row(FangqiLearningCatalog.endgameKey(it)) })
+        val restored = adapter.decode(saved)
+        assertEquals(saved, adapter.encode(restored))
+        assertEquals(EndgameRewardTotals(13, 13, 130), restored.endgameRewards)
+        assertEquals("lfq-endgame-quad-pair", restored.dailySelection(LocalDate.ofEpochDay(13)).puzzleId)
     }
 
     @Test fun twelveClearBackupPreservesTodaysChoiceAndRotatesToTheNewPairTomorrow() {
@@ -137,7 +146,7 @@ class FangqiLearningBackupAdapterTest {
         val completed = FangqiLearningCatalog.keys.map { row(it) }
         val encoded = record(completed + label)
         assertEquals("2", encoded.fields[1])
-        assertEquals(28, encoded.fields.size)
+        assertEquals(3 + completed.size + 1, encoded.fields.size)
         assertEquals(choice, adapter.decode(encoded).dailyEndgame)
         assertEquals(encoded, adapter.encode(adapter.decode(encoded)))
         assertThrows(IOException::class.java) { record(listOf(label)) }

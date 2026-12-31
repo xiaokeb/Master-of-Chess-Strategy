@@ -201,6 +201,14 @@ internal object FangqiEndgameContent {
             ),
             forcedBlockade = true,
         ),
+        FangqiEndgame(
+            "lfq-endgame-quad-pair", "四方锁双子",
+            "红先，一步成四方。逐枚吃掉四子，让余下两枚黑子互相封路。",
+            FangqiEndgameTheme.CHOOSE_CAPTURE,
+            red = points(0 to 1, 0 to 2, 1 to 2, 2 to 0, 2 to 1,
+                1 to 3, 3 to 1, 3 to 3, 1 to 4, 4 to 1, 4 to 4, 1 to 5, 5 to 1, 5 to 5),
+            black = points(0 to 0, 1 to 0, 6 to 0, 6 to 3, 3 to 6, 6 to 6),
+        ),
     )
 
     fun requirePuzzle(id: String) = requireNotNull(puzzles.find { it.id == id }) { "未知方棋残局" }
