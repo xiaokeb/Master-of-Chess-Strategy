@@ -667,6 +667,21 @@ class CompetitionMahjongChallengeNavigationTest {
         resultText = "清幺九计 64 番", rewardText = "77 星 · 5650 分", evidencePrefix = "terminals",
     )
 
+    @Test fun nineGatesDrawFive() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.GATES_FIVE_DISCARD_ID, wrong = 4, correct = 27, draw = "5万",
+        resultText = "九莲宝灯计 88 番", rewardText = "78 星 · 5730 分", evidencePrefix = "gates-five",
+    )
+
+    @Test fun fourChowsAreNotTileHogs() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.FOUR_CHOWS_DISCARD_ID, wrong = 31, correct = 27, draw = "中",
+        resultText = "一色四同顺计 48 番", rewardText = "79 星 · 5810 分", evidencePrefix = "four-chows",
+    )
+
+    @Test fun nineGatesDrawOne() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.GATES_ONE_DISCARD_ID, wrong = 0, correct = 31, draw = "1万",
+        resultText = "九莲宝灯计 88 番", rewardText = "80 星 · 5890 分", evidencePrefix = "gates-one",
+    )
+
     @Test fun littleWindsKeepWindPair() = verifyDiscardExercise(
         CompetitionMahjongPracticePosition.LITTLE_WINDS_DISCARD_ID, wrong = 30, correct = 17, draw = "北",
         resultText = "小四喜计 64 番", rewardText = "51 星 · 3570 分", evidencePrefix = "little-winds",

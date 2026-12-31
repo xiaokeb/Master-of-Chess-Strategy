@@ -110,6 +110,9 @@ internal object CompetitionMahjongPracticePosition {
     const val BIG_WINDS_DISCARD_ID = "discard-for-big-winds"
     const val GREEN_DISCARD_ID = "discard-for-green"
     const val TERMINALS_DISCARD_ID = "discard-for-terminals"
+    const val GATES_FIVE_DISCARD_ID = "discard-for-gates-five"
+    const val FOUR_CHOWS_DISCARD_ID = "discard-for-four-chows"
+    const val GATES_ONE_DISCARD_ID = "discard-for-gates-one"
     private const val KONG_TILE = 1
     const val NINE_GATES_PUZZLE_ID = "live-nine-gates-exclusion"
     const val ALL_GREEN_PUZZLE_ID = "live-all-green-half-flush"
@@ -221,6 +224,17 @@ internal object CompetitionMahjongPracticePosition {
             listOf(0, 0, 0, 8, 8, 8, 9, 9, 9, 17, 17, 17, 18, 31), listOf(4, 5, 6, 18),
             CompetitionMahjongScoring.WMO_2021_KONGS, 8, 64, excludedFans = setOf(49, 55, 73, 76),
             additionalFans = listOf(ExpectedFan(65, 2, count = 2))),
+        GATES_FIVE_DISCARD_ID to DiscardExercise(
+            listOf(0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 8, 27), listOf(11, 12, 13, 4),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 4, 88, excludedFans = setOf(22, 73),
+            additionalFans = listOf(ExpectedFan(56, 4), ExpectedFan(66, 2))),
+        FOUR_CHOWS_DISCARD_ID to DiscardExercise(
+            listOf(10, 10, 10, 10, 11, 11, 11, 11, 12, 12, 12, 12, 27, 31), listOf(4, 5, 6, 31),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 14, 48, excludedFans = setOf(23, 69, 64)),
+        GATES_ONE_DISCARD_ID to DiscardExercise(
+            listOf(0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 8, 31), listOf(20, 21, 22, 0),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 4, 88, excludedFans = setOf(22, 73),
+            additionalFans = listOf(ExpectedFan(28, 16), ExpectedFan(64, 2))),
         LITTLE_WINDS_DISCARD_ID to DiscardExercise(
             listOf(9, 10, 11, 17, 27, 27, 27, 28, 28, 28, 29, 29, 29, 30), listOf(26, 25, 24, 30),
             CompetitionMahjongScoring.WMO_2021_KONGS, 9, 64, excludedFans = setOf(38)),

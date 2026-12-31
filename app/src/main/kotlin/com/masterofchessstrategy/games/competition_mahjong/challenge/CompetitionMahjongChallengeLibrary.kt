@@ -600,6 +600,21 @@ object CompetitionMahjongChallengeLibrary {
             "万、条的一和九各成刻。要留一筒作将并做清幺九，该打哪张？", "",
             "打红中，自摸一筒成将。清幺九计 64 番。两组双同刻共 4 番，不另计碰碰和、全带幺、幺九刻和无字。",
             setOf(8, 65, 49, 55, 73, 76)),
+        challenge(CompetitionMahjongPracticePosition.GATES_FIVE_DISCARD_ID, "九莲听风",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "保留一万到九万都能和的听牌结构，该打哪张？", "",
+            "打东风，自摸五万。九莲宝灯计 88 番，另计不求人 4 番、双暗刻 2 番，不另计清一色和幺九刻。",
+            setOf(4, 56, 66, 22, 73)),
+        challenge(CompetitionMahjongPracticePosition.FOUR_CHOWS_DISCARD_ID, "四顺归中",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "二、三、四条各有四张，想用红中作将保留四副相同的顺子，该打哪张？", "",
+            "打东风，自摸红中成将。一色四同顺计 48 番，不另计一色三同顺、一般高和四归一。",
+            setOf(14, 23, 69, 64)),
+        challenge(CompetitionMahjongPracticePosition.GATES_ONE_DISCARD_ID, "九莲再添一万",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "保留九面听，等第四张一万。哪张牌不能留？", "",
+            "打红中，自摸一万。九莲宝灯计 88 番，另计清龙 16 番、四归一 2 番，不另计清一色和幺九刻。",
+            setOf(4, 28, 64, 22, 73)),
     ))
 
     init {
