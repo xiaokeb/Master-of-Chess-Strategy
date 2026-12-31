@@ -57,6 +57,7 @@ internal fun TigerGoatEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
 
 @Composable
 internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepository, onBack: () -> Unit) {
+    var mirrored by rememberSaveable { mutableStateOf(false) }
     var selection by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedTheme by rememberSaveable { mutableStateOf<String?>(null) }
     var activeDailyDate by rememberSaveable { mutableStateOf<String?>(null) }
@@ -85,6 +86,7 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
     fun back() {
         if (saving || openingDaily) return
         if (puzzle == null) onBack() else {
+            mirrored = false
             selection = null
             activeDailyDate = null
         }
@@ -119,7 +121,7 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
     Surface(Modifier.fillMaxSize().testTag("tiger_goat_endgame")) {
         Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(puzzle?.title ?: "虎羊棋残局挑战", style = MaterialTheme.typography.titleLarge)
+                Text(if (mirrored && puzzle == TigerGoatEndgamePuzzle.LEFT_ESCAPE) "截住右路" else puzzle?.title ?: "虎羊棋残局挑战", style = MaterialTheme.typography.titleLarge)
                 TextButton(onClick = ::back, enabled = !saving && !openingDaily) {
                     Text(if (puzzle == null) "返回" else "返回关卡")
                 }
@@ -176,11 +178,16 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
                         }
                     }
                 }
-                else -> key(puzzle, attemptNumber) {
+                else -> key(puzzle, attemptNumber, mirrored) {
                     var saved by remember { mutableStateOf(false) }
                     var saveFailed by remember { mutableStateOf(false) }
                     fun save() {
                         if (saving || saved) return
+                        if (mirrored) {
+                            // 换边只在原关通关后开放，不再提交首通或修改每日选择。
+                            saved = true
+                            return
+                        }
                         saving = true
                         saveFailed = false
                         scope.launch {
@@ -198,6 +205,7 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
                     }
                     TigerGoatEndgameBoard(puzzle, Modifier.weight(1f), activeDailyDate, saving, saved, saveFailed,
                         rewards = loaded.endgameRewards,
+                        mirrored = mirrored, onSwitchSide = { mirrored = !mirrored },
                         onRestart = { attemptNumber++ }, onSolved = ::save)
                 }
             }
@@ -216,12 +224,14 @@ private fun TigerGoatEndgameBoard(
     rewards: EndgameRewardTotals,
     onRestart: () -> Unit,
     onSolved: () -> Unit,
+    mirrored: Boolean,
+    onSwitchSide: () -> Unit,
 ) {
     var opened by remember { mutableStateOf<TigerGoatEndgameAttempt?>(null) }
     var failed by remember { mutableStateOf(false) }
     DisposableEffect(puzzle) {
         val attempt = try {
-            TigerGoatEndgameAttempt(puzzle)
+            TigerGoatEndgameAttempt(puzzle, mirrored)
         } catch (_: Exception) {
             null
         } catch (_: LinkageError) {
@@ -260,11 +270,17 @@ private fun TigerGoatEndgameBoard(
             if (dailyDate != null) {
                 Text("每日挑战 · $dailyDate", Modifier.testTag("tiger_goat_endgame_daily_date"))
             }
-            Text(puzzle.goal, style = MaterialTheme.typography.titleMedium)
+            Text(if (mirrored) "换边练习。移羊逼虎沿右边线走，再封住退路。沿用本关首通奖励。"
+                else puzzle.goal, style = MaterialTheme.typography.titleMedium)
             when {
                 saved -> {
                     Text("已通关", Modifier.testTag("tiger_goat_endgame_completed"))
                     TigerGoatEndgameRewards(rewards)
+                    if (puzzle == TigerGoatEndgamePuzzle.LEFT_ESCAPE) {
+                        Button(onClick = onSwitchSide, modifier = Modifier.testTag("tiger_goat_endgame_switch_side")) {
+                            Text(if (mirrored) "再练左路" else "换练右路")
+                        }
+                    }
                 }
                 saveFailed -> {
                     Text("已达到目标，进度保存失败。", color = MaterialTheme.colorScheme.error)

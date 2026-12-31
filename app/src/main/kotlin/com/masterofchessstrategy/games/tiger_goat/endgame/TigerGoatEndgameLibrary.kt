@@ -113,11 +113,14 @@ internal enum class TigerGoatEndgamePuzzle(
 
     val startsWithPlacement get() = initialReserve > 0
 
-    fun open(): NativeTigerGoatRulesSession {
+    fun open(mirrored: Boolean = false): NativeTigerGoatRulesSession {
+        require(!mirrored || this == LEFT_ESCAPE)
+        // 同一关的换边练习，只替换题面，沿用原关卡的步数和首通记录。
+        val position = if (mirrored) "4d4f43540201010200030200020002020202020000000202010202020002000000020002020000000000020002010200004b9a8d53" else seed
         val native = NativeTigerGoatSession()
         try {
             val session = NativeTigerGoatRulesSession(native)
-            check(session.restore(seed.hexToByteArray()))
+            check(session.restore(position.hexToByteArray()))
             val state = session.snapshot()
             check(state.phase == TigerGoatPhase.PLAY && state.winner == TigerGoatWinner.NONE)
             check(state.toMove == (if (winner == TigerGoatWinner.GOAT) 2 else 1))
@@ -138,8 +141,8 @@ internal object TigerGoatEndgameChallenges {
 
 internal enum class TigerGoatEndgameResult { PLAYING, SOLVED, MISSED }
 
-internal class TigerGoatEndgameAttempt(val puzzle: TigerGoatEndgamePuzzle) : AutoCloseable {
-    private val rules = puzzle.open()
+internal class TigerGoatEndgameAttempt(val puzzle: TigerGoatEndgamePuzzle, mirrored: Boolean = false) : AutoCloseable {
+    private val rules = puzzle.open(mirrored)
     private val playerSide = rules.snapshot().toMove
     private val controller = TigerGoatGameController(rules)
     val boardSpec get() = controller.boardSpec
