@@ -1,0 +1,121 @@
+{
+  "baseline": "3d3d378b926dcad28483408dbb350a171be0b1e0",
+  "feature_branch": "codex/go-atari-pair-defense",
+  "review": {
+    "slots": 1,
+    "strictly_covered": 17096,
+    "changes_to_adjudication": 0,
+    "branches": 17099,
+    "targets": 2
+  },
+  "distribution": "source-only",
+  "evidence": [
+    {
+      "sha256": "05e74b55e08a8583b5d2541eb8482bba9c6e80c4848493aaadcfa3bd577e177e",
+      "path": "attack-11-9.log"
+    },
+    {
+      "sha256": "ffe4382012efb965ee3848c0acb9739a13d492243279cf51d574750dcf2f7534",
+      "path": "attack-18-1.log"
+    },
+    {
+      "sha256": "24c66dacc2f228b1ed462aa7475fdad8b4b25e5b4e07c607cee0934f5c09fa21",
+      "path": "audit.tsv"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "build-arm64-v8a.log"
+    },
+    {
+      "sha256": "3a1a37b285dfbde40c137670f993ae41c3525688080b32be24dcb00439368862",
+      "path": "build-receipt.json"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "build-x86_64.log"
+    },
+    {
+      "sha256": "4f1483f3129debd3f30df1a9d47d5b5aebce4495800a3c310e621d004d026ead",
+      "path": "defense-11-9.log"
+    },
+    {
+      "sha256": "4448020cdcd75fd01fc9f8d89afcbe244d0e653f70636a07296e2684fa22572a",
+      "path": "defense-18-1.log"
+    },
+    {
+      "sha256": "cf36de63a76537e8c257b33601b653f0a10fe7a1a7ebe278be463f6acd4ae792",
+      "path": "go-strength-score-review.cpp"
+    },
+    {
+      "sha256": "a903f971bcb1e35ca539e24ecf1a4edaacfa970e9a2932e15422e2b88d52becf",
+      "path": "invalid-18-0.log"
+    },
+    {
+      "sha256": "fe712a4668ca4003611b49f017ab714084656dcea31dcc9f13e31ff7ea24c97e",
+      "path": "invalid-18-1.log"
+    },
+    {
+      "sha256": "a903f971bcb1e35ca539e24ecf1a4edaacfa970e9a2932e15422e2b88d52becf",
+      "path": "invalid-19-1.log"
+    },
+    {
+      "sha256": "fa619e07594ea32cb7e9a9fb43ba6de8fecd4b8c97b0d8cebad7624aded86e74",
+      "path": "score-review-arm64-v8a"
+    },
+    {
+      "sha256": "69bb2ff3371468b4f4db86027d26ebd8d4aad7f2e64e55db1a7dc6efc111ea77",
+      "path": "score-review-x86_64"
+    },
+    {
+      "sha256": "bdc3e9909b8fd59881245ab4a3b5bd9475f877c5d0a92ccb714cdc14967f2ce9",
+      "path": "witness-12-9_12-8_11-9_18-0.log"
+    },
+    {
+      "sha256": "86709699df2465bbf6bcd2f32bfb92b344beeab529da1f90549c5f56627d349b",
+      "path": "witness-12-9_18-0_13-18.log"
+    },
+    {
+      "sha256": "1183a55ff9f57eb530de3d1401b4293920c0b10be369675e3b06b295c85a0f73",
+      "path": "witness-12-9_18-0.log"
+    },
+    {
+      "sha256": "cd4a46aaceac50c2b9449fe28c426b75ff09b00ab963ef2dbfff826fe8dc889c",
+      "path": "witness-18-0_17-0_18-1_12-9.log"
+    }
+  ],
+  "test": {
+    "abi": "x86_64",
+    "apks": {},
+    "model": "Pixel_7_Pro",
+    "audit": "2 capture orders, 94 initial defenses each, 17099 continuations, 3 gaps"
+  },
+  "tag": "v0.1.0-go-atari-pair-defense.1",
+  "build": {
+    "products": [
+      {
+        "katago_sha256": "2b489feb98bbdecc74da18684c3fd9f7c8840f2ed6416b57d10937b1c962e55c",
+        "abi": "x86_64",
+        "path": "score-review-x86_64",
+        "core_sha256": "d5aeb080ca6501aac50cd3a1271e43392fa673c16bba7a7ad82b4140af34289c",
+        "sha256": "69bb2ff3371468b4f4db86027d26ebd8d4aad7f2e64e55db1a7dc6efc111ea77"
+      },
+      {
+        "katago_sha256": "b8e5e4629f106a259757909a147e4777e1ab25e1411dd487b1843605299a9d4d",
+        "abi": "arm64-v8a",
+        "path": "score-review-arm64-v8a",
+        "core_sha256": "2ff984b2c87679badbb3b3c3ce1811a7aa01c5ca7383039587e8de1c461f1752",
+        "sha256": "fa619e07594ea32cb7e9a9fb43ba6de8fecd4b8c97b0d8cebad7624aded86e74"
+      }
+    ],
+    "ndk": "30.0.16138531",
+    "source_sha256": "cf36de63a76537e8c257b33601b653f0a10fe7a1a7ebe278be463f6acd4ae792",
+    "working_sha256": "cf36de63a76537e8c257b33601b653f0a10fe7a1a7ebe278be463f6acd4ae792"
+  },
+  "evidence_root": ".build/go-defense-pair-dec31-1",
+  "overlays": [
+    {
+      "sha256": "cf36de63a76537e8c257b33601b653f0a10fe7a1a7ebe278be463f6acd4ae792",
+      "path": "tools/android/go/go-strength-score-review.cpp"
+    }
+  ]
+}
