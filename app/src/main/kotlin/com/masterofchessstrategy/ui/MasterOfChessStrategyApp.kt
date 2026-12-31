@@ -621,7 +621,7 @@ internal fun MasterOfChessStrategyApp(database: MocsDatabase, goStorageOverride:
                     navController::popBackStack)
             }
             composable(AppDestination.LANZHOU_FANGQI_ENDGAME) {
-                FangqiEndgameRoute(database, navController::popBackStack)
+                FangqiEndgameRoute(database, settingsViewModel.uiState.settings.soundEnabled, navController::popBackStack)
             }
             composable(AppDestination.LANZHOU_FANGQI_AI_ENTRY) { entry ->
                 LanzhouFangqiAiEntryNavigationRoute(database, entry, gameWriters, fangqiStorage,

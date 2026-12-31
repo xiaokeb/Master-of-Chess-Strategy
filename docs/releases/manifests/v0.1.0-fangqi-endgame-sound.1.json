@@ -1,0 +1,111 @@
+{
+  "distribution": "source-only",
+  "test": {
+    "runs": [
+      {
+        "selector": "com.masterofchessstrategy.games.lanzhou_fangqi.endgame.FangqiEndgameInstrumentedTest,com.masterofchessstrategy.games.lanzhou_fangqi.endgame.FangqiEndgameAdmissionInstrumentedTest,com.masterofchessstrategy.game.ChineseChessSoundPlayerInstrumentedTest,com.masterofchessstrategy.game.ChineseChessSoundLifecycleInstrumentedTest",
+        "count": 15,
+        "font": "1.0"
+      },
+      {
+        "selector": "com.masterofchessstrategy.games.lanzhou_fangqi.endgame.FangqiEndgameInstrumentedTest#combinedBlockadesRequireExactCapturesBeforeAward",
+        "count": 1,
+        "font": "1.5"
+      }
+    ],
+    "unit_tests": 63,
+    "model": "Pixel_7_Pro",
+    "instrumented_tests": 16.0,
+    "lint_errors": 0,
+    "apks": {
+      "app-debug.apk": "54f2b59e57f4b007bd54702bf397879e09987e897822cf94cfe5a4607a886a9c",
+      "app-debug-androidTest.apk": "863d3da8be33d4eeb9af8a5205cdd2125daa1c452af5e68939d7ab0846c860ef"
+    },
+    "lint_warnings": 25,
+    "restored_font": "1.0"
+  },
+  "tag": "v0.1.0-fangqi-endgame-sound.1",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/endgame/FangqiEndgameRoute.kt",
+      "sha256": "4af9a75277a863cd969123c6278ae6be93796f6c0679a09c62db3943423f9441"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_fangqi/endgame/FangqiEndgameInstrumentedTest.kt",
+      "sha256": "03081611c3a05a7443a40b06f1816d06cec44922f0fbcfb39dce69c70daf6cd4"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/MasterOfChessStrategyApp.kt",
+      "sha256": "d67e2abecc36f8466898af748064ba9966b323bd3b31a702b75a1332a2eee26e"
+    }
+  ],
+  "evidence": [
+    {
+      "sha256": "e89c96d0fee41cb4b493ae4328baab32375016aa81f3d91d93b69245a8e28902",
+      "path": "build.log"
+    },
+    {
+      "sha256": "b46cac9f703607a556bd799c47f7d0090a633d532147caf1a771375e8d463f36",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "67cbb035b8fd8fab9c58afe3d7e4c346e414330b25e275d9003863af651d9d6f",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "f5ed20de42a5db464ab1bfdae7b7cc90e4019f8c81491762a372a7b12625fe6f",
+      "path": "pixel/font-1.0/fangqi-combo-14-pending.png"
+    },
+    {
+      "sha256": "c18f726028cee0aefbc121c1fdd0662ed6ef9f6b6c8756333a0e11d829b55e86",
+      "path": "pixel/font-1.0/fangqi-combo-14-won.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "ee7ebf9941b7743b2a679917d80178194a7556f78e104166a7b89ab6ce96351b",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "aaf8fa6dd889789680a69fe46a16512e204da2f2e5c16b7791cb46c6ee16a99f",
+      "path": "pixel/font-1.5/fangqi-combo-14-pending.png"
+    },
+    {
+      "sha256": "830f7214b32f9dce408d55570ebbe0175631fc0ffc329731a143987d7e43dae2",
+      "path": "pixel/font-1.5/fangqi-combo-14-won.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "c02c6df538be2a3cdc4355976ba19c812e69c94181c072c1f8ac6ef104b61586",
+      "path": "TEST-com.masterofchessstrategy.game.ChineseChessSoundPlaybackTest.xml"
+    },
+    {
+      "sha256": "bbb39bc14d9dae802b586d5910a5dd88cb27de57d021cae519f8cbedcaf10977",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningBackupAdapterTest.xml"
+    },
+    {
+      "sha256": "b5a6d630bd5c5d7f7fb7a9473548dad9c468c924bea5e664407a5226556642be",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningPracticeAdmissionTest.xml"
+    },
+    {
+      "sha256": "c5719370414c208f55a3bc256409b4c1d0729130de31727090e5db7cb151a8f1",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_fangqi.data.FangqiLearningStoreTest.xml"
+    },
+    {
+      "sha256": "76f4d9a370a60df19ea92a84f9d3ad10afc81aecd0fe15903493dc05a53cfa65",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_fangqi.FangqiLearningViewModelTest.xml"
+    }
+  ],
+  "base": "ceabcb42c299c3d0ca5e9218ca6050f01b3e08e5",
+  "evidence_root": ".build/fangqi-sound-december1",
+  "feature_branch": "codex/fangqi-endgame-sound"
+}

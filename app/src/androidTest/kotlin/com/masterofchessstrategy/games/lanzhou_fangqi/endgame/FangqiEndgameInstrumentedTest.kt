@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.platform.app.InstrumentationRegistry
 import com.masterofchessstrategy.R
+import com.masterofchessstrategy.game.ChineseChessSoundCue
 import com.masterofchessstrategy.engine.GameResult
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiAction
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiPoint
@@ -648,6 +649,32 @@ class FangqiEndgameAdmissionInstrumentedTest {
                 }
             }
         }
+
+    @Test fun endgameSoundsFollowAcceptedActionsIncludingForcedReplyAndFinalCapture() {
+        val cues = mutableListOf<ChineseChessSoundCue>()
+        FangqiEndgameContent.requirePuzzle(quadPair.id).open().use { session ->
+            val turn = FangqiEndgameTurn(session, false)
+            fun tap(point: FangqiPoint) = turn.tap(point) { cues += it }
+            tap(quadPair.to)
+            tap(quadPair.from)
+            assertTrue(cues.isEmpty())
+            tap(quadPair.to)
+            tap(quadPair.to) // A red stone cannot be captured.
+            assertEquals(listOf(ChineseChessSoundCue.MOVE), cues)
+            quadPair.targets.forEach(::tap)
+            tap(quadPair.from)
+            assertEquals(listOf(ChineseChessSoundCue.MOVE) +
+                List(3) { ChineseChessSoundCue.CAPTURE } + ChineseChessSoundCue.VICTORY, cues)
+        }
+        cues.clear()
+        FangqiEndgameContent.requirePuzzle("lfq-endgame-rebuild-corner").open().use { session ->
+            val turn = FangqiEndgameTurn(session, true)
+            turn.tap(FangqiPoint(5, 1)) { cues += it }
+            turn.tap(FangqiPoint(4, 1)) { cues += it }
+            assertTrue(turn.replied)
+            assertEquals(listOf(ChineseChessSoundCue.MOVE, ChineseChessSoundCue.MOVE), cues)
+        }
+    }
 
     @Test fun fourSquaresAllowEveryOrderOfExactlyFourTargets() {
         val puzzle = FangqiEndgameContent.requirePuzzle(quadPair.id)

@@ -30,6 +30,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
+import com.masterofchessstrategy.game.ChineseChessSoundCue
+import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiSession
+import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiStoredMode
+import com.masterofchessstrategy.games.lanzhou_fangqi.fangqiSound
+import com.masterofchessstrategy.ui.ChineseChessSoundEffect
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.transform
+import kotlinx.coroutines.delay
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.engine.GameResult
 import com.masterofchessstrategy.engine.games.lanzhou_fangqi.FangqiAction
@@ -47,7 +58,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun FangqiEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
+internal fun FangqiEndgameRoute(database: MocsDatabase, soundEnabled: Boolean, onBack: () -> Unit) {
     val gate = remember(database) { FangqiStorageEpochGate.forDatabase(database) }
     val owner = remember(gate) { gate.captureOwner() }
     val store = remember(database, owner) {
@@ -82,6 +93,7 @@ internal fun FangqiEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
         key(store, puzzle.id, round) {
             FangqiEndgameRound(
                 puzzle = puzzle,
+                soundEnabled = soundEnabled,
                 dailyDate = dailyDate,
                 completed = puzzle.id in checkNotNull(progress).completedEndgames,
                 rewards = checkNotNull(progress).endgameRewards,
@@ -179,9 +191,34 @@ internal fun FangqiEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
     }
 }
 
+/** Compare actual positions so selection, rejection and save retries stay silent. */
+internal class FangqiEndgameTurn(private val session: FangqiSession, private val forcedReply: Boolean) {
+    val interaction = LanzhouFangqiInteraction(session, humanSide = if (forcedReply) null else FangqiSide.RED)
+    var replied = false
+        private set
+
+    fun tap(point: FangqiPoint, sound: (ChineseChessSoundCue) -> Unit) {
+        if (interaction.state.value.snapshot.currentPlayer != FangqiSide.RED) return
+        fun applyTap(target: FangqiPoint) {
+            val before = interaction.state.value.snapshot
+            interaction.tap(target)
+            val after = interaction.state.value.snapshot
+            if (before != after) sound(fangqiSound(before, after, FangqiStoredMode.HUMAN_VS_AI))
+        }
+        applyTap(point)
+        if (!forcedReply || replied || interaction.state.value.snapshot.currentPlayer != FangqiSide.BLACK) return
+        // 只执行原生规则给出的唯一黑方应手。
+        val reply = session.legalActions().singleOrNull() as? FangqiAction.Move ?: return
+        applyTap(reply.from)
+        applyTap(reply.to)
+        replied = interaction.state.value.snapshot.currentPlayer == FangqiSide.RED
+    }
+}
+
 @Composable
 private fun FangqiEndgameRound(
     puzzle: FangqiEndgame,
+    soundEnabled: Boolean,
     dailyDate: LocalDate?,
     completed: Boolean,
     rewards: EndgameRewardTotals,
@@ -207,19 +244,22 @@ private fun FangqiEndgameRound(
         }
         return
     }
-    val interaction = remember(session) {
-        LanzhouFangqiInteraction(session, humanSide = if (puzzle.forcedReply) null else FangqiSide.RED)
+    val turn = remember(session) { FangqiEndgameTurn(session, puzzle.forcedReply) }
+    val interaction = turn.interaction
+    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val audible = soundEnabled && lifecycle.isAtLeast(Lifecycle.State.STARTED)
+    // Replacing the stream on mute also cancels a queued forced reply.
+    val sounds = remember(session, audible) { MutableSharedFlow<ChineseChessSoundCue>(extraBufferCapacity = 4) }
+    val playback = remember(sounds) {
+        sounds.transform { cue ->
+            emit(cue)
+            // Separate the two synchronous moves without delaying board input.
+            if (cue == ChineseChessSoundCue.MOVE) delay(100)
+        }
     }
-    var replied by remember(session) { mutableStateOf(false) }
+    ChineseChessSoundEffect(playback, audible)
     fun play(point: FangqiPoint) {
-        if (session.snapshot().currentPlayer != FangqiSide.RED) return
-        interaction.tap(point)
-        if (!puzzle.forcedReply || replied || session.snapshot().currentPlayer != FangqiSide.BLACK) return
-        // 黑方只走原生引擎给出的唯一合法着，不替玩家选择配合解题的应手。
-        val reply = session.legalActions().singleOrNull() as? FangqiAction.Move ?: return
-        interaction.tap(reply.from)
-        interaction.tap(reply.to)
-        replied = session.snapshot().currentPlayer == FangqiSide.RED
+        turn.tap(point) { if (audible) sounds.tryEmit(it) }
     }
     DisposableEffect(interaction) {
         onDispose {
@@ -250,15 +290,15 @@ private fun FangqiEndgameRound(
         won && completed -> "本题已通关"
         saveFailed -> "通关进度保存失败"
         saving -> "正在保存通关进度"
-        !playable && puzzle.forcedReply && !replied -> "黑方仍有多种走法，请重试"
+        !playable && puzzle.forcedReply && !turn.replied -> "黑方仍有多种走法，请重试"
         !playable -> "本回合未能获胜，请重试"
         state.feedback == FangqiFeedback.REPEATED -> "这一步会重复本题已出现的局面"
         state.feedback == FangqiFeedback.SELECT_OWN -> "请先选一枚红子"
         state.feedback == FangqiFeedback.SELECT_CAPTURE -> "请选择一枚可吃的黑子"
         state.feedback != FangqiFeedback.NONE -> "这一步不能走"
         snapshot.pendingCaptures > 0 -> "红方待吃 ${snapshot.pendingCaptures} 子"
-        replied && puzzle.forcedBlockade -> "黑方已应手，请封住退路"
-        replied -> "黑方已应手，请回位成方"
+        turn.replied && puzzle.forcedBlockade -> "黑方已应手，请封住退路"
+        turn.replied -> "黑方已应手，请回位成方"
         else -> "红方行棋"
     }
     Row(
