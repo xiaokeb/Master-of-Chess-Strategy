@@ -1,6 +1,13 @@
 package com.masterofchessstrategy.games.go
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -178,34 +185,90 @@ fun GoEndgameScreen(
             }
         }
     }
-    if (catalog) AlertDialog(onDismissRequest = { catalog = false }, title = { Text("围棋残局") }, text = {
-        Column(Modifier.heightIn(max = 340.dp).verticalScroll(rememberScrollState())) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(theme == null, { theme = null }, label = { Text("全部主题") })
-                GoEndgameTheme.entries.forEach { option -> FilterChip(theme == option, { theme = option },
-                    label = { Text(option.label) }, modifier = Modifier.testTag("go_endgame_filter_${option.name}")) }
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(level == null, { level = null }, label = { Text("全部难度") })
-                GoEndgameLevel.entries.forEach { option -> FilterChip(level == option, { level = option },
-                    label = { Text(option.label) }, modifier = Modifier.testTag("go_endgame_level_${option.name}")) }
-            }
-            val filtered = GoEndgameChallenges.catalog(theme, level)
-            if (filtered.isEmpty()) Text("当前筛选没有题目。")
-            val hasAvailable = filtered.any { state.isUnlocked(it.id) }
-            OutlinedButton(onClick = { catalog = false; onRandom(theme, level) }, enabled = state.canOperate && hasAvailable,
-                modifier = Modifier.testTag("go_endgame_filtered_random")) { Text("按筛选随机挑战") }
-            if (!hasAvailable && filtered.isNotEmpty()) Text("先完成前置主线关卡，再挑战这些题目。")
-            filtered.forEach { puzzle ->
-                val index = GoEndgameLibrary.puzzles.indexOfFirst { it.id == puzzle.id }
-                val unlocked = state.isUnlocked(puzzle.id)
-                TextButton(onClick = { catalog = false;
-                    if (theme != null || level != null) onThemedSelect(puzzle.id) else onSelect(puzzle.id)
-                }, enabled = unlocked && state.canOperate, modifier = Modifier.testTag("go_endgame_puzzle_${puzzle.id}")) {
-                    Text("${index + 1}. ${puzzle.title} · ${puzzle.level.label}" +
-                        if (puzzle.id in state.completedIds) " · 已完成" else if (!unlocked) " · 未解锁" else "")
+    if (catalog) Dialog(onDismissRequest = { catalog = false },
+        properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize().padding(8.dp).testTag("go_catalog_panel"),
+            shape = MaterialTheme.shapes.large) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                val filtered = GoEndgameChallenges.catalog(theme, level)
+                val completed = filtered.count { it.id in state.completedIds }
+                val unlocked = filtered.count { state.isUnlocked(it.id) }
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(level == null, { level = null }, label = { Text("全部难度") })
+                    GoEndgameLevel.entries.forEach { option ->
+                        val locked = GoEndgameChallenges.catalog(level = option).none { state.isUnlocked(it.id) }
+                        FilterChip(level == option, { level = option },
+                            label = { Text(option.label + if (locked) " · 未解锁" else "") },
+                            modifier = Modifier.testTag("go_endgame_level_${option.name}"))
+                    }
+                }
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(theme == null, { theme = null }, label = { Text("全部主题") })
+                    GoEndgameTheme.entries.forEach { option ->
+                        FilterChip(theme == option, { theme = option }, label = { Text(option.label) },
+                            modifier = Modifier.testTag("go_endgame_filter_${option.name}"))
+                    }
+                }
+                // Reset only the grid scroll when a filter changes. Keep the original mainline numbers.
+                key(theme, level) {
+                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                        val columns = (maxWidth / (178.dp * LocalDensity.current.fontScale)).toInt().coerceIn(1, 5)
+                        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (filtered.isEmpty()) Text("当前筛选没有题目。")
+                            else if (unlocked == 0) Text("先完成前置主线关卡，再挑战这些题目。")
+                            filtered.chunked(columns).forEach { row ->
+                                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    row.forEach { puzzle ->
+                                        GoPuzzleCard(puzzle, state, Modifier.weight(1f).fillMaxHeight()) {
+                                            catalog = false
+                                            if (theme != null || level != null) onThemedSelect(puzzle.id) else onSelect(puzzle.id)
+                                        }
+                                    }
+                                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                                }
+                            }
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                        Text("已完成 $completed/${filtered.size}", style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.testTag("go_catalog_progress"))
+                        LinearProgressIndicator(progress = { completed.toFloat() / filtered.size.coerceAtLeast(1) },
+                            modifier = Modifier.fillMaxWidth())
+                    }
+                    OutlinedButton(onClick = { catalog = false; onRandom(theme, level) },
+                        enabled = state.canOperate && unlocked > 0,
+                        modifier = Modifier.testTag("go_endgame_filtered_random")) { Text("随机挑战") }
+                    TextButton(onClick = { catalog = false }) { Text("关闭") }
                 }
             }
         }
-    }, confirmButton = { TextButton(onClick = { catalog = false }) { Text("关闭") } })
+    }
+}
+
+@Composable
+private fun GoPuzzleCard(puzzle: GoEndgamePuzzle, state: GoEndgameUiState, modifier: Modifier, onClick: () -> Unit) {
+    val current = puzzle.id == state.exercise?.puzzle?.id
+    val unlocked = state.isUnlocked(puzzle.id)
+    val number = GoEndgameLibrary.puzzles.indexOf(puzzle) + 1
+    val status = when {
+        puzzle.id in state.completedIds -> "✓ 已完成"
+        !unlocked -> "未解锁"
+        else -> "可挑战"
+    }
+    val colors = MaterialTheme.colorScheme
+    Surface(onClick = onClick, enabled = unlocked && state.canOperate, shape = MaterialTheme.shapes.medium,
+        color = when {
+            current -> colors.primary
+            unlocked -> colors.secondaryContainer
+            else -> colors.surfaceContainer
+        },
+        modifier = modifier.testTag("go_endgame_puzzle_${puzzle.id}").semantics { selected = current }) {
+        Column(Modifier.padding(12.dp)) {
+            Text("$number. ${puzzle.title}", style = MaterialTheme.typography.titleSmall)
+            Text("${puzzle.level.label} · $status" + if (current) " · 当前" else "",
+                style = MaterialTheme.typography.bodySmall)
+        }
+    }
 }

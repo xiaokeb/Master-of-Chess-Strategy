@@ -22,8 +22,12 @@ class GoEndgameScreenInstrumentedTest {
             GoEndgameScreen(page.value, answers::add, selected::add, {}, {}, {})
         } }
         composeRule.onNodeWithText("项目自编种子题 · 已完成 0/${GoEndgameLibrary.puzzles.size}").assertExists()
-        composeRule.onNodeWithTag("go_endgame_catalog").performClick()
-        composeRule.onNodeWithText("2. 边上一口气 · 简单 · 未解锁").assertIsNotEnabled()
+        composeRule.onNodeWithTag("go_endgame_catalog").performScrollTo().performClick()
+        composeRule.onNodeWithTag("go_endgame_puzzle_${GoEndgameLibrary.puzzles[1].id}").assertIsNotEnabled()
+        composeRule.onNodeWithTag("go_endgame_puzzle_${first.id}").assertIsSelected()
+        composeRule.onNodeWithTag("go_endgame_level_MASTER").performScrollTo().performClick()
+        composeRule.onNodeWithTag("go_endgame_filtered_random").assertIsNotEnabled()
+        composeRule.onNodeWithTag("go_catalog_progress").assertTextEquals("已完成 0/${GoEndgameChallenges.catalog(level = GoEndgameLevel.MASTER).size}")
         composeRule.onNodeWithText("关闭").performClick()
         composeRule.onNodeWithTag(GO_BOARD_TAG).performTouchInput { click(center) }
         composeRule.waitForIdle(); assertEquals(1, answers.size)
@@ -63,9 +67,9 @@ class GoEndgameScreenInstrumentedTest {
         composeRule.onNodeWithTag("go_endgame_filter_CONNECTION").performClick()
         composeRule.onNodeWithTag("go_endgame_puzzle_corner-capture").assertDoesNotExist()
         composeRule.onNodeWithTag("go_endgame_puzzle_bridge-groups").performScrollTo().assertIsNotEnabled()
-        composeRule.onNodeWithTag("go_endgame_filtered_random").performScrollTo().assertIsNotEnabled()
+        composeRule.onNodeWithTag("go_endgame_filtered_random").assertIsDisplayed().assertIsNotEnabled()
         composeRule.runOnIdle { page.value = page.value.copy(completedIds = puzzles.take(3).map { it.id }.toSet()) }
-        composeRule.onNodeWithTag("go_endgame_filtered_random").performScrollTo().performClick()
+        composeRule.onNodeWithTag("go_endgame_filtered_random").assertIsDisplayed().performClick()
         assertEquals(listOf(GoEndgameTheme.CONNECTION to null), randomRequests)
         composeRule.onNodeWithTag("go_endgame_catalog").performScrollTo().performClick()
         composeRule.onNodeWithTag("go_endgame_puzzle_bridge-groups").performScrollTo().performClick()

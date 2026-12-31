@@ -29,7 +29,7 @@ class GoLessonPracticeNavigationTest {
     private val imageDirectory by lazy {
         val runId = InstrumentationRegistry.getArguments().getString("goPracticeRun")?.let { UUID.fromString(it) } ?: UUID.randomUUID()
         File(InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null),
-            "go-lesson-practice-qa/$runId").apply { check(mkdirs()) }
+            "go-lesson-practice-qa/$runId").apply { check(mkdirs() || isDirectory) }
     }
 
     @After fun cleanup() {
@@ -1029,7 +1029,7 @@ class GoLessonPracticeNavigationTest {
         val next = compose.onNodeWithTag("go_endgame_puzzle_${second.id}")
         openLifeFilter()
         next.performScrollTo().assertIsNotEnabled()
-        capture("life-filter-locked")
+        capture("life-filter-locked", "go_catalog_panel")
         compose.onNodeWithText("关闭").performClick()
         compose.onNodeWithTag("go_intersection_1_1").assertContentDescriptionEquals("第2行第2列，黑子，高亮点")
         compose.onNodeWithTag("go_intersection_0_0").performClick()
@@ -1046,6 +1046,8 @@ class GoLessonPracticeNavigationTest {
         capture("life-first-clear")
         // Reopening the catalog preserves the selected theme.
         compose.onNodeWithTag("go_endgame_catalog").performScrollTo().performClick()
+        compose.onNodeWithTag("go_endgame_puzzle_${first.id}").assertIsSelected().assertTextContains("✓ 已完成", substring = true)
+        capture("life-filter-open", "go_catalog_panel")
         next.performScrollTo().assertIsEnabled().performClick()
         awaitTitle(second.title)
         compose.onNodeWithTag("go_intersection_4_1").assertContentDescriptionEquals("第2行第5列，黑子，高亮点")
@@ -1168,9 +1170,9 @@ class GoLessonPracticeNavigationTest {
                 .fetchSemanticsNodes().isNotEmpty()
         }
     }
-    private fun capture(label: String) {
+    private fun capture(label: String, tag: String? = null) {
         compose.waitForIdle()
-        val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+        val bitmap = (if (tag == null) compose.onRoot() else compose.onNodeWithTag(tag)).captureToImage().asAndroidBitmap()
         File(imageDirectory, "$label.png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
     }
 }
