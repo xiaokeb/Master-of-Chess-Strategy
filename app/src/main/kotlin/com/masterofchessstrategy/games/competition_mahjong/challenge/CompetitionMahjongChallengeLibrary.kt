@@ -585,6 +585,21 @@ object CompetitionMahjongChallengeLibrary {
             CompetitionMahjongChallengeTheme.CONTEXT, CompetitionMahjongChallengeLevel.MASTER,
             "南家已吃一二三万。东家打九万，选出正确的听法点和。", "",
             "九万作将，六万也能补六七八万，留下九万作将。听六万、九万，不计单钓。三色三同顺 8 番，全带幺 4 番，平和 2 番，老少副 1 番。", setOf(41, 55, 63, 72, 79)),
+        challenge(CompetitionMahjongPracticePosition.BIG_WINDS_DISCARD_ID, "四副风刻做大四喜",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "东南西北各有一刻。留下五条等将，该打哪张？", "",
+            "打九筒，自摸五条成将。大四喜计 88 番，不另计三风刻、碰碰和、圈风刻、门风刻和幺九刻。",
+            setOf(1, 38, 49, 60, 61, 73)),
+        challenge(CompetitionMahjongPracticePosition.GREEN_DISCARD_ID, "留下绿色的条子",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "二三四条可成顺，六条、八条和发财都成刻。要保留绿一色，该打哪张？", "",
+            "打东风，自摸二条成将。绿一色计 88 番。手牌含发财和条子，混一色另计 6 番，不另计缺一门。",
+            setOf(3, 50, 75)),
+        challenge(CompetitionMahjongPracticePosition.TERMINALS_DISCARD_ID, "两组双同刻",
+            CompetitionMahjongChallengeTheme.PATTERN, CompetitionMahjongChallengeLevel.MASTER,
+            "万、条的一和九各成刻。要留一筒作将并做清幺九，该打哪张？", "",
+            "打红中，自摸一筒成将。清幺九计 64 番。两组双同刻共 4 番，不另计碰碰和、全带幺、幺九刻和无字。",
+            setOf(8, 65, 49, 55, 73, 76)),
     ))
 
     init {

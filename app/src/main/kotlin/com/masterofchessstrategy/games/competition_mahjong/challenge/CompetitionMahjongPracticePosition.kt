@@ -107,6 +107,9 @@ internal object CompetitionMahjongPracticePosition {
     const val DOUBLE_HIDDEN_DISCARD_ID = "discard-for-double-hidden"
     const val MATCHING_CHOW_DISCARD_ID = "discard-for-matching-chow"
     const val LITTLE_WINDS_DISCARD_ID = "discard-for-little-winds"
+    const val BIG_WINDS_DISCARD_ID = "discard-for-big-winds"
+    const val GREEN_DISCARD_ID = "discard-for-green"
+    const val TERMINALS_DISCARD_ID = "discard-for-terminals"
     private const val KONG_TILE = 1
     const val NINE_GATES_PUZZLE_ID = "live-nine-gates-exclusion"
     const val ALL_GREEN_PUZZLE_ID = "live-all-green-half-flush"
@@ -124,6 +127,8 @@ internal object CompetitionMahjongPracticePosition {
     private const val ONE_VOIDED_SUIT = 75
     private const val NO_HONORS = 76
 
+    private data class ExpectedFan(val id: Int, val points: Int, val count: Int = 1)
+
     private data class DiscardExercise(
         val openingHand: List<Int>,
         val draws: List<Int>,
@@ -133,7 +138,7 @@ internal object CompetitionMahjongPracticePosition {
         val fromDiscard: Boolean = false,
         val replacements: List<Int> = emptyList(),
         val excludedFans: Set<Int> = emptySet(),
-        val additionalFanPoints: Map<Int, Int> = emptyMap(),
+        val additionalFans: List<ExpectedFan> = emptyList(),
     )
 
     private val discards = mapOf(
@@ -159,7 +164,7 @@ internal object CompetitionMahjongPracticePosition {
             CompetitionMahjongScoring.WMO_2021, 40, 8),
         ALL_TYPES_DISCARD_ID to DiscardExercise(
             listOf(0, 1, 2, 12, 13, 14, 21, 22, 23, 27, 27, 27, 31, 29), listOf(3, 16, 24, 31),
-            CompetitionMahjongScoring.WMO_2021, 52, 6, additionalFanPoints = mapOf(FULLY_CONCEALED_SELF_DRAW to 4)),
+            CompetitionMahjongScoring.WMO_2021, 52, 6, additionalFans = listOf(ExpectedFan(FULLY_CONCEALED_SELF_DRAW, 4))),
         FOUR_CONCEALED_CLAIM_ID to DiscardExercise(
             listOf(0, 0, 0, 3, 3, 3, 12, 12, 12, 25, 25, 25, 27, 31), listOf(27),
             CompetitionMahjongScoring.WMO_2021, FOUR_CONCEALED_PUNGS, 64, fromDiscard = true),
@@ -205,12 +210,23 @@ internal object CompetitionMahjongPracticePosition {
         BIG_DRAGONS_DISCARD_ID to DiscardExercise(
             listOf(0, 13, 18, 19, 20, 31, 31, 31, 32, 32, 32, 33, 33, 33), listOf(26, 25, 24, 13),
             CompetitionMahjongScoring.WMO_2021_KONGS, 2, 88, excludedFans = setOf(54, 59)),
+        BIG_WINDS_DISCARD_ID to DiscardExercise(
+            listOf(13, 26, 27, 27, 27, 28, 28, 28, 29, 29, 29, 30, 30, 30), listOf(6, 7, 8, 13),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 1, 88, excludedFans = setOf(38, 49, 60, 61, 73)),
+        GREEN_DISCARD_ID to DiscardExercise(
+            listOf(10, 10, 11, 12, 14, 14, 14, 16, 16, 16, 27, 32, 32, 32), listOf(6, 7, 8, 10),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 3, 88, excludedFans = setOf(75),
+            additionalFans = listOf(ExpectedFan(50, 6))),
+        TERMINALS_DISCARD_ID to DiscardExercise(
+            listOf(0, 0, 0, 8, 8, 8, 9, 9, 9, 17, 17, 17, 18, 31), listOf(4, 5, 6, 18),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 8, 64, excludedFans = setOf(49, 55, 73, 76),
+            additionalFans = listOf(ExpectedFan(65, 2, count = 2))),
         LITTLE_WINDS_DISCARD_ID to DiscardExercise(
             listOf(9, 10, 11, 17, 27, 27, 27, 28, 28, 28, 29, 29, 29, 30), listOf(26, 25, 24, 30),
             CompetitionMahjongScoring.WMO_2021_KONGS, 9, 64, excludedFans = setOf(38)),
         MIXED_SHIFT_DISCARD_ID to DiscardExercise(
             listOf(1, 2, 3, 11, 12, 13, 21, 22, 23, 26, 27, 31, 31, 31), listOf(6, 7, 8, 27),
-            CompetitionMahjongScoring.WMO_2021_KONGS, 51, 6, additionalFanPoints = mapOf(59 to 2)),
+            CompetitionMahjongScoring.WMO_2021_KONGS, 51, 6, additionalFans = listOf(ExpectedFan(59, 2))),
         PURE_SHIFT_DISCARD_ID to DiscardExercise(
             listOf(1, 2, 2, 3, 3, 3, 4, 4, 5, 25, 27, 31, 31, 31), listOf(6, 7, 8, 25),
             CompetitionMahjongScoring.WMO_2021_KONGS, 30, 16),
@@ -238,7 +254,7 @@ internal object CompetitionMahjongPracticePosition {
         HIDDEN_SETS_DISCARD_ID to DiscardExercise(
             listOf(0, 1, 1, 1, 1, 2, 13, 13, 13, 25, 25, 25, 27, 33), listOf(6, 7, 8, 27),
             CompetitionMahjongScoring.WMO_2021_KONGS, 33, 16, excludedFans = setOf(66),
-            additionalFanPoints = mapOf(64 to 2)),
+            additionalFans = listOf(ExpectedFan(64, 2))),
         TWIN_DRAGON_DISCARD_ID to DiscardExercise(
             listOf(9, 9, 10, 10, 11, 11, 13, 15, 15, 16, 16, 17, 17, 27), listOf(4, 5, 8, 13),
             CompetitionMahjongScoring.WMO_2021_KONGS, 13, 64, excludedFans = setOf(19, 22, 63, 69, 72, 76)),
@@ -897,9 +913,9 @@ internal object CompetitionMahjongPracticePosition {
                 result.winningFan.qualifies &&
                 result.winningFan.entries.any { it.id == puzzle.fanId && it.points == puzzle.patternPoints })
             check(result.winningFan.entries.none { it.id in puzzle.excludedFans })
-            // 逐项核对配番，避免其他番种凑足起和分后掩盖漏计。
-            puzzle.additionalFanPoints.forEach { (fanId, points) ->
-                check(result.winningFan.entries.any { it.id == fanId && it.points == points })
+            // 单组分值和组数分别核对，例如两组双同刻各计 2 番。
+            puzzle.additionalFans.forEach { (fanId, points, count) ->
+                check(result.winningFan.entries.any { it.id == fanId && it.points == points && it.count == count })
             }
             if (id == TRIPLE_PUNG_DISCARD_ID) {
                 check(result.winningFan.entries.none { it.id == 65 })

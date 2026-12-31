@@ -652,6 +652,21 @@ class CompetitionMahjongChallengeNavigationTest {
         resultText = "一般高计 1 番", rewardText = "65 星 · 4690 分", evidencePrefix = "matching-chow",
     )
 
+    @Test fun bigWindsExcludeLowerWindFans() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.BIG_WINDS_DISCARD_ID, wrong = 13, correct = 26, draw = "5条",
+        resultText = "大四喜计 88 番", rewardText = "75 星 · 5490 分", evidencePrefix = "big-winds",
+    )
+
+    @Test fun greenWithDragonIncludesHalfFlush() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.GREEN_DISCARD_ID, wrong = 10, correct = 27, draw = "2条",
+        resultText = "绿一色计 88 番", rewardText = "76 星 · 5570 分", evidencePrefix = "green",
+    )
+
+    @Test fun terminalsIncludeTwoDoublePungs() = verifyDiscardExercise(
+        CompetitionMahjongPracticePosition.TERMINALS_DISCARD_ID, wrong = 18, correct = 31, draw = "1筒",
+        resultText = "清幺九计 64 番", rewardText = "77 星 · 5650 分", evidencePrefix = "terminals",
+    )
+
     @Test fun littleWindsKeepWindPair() = verifyDiscardExercise(
         CompetitionMahjongPracticePosition.LITTLE_WINDS_DISCARD_ID, wrong = 30, correct = 17, draw = "北",
         resultText = "小四喜计 64 番", rewardText = "51 星 · 3570 分", evidencePrefix = "little-winds",
