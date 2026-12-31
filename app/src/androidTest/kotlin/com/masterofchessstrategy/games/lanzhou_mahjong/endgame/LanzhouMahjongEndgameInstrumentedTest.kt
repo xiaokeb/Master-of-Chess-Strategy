@@ -280,6 +280,38 @@ class LanzhouMahjongEndgameInstrumentedTest {
                 capture(if (tile == "二条") "lz-low" else "lz-high")
             }
             assertEquals(12, completed())
+            click("back")
+            click("ready-kong")
+            choose(13)
+            node("same").performScrollTo().assertIsDisplayed()
+            capture("lz-choice")
+            click("changed")
+            awaitTag("missed")
+            assertEquals(12, completed())
+            click("replay")
+            choose(13)
+            click("same")
+            node("scores").performScrollTo().assertTextEquals("东家 6 · 南家 -2 · 西家 -2 · 北家 -2")
+            click("win")
+            awaitTag("complete")
+            node("scores").performScrollTo().assertTextEquals("东家 30 · 南家 -10 · 西家 -10 · 北家 -10")
+            capture("lz-kong")
+            click("back")
+            click("keep-waits")
+            choose(13)
+            click("same")
+            awaitTag("missed")
+            node("missed").performScrollTo().assertTextEquals("原听二、三、五万，杠后只听三万。报听后不能这样杠。")
+            capture("lz-changed")
+            click("replay")
+            choose(13)
+            click("changed")
+            assertEquals(13, completed())
+            click("win")
+            awaitTag("complete")
+            node("scores").performScrollTo().assertTextEquals("东家 6 · 南家 -6 · 西家 0 · 北家 0")
+            node("rewards").performScrollTo().assertTextEquals("残局奖励 14 星 · 140 分")
+            assertEquals(14, completed())
             assertTrue(database.matchOutcomeDao().listAll().isEmpty())
         } finally {
             compose.activityRule.scenario.close()
@@ -737,6 +769,25 @@ class LanzhouMahjongEndgameRulesInstrumentedTest {
             assertEquals(LanzhouMahjongMeldKind.EXPOSED_KONG, passed.board.seats[1].melds.single().kind)
             assertEquals(offered.wallRemaining - 1, passed.board.wallRemaining)
             assertEquals(listOf(-1L, 3L, -1L, -1L), passed.board.netScores)
+        }
+    }
+
+    @Test fun lockedKongChoicesRequireTheOnlyReadyDiscardAndPreserveTheHandOnError() {
+        for (puzzle in listOf(LanzhouMahjongEndgame.READY_KONG, LanzhouMahjongEndgame.KEEP_WAITS)) {
+            for (tile in LanzhouMahjongEndgameAttempt(puzzle).board.seats.first().concealedTiles.distinct()) {
+                val attempt = LanzhouMahjongEndgameAttempt(puzzle)
+                attempt.discardTile(tile)
+                if (tile != 26) {
+                    assertEquals(LanzhouMahjongEndgameStep.Missed, attempt.step)
+                    continue
+                }
+                assertEquals(LanzhouMahjongEndgameStep.CheckKong, attempt.step)
+                val drawn = attempt.board
+                assertEquals(4, drawn.seats.first().concealedTiles.count { it == 0 })
+                attempt.decideKong(puzzle == LanzhouMahjongEndgame.KEEP_WAITS)
+                assertEquals(LanzhouMahjongEndgameStep.Missed, attempt.step)
+                assertEquals(drawn, attempt.board)
+            }
         }
     }
 

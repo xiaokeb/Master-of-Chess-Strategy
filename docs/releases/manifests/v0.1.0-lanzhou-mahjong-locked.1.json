@@ -1,0 +1,107 @@
+{
+  "base": "8da2cf04efd8b05c8ca9a94437e9a9ea28db278d",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgame.kt",
+      "sha256": "15ebe2c8ad8cd0af44633f95101ecef6e6173ca01cf5385aa2527980e5c1f56a"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameRoute.kt",
+      "sha256": "f42def9b9dfb3f60fadc8a03dedd1167a27fa5f3f3c84c1377c7535d2df6c040"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameProgressCodecTest.kt",
+      "sha256": "7192eaa134a94bdda7ea74244334a347d7ab771696b24becd61a25b357c4245a"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameInstrumentedTest.kt",
+      "sha256": "c9d822958dbf9ec3183601757fea29338fb9f41597e88d5cd75b4777af9a316d"
+    }
+  ],
+  "distribution": "source-only",
+  "tag": "v0.1.0-lanzhou-mahjong-locked.1",
+  "evidence": [
+    {
+      "sha256": "aeda2d75be38fa461357f25d1dacdea89d1bcdb13d3fe689803e6f64d938c7a6",
+      "path": "build.log"
+    },
+    {
+      "sha256": "da7655127c83edaf0b47469da85b88a1309947dd4a20b42badbed46b5f8508b0",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "67d0b3fb027a9972fa9062d6aaf59fb1ed42737f1aab1eb61e337af124c21a91",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "ae39724b810a9a761a7072894ee12f83dbd9f3334ff12a4c5fccd44c19556398",
+      "path": "pixel/font-1.0/lz-changed.png"
+    },
+    {
+      "sha256": "862db667a0dda5bf724e080baf05f83386b7009c04b47b3adcf8dfe7e734a8ec",
+      "path": "pixel/font-1.0/lz-choice.png"
+    },
+    {
+      "sha256": "0d2eba952a01d00635161b39e0bbc178b4fbd86824d9b55ecbe1bd92434ad15d",
+      "path": "pixel/font-1.0/lz-kong.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "bf776789861705c99af70086128fed2387a7ee35bd73fb959b49aec05e07bd8e",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "b9226a207d683cc1e1359f6d53b98bf8e9004a6fa8cd3db07ca54b9c3343a70e",
+      "path": "pixel/font-1.5/lz-changed.png"
+    },
+    {
+      "sha256": "8fd5110e95e8a9603ac483799c4c98da770c63e1c7c4a5ec17769f055783e2f9",
+      "path": "pixel/font-1.5/lz-choice.png"
+    },
+    {
+      "sha256": "c4de949586815334d1adfdc6be9b0839a0b1a0dfb4434e3c04c04f33ce7daa40",
+      "path": "pixel/font-1.5/lz-kong.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "109a7d51aa425faa6edd80b98151c23d4b59c264ae5651388f9da5c75719669c",
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameProgressCodecTest.xml"
+    }
+  ],
+  "feature_branch": "codex/lanzhou-mahjong-locked",
+  "evidence_root": ".build/lanzhou-locked-december1",
+  "test": {
+    "lint_warnings": 25,
+    "runs": [
+      {
+        "count": 19,
+        "font": "1.0",
+        "selector": "com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameInstrumentedTest,com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameRulesInstrumentedTest,com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameBackupInstrumentedTest#sixthDailySurvivesWholeBackupWithoutAwardingASecondClear"
+      },
+      {
+        "count": 1,
+        "font": "1.5",
+        "selector": "com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameInstrumentedTest#readyClaimNeedsConfirmationAndOnlySouthPays"
+      }
+    ],
+    "unit_tests": 11,
+    "model": "Pixel_7_Pro",
+    "instrumented_tests": 20.0,
+    "apks": {
+      "app-debug.apk": "c922e2be79978dcc5628d2541d4e7c218570af0fff2cce3ef6278b8a83e7b81f",
+      "app-debug-androidTest.apk": "cd2376dbfd2fb60d47c7e6dd8f6ac22b255afbdcb1caa6889c049bf6b0b0bb67"
+    },
+    "lint_errors": 0,
+    "restored_font": "1.0"
+  }
+}

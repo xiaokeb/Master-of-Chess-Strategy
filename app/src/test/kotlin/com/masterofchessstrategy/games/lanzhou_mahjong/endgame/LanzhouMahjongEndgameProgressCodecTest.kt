@@ -11,6 +11,16 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class LanzhouMahjongEndgameProgressCodecTest {
+    @Test fun lockedKongPairExtendsTwelveWithoutDuplicateRewards() {
+        val first = LanzhouMahjongEndgame.READY_KONG
+        val second = LanzhouMahjongEndgame.KEEP_WAITS
+        val old = LanzhouMahjongEndgameProgress(12)
+        assertFalse(old.isOpen(second))
+        val codec = LanzhouMahjongEndgameProgressCodec
+        val result = codec.decode(codec.encode(old)).complete(first).complete(second).complete(second)
+        assertEquals(EndgameRewardTotals(14, 14, 140), codec.decode(codec.encode(result)).rewards)
+    }
+
     @Test fun threeSidedWaitsCycleWithoutChangingTheFirstDeal() {
         val cycle = generateSequence(ThreeSidedWait.MIDDLE) { it.next() }.take(4).map { it.tile }.toList()
         assertEquals(listOf(13, 10, 16, 13), cycle)

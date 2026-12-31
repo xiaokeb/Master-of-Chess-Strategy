@@ -221,7 +221,7 @@ private fun LanzhouMahjongEndgamePlay(
     }
 
     // 报听后切换到响应区，避免继承选牌时滚动到页面底部的位置。
-    val roundScroll = key(step == LanzhouMahjongEndgameStep.Claim) { rememberScrollState() }
+    val roundScroll = key(step) { rememberScrollState() }
     BackHandler { if (!saving) onList() }
     Column(
         Modifier.fillMaxSize().verticalScroll(roundScroll).padding(12.dp)
@@ -258,10 +258,12 @@ private fun LanzhouMahjongEndgamePlay(
             LanzhouMahjongEndgameStep.Discard -> if (puzzle.requiresReady) "选牌报听" else "轮到东家出牌"
             LanzhouMahjongEndgameStep.AddedKong -> "东家已碰牌，选牌续杠"
             LanzhouMahjongEndgameStep.ConcealedKong -> "东家选牌暗杠"
+            LanzhouMahjongEndgameStep.CheckKong -> "已报听，摸到第四张一万。暗杠后等张是否完全相同？"
             LanzhouMahjongEndgameStep.ReadyDiscard -> "已报听，刚摸到2筒，只能原张打出"
             LanzhouMahjongEndgameStep.SelfDraw ->
                 when {
                     puzzle == LanzhouMahjongEndgame.ADDED_KONG -> "三席过牌，东家续杠成功并从牌墙尾补牌"
+                    puzzle == LanzhouMahjongEndgame.READY_KONG -> "仍只听四万，暗杠成立，从牌墙尾补牌"
                     puzzle == LanzhouMahjongEndgame.CONCEALED_KONG -> "东家暗杠后从牌墙尾补牌"
                     attempt.replacementTile != null -> "东家明杠后从牌墙尾补牌"
                     board.seats.first().ready -> "报听后摸到等张"
@@ -348,6 +350,14 @@ private fun LanzhouMahjongEndgamePlay(
             }
         }
         when (step) {
+            LanzhouMahjongEndgameStep.CheckKong -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button({ play { decideKong(true) } }, Modifier.testTag("lanzhou_mahjong_endgame_same")) {
+                    Text("不变，暗杠")
+                }
+                Button({ play { decideKong(false) } }, Modifier.testTag("lanzhou_mahjong_endgame_changed")) {
+                    Text("改变，打一万")
+                }
+            }
             LanzhouMahjongEndgameStep.Claim,
             LanzhouMahjongEndgameStep.Discard, LanzhouMahjongEndgameStep.AddedKong,
             LanzhouMahjongEndgameStep.ConcealedKong, LanzhouMahjongEndgameStep.ReadyDiscard -> Unit
@@ -355,7 +365,12 @@ private fun LanzhouMahjongEndgamePlay(
                 if (attempt.replacementTile != null) EndgameScores(board.netScores, directions)
                 Button({ play { winFromDraw() } }, modifier = Modifier.testTag("lanzhou_mahjong_endgame_win")) { Text("自摸") }
             }
-            LanzhouMahjongEndgameStep.Missed -> Text("本次未达成目标，可以重来。",
+            LanzhouMahjongEndgameStep.Missed -> Text(when {
+                puzzle.checksKong && local.ready && local.concealedTiles.count { it == 0 } == 4 ->
+                    if (puzzle == LanzhouMahjongEndgame.READY_KONG) "杠前杠后都只听四万。本题请尝试暗杠。"
+                    else "原听二、三、五万，杠后只听三万。报听后不能这样杠。"
+                else -> "本次未达成目标，可以重来。"
+            },
                 modifier = Modifier.testTag("lanzhou_mahjong_endgame_missed"))
             LanzhouMahjongEndgameStep.Won -> {
                 Text(when {
@@ -364,6 +379,8 @@ private fun LanzhouMahjongEndgamePlay(
                     board.outcome.sevenPairs -> if (board.outcome.ready) "报听后七对自摸" else "七对自摸"
                     puzzle == LanzhouMahjongEndgame.ADDED_KONG -> "续杠后自摸，杠上开花"
                     puzzle == LanzhouMahjongEndgame.CONCEALED_KONG -> "暗杠后自摸，杠上开花"
+                    puzzle == LanzhouMahjongEndgame.READY_KONG -> "报听后暗杠，补四万杠上开花"
+                    puzzle == LanzhouMahjongEndgame.KEEP_WAITS -> "仍听二、三、五万，南家五万点炮"
                     board.outcome.kongDraw -> "明杠后自摸，杠上开花"
                     puzzle == LanzhouMahjongEndgame.THREE_SIDED -> "听二、五、八条，南家${wait.label}点炮"
                     board.outcome.ready && board.outcome.payerSeat != null -> "报听后胡牌，南家点炮"
