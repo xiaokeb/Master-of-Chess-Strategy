@@ -179,8 +179,11 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
                             Text("继续主线 · 第${next.ordinal + 1}关")
                         }
                     }
-                    if (randomPool.isEmpty()) Text(if (chapterFilter == null) "当前主题暂无已解锁关卡。"
-                        else "筛选结果尚未解锁，请先继续主线。")
+                    if (randomPool.isEmpty()) Text(when {
+                        catalog.isEmpty() -> "本篇暂无此主题，请切换难度或主题。"
+                        chapterFilter == null -> "当前主题暂无已解锁关卡。"
+                        else -> "筛选结果尚未解锁，请先继续主线。"
+                    })
                     if (dailyOpenFailed) Text("每日挑战打开失败，请重试。", color = MaterialTheme.colorScheme.error)
                     for ((chapter, visibleLevels) in catalog.groupBy { it.chapter }) {
                         val chapterLevels = TigerGoatEndgamePuzzle.entries.filter { it.chapter == chapter }
@@ -324,6 +327,10 @@ private fun TigerGoatEndgameBoard(
                 result == TigerGoatEndgameResult.MISSED -> Text("本次未达到目标，请重新挑战。",
                     Modifier.testTag("tiger_goat_endgame_missed"), color = MaterialTheme.colorScheme.error)
                 else -> {
+                    if (board.phase == TigerGoatPhase.CAPTURE_CHAIN) {
+                        val remaining = board.pieces.count { it == 2 } - 7
+                        Text("再跳吃 $remaining 只羊即可通关", Modifier.testTag("tiger_goat_endgame_remaining"))
+                    }
                     if (puzzle.forcedTigerStep) {
                         val placing = puzzle.startsWithPlacement
                         Text(when {

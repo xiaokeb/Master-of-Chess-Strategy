@@ -15,6 +15,8 @@ internal enum class TigerGoatEndgameTheme(val label: String) {
 internal enum class TigerGoatEndgameChapter(val label: String, val firstClearScore: Int) {
     SIMPLE("简单篇", 10),
     MEDIUM("中等篇", 20),
+    HARD("困难篇", 40),
+    MASTER("大师篇", 80),
 }
 
 /** Original static positions encoded as native MOCT v2 seeds with no move history. */
@@ -104,6 +106,36 @@ internal enum class TigerGoatEndgamePuzzle(
         TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
         "4d4f4354020101020003000202020002020202000000020201020202000200000002000202000000000002000201020000ab3b25c5",
         maxActions = 5, chapter = TigerGoatEndgameChapter.MEDIUM, forcedTigerStep = true,
+    ),
+    TWIN_FORK(
+        "twin-fork", "双虎择路", "两虎都能吃。选对起跳的虎，在同一回合连吃五羊。",
+        TigerGoatWinner.TIGER, TigerGoatEndgameTheme.TIGER_CAPTURE,
+        "4d4f435402010101000a00000001000002020200000002000000020002010000020002000200000200000000020002000061e4e5cf",
+        maxActions = 5, chapter = TigerGoatEndgameChapter.HARD,
+    ),
+    MOUNTAIN_DROP(
+        "mountain-drop", "出山回折", "连吃五羊。第四跳有两条路，别提前走入死角。",
+        TigerGoatWinner.TIGER, TigerGoatEndgameTheme.TIGER_CAPTURE,
+        "4d4f435402010101000a02020201000200000000000200000000020200020002000200000000020000000200000100000091f413dc",
+        maxActions = 5, chapter = TigerGoatEndgameChapter.HARD,
+    ),
+    SIX_JUMPS(
+        "six-jumps", "三岔连环", "连吃六羊。第三跳有三个落点，找出能继续追击的方向。",
+        TigerGoatWinner.TIGER, TigerGoatEndgameTheme.TIGER_CAPTURE,
+        "4d4f4354020101010009000200000002020202000002000200020000000000020101000202000000000000020200000000864904c2",
+        maxActions = 6, chapter = TigerGoatEndgameChapter.HARD,
+    ),
+    SEVEN_JUMPS(
+        "seven-jumps", "两次转折", "同一回合连吃七羊。先后两次选路，不能回到本链落过的点。",
+        TigerGoatWinner.TIGER, TigerGoatEndgameTheme.TIGER_CAPTURE,
+        "4d4f4354020101010008000200020002020200020002000001000202000002020002000002000000000001000000020000db78f369",
+        maxActions = 7, chapter = TigerGoatEndgameChapter.MASTER,
+    ),
+    EIGHT_JUMPS(
+        "eight-jumps", "八跳收网", "连吃八羊。保留最后两跳的通路，把羊群减到七只。",
+        TigerGoatWinner.TIGER, TigerGoatEndgameTheme.TIGER_CAPTURE,
+        "4d4f4354020101010007000200020002020002000000010200020000020200020002000202000000000100000002020000c0bb5231",
+        maxActions = 8, chapter = TigerGoatEndgameChapter.MASTER,
     );
 
     constructor(seed: TigerGoatIntermediateEndgameSeed) : this(

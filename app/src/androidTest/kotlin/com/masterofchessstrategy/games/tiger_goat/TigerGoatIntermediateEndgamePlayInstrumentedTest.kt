@@ -227,6 +227,40 @@ class TigerGoatIntermediateEndgamePlayInstrumentedTest {
             capture("tiger-double-retreat-won")
             compose.onNodeWithText("返回关卡").performClick()
             compose.onNodeWithText("残局奖励 · 14 星 / 250 积分").performScrollTo().assertIsDisplayed()
+            fun choose(suffix: String) {
+                compose.onNodeWithTag("tiger_goat_endgame_$suffix").performScrollTo().assertIsEnabled().performClick()
+            }
+            choose("chapter_HARD")
+            choose("theme_GOAT_BLOCKADE")
+            compose.onNodeWithText("本篇暂无此主题，请切换难度或主题。").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag("tiger_goat_endgame_random").assertIsNotEnabled()
+            choose("theme_TIGER_CAPTURE")
+            compose.onNodeWithTag("tiger_goat_endgame_mountain-drop").performScrollTo().assertIsNotEnabled()
+            capture("hard-grid")
+            for ((index, scenario) in advancedChains.withIndex()) {
+                val (level, points) = scenario
+                if (index == 3) choose("chapter_MASTER")
+                begin(compose.onNodeWithTag("tiger_goat_endgame_${level.id}"))
+                if (index == 0) {
+                    play(3, 13)
+                    choose("end_chain")
+                    awaitTag("tiger_goat_endgame_missed")
+                    assertEquals(14, runBlocking { repository.load() }.completed)
+                    compose.onNodeWithText("重新挑战").performScrollTo().performClick()
+                    awaitTag("tiger_goat_board")
+                }
+                play(*points.dropLast(1).toIntArray())
+                compose.onNodeWithText("再跳吃 1 只羊即可通关").performScrollTo().assertIsDisplayed()
+                assertEquals(14 + index, runBlocking { repository.load() }.completed)
+                if (index == 2 || index == 4) capture(level.id)
+                play(points.last())
+                awaitTag(completion)
+                assertEquals(15 + index, runBlocking { repository.load() }.completed)
+                compose.onNodeWithText("返回关卡").performClick()
+            }
+            compose.onNodeWithText("残局奖励 · 19 星 / 530 积分").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag("tiger_goat_endgame_continue").assertDoesNotExist()
+            capture("master-grid")
         } finally {
             compose.activityRule.scenario.close()
             runBlocking { awaitLocalDataWriters(LocalDataWriterRegistry.forDatabase(database).snapshot()) {} }
