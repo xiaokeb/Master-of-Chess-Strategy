@@ -44,6 +44,52 @@ class CompetitionMahjongChallengeNavigationTest {
         assertTrue(legacy.listFiles()!!.isEmpty() && legacy.delete())
     }
 
+    @Test fun fanSearchFiltersRandomAndRevealsReferencesAfterSolving() {
+        val store = RoomCompetitionMahjongChallengeProgress(database)
+        val tag = "competition_mahjong_challenge_"
+        val all = CompetitionMahjongChallengeLibrary.challenges
+        fun openCatalog() = compose.onNodeWithTag(tag + "catalog").performScrollTo().performClick()
+        fun search(text: String) = compose.onNodeWithTag(tag + "search").performTextReplacement(text)
+        compose.onNodeWithTag(HOME_COMPETITION_MAHJONG_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("competition_challenge_entry").performScrollTo().performClick()
+        waitFor(tag + "title")
+        openCatalog()
+        val random = compose.onNodeWithTag(tag + "filtered_random")
+        search("九莲宝灯")
+        compose.onNodeWithTag(tag + "filtered_progress").assertTextContains("0/4", substring = true)
+        compose.onNodeWithTag(tag + "item_" + all[77].id).assertIsNotEnabled()
+        random.assertIsNotEnabled()
+        capture("locked-fan", catalog = true)
+        search("999")
+        compose.onNodeWithText("没有匹配的题目").assertExists()
+        random.assertIsNotEnabled()
+        compose.onNodeWithTag(tag + "clear").performClick()
+        compose.onNodeWithTag(tag + "item_" + all.first().id).assertIsSelected()
+        capture("reset-grid", catalog = true)
+        search("#81")
+        random.assertIsEnabled().performClick()
+        compose.waitUntil(15_000) {
+            compose.onAllNodes(hasTestTag(tag + "mode") and hasText("随机挑战", substring = true))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(all.first().id, runBlocking { store.load().lastChallengeId })
+        compose.onNodeWithTag(tag + "choice_b").performScrollTo().performClick()
+        waitFor(tag + "completed")
+        compose.onNodeWithTag(tag + "source").performScrollTo().assertTextContains("#81 花牌", substring = true)
+        capture("fan-review")
+        openCatalog()
+        compose.onNodeWithTag(tag + "filtered_progress").assertTextContains("1/2", substring = true)
+        search("2")
+        compose.onNodeWithTag(tag + "item_" + all[1].id).performScrollTo().performClick()
+        compose.waitUntil(15_000) {
+            compose.onAllNodes(hasTestTag(tag + "title") and hasText(all[1].title)).fetchSemanticsNodes().isNotEmpty()
+        }
+        val selected = runBlocking { store.load() }
+        assertEquals(all[1].id, selected.lastChallengeId)
+        assertEquals("主题练习", selected.lastMode.label)
+        assertEquals(setOf(all.first().id), selected.completedIds)
+    }
+
     @Test fun wrongAnswerKeepsNextLockedAndFirstClearReachesProfile() {
         val store = RoomCompetitionMahjongChallengeProgress(database)
         compose.onNodeWithTag(HOME_COMPETITION_MAHJONG_TAG).performScrollTo().performClick()
@@ -1044,9 +1090,10 @@ class CompetitionMahjongChallengeNavigationTest {
         capture("nine-gates-scoring")
     }
 
-    private fun capture(name: String) {
+    private fun capture(name: String, catalog: Boolean = false) {
         compose.waitForIdle()
-        val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+        val node = if (catalog) compose.onNodeWithTag("competition_mahjong_challenge_catalog_dialog") else compose.onRoot()
+        val bitmap = node.captureToImage().asAndroidBitmap()
         File(images, "$name.png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
     }
 }

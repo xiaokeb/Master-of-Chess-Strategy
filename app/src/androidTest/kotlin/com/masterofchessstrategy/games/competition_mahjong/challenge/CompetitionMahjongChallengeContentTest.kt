@@ -67,7 +67,7 @@ class CompetitionMahjongChallengeContentTest {
         compose.onNodeWithTag("competition_mahjong_challenge_daily").performClick()
         compose.waitUntil(5_000) { game.state.value.mode == CompetitionMahjongChallengeMode.DAILY }
         assertEquals("seven-plus-flowers", game.state.value.exercise!!.challenge.id)
-        compose.onNodeWithTag("competition_mahjong_challenge_mode").assertTextContains("2026-10-15")
+        compose.onNodeWithTag("competition_mahjong_challenge_mode").assertTextContains("每日牌型 · 2026-10-15")
     }
 
     @Test fun nativePungBeatsLocalChowAndPassingLeavesProgressUnchanged() {
@@ -109,7 +109,7 @@ class CompetitionMahjongChallengeContentTest {
                 MaterialTheme {
                     CompetitionMahjongChallengeScreen(state, { game.answer(it) }, { game.select(it) },
                         { game.select(it, CompetitionMahjongChallengeMode.THEME) }, { game.openDaily() },
-                        { theme, level -> game.openRandom(theme, level) }, { game.reset() }, { game.retry() }, {})
+                        { theme, level, query -> game.openRandom(theme, level, query) }, { game.reset() }, { game.retry() }, {})
                 }
             }
         }

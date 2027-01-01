@@ -2,6 +2,14 @@ package com.masterofchessstrategy.games.competition_mahjong.challenge
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -41,7 +49,7 @@ fun CompetitionMahjongChallengeRoute(
         onSelect = { game.select(it) },
         onThemedSelect = { game.select(it, CompetitionMahjongChallengeMode.THEME) },
         onDaily = { game.openDaily() },
-        onRandom = { theme, level -> game.openRandom(theme, level) },
+        onRandom = { theme, level, query -> game.openRandom(theme, level, query) },
         onReset = { game.reset() },
         onRetry = { game.retry() },
         onBack = onBack,
@@ -60,7 +68,7 @@ internal fun CompetitionMahjongChallengeScreen(
     onSelect: (String) -> Unit,
     onThemedSelect: (String) -> Unit,
     onDaily: () -> Unit,
-    onRandom: (CompetitionMahjongChallengeTheme?, CompetitionMahjongChallengeLevel?) -> Unit,
+    onRandom: (CompetitionMahjongChallengeTheme?, CompetitionMahjongChallengeLevel?, String) -> Unit,
     onReset: () -> Unit,
     onRetry: () -> Unit,
     onBack: () -> Unit,
@@ -70,6 +78,7 @@ internal fun CompetitionMahjongChallengeScreen(
     onPassClaim: () -> Unit = {},
     onDeclareKong: () -> Unit = {},
 ) {
+    var query by remember { mutableStateOf("") }
     var catalogOpen by remember { mutableStateOf(false) }
     var theme by remember { mutableStateOf<CompetitionMahjongChallengeTheme?>(null) }
     var level by remember { mutableStateOf<CompetitionMahjongChallengeLevel?>(null) }
@@ -99,7 +108,7 @@ internal fun CompetitionMahjongChallengeScreen(
                             modifier = Modifier.testTag("competition_mahjong_challenge_catalog")) { Text("题目目录") }
                         OutlinedButton(onClick = onDaily, enabled = state.canOperate,
                             modifier = Modifier.testTag("competition_mahjong_challenge_daily")) { Text("每日牌型") }
-                        OutlinedButton(onClick = { onRandom(null, null) }, enabled = state.canOperate,
+                        OutlinedButton(onClick = { onRandom(null, null, "") }, enabled = state.canOperate,
                             modifier = Modifier.testTag("competition_mahjong_challenge_random")) { Text("随机挑战") }
                     }
                     if (exercise != null) {
@@ -146,8 +155,13 @@ internal fun CompetitionMahjongChallengeScreen(
                             } else Text("本次摸牌 2万")
                         }
                         val source = exercise.challenge.sourceRuleSection?.let { "竞赛规则第 $it 节" }
-                            ?: "官方番种 ID " + exercise.challenge.sourceFanIds.sorted().joinToString("、")
-                        Text("规则索引：$source", style = MaterialTheme.typography.bodySmall)
+                            ?: if (exercise.completed) {
+                                "相关番种（含排斥项）" + exercise.challenge.sourceFanIds.sorted().joinToString("、") {
+                                    "#$it ${CompetitionMahjongChallenges.fanName(it)}"
+                                }
+                            } else "官方番种 ID " + exercise.challenge.sourceFanIds.sorted().joinToString("、")
+                        Text("规则索引：$source", style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag("competition_mahjong_challenge_source"))
                     } else Text(if (state.loading) "正在读取牌型题…" else "牌型题暂不可用")
                 }
             }
@@ -280,51 +294,95 @@ internal fun CompetitionMahjongChallengeScreen(
             }
         }
     }
-    if (catalogOpen) AlertDialog(
-        onDismissRequest = { catalogOpen = false },
-        modifier = Modifier.testTag("competition_mahjong_challenge_catalog_dialog"),
-        title = { Text("国标麻将牌型训练") },
-        text = {
-            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    if (catalogOpen) Dialog(onDismissRequest = { catalogOpen = false },
+        properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        val focus = LocalFocusManager.current
+        val filtered = remember(theme, level, query) { CompetitionMahjongChallenges.catalog(theme, level, query) }
+        val unlockedCount = CompetitionMahjongChallengeLibrary.challenges.takeWhile { it.id in state.completedIds }.size + 1
+        val numbers = remember { CompetitionMahjongChallengeLibrary.challenges.mapIndexed { i, item -> item.id to i + 1 }.toMap() }
+        val hasUnlocked = filtered.any { numbers.getValue(it.id) <= unlockedCount }
+        Surface(Modifier.fillMaxSize().padding(8.dp).testTag("competition_mahjong_challenge_catalog_dialog"),
+            shape = MaterialTheme.shapes.large) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(query, { query = it.take(48) }, singleLine = true,
+                        label = { Text("题号、题名、番种或 #编号") },
+                        modifier = Modifier.weight(1f).testTag("competition_mahjong_challenge_search"))
+                    TextButton(onClick = { query = ""; theme = null; level = null; focus.clearFocus() },
+                        modifier = Modifier.testTag("competition_mahjong_challenge_clear")) { Text("重置筛选") }
+                    TextButton(onClick = { catalogOpen = false }) { Text("关闭") }
+                }
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(theme == null, { theme = null }, label = { Text("全部主题") })
                     CompetitionMahjongChallengeTheme.entries.forEach { option ->
                         FilterChip(theme == option, { theme = option }, label = { Text(option.label) },
                             modifier = Modifier.testTag("competition_mahjong_challenge_theme_${option.name}"))
                     }
                 }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(level == null, { level = null }, label = { Text("全部难度") })
                     CompetitionMahjongChallengeLevel.entries.forEach { option ->
                         FilterChip(level == option, { level = option }, label = { Text(option.label) },
                             modifier = Modifier.testTag("competition_mahjong_challenge_level_${option.name}"))
                     }
                 }
-                val filtered = CompetitionMahjongChallenges.catalog(theme, level)
-                val hasUnlocked = filtered.any { state.isUnlocked(it.id) }
-                OutlinedButton(onClick = { catalogOpen = false; onRandom(theme, level) },
-                    enabled = state.canOperate && hasUnlocked,
-                    modifier = Modifier.testTag("competition_mahjong_challenge_filtered_random")) {
-                    Text("按筛选随机")
+                key(theme, level, query) {
+                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                        val columns = (maxWidth / (190.dp * LocalDensity.current.fontScale)).toInt().coerceIn(1, 5)
+                        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (filtered.isEmpty()) Text("没有匹配的题目")
+                            else if (!hasUnlocked) Text("先完成前置主线题，再挑战这些题目。")
+                            filtered.chunked(columns).forEach { row ->
+                                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    row.forEach { item ->
+                                        val number = numbers.getValue(item.id)
+                                        val current = item.id == exercise?.challenge?.id
+                                        val unlocked = number <= unlockedCount
+                                        val colors = MaterialTheme.colorScheme
+                                        val status = when {
+                                            item.id in state.completedIds -> "✓ 已完成"
+                                            !unlocked -> "未解锁"
+                                            else -> "可挑战"
+                                        }
+                                        Surface(onClick = {
+                                            catalogOpen = false
+                                            if (theme != null || level != null || query.isNotBlank()) onThemedSelect(item.id)
+                                            else onSelect(item.id)
+                                        }, enabled = state.canOperate && unlocked, shape = MaterialTheme.shapes.medium,
+                                            color = when {
+                                                current -> colors.primary
+                                                unlocked -> colors.secondaryContainer
+                                                else -> colors.surfaceContainer
+                                            },
+                                            modifier = Modifier.weight(1f).fillMaxHeight()
+                                                .testTag("competition_mahjong_challenge_item_${item.id}").semantics { selected = current }) {
+                                            Column(Modifier.padding(10.dp)) {
+                                                Text("$number. ${item.title}", style = MaterialTheme.typography.titleSmall)
+                                                Text("${item.level.label} · $status" + if (current) " · 当前" else "",
+                                                    style = MaterialTheme.typography.bodySmall)
+                                            }
+                                        }
+                                    }
+                                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                                }
+                            }
+                        }
+                    }
                 }
-                if (!hasUnlocked && filtered.isNotEmpty()) Text("先完成前置主线题，再挑战这些题目。")
-                filtered.forEachIndexed { index, challenge ->
-                    val unlocked = state.isUnlocked(challenge.id)
-                    TextButton(onClick = {
-                        catalogOpen = false
-                        if (theme != null || level != null) onThemedSelect(challenge.id) else onSelect(challenge.id)
-                    }, enabled = state.canOperate && unlocked,
-                        modifier = Modifier.testTag("competition_mahjong_challenge_item_${challenge.id}")) {
-                        Text("${CompetitionMahjongChallengeLibrary.challenges.indexOf(challenge) + 1}. ${challenge.title} · " +
-                            challenge.level.label + if (challenge.id in state.completedIds) " · 已完成"
-                            else if (!unlocked) " · 未解锁" else "")
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    val completed = filtered.count { it.id in state.completedIds }
+                    Text("已完成 $completed/${filtered.size} · 番种含排斥项",
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.weight(1f).testTag("competition_mahjong_challenge_filtered_progress"))
+                    OutlinedButton(onClick = { catalogOpen = false; onRandom(theme, level, query) },
+                        enabled = state.canOperate && hasUnlocked,
+                        modifier = Modifier.testTag("competition_mahjong_challenge_filtered_random")) {
+                        Text("按筛选随机")
                     }
                 }
             }
-        },
-        confirmButton = { TextButton(onClick = { catalogOpen = false }) { Text("关闭") } },
-    )
+        }
+    }
 }
 
 @Composable

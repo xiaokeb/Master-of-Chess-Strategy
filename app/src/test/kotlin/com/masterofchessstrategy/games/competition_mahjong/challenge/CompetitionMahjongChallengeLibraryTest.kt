@@ -8,6 +8,37 @@ import java.util.zip.CRC32
 import kotlin.random.Random
 
 class CompetitionMahjongChallengeLibraryTest {
+    @Test fun allFanReferencesAreSearchableIncludingExcludedPatterns() {
+        val all = CompetitionMahjongChallengeLibrary.challenges
+        for (fan in 1..81) {
+            val expected = all.filter { fan in it.sourceFanIds }
+            assertEquals(expected, CompetitionMahjongChallenges.catalog(query = "#$fan"))
+            val byName = CompetitionMahjongChallenges.catalog(query = CompetitionMahjongChallenges.fanName(fan))
+            assertTrue(byName.containsAll(expected))
+        }
+        assertEquals(listOf(12, 15, 78, 80),
+            CompetitionMahjongChallenges.catalog(query = " 九莲宝灯 ").map { all.indexOf(it) + 1 })
+        assertTrue(all[78] in CompetitionMahjongChallenges.catalog(query = "四归一"))
+        assertEquals(listOf(all[77]), CompetitionMahjongChallenges.catalog(query = "九莲听风"))
+        assertEquals(listOf(all[77]), CompetitionMahjongChallenges.catalog(query = "78"))
+        for (invalid in listOf("#", "#0", "#82", "0", "84", "没有这种番")) {
+            assertTrue(CompetitionMahjongChallenges.catalog(query = invalid).isEmpty())
+        }
+    }
+
+    @Test fun filteredRandomHonorsFanLevelThemeAndUnlockPosition() {
+        val all = CompetitionMahjongChallengeLibrary.challenges
+        val progress = CompetitionMahjongChallengeProgress(all.take(77).map { it.id }.toSet())
+        val source = Random(1)
+        assertNull(CompetitionMahjongChallenges.random(progress, source, query = "80"))
+        assertNull(CompetitionMahjongChallenges.random(progress, source, level = CompetitionMahjongChallengeLevel.EASY, query = "78"))
+        assertNull(CompetitionMahjongChallenges.random(progress, source, theme = CompetitionMahjongChallengeTheme.THRESHOLD, query = "78"))
+        assertEquals(all[77], CompetitionMahjongChallenges.random(progress, source, all[77].theme, all[77].level, "78"))
+        assertEquals(setOf(12, 15, 78), List(50) {
+            all.indexOf(checkNotNull(CompetitionMahjongChallenges.random(progress, source, query = "#4"))) + 1
+        }.toSet())
+    }
+
     @Test fun hiddenPungsReferenceTileHogAndExcludeTwoConcealedPungs() {
         val id = CompetitionMahjongPracticePosition.HIDDEN_SETS_DISCARD_ID
         val challenge = CompetitionMahjongChallengeLibrary.challenges.single { it.id == id }

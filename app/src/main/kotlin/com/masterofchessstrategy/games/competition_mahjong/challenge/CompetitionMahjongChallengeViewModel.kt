@@ -80,10 +80,10 @@ class CompetitionMahjongChallengeViewModel(
     }
 
     fun openRandom(theme: CompetitionMahjongChallengeTheme? = null,
-                   level: CompetitionMahjongChallengeLevel? = null): Job =
+                   level: CompetitionMahjongChallengeLevel? = null, query: String = ""): Job =
         operation("随机牌型未保存，原题已保留") {
             val stored = repository.load()
-            val selected = CompetitionMahjongChallenges.random(stored, random, theme, level)
+            val selected = CompetitionMahjongChallenges.random(stored, random, theme, level, query)
                 ?: error("当前筛选没有已解锁题目")
             saveSelection(Selection(selected.id, CompetitionMahjongChallengeMode.RANDOM))
         }
