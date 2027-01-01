@@ -152,6 +152,46 @@ class GoEndgameProgressTest {
         assertNull(GoEndgameProgressCodec.decode(withCrc("GEP1\n4\n1\n${puzzle.id}\n$list\nMAINLINE\n-\n-\n0\n\n0\n")))
     }
 
+    @Test fun expansionPreservesEveryOldChapterPrefixWithoutGrantingTheNextMaster() {
+        val published = GoEndgameLibrary.puzzles.take(31)
+        val old = published.sortedBy { it.level }
+        for (count in 6..31) {
+            val clears = old.take(count).map { it.id }.toSet()
+            val last = old[minOf(count, old.lastIndex)].id
+            val wire = published.filter { it.id in clears }.joinToString(",") { it.id }
+            val bytes = withCrc("GEP1\n4\n1\n$last\n$wire\nMAINLINE\n-\n-\n0\n\n0\n")
+            val restored = checkNotNull(GoEndgameProgressCodec.decode(bytes))
+            assertArrayEquals(bytes, GoEndgameProgressCodec.encode(restored))
+            assertEquals(clears, restored.completedIds)
+            assertTrue(restored.isUnlocked(last))
+            assertEquals(count >= 27, restored.isUnlocked("split-countercapture"))
+            var next = restored.complete(last)
+            if (count in 27..29) assertFalse(next.isUnlocked(old[count + 1].id))
+            for (id in ids) {
+                if (id in next.completedIds) continue
+                next = checkNotNull(GoEndgameProgressCodec.decode(GoEndgameProgressCodec.encode(next.complete(id))))
+            }
+            assertEquals(ids.toSet(), next.completedIds)
+        }
+    }
+
+    @Test fun newPlayerMustFinishTheAdditionalHardPuzzlesAndOldDailySelectionSurvives() {
+        val prefix = ids.take(27).toSet()
+        val firstMaster = "corner-liberty-race"
+        val fresh = GoEndgameProgress(prefix)
+        val codec = GoEndgameProgressCodec
+        assertFalse(checkNotNull(codec.decode(codec.encode(fresh))).isUnlocked(firstMaster))
+        val date = java.time.LocalDate.of(2027, 1, 1)
+        val wire = GoEndgameLibrary.puzzles.filter { it.id in prefix }.joinToString(",") { it.id }
+        val old = withCrc("GEP1\n4\n1\n$firstMaster\n$wire\nDAILY\n$date\n$firstMaster\n0\n\n0\n")
+        val selected = checkNotNull(codec.decode(old)).select("split-countercapture")
+        val updated = checkNotNull(codec.decode(codec.encode(selected)))
+        assertEquals(firstMaster, GoEndgameChallenges.daily(updated, date).id)
+        assertFalse(updated.complete(firstMaster).isUnlocked("corner-life-counter-capture"))
+        assertNull(codec.decode(withCrc("GEP1\n4\n1\nsplit-countercapture\n$wire\nMAINLINE\n-\n-\n0\n\n0\n")))
+        assertNull(codec.decode(withCrc("GEP1\n5\n1\n$firstMaster\n$wire\nMAINLINE\n-\n-\n0\n\n0\n2\n")))
+    }
+
     private fun withCrc(body: String): ByteArray {
         val crc = java.util.zip.CRC32().apply { update(body.toByteArray()) }.value.toString(16).padStart(8, '0')
         return "$body$crc\n".toByteArray()

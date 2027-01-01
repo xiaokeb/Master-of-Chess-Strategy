@@ -707,7 +707,7 @@ class GoLessonPracticeNavigationTest {
         assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
         capture("bent-chain-completed")
         compose.onNodeWithTag("go_endgame_catalog").performScrollTo().performClick()
-        hard.performScrollTo().assertTextContains("困难 0/18")
+        hard.performScrollTo().assertTextContains("困难 0/21")
         compose.onNodeWithTag("go_endgame_puzzle_${next.id}").assertIsEnabled()
         compose.onNodeWithTag("go_endgame_puzzle_corner-counter-capture").assertIsNotEnabled()
         capture("hard-open", "go_catalog_panel")
@@ -729,7 +729,7 @@ class GoLessonPracticeNavigationTest {
         compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG).performScrollTo().performClick()
         awaitTitle(puzzle.title)
         val rewards = compose.onNodeWithTag("go_endgame_rewards")
-        rewards.performScrollTo().assertTextEquals("残局奖励 29 星 · 1020 分")
+        rewards.performScrollTo().assertTextEquals("残局奖励 32 星 · 1140 分")
         for ((position, remaining) in listOf("3_4" to 2, "4_3" to 1)) {
             compose.onNodeWithTag("go_intersection_$position").performClick()
             compose.waitUntil(25_000) {
@@ -741,7 +741,7 @@ class GoLessonPracticeNavigationTest {
         capture("three-enclosed-exits-before-final")
         compose.onNodeWithTag("go_intersection_5_4").performClick()
         awaitTag("go_endgame_completed")
-        rewards.performScrollTo().assertTextEquals("残局奖励 30 星 · 1100 分")
+        rewards.performScrollTo().assertTextEquals("残局奖励 33 星 · 1220 分")
         assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
         assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
         capture("three-enclosed-exits-completed")
@@ -779,8 +779,40 @@ class GoLessonPracticeNavigationTest {
         val saved = runBlocking { repository.load() }
         assertTrue(saved.blackMoves.isEmpty())
         assertEquals(preceding + puzzle.id, saved.completedIds)
-        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 30 星 · 1100 分")
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 33 星 · 1220 分")
         capture("go-endgame-attempt-completed")
+    }
+
+    @Test fun threeNewHardExercisesUnlockTheFirstMasterOnlyAfterBothEyes() {
+        val repository = RoomGoEndgameProgressRepository(database)
+        val exercises = GoEndgameLibrary.puzzles.slice(31..33)
+        val master = checkNotNull(GoEndgameLibrary.puzzle("corner-liberty-race"))
+        runBlocking {
+            GoEndgameLibrary.mainline.take(27).forEach { repository.complete(it.id) }
+            repository.select(exercises.first().id)
+        }
+        compose.onNodeWithTag(HOME_GO_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG).performScrollTo().performClick()
+        exercises.forEachIndexed { index, puzzle ->
+            awaitTitle(puzzle.title)
+            assertFalse(runBlocking { repository.load().isUnlocked(master.id) })
+            compose.onNodeWithTag("go_intersection_0_8").performClick()
+            compose.waitUntil(15_000) {
+                compose.onAllNodes(hasText("尝试 1 次")).fetchSemanticsNodes().isNotEmpty()
+            }
+            assertEquals(27 + index, runBlocking { repository.load().completedIds.size })
+            compose.onNodeWithTag("go_endgame_feedback").performScrollTo().assertIsDisplayed()
+            capture("${puzzle.id}-retry")
+            compose.onNodeWithTag("go_intersection_${puzzle.answer.x}_${puzzle.answer.y}").performClick()
+            awaitTag("go_endgame_completed")
+            compose.onNodeWithTag("go_endgame_feedback").performScrollTo().assertTextEquals(puzzle.success)
+            assertEquals(index == 2, runBlocking { repository.load().isUnlocked(master.id) })
+            capture("${puzzle.id}-won")
+            compose.onNodeWithText("下一关").performScrollTo().performClick()
+        }
+        awaitTitle(master.title)
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 30 星 · 980 分")
+        capture("master-after-expansion")
     }
 
     @Test fun distantCountercaptureShowsRefutationAndResumes() {
@@ -883,7 +915,7 @@ class GoLessonPracticeNavigationTest {
         awaitTag("go_endgame_completed")
         assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
         assertTrue(runBlocking { repository.load().blackMoves.isEmpty() })
-        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 31 星 · 1180 分")
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 34 星 · 1300 分")
         capture("go-edge-chase-completed")
     }
 
@@ -1008,7 +1040,7 @@ class GoLessonPracticeNavigationTest {
         compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG).performScrollTo().performClick()
         awaitTitle(puzzle.title)
         val rewards = compose.onNodeWithTag("go_endgame_rewards")
-        rewards.performScrollTo().assertTextEquals("残局奖励 27 星 · 860 分")
+        rewards.performScrollTo().assertTextEquals("残局奖励 30 星 · 980 分")
         capture("master-initial")
         for ((point, remaining) in listOf("0_1" to 2, "8_7" to 1)) {
             compose.onNodeWithTag("go_intersection_$point").performClick()
@@ -1022,7 +1054,7 @@ class GoLessonPracticeNavigationTest {
         capture("master-second-move")
         compose.onNodeWithTag("go_intersection_7_8").performClick()
         awaitTag("go_endgame_completed")
-        rewards.performScrollTo().assertTextEquals("残局奖励 28 星 · 940 分")
+        rewards.performScrollTo().assertTextEquals("残局奖励 31 星 · 1060 分")
         assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
         assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
         capture("master-first-clear")
@@ -1111,7 +1143,7 @@ class GoLessonPracticeNavigationTest {
         compose.onNodeWithTag("go_intersection_2_0").performClick()
         awaitTag("go_endgame_completed")
         compose.onNodeWithTag("go_intersection_3_0").assertContentDescriptionEquals("第1行第4列，空点，高亮点")
-        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 29 星 · 1020 分")
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 32 星 · 1140 分")
         assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
         assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
         capture("life-counter-clear")

@@ -91,7 +91,7 @@ class GoEndgameProcessRestartTest {
             val saved = runBlocking { repository.load() }
             assertEquals(preceding + puzzle.id, saved.completedIds)
             assertTrue(saved.blackMoves.isEmpty())
-            awaitText("go_endgame_rewards", "30 星 · 1100 分")
+            awaitText("go_endgame_rewards", "33 星 · 1220 分")
         }
         runBlocking {
             awaitLocalDataWriters(LocalDataWriterRegistry.forDatabase(database).snapshot()) { }

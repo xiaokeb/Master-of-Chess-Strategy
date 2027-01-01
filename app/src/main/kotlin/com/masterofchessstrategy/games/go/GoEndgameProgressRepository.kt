@@ -22,6 +22,14 @@ import java.time.LocalDate
 private const val LEGACY_SIZE = 31
 private const val CHAPTER_SPLIT = 6
 
+// Freeze the original four chapters. New hard exercises precede these master puzzles.
+private val originalCatalog = GoEndgameLibrary.puzzles.take(LEGACY_SIZE)
+private val originalMasters = originalCatalog.filter { it.level == GoEndgameLevel.MASTER }
+private val originalPrerequisites = (originalCatalog - originalMasters.toSet()).map { it.id }
+
+private fun oldMasterPrefix(cleared: Set<String>): Int? =
+    if (cleared.containsAll(originalPrerequisites)) originalMasters.takeWhile { it.id in cleared }.size else null
+
 /** Keep old clears and the one previously unlocked puzzle. New clears follow chapter order. */
 class GoEndgameProgress(
     completedIds: Set<String> = emptySet(),
@@ -32,14 +40,23 @@ class GoEndgameProgress(
     val attemptVersion: Long = 0,
     blackMoves: List<BoardPosition> = emptyList(),
     internal val legacyClears: Int = 0,
+    internal val priorMasterClears: Int? = null,
 ) {
     val completedIds: Set<String> = java.util.Collections.unmodifiableSet(completedIds.toSet())
     val blackMoves: List<BoardPosition> = java.util.Collections.unmodifiableList(blackMoves.toList())
-    internal val legacyNext = if (legacyClears in CHAPTER_SPLIT until LEGACY_SIZE) GoEndgameLibrary.puzzles[legacyClears].id else null
+    internal val legacyNext = when {
+        priorMasterClears != null -> originalMasters.getOrNull(priorMasterClears)?.id
+        legacyClears in CHAPTER_SPLIT until LEGACY_SIZE -> originalCatalog[legacyClears].id
+        else -> null
+    }
     init {
         val catalog = GoEndgameLibrary.puzzles
         require(legacyClears == 0 || legacyClears in CHAPTER_SPLIT..minOf(LEGACY_SIZE, catalog.size))
         val preserved = catalog.take(legacyClears).mapTo(mutableSetOf()) { it.id }
+        if (priorMasterClears != null) {
+            require(priorMasterClears in 0..originalMasters.size && this.completedIds.containsAll(originalPrerequisites))
+            originalMasters.take(priorMasterClears).mapTo(preserved) { it.id }
+        }
         // Solving the grandfathered puzzle must not open another out-of-order one.
         legacyNext?.takeIf { it in this.completedIds }?.let { preserved.add(it) }
         val earned = this.completedIds - preserved
@@ -70,7 +87,7 @@ class GoEndgameProgress(
         // Preserve the active selection when another instance repeats an older puzzle.
         val clearsAttempt = id == lastPuzzleId && checkNotNull(GoEndgameLibrary.puzzle(id)).maxBlackMoves > 1
         return GoEndgameProgress(completedIds + id, lastPuzzleId, lastMode, dailyDate, dailyPuzzleId,
-            if (clearsAttempt) attemptVersion + 1 else attemptVersion, if (clearsAttempt) emptyList() else blackMoves, legacyClears)
+            if (clearsAttempt) attemptVersion + 1 else attemptVersion, if (clearsAttempt) emptyList() else blackMoves, legacyClears, priorMasterClears)
     }
 
     private fun selectAttempt(id: String, mode: GoEndgameChallengeMode, date: LocalDate?, dailyId: String?): GoEndgameProgress {
@@ -80,7 +97,7 @@ class GoEndgameProgress(
             checkNotNull(GoEndgameLibrary.puzzle(lastPuzzleId)).maxBlackMoves > 1
         return GoEndgameProgress(completedIds, id, mode, date, dailyId,
             if (!sameSelection && fenced) attemptVersion + 1 else attemptVersion,
-            if (id == lastPuzzleId) blackMoves else emptyList(), legacyClears)
+            if (id == lastPuzzleId) blackMoves else emptyList(), legacyClears, priorMasterClears)
     }
 
     /** Compare the committed attempt before verifying and applying one move, or clearing it on reset. */
@@ -95,13 +112,13 @@ class GoEndgameProgress(
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle(lastPuzzleId))
         require(puzzle.maxBlackMoves > 1)
         if (point == null) {
-            return GoEndgameProgress(completedIds, lastPuzzleId, lastMode, dailyDate, dailyPuzzleId, attemptVersion + 1, legacyClears = legacyClears)
+            return GoEndgameProgress(completedIds, lastPuzzleId, lastMode, dailyDate, dailyPuzzleId, attemptVersion + 1, legacyClears = legacyClears, priorMasterClears = priorMasterClears)
         }
         val session = openGoEndgameAttempt(puzzle, blackMoves, engineFactory)
         val result = session.answer(point)
         require(session.acceptedBlackMoves == blackMoves.size + 1) { "未通过围棋残局应手验证" }
         return if (result.completed) complete(lastPuzzleId) else
-            GoEndgameProgress(completedIds, lastPuzzleId, lastMode, dailyDate, dailyPuzzleId, attemptVersion + 1, blackMoves + point, legacyClears)
+            GoEndgameProgress(completedIds, lastPuzzleId, lastMode, dailyDate, dailyPuzzleId, attemptVersion + 1, blackMoves + point, legacyClears, priorMasterClears)
     }
 }
 
@@ -126,13 +143,22 @@ internal object GoEndgameProgressCodec {
             listOfNotNull(progress.lastPuzzleId, progress.dailyPuzzleId).all {
                 it in progress.completedIds || it == progress.legacyNext
             }
+        val useChapterFormat = progress.completedIds.size >= CHAPTER_SPLIT && !unchangedLegacy
         val version = when {
-            progress.completedIds.size >= CHAPTER_SPLIT && !unchangedLegacy -> 4
+            useChapterFormat && !fitsOriginalChapters(progress) -> 5
+            useChapterFormat -> 4
             progress.attemptVersion == 0L -> 2
             else -> 3
         }
         return encodeVersion(progress, version)
     }
+    private fun fitsOriginalChapters(progress: GoEndgameProgress): Boolean {
+        if (progress.priorMasterClears != oldMasterPrefix(progress.completedIds)) return false
+        val ids = originalCatalog.map { it.id }.toSet()
+        return progress.completedIds.all { it in ids } && progress.lastPuzzleId in ids &&
+            (progress.dailyPuzzleId == null || progress.dailyPuzzleId in ids)
+    }
+
     private fun encodeVersion(progress: GoEndgameProgress, version: Int): ByteArray {
         val ordered = GoEndgameLibrary.puzzles.map { it.id }.filter { it in progress.completedIds }
         val payload = "GEP1\n$version\n${GoEndgameLibrary.CONTENT_VERSION}\n${progress.lastPuzzleId}\n${ordered.joinToString(",")}\n" +
@@ -140,7 +166,11 @@ internal object GoEndgameProgressCodec {
         if (version == 2) return encodePayload(payload)
         val boardSize = checkNotNull(GoEndgameLibrary.puzzle(progress.lastPuzzleId)).boardSize
         val moves = progress.blackMoves.joinToString(",") { (it.y * boardSize + it.x).toString() }
-        val history = if (version == 4) "${progress.legacyClears}\n" else ""
+        val history = when (version) {
+            5 -> "${progress.legacyClears}\n${progress.priorMasterClears ?: "-"}\n"
+            4 -> "${progress.legacyClears}\n"
+            else -> ""
+        }
         return encodePayload("$payload${progress.attemptVersion}\n$moves\n$history")
     }
     private fun encodePayload(payload: String): ByteArray {
@@ -158,14 +188,15 @@ internal object GoEndgameProgressCodec {
             val v2 = lines.size == 10 && lines[1] == "2"
             val v3 = lines.size == 12 && lines[1] == "3"
             val v4 = lines.size == 13 && lines[1] == "4"
-            if (!old && ((!v2 && !v3 && !v4) || lines[2] != GoEndgameLibrary.CONTENT_VERSION.toString())) return null
-            val crcIndex = if (old) 4 else if (v2) 8 else if (v4) 11 else 10
+            val v5 = lines.size == 14 && lines[1] == "5"
+            if (!old && ((!v2 && !v3 && !v4 && !v5) || lines[2] != GoEndgameLibrary.CONTENT_VERSION.toString())) return null
+            val crcIndex = lines.size - 2
             if (lines[crcIndex + 1].isNotEmpty() || !lines[crcIndex].matches(Regex("[0-9a-f]{8}"))) return null
             val completedText = lines[if (old) 3 else 4]
             val completed = if (completedText.isEmpty()) emptyList() else completedText.split(',')
             if (completed.size != completed.toSet().size) return null
-            val attemptVersion = if (v3 || v4) lines[8].toLongOrNull() ?: return null else 0L
-            val moves = if ((v3 || v4) && lines[9].isNotEmpty()) {
+            val attemptVersion = if (v3 || v4 || v5) lines[8].toLongOrNull() ?: return null else 0L
+            val moves = if ((v3 || v4 || v5) && lines[9].isNotEmpty()) {
                 val puzzle = GoEndgameLibrary.puzzle(lines[3]) ?: return null
                 val coordinates = lines[9].split(',', limit = puzzle.maxBlackMoves)
                 if (coordinates.size >= puzzle.maxBlackMoves) return null
@@ -175,21 +206,26 @@ internal object GoEndgameProgressCodec {
                     BoardPosition(index % puzzle.boardSize, index / puzzle.boardSize)
                 }
             } else emptyList()
-            val legacy = if (v4) lines[10].toIntOrNull() ?: return null else {
+            val legacy = if (v4 || v5) lines[10].toIntOrNull() ?: return null else {
                 if (completed != GoEndgameLibrary.puzzles.take(completed.size).map { it.id }) return null
                 if (completed.size >= CHAPTER_SPLIT) completed.size else 0
             }
-            if (v4 && completed.size < CHAPTER_SPLIT) return null
+            if ((v4 || v5) && completed.size < CHAPTER_SPLIT) return null
+            val masterPrefix = when {
+                v4 -> oldMasterPrefix(completed.toSet())
+                v5 && lines[11] != "-" -> lines[11].toIntOrNull() ?: return null
+                else -> null
+            }
             val progress = if (old) GoEndgameProgress(completed.toSet(), lines[2], legacyClears = legacy) else GoEndgameProgress(
                 completed.toSet(), lines[3], GoEndgameChallengeMode.valueOf(lines[5]),
-                lines[6].takeUnless { it == "-" }?.let(LocalDate::parse), lines[7].takeUnless { it == "-" }, attemptVersion, moves, legacy)
+                lines[6].takeUnless { it == "-" }?.let(LocalDate::parse), lines[7].takeUnless { it == "-" }, attemptVersion, moves, legacy, masterPrefix)
             // Canonical encoding also rejects reordered IDs, stray fields and incorrect CRC.
-            if (!v4) {
-                val oldNext = GoEndgameLibrary.puzzles.getOrNull(completed.size)?.id
+            if (!v4 && !v5) {
+                val oldNext = originalCatalog.getOrNull(completed.size)?.id
                 if (listOfNotNull(progress.lastPuzzleId, progress.dailyPuzzleId).any { it !in completed && it != oldNext }) return null
             }
             val expected = if (old) encodePayload("GEP1\n1\n${progress.lastPuzzleId}\n${completed.joinToString(",")}\n")
-                else if (v4) encode(progress)
+                else if (v4 || v5) encode(progress)
                 else encodeVersion(progress, if (attemptVersion == 0L) 2 else 3)
             val ordered = GoEndgameLibrary.puzzles.map { it.id }.filter { it in progress.completedIds }
             progress.takeIf { completed == ordered && expected.contentEquals(bytes) }

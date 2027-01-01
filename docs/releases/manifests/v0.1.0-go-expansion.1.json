@@ -1,0 +1,191 @@
+{
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "b8bc601ee4cfc4938c1eeb7f28ddb337bd3b1ab645c58c671ca94daf2726a101"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "684a12095350fdd6126b5c3425700475a4919037bc56d5a98829cfd2ff8bed6a"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/corner-eye-capture-retry.png",
+      "sha256": "9cccb56024c73c8518c8e75a31a7949f86616c060bfc11d9ec04782d51f20448"
+    },
+    {
+      "path": "pixel/font-1.0/corner-eye-capture-won.png",
+      "sha256": "3fa4d97b0ab411e4ee5e11ba4575b66d7bc713813cd3bc3681990a259aad66a5"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "51e1a5b236a2f9421f595864112e950bdf57e8a26391febb6a8f19f84ff144d5"
+    },
+    {
+      "path": "pixel/font-1.0/four-arm-link-retry.png",
+      "sha256": "7771638d15b3f4fb7f6c7f036c4d63cc8f8a11838ada750fba36ae5af59f9958"
+    },
+    {
+      "path": "pixel/font-1.0/four-arm-link-won.png",
+      "sha256": "939f94e7fc41c93007dc5b21d3300a55f442f256b44d72483b57c07dfb3272e1"
+    },
+    {
+      "path": "pixel/font-1.0/master-after-expansion.png",
+      "sha256": "db01b52e1c869561295502937e7bf749e9c894033d85625a5e6e4888d92082db"
+    },
+    {
+      "path": "pixel/font-1.0/split-countercapture-retry.png",
+      "sha256": "b2a044d615cd4a2cba1f32e90f6dde768b25764f2c5d65fb1ea8b36baa3085e5"
+    },
+    {
+      "path": "pixel/font-1.0/split-countercapture-won.png",
+      "sha256": "6bc7010fdbd8d8fb377fff7a773cc37cb44de10666cd8c92a07af17c2137434f"
+    },
+    {
+      "path": "pixel/font-1.0/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.5/corner-eye-capture-retry.png",
+      "sha256": "ac86de337f0da7c22793d9486655296c294e2ae5faaff03a74cefbc1d1f50ab3"
+    },
+    {
+      "path": "pixel/font-1.5/corner-eye-capture-won.png",
+      "sha256": "bbf51b668441a4f630f7a9fa14c07f15fd0ef339a5db308c7f4d7f735979be0c"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "884ddb38a9480e4a63f49c94f0f21a0407e5ab1439c04e18e44b5bd3b08ecc89"
+    },
+    {
+      "path": "pixel/font-1.5/four-arm-link-retry.png",
+      "sha256": "080f55969f81a0a7367b453ab3fb1881a118ee3d5d5af7e431f033ea1099394a"
+    },
+    {
+      "path": "pixel/font-1.5/four-arm-link-won.png",
+      "sha256": "09a4ac29e6b7a8b30cc46bc87af1bc00ebed96aa9e8ba723156e4d5f59bf1f32"
+    },
+    {
+      "path": "pixel/font-1.5/master-after-expansion.png",
+      "sha256": "6809fa609b1cce857e80687079821f8cbdb6b43c808e21b1eaca3acc41d1b6ef"
+    },
+    {
+      "path": "pixel/font-1.5/split-countercapture-retry.png",
+      "sha256": "77fefc9e92d50c39955362865fcc46926a272e0b00b9455dd2a8de83aab73742"
+    },
+    {
+      "path": "pixel/font-1.5/split-countercapture-won.png",
+      "sha256": "1e5bf46408773dc86e945eddefad3c6992b4105f54b17af5f9dde6ea5bbfd018"
+    },
+    {
+      "path": "pixel/font-1.5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/process-restart/identity.txt",
+      "sha256": "8c24e5650f118c9a63565d5e37b1b17c3eb84dda636602aa20a02fb2ee2199b9"
+    },
+    {
+      "path": "pixel/process-restart/interrupted-instrumentation.log",
+      "sha256": "9dfe80a11d9c1b01f3d6ccc7fbc05b8636b0fd28b7375f904f75eb1794dc2298"
+    },
+    {
+      "path": "pixel/process-restart/restored-instrumentation.log",
+      "sha256": "e6c07d549c8955cb8489d0dfea8ee1a0d9577f267f531bbdca3ba6c0b67555f0"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.data.GoLocalBackupAdaptersTest.xml",
+      "sha256": "b0e40e2abd2c1700ff3344501c5fd427f2bdaf725cbebd918e0de4cabb02fb0e"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.data.RoomGoProgressRepositoriesTest.xml",
+      "sha256": "f096f00cf1b28c2b04b030ad1c863fbb16128d900f9c587571265ede85199d22"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameChallengesTest.xml",
+      "sha256": "3a82695533e11c4f7391c6a9459089fc239de8c63e8924ca97bc843292c0b09c"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameLibraryTest.xml",
+      "sha256": "37b8fb0ef99c4a74b20be47574f9a50402ce38c385abd9ab9b5a784e55510405"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameProgressTest.xml",
+      "sha256": "6c506e97a1a1bab52713624e5d0002ad8771b26f99068a91e72ec68f7aa24313"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameViewModelTest.xml",
+      "sha256": "8bf38a1fbe569aa9c37b44ee1d11e044cc0a0bb1f13f8d5b9303ff91fd1443cc"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoLessonPracticeViewModelTest.xml",
+      "sha256": "d397b4ce598dd37c2cf6624f0000b58219042bb670b2f90988e66615e64cfa3a"
+    }
+  ],
+  "evidence_root": ".build/go-expansion-december1",
+  "distribution": "source-only",
+  "base": "58df9fdb668c5162b56ae46e50d95e34753e8f86",
+  "tag": "v0.1.0-go-expansion.1",
+  "feature_branch": "codex/go-expansion",
+  "overlays": [
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/go/GoEndgameNativeInstrumentedTest.kt",
+      "sha256": "9685e400a5cfdb17f64bcd53e5aee69fc043b0757baf1660cf95cac9e57bad60"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoEndgameProcessRestartTest.kt",
+      "sha256": "017110b36afa6e389f6b3de74f804a8b219efcaa763d5e158cfcf5c40525203b"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoLessonPracticeNavigationTest.kt",
+      "sha256": "699305c102f33e6f725cf5cf8e907f559d2b416ea9c651e86c0a7d263ec73f7c"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoEndgameLibrary.kt",
+      "sha256": "d88a82e878a57c3e10d187c14fd07082d94994940776b421a02867f0232f87af"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoEndgameProgressRepository.kt",
+      "sha256": "66c22726eed607007728c45a0b15b7fb1d5bed4ad1585538882b57cd0f33b598"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameChallengesTest.kt",
+      "sha256": "68195a9c5eb851268e0c505a6ff1c32c1554588cf0acd8e0a53f8fbe2656bc36"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameLibraryTest.kt",
+      "sha256": "2bcd2a15b417381f7fd810b9dec8537181e1e269753870d994e9e043491a8f4f"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameProgressTest.kt",
+      "sha256": "0d712a9cf00fc0dbb1720c306270dce4cdfd7f568391a140dae71258e8c7d929"
+    }
+  ],
+  "test": {
+    "restored_font": "1.0",
+    "lint_warnings": 25,
+    "runs": [
+      {
+        "selector": "com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#threeNewHardExercisesUnlockTheFirstMasterOnlyAfterBothEyes,com.masterofchessstrategy.games.go.GoEndgameNativeInstrumentedTest#expandedHardChapterHasOneSolutionPerBoard,com.masterofchessstrategy.games.go.GoEndgameNativeInstrumentedTest#allAuthoredSetupsAndAnswersRunThroughRealNativeRules,com.masterofchessstrategy.games.go.data.GoLocalBackupInstrumentedTest#oldBackupResumesHardAttemptWithoutSkippingTheMediumChapter,com.masterofchessstrategy.games.go.data.GoLocalBackupInstrumentedTest#partialEndgameRoundTripsAndInvalidMoveKeepsTheStoredBackup,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#thirteenLineBentChainCapturesAllThreeWhiteStones,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#threeEnclosedExitsAwardsOnlyAfterTheThirdMoveAndKeepsThePriorPrefix,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#threeMoveEndgameReopensAtTheCommittedReplyAndAwardsOnce,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#fourMoveEdgeChaseResumesAfterTheThirdMoveAndSavesTheFirstClear,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#masterPuzzleRequiresThreeMovesAndAwardsEightyPointsOnce,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#lifeCounterCaptureWaitsForTheSecondMoveBeforeAwardingCredit",
+        "font": "1.0",
+        "count": 11
+      },
+      {
+        "selector": "com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#threeNewHardExercisesUnlockTheFirstMasterOnlyAfterBothEyes",
+        "font": "1.5",
+        "count": 1
+      }
+    ],
+    "lint_errors": 0,
+    "model": "Pixel_7_Pro",
+    "apks": {
+      "app-debug.apk": "86727dc163767b4d1c9d31b9f15122f0f2774b349a8f839018a176029918006f",
+      "app-debug-androidTest.apk": "8c3890cd88b800f4c3e169d81be51e29d66d0eb7bbd4b6e94ceade7345a3bec9"
+    },
+    "unit_tests": 86,
+    "instrumented_tests": 12.0
+  }
+}

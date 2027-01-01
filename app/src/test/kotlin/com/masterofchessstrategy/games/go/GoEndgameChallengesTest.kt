@@ -19,9 +19,9 @@ class GoEndgameChallengesTest {
             GoEndgameChallenges.catalog(GoEndgameTheme.CAPTURE, GoEndgameLevel.MEDIUM).map { it.id })
         assertTrue(GoEndgameChallenges.available(GoEndgameProgress(), level = GoEndgameLevel.MEDIUM).isEmpty())
         assertTrue(GoEndgameChallenges.available(GoEndgameProgress(), level = GoEndgameLevel.MASTER).isEmpty())
-        val beforeMaster = GoEndgameProgress(GoEndgameLibrary.mainline.take(26).map { it.id }.toSet())
+        val beforeMaster = GoEndgameProgress(GoEndgameLibrary.mainline.take(29).map { it.id }.toSet())
         assertTrue(GoEndgameChallenges.available(beforeMaster, level = GoEndgameLevel.MASTER).isEmpty())
-        val firstMaster = beforeMaster.complete("distant-countercapture")
+        val firstMaster = beforeMaster.complete("corner-eye-capture")
         assertEquals(listOf("corner-liberty-race"), GoEndgameChallenges.available(firstMaster,
             level = GoEndgameLevel.MASTER).map { it.id })
         val newChallengeUnlocked = firstMaster.complete("corner-liberty-race").complete("corner-life-counter-capture")

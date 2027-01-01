@@ -240,6 +240,23 @@ object GoEndgameLibrary {
                 p(5, 0), p(7, 1), p(6, 0), p(0, 8), p(7, 0), p(8, 8),
                 p(1, 8), p(7, 8), p(1, 7), p(8, 7), p(0, 6), p(7, 7)),
             p(3, 0), captured = setOf(p(4, 0), p(0, 8)), maxBlackMoves = 2),
+        GoEndgamePuzzle("split-countercapture", "隔空双救", GoEndgameTheme.ESCAPE, GoEndgameLevel.HARD,
+            "黑先。两颗标记黑子各只剩一口气，怎样一手同时解救？",
+            "落在两颗白子的共同气上，一手提两子。两组黑棋各增加一口气，不必相连。", 9,
+            listOf(p(3, 3), p(3, 4), p(5, 5), p(5, 4), p(2, 4), p(2, 3),
+                p(3, 5), p(3, 2), p(6, 4), p(6, 5), p(5, 3), p(5, 6)),
+            p(4, 4), targetStones = setOf(p(3, 3), p(5, 5))),
+        GoEndgamePuzzle("four-arm-link", "四路归一", GoEndgameTheme.CONNECTION, GoEndgameLevel.HARD,
+            "黑先。四组黑棋彼此斜邻，找出唯一能把它们全部连通的落点。",
+            "补在十字中央，同时接上四组黑棋。斜向相邻的棋子不能直接相连。", 9,
+            listOf(p(2, 5), p(2, 4), p(4, 5), p(4, 4), p(3, 4), p(2, 6), p(3, 6), p(4, 6)),
+            p(3, 5), targetStones = setOf(p(2, 5), p(4, 5), p(3, 4), p(3, 6))),
+        GoEndgamePuzzle("corner-eye-capture", "提白留眼", GoEndgameTheme.LIFE, GoEndgameLevel.HARD,
+            "黑先。白棋侵入左上角，怎样一手做出两只真眼？",
+            "提走侵入的白子。提子留下的空点与角上的空点被黑棋隔开，各成一眼。", 9,
+            listOf(p(0, 1), p(2, 0), p(1, 1), p(8, 8), p(2, 1), p(7, 8),
+                p(3, 1), p(8, 7), p(3, 0), p(7, 7)),
+            p(1, 0), targetStones = setOf(p(0, 1), p(3, 0))),
     )
 
     // Published numbers and encoded IDs follow publication order, even across chapters.

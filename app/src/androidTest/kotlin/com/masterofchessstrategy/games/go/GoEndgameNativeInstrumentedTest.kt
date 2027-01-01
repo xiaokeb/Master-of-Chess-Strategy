@@ -140,6 +140,34 @@ class GoEndgameNativeInstrumentedTest {
             assertTrue(id, puzzle.captured.all { solved.stones[it.y * puzzle.boardSize + it.x] == GoStone.EMPTY.code })
         }
     }
+    @Test fun expandedHardChapterHasOneSolutionPerBoard() {
+        for (puzzle in GoEndgameLibrary.puzzles.slice(31..33)) {
+            val plan = GoEndgameLibrary.open(puzzle)
+            val candidates = NativeGoEngine(puzzle.boardSize).use { engine ->
+                assertEquals(RestoreResult.Restored, engine.restore(plan.copyInitialBytes()))
+                engine.legalActions().filterIsInstance<GoAction.Place>()
+            }
+            assertEquals(81 - puzzle.setup.size, candidates.size)
+            val session = GoEndgameSession(plan)
+            val winners = candidates.mapNotNull { move ->
+                val result = session.answer(move.point)
+                if (!result.completed) return@mapNotNull null
+                when (puzzle.theme) {
+                    GoEndgameTheme.ESCAPE -> {
+                        assertEquals(GoStone.EMPTY.code, result.stones[4 * 9 + 3])
+                        assertEquals(GoStone.EMPTY.code, result.stones[4 * 9 + 5])
+                    }
+                    GoEndgameTheme.CONNECTION -> assertEquals(4, puzzle.targetStones.size)
+                    GoEndgameTheme.LIFE -> assertEquals(setOf(BoardPosition(0, 0), BoardPosition(2, 0)), result.trueEyes)
+                    else -> fail("Unexpected expansion theme")
+                }
+                session.reset()
+                move.point
+            }
+            assertEquals(puzzle.id, listOf(puzzle.answer), winners)
+        }
+    }
+
     @Test fun allAuthoredSetupsAndAnswersRunThroughRealNativeRules() {
         for (puzzle in GoEndgameLibrary.puzzles) {
             val plan = GoEndgameLibrary.open(puzzle)
