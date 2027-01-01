@@ -334,6 +334,15 @@ private fun TigerGoatEndgameBoard(
                     if (puzzle.forcedTigerStep) {
                         val placing = puzzle.startsWithPlacement
                         Text(when {
+                            puzzle.allowsTigerCapture -> {
+                                val left = (puzzle.maxActions + 1) / 2 - attempt.tigerReplies
+                                val response = when {
+                                    attempt.tigerReplies == 0 -> "每步只留一种虎方应手"
+                                    attempt.lastReplyCaptured -> "虎已跳吃一只羊"
+                                    else -> "虎已走步"
+                                }
+                                "$response，羊方还可走 $left 步。"
+                            }
                             puzzle.maxActions == 5 && attempt.tigerReplies == 0 -> "请移羊，让虎只能走一步。"
                             puzzle.maxActions == 5 && attempt.tigerReplies == 1 -> "虎已退一步，请再逼退一次。"
                             attempt.tigerReplies > 0 && placing -> "虎已应手，请摆第二只羊。"

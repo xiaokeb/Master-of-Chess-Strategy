@@ -31,6 +31,7 @@ internal enum class TigerGoatEndgamePuzzle(
     val chapter: TigerGoatEndgameChapter = TigerGoatEndgameChapter.SIMPLE,
     private val initialReserve: Int = 0,
     val forcedTigerStep: Boolean = false,
+    val allowsTigerCapture: Boolean = false,
 ) {
     FINAL_CAPTURE(
         "final-capture", "一跳制胜", "虎先，一步跳吃让剩余羊少于八只。", TigerGoatWinner.TIGER,
@@ -136,6 +137,24 @@ internal enum class TigerGoatEndgamePuzzle(
         TigerGoatWinner.TIGER, TigerGoatEndgameTheme.TIGER_CAPTURE,
         "4d4f4354020101010007000200020002020002000000010200020000020200020002000202000000000100000002020000c0bb5231",
         maxActions = 8, chapter = TigerGoatEndgameChapter.MASTER,
+    ),
+    SOUTH_BAIT(
+        "south-bait", "引虎南下", "羊先，三步内封住双虎。第一步让虎只能跳吃，随后堵住退路。",
+        TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
+        "4d4f435402010102000302000200020202000200000002020102000202020000020200020200000000000200020102000023d0745d",
+        maxActions = 5, chapter = TigerGoatEndgameChapter.MASTER, forcedTigerStep = true, allowsTigerCapture = true,
+    ),
+    NORTH_BAIT(
+        "north-bait", "舍羊入角", "羊先，四步内封住双虎。引虎跳入北角，再逐步收紧包围。",
+        TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
+        "4d4f4354020101020003020202020002000200020000020001020202020200000000020002000200000002000201020000fb293a0c",
+        maxActions = 7, chapter = TigerGoatEndgameChapter.MASTER, forcedTigerStep = true, allowsTigerCapture = true,
+    ),
+    EDGE_BAIT(
+        "edge-bait", "沿边合围", "羊先，五步内封住双虎。先引虎横跳吃羊，再用后排羊补位。",
+        TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
+        "4d4f435402010102000302020002010200020200020002020202000200000000020200020002000000000200020102000037f74bf0",
+        maxActions = 9, chapter = TigerGoatEndgameChapter.MASTER, forcedTigerStep = true, allowsTigerCapture = true,
     );
 
     constructor(seed: TigerGoatIntermediateEndgameSeed) : this(
@@ -183,6 +202,8 @@ internal class TigerGoatEndgameAttempt(val puzzle: TigerGoatEndgamePuzzle, mirro
     val boardSpec get() = controller.boardSpec
     val board get() = controller.uiState
     val tigerReplies get() = if (puzzle.forcedTigerStep) rules.actionCount / 2 else 0
+    var lastReplyCaptured = false
+        private set
     val result: TigerGoatEndgameResult
         get() {
             val state = rules.snapshot()
@@ -203,7 +224,10 @@ internal class TigerGoatEndgameAttempt(val puzzle: TigerGoatEndgamePuzzle, mirro
         val state = rules.snapshot()
         if (state.toMove != 1 || state.winner != TigerGoatWinner.NONE) return
         val reply = rules.legalActions().singleOrNull() ?: return
-        if (reply.kind != TigerGoatActionKind.STEP) return
+        val capture = reply.kind == TigerGoatActionKind.CAPTURE
+        if (reply.kind != TigerGoatActionKind.STEP && !(puzzle.allowsTigerCapture && capture)) return
+        // 若跳后仍能续跳，虎方可选择停跳或再跳。此时仍轮到虎，按非唯一应手判挑战失败。
+        lastReplyCaptured = capture
         controller.onPointTap(reply.from)
         controller.onPointTap(reply.to)
     }

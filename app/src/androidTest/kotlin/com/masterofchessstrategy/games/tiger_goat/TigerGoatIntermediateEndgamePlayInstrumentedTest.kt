@@ -259,8 +259,36 @@ class TigerGoatIntermediateEndgamePlayInstrumentedTest {
                 compose.onNodeWithText("返回关卡").performClick()
             }
             compose.onNodeWithText("残局奖励 · 19 星 / 530 积分").performScrollTo().assertIsDisplayed()
-            compose.onNodeWithTag("tiger_goat_endgame_continue").assertDoesNotExist()
             capture("master-grid")
+            choose("theme_GOAT_BLOCKADE")
+            compose.onNodeWithTag("tiger_goat_endgame_north-bait").performScrollTo().assertIsNotEnabled()
+            capture("bait-grid")
+            for ((index, puzzle) in baitCases.withIndex()) {
+                begin(compose.onNodeWithTag("tiger_goat_endgame_${puzzle.level.id}"))
+                if (index == 0) {
+                    play(0, 1)
+                    awaitTag("tiger_goat_endgame_missed")
+                    assertEquals(19, runBlocking { repository.load() }.completed)
+                    compose.onNodeWithText("重新挑战").performScrollTo().performClick()
+                    awaitTag("tiger_goat_board")
+                }
+                val steps = puzzle.line.filterIndexed { offset, _ -> offset % 2 == 0 }
+                steps.forEachIndexed { turn, move ->
+                    play(move.from, move.to)
+                    if (turn == 0) {
+                        compose.onNodeWithText("虎已跳吃一只羊，羊方还可走 ${steps.size - 1} 步。")
+                            .performScrollTo().assertIsDisplayed()
+                        capture(puzzle.level.id)
+                    }
+                    if (turn < steps.lastIndex) assertEquals(19 + index, runBlocking { repository.load() }.completed)
+                }
+                awaitTag(completion)
+                assertEquals(20 + index, runBlocking { repository.load() }.completed)
+                compose.onNodeWithText("返回关卡").performClick()
+            }
+            compose.onNodeWithText("残局奖励 · 22 星 / 770 积分").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag("tiger_goat_endgame_continue").assertDoesNotExist()
+            capture("bait-complete")
         } finally {
             compose.activityRule.scenario.close()
             runBlocking { awaitLocalDataWriters(LocalDataWriterRegistry.forDatabase(database).snapshot()) {} }

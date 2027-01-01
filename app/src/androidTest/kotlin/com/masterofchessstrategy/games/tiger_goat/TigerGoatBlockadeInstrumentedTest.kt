@@ -106,12 +106,32 @@ class TigerGoatBlockadeInstrumentedTest {
                 "0e021e1b022320021b0a020e0d021516022023021f20020d0e020c0d020e1302120c02130e021611020e" +
                 "09020a1a02090e020100020e1302181202130e021218020e0902181302090e020403020e090200010209" +
                 "0eb8e352e9"
+        val (counts, wins) = forcedLines(puzzle, replay)
+        fun step(from: Int, to: Int) = TigerGoatAction(TigerGoatActionKind.STEP, from, to)
+        assertEquals(listOf(35, 36, 37), counts)
+        assertEquals(listOf(listOf(step(23, 24), step(14, 9), step(13, 14), step(9, 4), step(8, 9))), wins)
+    }
+
+    @Test fun masterBlockadesRequireOneCaptureAndAnUnambiguousFinish() {
+        for (case in baitCases) {
+            val (counts, wins) = forcedLines(case.level, case.replay)
+            assertEquals(case.examined, counts.sum())
+            assertEquals(case.level.id, listOf(case.line), wins)
+            assertEquals(1, case.line.count { it.kind == TigerGoatActionKind.CAPTURE })
+        }
+    }
+
+    private fun forcedLines(
+        puzzle: TigerGoatEndgamePuzzle,
+        replay: String,
+    ): Pair<List<Int>, List<List<TigerGoatAction>>> {
         NativeTigerGoatSession().use { session ->
             val opening = session.snapshot()
             assertTrue(session.restore(replay.hexToByteArray()))
             val reached = session.snapshot()
-            assertEquals(68, reached.actionCount)
-            repeat(68) { assertTrue(session.undo()) }
+            if (puzzle == TigerGoatEndgamePuzzle.DOUBLE_RETREAT) assertEquals(68, reached.actionCount)
+            assertTrue(reached.actionCount > 0)
+            repeat(reached.actionCount) { assertTrue(session.undo()) }
             assertEquals(opening, session.snapshot())
             assertTrue(session.restore(puzzle.open().use { it.serialize() }))
             assertEquals(reached.copy(actionCount = 0), session.snapshot())
@@ -129,9 +149,11 @@ class TigerGoatBlockadeInstrumentedTest {
                         wins.add(path + move)
                     } else if (path.size + 1 < puzzle.maxActions) {
                         val reply = session.legalActions().singleOrNull()
-                        if (reply?.kind == TigerGoatActionKind.STEP) {
+                        if (reply != null && (reply.kind == TigerGoatActionKind.STEP ||
+                                (puzzle.allowsTigerCapture && reply.kind == TigerGoatActionKind.CAPTURE))) {
                             assertEquals(0, session.apply(reply))
-                            search(path + move + reply)
+                            // 续跳阶段仍由虎方选择，不能代替虎方主动停跳。
+                            if (session.snapshot().side == 2) search(path + move + reply)
                             assertTrue(session.undo())
                         }
                     }
@@ -140,9 +162,7 @@ class TigerGoatBlockadeInstrumentedTest {
                 }
             }
             search(emptyList())
-            fun step(from: Int, to: Int) = TigerGoatAction(TigerGoatActionKind.STEP, from, to)
-            assertEquals(listOf(35, 36, 37), counts)
-            assertEquals(listOf(listOf(step(23, 24), step(14, 9), step(13, 14), step(9, 4), step(8, 9))), wins)
+            return counts to wins
         }
     }
 
@@ -227,3 +247,43 @@ class TigerGoatBlockadeInstrumentedTest {
         }
     }
 }
+
+internal data class BaitCase(
+    val level: TigerGoatEndgamePuzzle,
+    val examined: Int,
+    val replay: String,
+    val line: List<TigerGoatAction>,
+)
+
+private fun walk(from: Int, to: Int) = TigerGoatAction(TigerGoatActionKind.STEP, from, to)
+private fun jump(from: Int, to: Int) = TigerGoatAction(TigerGoatActionKind.CAPTURE, from, to)
+
+internal val baitCases = listOf(
+    BaitCase(TigerGoatEndgamePuzzle.SOUTH_BAIT, 473,
+        "4d4f4354020100010e0000000000000002020200010200020100020202000000000000000000000000000000" +
+            "0000004c000008ff01ff18020e0901ff16020a1a01ff08021a1901ff0202191a01ff19021a0a01ff01030a0c" +
+            "030c0e01ff04020e2001ff1f02090e01ff23020e1301ff1e02200e01ff17020e0901ff0f02090e01ff22020e" +
+            "0901ff1b02130e021b0a020e1302232402090e020a05020e2002110c02202302161502130e021e1b02232002" +
+            "1b0a020e0d021516022023021f20020d0e020c0d020e1302120c02130e021611020e09020a1a02090e020100" +
+            "020e1302181202130e021218020e0902181302090e020403020e0902101602090e020d12020e090203040209" +
+            "0e020c0d020e0902070c02090e4b788c59",
+        listOf(walk(8, 9), jump(14, 24), walk(13, 14), walk(24, 19), walk(23, 24))),
+    BaitCase(TigerGoatEndgamePuzzle.NORTH_BAIT, 365,
+        "4d4f4354020100010e0000000000000002020200010200020100020202000000000000000000000000000000" +
+            "0000004c000008ff01ff18020e0901ff16020a1a01ff08021a1901ff0202191a01ff19021a0a01ff01030a0c" +
+            "030c0e01ff04020e2001ff1f02090e01ff23020e1301ff1e02200e01ff17020e0901ff0f02090e01ff22020e" +
+            "0901ff1b02130e021b0a020e1302232402090e020a05020e2002110c02202302161502130e021e1b02232002" +
+            "1b0a020e0d021516022023021f20020d0e020c0d020e1302120c02130e021611020e09020a1a02090e020100" +
+            "020e1302181202130e021218020e0902181302090e020403020e0902191c02090e020d12020e0d021718020d" +
+            "0e020809020e0d020601020d0e08283edc",
+        listOf(walk(18, 13), jump(14, 4), walk(13, 14), walk(4, 9), walk(12, 8), walk(9, 4), walk(8, 9))),
+    BaitCase(TigerGoatEndgamePuzzle.EDGE_BAIT, 1645,
+        "4d4f4354020100010e0000000000000002020200010200020100020202000000000000000000000000000000" +
+            "00000050000008ff01ff18020e0901ff16020a1a01ff08021a1901ff0202191a01ff19021a0a01ff01030a0c" +
+            "030c0e01ff04020e2001ff1f02090e01ff23020e1301ff1e02200e01ff17020e0901ff0f02090e01ff22020e" +
+            "0901ff1b02130e021b0a020e1302232402090e020a05020e2002110c02202302161502130e021e1b02232002" +
+            "1b0a020e0d021516022023021f20020d0e020c0d020e1302120c02130e021611020e09020a1a02090e020100" +
+            "020e1302181202130e021218020e0902181302090e020403020e0902221f020904020201022322021a1b0222" +
+            "2302060a02040902101602232202130e022223021f220209049c612db8",
+        listOf(walk(8, 9), jump(4, 2), walk(9, 4), walk(2, 3), walk(12, 8), walk(3, 2), walk(17, 12), walk(2, 3), walk(7, 2))),
+)
