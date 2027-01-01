@@ -3,6 +3,9 @@ package com.masterofchessstrategy.games.competition_mahjong.challenge
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -295,81 +298,93 @@ internal fun CompetitionMahjongChallengeScreen(
         }
     }
     if (catalogOpen) Dialog(onDismissRequest = { catalogOpen = false },
-        properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val focus = LocalFocusManager.current
+        // 横屏输入时保留查询和结果，收起键盘后恢复筛选项与统计。
+        val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
         val filtered = remember(theme, level, query) { CompetitionMahjongChallenges.catalog(theme, level, query) }
         val unlockedCount = CompetitionMahjongChallengeLibrary.challenges.takeWhile { it.id in state.completedIds }.size + 1
         val numbers = remember { CompetitionMahjongChallengeLibrary.challenges.mapIndexed { i, item -> item.id to i + 1 }.toMap() }
         val hasUnlocked = filtered.any { numbers.getValue(it.id) <= unlockedCount }
-        Surface(Modifier.fillMaxSize().padding(8.dp).testTag("competition_mahjong_challenge_catalog_dialog"),
+        val results: @Composable (Modifier) -> Unit = { bounds ->
+            key(theme, level, query) {
+                BoxWithConstraints(bounds) {
+                    val columns = (maxWidth / (190.dp * LocalDensity.current.fontScale)).toInt().coerceIn(1, 5)
+                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (filtered.isEmpty()) Text("没有匹配的题目")
+                        else if (!hasUnlocked) Text("先完成前置主线题，再挑战这些题目。")
+                        filtered.chunked(columns).forEach { row ->
+                            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                row.forEach { item ->
+                                    val number = numbers.getValue(item.id)
+                                    val current = item.id == exercise?.challenge?.id
+                                    val unlocked = number <= unlockedCount
+                                    val colors = MaterialTheme.colorScheme
+                                    val status = when {
+                                        item.id in state.completedIds -> "✓ 已完成"
+                                        !unlocked -> "未解锁"
+                                        else -> "可挑战"
+                                    }
+                                    Surface(onClick = {
+                                        catalogOpen = false
+                                        if (theme != null || level != null || query.isNotBlank()) onThemedSelect(item.id)
+                                        else onSelect(item.id)
+                                    }, enabled = state.canOperate && unlocked, shape = MaterialTheme.shapes.medium,
+                                        color = when {
+                                            current -> colors.primary
+                                            unlocked -> colors.secondaryContainer
+                                            else -> colors.surfaceContainer
+                                        },
+                                        modifier = Modifier.weight(1f).fillMaxHeight()
+                                            .testTag("competition_mahjong_challenge_item_${item.id}").semantics { selected = current }) {
+                                        Column(Modifier.padding(10.dp)) {
+                                            Text("$number. ${item.title}", style = MaterialTheme.typography.titleSmall)
+                                            Text("${item.level.label} · $status" + if (current) " · 当前" else "",
+                                                style = MaterialTheme.typography.bodySmall)
+                                        }
+                                    }
+                                }
+                                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Surface(Modifier.fillMaxSize().safeDrawingPadding().padding(8.dp)
+            .testTag("competition_mahjong_challenge_catalog_dialog"),
             shape = MaterialTheme.shapes.large) {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(query, { query = it.take(48) }, singleLine = true,
-                        label = { Text("题号、题名、番种或 #编号") },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
+                        label = { Text(if (typing) "检索" else "题号、题名、番种或 #编号") },
                         modifier = Modifier.weight(1f).testTag("competition_mahjong_challenge_search"))
-                    TextButton(onClick = { query = ""; theme = null; level = null; focus.clearFocus() },
+                    if (!typing) TextButton(onClick = { query = ""; theme = null; level = null; focus.clearFocus() },
                         modifier = Modifier.testTag("competition_mahjong_challenge_clear")) { Text("重置筛选") }
-                    TextButton(onClick = { catalogOpen = false }) { Text("关闭") }
+                    if (typing) {
+                        TextButton(onClick = { focus.clearFocus() },
+                            modifier = Modifier.testTag("competition_mahjong_challenge_hide_keyboard")) { Text("收起") }
+                        results(Modifier.weight(1.25f).fillMaxHeight())
+                    } else TextButton(onClick = { catalogOpen = false }) { Text("关闭") }
                 }
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (!typing) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(theme == null, { theme = null }, label = { Text("全部主题") })
                     CompetitionMahjongChallengeTheme.entries.forEach { option ->
                         FilterChip(theme == option, { theme = option }, label = { Text(option.label) },
                             modifier = Modifier.testTag("competition_mahjong_challenge_theme_${option.name}"))
                     }
                 }
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (!typing) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(level == null, { level = null }, label = { Text("全部难度") })
                     CompetitionMahjongChallengeLevel.entries.forEach { option ->
                         FilterChip(level == option, { level = option }, label = { Text(option.label) },
                             modifier = Modifier.testTag("competition_mahjong_challenge_level_${option.name}"))
                     }
                 }
-                key(theme, level, query) {
-                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-                        val columns = (maxWidth / (190.dp * LocalDensity.current.fontScale)).toInt().coerceIn(1, 5)
-                        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (filtered.isEmpty()) Text("没有匹配的题目")
-                            else if (!hasUnlocked) Text("先完成前置主线题，再挑战这些题目。")
-                            filtered.chunked(columns).forEach { row ->
-                                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    row.forEach { item ->
-                                        val number = numbers.getValue(item.id)
-                                        val current = item.id == exercise?.challenge?.id
-                                        val unlocked = number <= unlockedCount
-                                        val colors = MaterialTheme.colorScheme
-                                        val status = when {
-                                            item.id in state.completedIds -> "✓ 已完成"
-                                            !unlocked -> "未解锁"
-                                            else -> "可挑战"
-                                        }
-                                        Surface(onClick = {
-                                            catalogOpen = false
-                                            if (theme != null || level != null || query.isNotBlank()) onThemedSelect(item.id)
-                                            else onSelect(item.id)
-                                        }, enabled = state.canOperate && unlocked, shape = MaterialTheme.shapes.medium,
-                                            color = when {
-                                                current -> colors.primary
-                                                unlocked -> colors.secondaryContainer
-                                                else -> colors.surfaceContainer
-                                            },
-                                            modifier = Modifier.weight(1f).fillMaxHeight()
-                                                .testTag("competition_mahjong_challenge_item_${item.id}").semantics { selected = current }) {
-                                            Column(Modifier.padding(10.dp)) {
-                                                Text("$number. ${item.title}", style = MaterialTheme.typography.titleSmall)
-                                                Text("${item.level.label} · $status" + if (current) " · 当前" else "",
-                                                    style = MaterialTheme.typography.bodySmall)
-                                            }
-                                        }
-                                    }
-                                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-                                }
-                            }
-                        }
-                    }
-                }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (!typing) results(Modifier.weight(1f).fillMaxWidth())
+                if (!typing) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     val completed = filtered.count { it.id in state.completedIds }
                     Text("已完成 $completed/${filtered.size} · 番种含排斥项",
                         style = MaterialTheme.typography.labelLarge,

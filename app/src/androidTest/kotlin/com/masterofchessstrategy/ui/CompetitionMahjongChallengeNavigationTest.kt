@@ -44,12 +44,54 @@ class CompetitionMahjongChallengeNavigationTest {
         assertTrue(legacy.listFiles()!!.isEmpty() && legacy.delete())
     }
 
+    @Test fun landscapeKeyboardKeepsSearchResultsAccessible() {
+        val hardware = context.resources.configuration.keyboard != android.content.res.Configuration.KEYBOARD_NOKEYS
+        org.junit.Assume.assumeTrue("需要系统允许显示软键盘", !hardware ||
+            android.provider.Settings.Secure.getInt(context.contentResolver, "show_ime_with_hard_keyboard", 0) == 1)
+        val tag = "competition_mahjong_challenge_"
+        compose.onNodeWithTag(HOME_COMPETITION_MAHJONG_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("competition_challenge_entry").performScrollTo().performClick()
+        waitFor(tag + "title")
+        compose.onNodeWithTag(tag + "catalog").performScrollTo().performClick()
+        val field = compose.onNodeWithTag(tag + "search")
+        val hide = tag + "hide_keyboard"
+        val first = compose.onNodeWithTag(tag + "item_" + CompetitionMahjongChallengeLibrary.challenges.first().id)
+        field.performClick()
+        waitFor(hide)
+        field.performTextInput("1")
+        first.assertIsDisplayed().assertIsEnabled()
+        // 仅题卡边缘露出时 assertIsDisplayed 也可通过，另核对完整题名。
+        val title = "1. " + CompetitionMahjongChallengeLibrary.challenges.first().title
+        val label = compose.onNodeWithText(title, useUnmergedTree = true).assertIsDisplayed().fetchSemanticsNode()
+        assertEquals(label.size.height.toFloat(), label.boundsInRoot.height, 1f)
+        capture("keyboard-open", system = true)
+        field.performImeAction()
+        waitFor(tag + "filtered_progress")
+        field.assertIsNotFocused().assertTextContains("1")
+        compose.onNodeWithTag(tag + "filtered_progress").assertTextContains("0/1", substring = true)
+        capture("keyboard-search", system = true)
+        field.performClick()
+        waitFor(hide)
+        compose.onNodeWithTag(hide).performClick()
+        waitFor(tag + "filtered_progress")
+        first.assertIsDisplayed().performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag(tag + "catalog_dialog").fetchSemanticsNodes().isEmpty()
+        }
+        compose.onNodeWithTag(tag + "title").assertIsDisplayed()
+    }
+
     @Test fun fanSearchFiltersRandomAndRevealsReferencesAfterSolving() {
         val store = RoomCompetitionMahjongChallengeProgress(database)
         val tag = "competition_mahjong_challenge_"
         val all = CompetitionMahjongChallengeLibrary.challenges
         fun openCatalog() = compose.onNodeWithTag(tag + "catalog").performScrollTo().performClick()
-        fun search(text: String) = compose.onNodeWithTag(tag + "search").performTextReplacement(text)
+        fun search(text: String) {
+            val field = compose.onNodeWithTag(tag + "search")
+            field.performTextReplacement(text)
+            field.performImeAction()
+            waitFor(tag + "filtered_progress")
+        }
         compose.onNodeWithTag(HOME_COMPETITION_MAHJONG_TAG).performScrollTo().performClick()
         compose.onNodeWithTag("competition_challenge_entry").performScrollTo().performClick()
         waitFor(tag + "title")
@@ -1090,10 +1132,14 @@ class CompetitionMahjongChallengeNavigationTest {
         capture("nine-gates-scoring")
     }
 
-    private fun capture(name: String, catalog: Boolean = false) {
+    private fun capture(name: String, catalog: Boolean = false, system: Boolean = false) {
         compose.waitForIdle()
-        val node = if (catalog) compose.onNodeWithTag("competition_mahjong_challenge_catalog_dialog") else compose.onRoot()
-        val bitmap = node.captureToImage().asAndroidBitmap()
+        val bitmap = if (system) {
+            checkNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
+        } else {
+            val node = if (catalog) compose.onNodeWithTag("competition_mahjong_challenge_catalog_dialog") else compose.onRoot()
+            node.captureToImage().asAndroidBitmap()
+        }
         File(images, "$name.png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
     }
 }
