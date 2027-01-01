@@ -24,18 +24,34 @@ object CompetitionMahjongChallenges {
 
     internal fun fanName(id: Int): String = fanNames[id - 1]
 
+    // 复盘显示“#81 花牌”。粘贴整项时同时核对名称，避免错配后进入另一番种。
+    private fun referencedFan(key: String): Int? {
+        val text = key.drop(1).trimStart()
+        val digits = text.takeWhile { it in '0'..'9' }
+        val id = digits.toIntOrNull() ?: return null
+        if (id !in 1..fanNames.size) return null
+        val label = text.drop(digits.length).trimStart()
+        return id.takeIf { label.isEmpty() || label == fanName(id) }
+    }
+
     fun catalog(
         theme: CompetitionMahjongChallengeTheme? = null,
         level: CompetitionMahjongChallengeLevel? = null,
         query: String = "",
     ): List<CompetitionMahjongChallenge> {
-        val key = query.trim()
+        val key = buildString {
+            for (char in query.trim()) append(when (char) {
+                '＃' -> '#'
+                in '０'..'９' -> '0' + (char - '０')
+                else -> char
+            })
+        }
         val number = key.toIntOrNull()
-        val fanId = key.removePrefix("#").toIntOrNull()
+        val fanId = if (key.startsWith("#")) referencedFan(key) ?: return emptyList() else null
         return CompetitionMahjongChallengeLibrary.challenges.filterIndexed { index, item ->
             (theme == null || item.theme == theme) && (level == null || item.level == level) && when {
                 key.isEmpty() -> true
-                key.startsWith("#") -> fanId != null && fanId in item.sourceFanIds
+                fanId != null -> fanId in item.sourceFanIds
                 number != null -> index + 1 == number
                 else -> key in item.title || item.sourceFanIds.any { key in fanName(it) }
             }

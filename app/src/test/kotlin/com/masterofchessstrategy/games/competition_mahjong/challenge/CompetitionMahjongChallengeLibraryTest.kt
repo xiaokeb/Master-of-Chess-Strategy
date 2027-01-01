@@ -8,6 +8,23 @@ import java.util.zip.CRC32
 import kotlin.random.Random
 
 class CompetitionMahjongChallengeLibraryTest {
+    @Test fun pastedReviewLabelsAndFullWidthInputKeepFanIdsSeparateFromPuzzleNumbers() {
+        val all = CompetitionMahjongChallengeLibrary.challenges
+        fun search(text: String) = CompetitionMahjongChallenges.catalog(query = text)
+        for (id in 1..81) {
+            val label = CompetitionMahjongChallenges.fanName(id)
+            val expected = all.filter { id in it.sourceFanIds }
+            assertEquals(expected, search("#$id $label"))
+            assertEquals(expected, search("　＃　$id　$label　"))
+        }
+        assertEquals(listOf(all[80]), search("８１"))
+        assertEquals(listOf(all[0], all[25]), search("＃８１　花牌"))
+        assertEquals(search("#4"), search("＃０4"))
+        for (invalid in listOf("＃１ 花牌", "#81 花", "＃８２", "#81 #1", "#-1", "＃８ １", "#99999999999")) {
+            assertTrue(invalid, search(invalid).isEmpty())
+        }
+    }
+
     @Test fun allFanReferencesAreSearchableIncludingExcludedPatterns() {
         val all = CompetitionMahjongChallengeLibrary.challenges
         for (fan in 1..81) {
