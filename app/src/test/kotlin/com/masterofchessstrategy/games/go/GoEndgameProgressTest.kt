@@ -4,13 +4,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GoEndgameProgressTest {
-    @org.junit.Test fun v3RestoresTheAttemptAndRejectsAStaleMoveAfterReset() {
+    @org.junit.Test fun v4RestoresTheAttemptAndRejectsAStaleMoveAfterReset() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("two-corners-two-moves"))
-        val prefix = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val prefix = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
         val old = GoEndgameProgress(prefix, puzzle.id)
         val next = old.changeAttempt(old, puzzle.answer) { size, _, _ -> GoEndgameLibraryTest.GridRules(size) }
         val bytes = GoEndgameProgressCodec.encode(next)
-        assertTrue(bytes.toString(Charsets.UTF_8).startsWith("GEP1\n3\n"))
+        assertTrue(bytes.toString(Charsets.UTF_8).startsWith("GEP1\n4\n"))
         val decoded = checkNotNull(GoEndgameProgressCodec.decode(bytes))
         assertEquals(listOf(puzzle.answer), decoded.blackMoves)
         assertEquals(prefix, decoded.completedIds)
@@ -20,7 +20,7 @@ class GoEndgameProgressTest {
         assertEquals(2L, reset.attemptVersion)
         assertThrows(GoEndgameAttemptChangedException::class.java) { reset.changeAttempt(old, puzzle.answer) }
     }
-    private val ids = GoEndgameLibrary.puzzles.map { it.id }
+    private val ids = GoEndgameLibrary.mainline.map { it.id }
 
     @Test fun everyContiguousPrefixRoundTripsWithOnlyNextPuzzleUnlocked() {
         for (count in 0..ids.size) {
@@ -102,6 +102,54 @@ class GoEndgameProgressTest {
             "MAINLINE\n2026-10-14\n-\n", "MAINLINE\n2026-10-14\n${ids[1]}\n")) {
             assertNull(GoEndgameProgressCodec.decode(withCrc("GEP1\n2\n1\n${ids[0]}\n\n$suffix")))
         }
+    }
+
+    @Test fun allLegacyPrefixesKeepTheirClearsAndOneOpenPuzzleThenFollowTheChapters() {
+        val published = GoEndgameLibrary.puzzles.map { it.id }
+        for (count in 0..31) {
+            val completed = published.take(count)
+            val last = published[minOf(count, 30)]
+            val list = completed.joinToString(",")
+            for (body in listOf("GEP1\n1\n$last\n$list\n", "GEP1\n2\n1\n$last\n$list\nMAINLINE\n-\n-\n")) {
+                var progress = checkNotNull(GoEndgameProgressCodec.decode(withCrc(body)))
+                if (body.startsWith("GEP1\n2\n")) assertArrayEquals(withCrc(body), GoEndgameProgressCodec.encode(progress))
+                assertEquals(completed.toSet(), progress.completedIds)
+                assertTrue(progress.isUnlocked(last))
+                assertEquals(GoEndgameLibrary.rewards(completed.toSet()), GoEndgameLibrary.rewards(progress.completedIds))
+                progress = progress.complete(last)
+                for (id in ids) {
+                    if (id in progress.completedIds) continue
+                    assertEquals(listOf(id), ids.filter { it !in progress.completedIds && progress.isUnlocked(it) })
+                    progress = checkNotNull(GoEndgameProgressCodec.decode(GoEndgameProgressCodec.encode(progress.complete(id))))
+                }
+                assertEquals(ids.toSet(), progress.completedIds)
+            }
+        }
+    }
+
+    @Test fun oldDailyAttemptSurvivesMigrationAndCannotOpenAnotherHardPuzzle() {
+        val list = ids.take(6).joinToString(",")
+        val puzzle = checkNotNull(GoEndgameLibrary.puzzle("two-corners-two-moves"))
+        val point = puzzle.answer
+        val body = "GEP1\n3\n1\n${puzzle.id}\n$list\nDAILY\n2026-10-14\n${puzzle.id}\n7\n${point.y * puzzle.boardSize + point.x}\n"
+        val old = checkNotNull(GoEndgameProgressCodec.decode(withCrc(body)))
+        assertArrayEquals(withCrc(body), GoEndgameProgressCodec.encode(old))
+        val migrated = checkNotNull(GoEndgameProgressCodec.decode(GoEndgameProgressCodec.encode(old)))
+        assertEquals(7L, migrated.attemptVersion)
+        assertEquals(listOf(point), migrated.blackMoves)
+        assertEquals(puzzle.id, GoEndgameChallenges.daily(migrated, java.time.LocalDate.of(2026, 10, 14)).id)
+        val changed = migrated.complete("corner-separate-eyes")
+        val upgraded = GoEndgameProgressCodec.encode(changed)
+        assertTrue(upgraded.toString(Charsets.UTF_8).startsWith("GEP1\n4\n"))
+        val resumed = checkNotNull(GoEndgameProgressCodec.decode(upgraded))
+        assertEquals(listOf(point), resumed.blackMoves)
+        assertEquals(old.dailyPuzzleId, resumed.dailyPuzzleId)
+        val cleared = migrated.complete(puzzle.id)
+        assertFalse(cleared.isUnlocked("corner-counter-capture"))
+        assertTrue(cleared.isUnlocked("corner-separate-eyes"))
+        assertInvalid { cleared.complete("corner-counter-capture") }
+        assertNull(GoEndgameProgressCodec.decode(withCrc("GEP1\n1\ncorner-separate-eyes\n$list\n")))
+        assertNull(GoEndgameProgressCodec.decode(withCrc("GEP1\n4\n1\n${puzzle.id}\n$list\nMAINLINE\n-\n-\n0\n\n0\n")))
     }
 
     private fun withCrc(body: String): ByteArray {

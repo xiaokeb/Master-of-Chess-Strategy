@@ -40,7 +40,7 @@ class GoEndgameProcessRestartTest {
     private val databaseName get() = "go-local-ui-$token.db"
     private val marker get() = AtomicFile(File(context.filesDir, "go-endgame-restart-$token.pid"))
     private val puzzle = checkNotNull(GoEndgameLibrary.puzzle("three-enclosed-exits"))
-    private val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+    private val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
     private val partial = listOf(BoardPosition(3, 4), BoardPosition(4, 3))
 
     @Test fun saveAndWaitForProcessDeath() {
@@ -91,7 +91,7 @@ class GoEndgameProcessRestartTest {
             val saved = runBlocking { repository.load() }
             assertEquals(preceding + puzzle.id, saved.completedIds)
             assertTrue(saved.blackMoves.isEmpty())
-            awaitText("go_endgame_rewards", "25 星 · 900 分")
+            awaitText("go_endgame_rewards", "30 星 · 1100 分")
         }
         runBlocking {
             awaitLocalDataWriters(LocalDataWriterRegistry.forDatabase(database).snapshot()) { }

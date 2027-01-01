@@ -22,13 +22,50 @@ import java.util.UUID
 /** Actual Native admission and one Room replacement; no caller data or preferences are cleared. */
 @RunWith(AndroidJUnit4::class)
 class GoLocalBackupInstrumentedTest {
+    @Test fun oldBackupResumesHardAttemptWithoutSkippingTheMediumChapter() = runBlocking {
+        withDatabase { database ->
+            val standard = registry()
+            val backup = repository(database, standard)
+            val progress = RoomGoEndgameProgressRepository(database)
+            GoEndgameLibrary.puzzles.take(6).forEach { progress.complete(it.id) }
+            val puzzle = checkNotNull(GoEndgameLibrary.puzzle("two-corners-two-moves"))
+            assertFalse(progress.load().isUnlocked(puzzle.id))
+
+            // Rebuild the v3 wire independently, including its original publication-order prefix.
+            val ids = GoEndgameLibrary.puzzles.take(6).joinToString(",") { it.id }
+            val index = puzzle.answer.y * puzzle.boardSize + puzzle.answer.x
+            val body = "GEP1\n3\n1\n${puzzle.id}\n$ids\nMAINLINE\n-\n-\n1\n$index\n"
+            val crc = java.util.zip.CRC32().apply { update(body.toByteArray()) }.value.toString(16).padStart(8, '0')
+            val snapshot = LocalDataBackupCodec.decode(backup.export(50), standard)
+            val records = snapshot.gameExtensions.map { record ->
+                if (record.kind != GoProgressBackupAdapter.KIND) record else {
+                    val fields = record.fields.toMutableList()
+                    fields[5] = "$body$crc\n".toByteArray().toHexString()
+                    GameBackupRecord(record.kind, fields)
+                }
+            }
+            backup.restore(LocalDataBackupCodec.encode(snapshot.copy(gameExtensions = records), standard))
+            val restored = progress.load()
+            assertEquals(listOf(puzzle.answer), restored.blackMoves)
+            assertTrue(restored.isUnlocked("corner-separate-eyes"))
+            assertFalse(restored.isUnlocked("corner-counter-capture"))
+            progress.complete("corner-separate-eyes")
+            val migrated = backup.export(51)
+            progress.clear()
+            backup.restore(migrated)
+            assertEquals(restored.blackMoves, progress.load().blackMoves)
+            assertTrue(progress.load().isUnlocked("edge-escape-link"))
+            assertFalse(progress.load().isUnlocked("corner-counter-capture"))
+        }
+    }
+
     @Test fun partialEndgameRoundTripsAndInvalidMoveKeepsTheStoredBackup() = runBlocking {
         withDatabase { database ->
             val standard = registry()
             val backup = repository(database, standard)
             val puzzle = checkNotNull(GoEndgameLibrary.puzzle("two-corners-two-moves"))
             val progress = RoomGoEndgameProgressRepository(database)
-            GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.forEach { progress.complete(it.id) }
+            GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.forEach { progress.complete(it.id) }
             val selected = progress.select(puzzle.id)
             val saved = progress.changeAttempt(selected, puzzle.answer)
             val original = backup.export(50)

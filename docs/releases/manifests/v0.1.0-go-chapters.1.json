@@ -1,0 +1,203 @@
+{
+  "evidence_root": ".build/go-chapters-december2",
+  "tag": "v0.1.0-go-chapters.1",
+  "test": {
+    "apks": {
+      "app-debug.apk": "ada64d79a96622e98cd013d7a6968a27687b59b0899de0866ee83b360c5d6c52",
+      "app-debug-androidTest.apk": "8eb5747bc808c58ceef2f952783d72adfbbc24cdda8be017b41af0c0be532738"
+    },
+    "instrumented_tests": 36.0,
+    "unit_tests": 84,
+    "model": "Pixel_7_Pro",
+    "restored_font": "1.0",
+    "lint_warnings": 25,
+    "lint_errors": 0,
+    "runs": [
+      {
+        "count": 34,
+        "font": "1.0",
+        "selector": "com.masterofchessstrategy.games.go.GoEndgameScreenInstrumentedTest,com.masterofchessstrategy.games.go.data.GoLocalBackupInstrumentedTest#oldBackupResumesHardAttemptWithoutSkippingTheMediumChapter,com.masterofchessstrategy.games.go.data.GoLocalBackupInstrumentedTest#partialEndgameRoundTripsAndInvalidMoveKeepsTheStoredBackup,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#lockedPracticeExplainsPrerequisitesAndReturnsWithoutCompletingTheLesson,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#correspondingCaptureAndActivityRecreationPreserveTheOriginalCourseEntry,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#allLinkedExercisesUseTheActualProductionRulesAndReachTheirGoals,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#captureLessonTeachesBentChainAndFourMoveChaseWithoutBypassingMainline,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#newLibertiesAndConnectionPracticesPersistThreeFirstClearsAndReturnToTheirLessons,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#libertiesLessonOpensThirteenLineEdgeEscapeAndKeepsTheLessonProgress,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#koLessonOpensTheCapturePracticeAndReturnsAfterTheFirstClear,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#forbiddenPointLessonLinksToTheCaptureExceptionAndKeepsProgressSeparate,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#advancedPracticeKeepsUnlocksAndReturnsToItsOwnLesson,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#connectionLessonBuildsLifeByJoiningTwoOneEyeGroups,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#twoMoveCaptureCompletesOnlyAfterBothTargetsAndPersistsProgress,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#snapbackShowsTheOpponentCaptureBeforeTheFirstClear,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#nineteenLineTripleCaptureAwardsOnlyTheFirstClear,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#thirteenLineEdgeEscapeSavesOnlyTheFirstClear,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#thirteenLineBentChainCapturesAllThreeWhiteStones,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#threeEnclosedExitsAwardsOnlyAfterTheThirdMoveAndKeepsThePriorPrefix,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#threeMoveEndgameReopensAtTheCommittedReplyAndAwardsOnce,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#distantCountercaptureShowsRefutationAndResumes,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#diagonalPairResumesBeforeTheFinalCapture,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#fourMoveEdgeChaseResumesAfterTheThirdMoveAndSavesTheFirstClear,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#counterCaptureUnlocksDoubleConnectionAndAlternateAnswerPersists,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#threeTwoMoveChallengesFinishInSequenceAndPersistRewards,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#firstClearRewardsReachProfileOnceAndSurviveRecreation,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#masterPuzzleRequiresThreeMovesAndAwardsEightyPointsOnce,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#lifeFilterUnlocksTheSecondPuzzleAfterAValidTwoEyeSolution,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#lifeCounterCaptureWaitsForTheSecondMoveBeforeAwardingCredit,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#interiorLifeHighlightsThreeEyesOnThirteenLineBoard,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#captureAndConnectionExercisesAdvanceTheMainlineAndSaveRewards"
+      },
+      {
+        "count": 2,
+        "font": "1.5",
+        "selector": "com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#lifeFilterUnlocksTheSecondPuzzleAfterAValidTwoEyeSolution,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#thirteenLineBentChainCapturesAllThreeWhiteStones"
+      }
+    ]
+  },
+  "overlays": [
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/go/data/GoLocalBackupInstrumentedTest.kt",
+      "sha256": "3e8e597d22d48d06683099fc472119dab1002a10611239e9d4b6bd3c566c7af7"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoEndgameProcessRestartTest.kt",
+      "sha256": "721cc169910e268dc42e3666f1010f7e2ff1ed25681ae4d7b2c935b4e12fba58"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoLessonPracticeNavigationTest.kt",
+      "sha256": "f3d49fa013544b064e4680191b713639dff3ae91073bf6279b86ab23d1778663"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoEndgameLibrary.kt",
+      "sha256": "50930d625f2432f827643a14204622c34c77ce9a221d53dc48886ec6b783908d"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoEndgameProgressRepository.kt",
+      "sha256": "d51d472654df94d5b419e185251c3a403541b9e401cbaa3e2d55b0de4e17684a"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoEndgameRoute.kt",
+      "sha256": "4b8bffb9bd9feff3b57113557a91c3cebbd508c10f29379db153182d57c8b18b"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoEndgameViewModel.kt",
+      "sha256": "2ca3a54d79c69f0b1f9a1611995bf54101993eed2d71abae2b9cf16b7743bfb1"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameChallengesTest.kt",
+      "sha256": "dfcf9b7ae436ba5dc2d78df34668ffc44220920b17fcd85a9acde73b87a96297"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameLibraryTest.kt",
+      "sha256": "952b16f987a96c66aa08c7ec1275d5b6c0674c3d0753dd7da36614fa07c73494"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameProgressTest.kt",
+      "sha256": "6d174cfca826500b9c715257be3a7e286c1bd5413e606a519b6deedfecf9a66c"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameViewModelTest.kt",
+      "sha256": "810b4f28ef068a7eda276d5cd373c26a9c713b3beef9b9a105fbf098570e995d"
+    }
+  ],
+  "evidence": [
+    {
+      "sha256": "3e45b4130bdb5bf9c5f8cb6ba1370c1191b543f6c59d9cb55c1b44b330917084",
+      "path": "build.log"
+    },
+    {
+      "sha256": "c9e5a14145f022e6a48de7e089bc8d2db64dee1d2d9686f9894864595d0b3984",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "6ef28100125d16e7f0a49a598f929764186de6f5d6036b60e04a81f842ad316b",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "a42c9c46961decddc13debb05555ecc509bd7881435ebf49149dc87b3814e6c2",
+      "path": "pixel/font-1.0/hard-locked.png"
+    },
+    {
+      "sha256": "dd8d5479a7c4b4a9444f9daed41a378de3d00553224f18aa2ec5053ddbd3f60f",
+      "path": "pixel/font-1.0/hard-open.png"
+    },
+    {
+      "sha256": "d335f7fa5190289536e69322ad886d3fab8fa66a6d06c275d0566ea82900cfa5",
+      "path": "pixel/font-1.0/life-chapter-open.png"
+    },
+    {
+      "sha256": "d5c1fb047895788ea63d4628a74105b868972a2e708aecedc510c88cf2a7d7ad",
+      "path": "pixel/font-1.0/life-filter-locked.png"
+    },
+    {
+      "sha256": "481848a86d3eab9f6421d4c5276a5cee784dc90f757d17a6b49f749f8081c453",
+      "path": "pixel/font-1.0/life-filter-open.png"
+    },
+    {
+      "sha256": "4289294acdfe6fd5e3fe86cd3790a52e1384f745735853ef9c2ea7f17afcb7d3",
+      "path": "pixel/font-1.0/life-first-clear.png"
+    },
+    {
+      "sha256": "48795b03ab837137688273e17aa7a89a1d2e4507f91067793c49a86b0a6ff7f6",
+      "path": "pixel/font-1.0/life-second-clear.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "77e09d8d85baea2b096ff3a595c207b97c5c8ffb566978d7fce0299bf38c7d6d",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "81cb36f36f7f5430fc77c282b32a79794a4c604bb5f2cbb023bd126144622a50",
+      "path": "pixel/font-1.5/hard-locked.png"
+    },
+    {
+      "sha256": "468b6487774a5d941e7de37d82502ca1b31979e9fb1eac21c6adb27bfa8b0fe3",
+      "path": "pixel/font-1.5/hard-open.png"
+    },
+    {
+      "sha256": "f7a70f9735456e6b7f6f200d62a8264d642adbebcce867f0307d57f3f2ef4046",
+      "path": "pixel/font-1.5/life-chapter-open.png"
+    },
+    {
+      "sha256": "6ed69146c88309037d25d1eefc9646ebd509a3336b7a87928245a8eea2c7d40c",
+      "path": "pixel/font-1.5/life-filter-locked.png"
+    },
+    {
+      "sha256": "135800de1d88b4c407aa25bc4d9a82daaccb9870bcea9cf38dfc46c48f15fa60",
+      "path": "pixel/font-1.5/life-filter-open.png"
+    },
+    {
+      "sha256": "dee19223d21f9e586e89a15962bb81bf0127bc74532086702ccf649e58c640c2",
+      "path": "pixel/font-1.5/life-first-clear.png"
+    },
+    {
+      "sha256": "52c124cb816a8f13b85bd61d41c4f0fc8273d30633ea38de22aab34bfa09d71a",
+      "path": "pixel/font-1.5/life-second-clear.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "7574964eaff0eca68523f5a1db3e3bc4e91a51feede82e20e36acc6812685ede",
+      "path": "pixel/process-restart/identity.txt"
+    },
+    {
+      "sha256": "9dfe80a11d9c1b01f3d6ccc7fbc05b8636b0fd28b7375f904f75eb1794dc2298",
+      "path": "pixel/process-restart/interrupted-instrumentation.log"
+    },
+    {
+      "sha256": "a13caa578df9a9973dba1ffdb7c0f3bb677ec615d7d42fa4968020bc6b78642e",
+      "path": "pixel/process-restart/restored-instrumentation.log"
+    },
+    {
+      "sha256": "cab2793efda37ceea9ddb5b2a9928937304871c94307b698bf8b9c5ed52d875a",
+      "path": "TEST-com.masterofchessstrategy.games.go.data.GoLocalBackupAdaptersTest.xml"
+    },
+    {
+      "sha256": "8bad4f3bcc3c5e638aae0abef4d30e56534a8d07e9645ef1034857fe05775b7a",
+      "path": "TEST-com.masterofchessstrategy.games.go.data.RoomGoProgressRepositoriesTest.xml"
+    },
+    {
+      "sha256": "0b7ade1832b71c5f5b8f545c80ca7f7a83e680a724a8af9fd8317d433537cd2a",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameChallengesTest.xml"
+    },
+    {
+      "sha256": "d2820d2cf96c188877f4104cb6e462e0e702dc524afcb3d72891d3717ae80ddf",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameLibraryTest.xml"
+    },
+    {
+      "sha256": "ec17efc32ccf9c0351fdb14dfbe89671215c00122339b889a5e4773883b60b57",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameProgressTest.xml"
+    },
+    {
+      "sha256": "c3909aca9797efbb60fa8a2744a2a79fd1ad0085728a99a488095f3e5cfc34fd",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameViewModelTest.xml"
+    },
+    {
+      "sha256": "e7caf80c2d7452bb8f916c4e9cfd3ce9825efa1508b58345645b9ab0ff8a2754",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoLessonPracticeViewModelTest.xml"
+    }
+  ],
+  "base": "7fcee150dcba5b59bb48faa33c2f4398e8ddc217",
+  "distribution": "source-only",
+  "feature_branch": "codex/go-chapters"
+}

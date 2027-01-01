@@ -19,13 +19,12 @@ class GoEndgameChallengesTest {
             GoEndgameChallenges.catalog(GoEndgameTheme.CAPTURE, GoEndgameLevel.MEDIUM).map { it.id })
         assertTrue(GoEndgameChallenges.available(GoEndgameProgress(), level = GoEndgameLevel.MEDIUM).isEmpty())
         assertTrue(GoEndgameChallenges.available(GoEndgameProgress(), level = GoEndgameLevel.MASTER).isEmpty())
-        val lifeLocked = GoEndgameProgress(ids.takeWhile { it != "link-one-eye-groups" }.toSet())
-        assertEquals(listOf("corner-liberty-race"), GoEndgameChallenges.available(lifeLocked,
+        val beforeMaster = GoEndgameProgress(GoEndgameLibrary.mainline.take(26).map { it.id }.toSet())
+        assertTrue(GoEndgameChallenges.available(beforeMaster, level = GoEndgameLevel.MASTER).isEmpty())
+        val firstMaster = beforeMaster.complete("distant-countercapture")
+        assertEquals(listOf("corner-liberty-race"), GoEndgameChallenges.available(firstMaster,
             level = GoEndgameLevel.MASTER).map { it.id })
-        val lifeUnlocked = lifeLocked.complete("link-one-eye-groups")
-        assertEquals(listOf("corner-liberty-race", "corner-life-counter-capture"), GoEndgameChallenges.available(lifeUnlocked,
-            level = GoEndgameLevel.MASTER).map { it.id })
-        val newChallengeUnlocked = GoEndgameProgress(ids.take(24).toSet())
+        val newChallengeUnlocked = firstMaster.complete("corner-liberty-race").complete("corner-life-counter-capture")
         assertEquals("three-enclosed-exits", GoEndgameChallenges.available(newChallengeUnlocked,
             GoEndgameTheme.CAPTURE, GoEndgameLevel.MASTER).last().id)
         assertEquals("edge-four-move-chase", GoEndgameChallenges.available(newChallengeUnlocked.complete("three-enclosed-exits"),
@@ -35,7 +34,7 @@ class GoEndgameChallengesTest {
 
     @Test fun firstDailyChoiceIsDeterministicAndAlwaysUnlockedIncludingDatesBeforeEpoch() {
         for (count in 0..ids.size) for (day in listOf(date, date.minusDays(1), LocalDate.of(1969, 12, 31))) {
-            val progress = GoEndgameProgress(ids.take(count).toSet())
+            val progress = GoEndgameProgress(GoEndgameLibrary.mainline.take(count).map { it.id }.toSet())
             val selected = GoEndgameChallenges.daily(progress, day)
             assertTrue(progress.isUnlocked(selected.id))
             assertEquals(selected.id, GoEndgameChallenges.daily(progress, day).id)

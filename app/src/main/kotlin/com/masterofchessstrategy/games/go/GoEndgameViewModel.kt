@@ -70,7 +70,7 @@ class GoEndgameViewModel(
                 committedProgress = progress
                 if (loaded.lockedId == null) consumeInitialRequest()
                 if (!disposed.get()) mutableState.value = GoEndgameUiState(loading = false,
-                    exercise = loaded.session?.state(), completedIds = progress.completedIds, mode = progress.lastMode,
+                    exercise = loaded.session?.state(), legacyNext = progress.legacyNext, completedIds = progress.completedIds, mode = progress.lastMode,
                     dailyDate = progress.dailyDate, lockedRequestedPuzzleId = loaded.lockedId)
             } catch (error: Exception) { report(error, "围棋残局加载失败，原进度已保留。") }
         }
@@ -85,7 +85,7 @@ class GoEndgameViewModel(
         val previous = mutableState.value
         if (disposed.get() || operation?.isActive == true || previous.loading || previous.needsSave ||
             previous.error != null || previous.lockedRequestedPuzzleId == null) return
-        val firstIncomplete = GoEndgameLibrary.puzzles.firstOrNull { it.id !in previous.completedIds } ?: return
+        val firstIncomplete = GoEndgameLibrary.mainline.firstOrNull { it.id !in previous.completedIds } ?: return
         selectAndSave(Selection.Puzzle(firstIncomplete.id, GoEndgameChallengeMode.MAINLINE))
     }
 
@@ -104,7 +104,7 @@ class GoEndgameViewModel(
     fun openRandom(theme: GoEndgameTheme? = null, level: GoEndgameLevel? = null) {
         val previous = mutableState.value
         if (disposed.get() || operation?.isActive == true || !previous.canOperate) return
-        val puzzle = GoEndgameChallenges.random(GoEndgameProgress(previous.completedIds), random, theme, level) ?: return
+        val puzzle = GoEndgameChallenges.random(committedProgress ?: return, random, theme, level) ?: return
         selectAndSave(Selection.Puzzle(puzzle.id, GoEndgameChallengeMode.RANDOM))
     }
 
@@ -131,7 +131,7 @@ class GoEndgameViewModel(
                 committedProgress = progress
                 consumeInitialRequest()
                 if (!disposed.get()) mutableState.value = previous.copy(loading = false, exercise = next.state(),
-                    completedIds = progress.completedIds, error = null, mode = progress.lastMode, dailyDate = progress.dailyDate,
+                    legacyNext = progress.legacyNext, completedIds = progress.completedIds, error = null, mode = progress.lastMode, dailyDate = progress.dailyDate,
                     lockedRequestedPuzzleId = null)
             } catch (error: Exception) { report(error, "围棋残局切换未保存，原关卡已保留。") }
         }
@@ -166,7 +166,7 @@ class GoEndgameViewModel(
             pendingCompletion = null
             committedProgress = progress
             if (!disposed.get()) mutableState.value = mutableState.value.copy(loading = false, needsSave = false,
-                completedIds = progress.completedIds, error = null)
+                legacyNext = progress.legacyNext, completedIds = progress.completedIds, error = null)
         } catch (error: Exception) { report(error, "本题已解，通关进度未保存，请重试。") }
     }
 
@@ -183,7 +183,7 @@ class GoEndgameViewModel(
             if (!disposed.get()) {
                 val previous = mutableState.value
                 mutableState.value = previous.copy(loading = false, needsSave = false, error = null,
-                    exercise = replacement?.state() ?: previous.exercise, completedIds = progress.completedIds)
+                    exercise = replacement?.state() ?: previous.exercise, legacyNext = progress.legacyNext, completedIds = progress.completedIds)
             }
         } catch (changed: GoEndgameAttemptChangedException) {
             pendingAttempt = null

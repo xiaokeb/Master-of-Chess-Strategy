@@ -33,7 +33,7 @@ class GoEndgameLibraryTest {
 
     @Test fun rewardsUseKnownFirstClearIdsAndTheirVersionedDifficultyValues() {
         val puzzles = GoEndgameLibrary.puzzles
-        val older = GoEndgameProgress(puzzles.take(7).map { it.id }.toSet())
+        val older = GoEndgameProgress(puzzles.take(7).map { it.id }.toSet(), legacyClears = 7)
         val decoded = checkNotNull(GoEndgameProgressCodec.decode(GoEndgameProgressCodec.encode(older)))
         assertEquals(EndgameRewardTotals(7, 7, 120), GoEndgameLibrary.rewards(decoded.completedIds))
         assertEquals(EndgameRewardTotals(9, 9, 200), GoEndgameLibrary.rewards(puzzles.take(9).map { it.id }.toSet()))
@@ -210,7 +210,7 @@ class GoEndgameLibraryTest {
     @Test fun previousFinalPuzzleUnlocksOnlyTheFirstNewChallengeWithoutChangingOldRewards() {
         val ids = GoEndgameLibrary.puzzles.map { it.id }
         val oldIds = ids.take(26).toSet()
-        val old = GoEndgameProgress(oldIds, "edge-four-move-chase")
+        val old = GoEndgameProgress(oldIds, "edge-four-move-chase", legacyClears = 26)
         val bytes = GoEndgameProgressCodec.encode(old)
         val restored = checkNotNull(GoEndgameProgressCodec.decode(bytes))
         assertArrayEquals(bytes, GoEndgameProgressCodec.encode(restored))

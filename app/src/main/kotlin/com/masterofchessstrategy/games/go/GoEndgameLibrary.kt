@@ -242,6 +242,9 @@ object GoEndgameLibrary {
             p(3, 0), captured = setOf(p(4, 0), p(0, 8)), maxBlackMoves = 2),
     )
 
+    // Published numbers and encoded IDs follow publication order, even across chapters.
+    internal val mainline = puzzles.sortedBy { it.level }
+
     init { require(puzzles.map { it.id }.toSet().size == puzzles.size) }
     fun puzzle(id: String): GoEndgamePuzzle? = puzzles.firstOrNull { it.id == id }
 

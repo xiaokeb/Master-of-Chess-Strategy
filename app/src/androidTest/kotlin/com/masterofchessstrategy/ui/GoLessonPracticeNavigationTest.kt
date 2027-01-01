@@ -217,7 +217,7 @@ class GoLessonPracticeNavigationTest {
 
     @Test fun allLinkedExercisesUseTheActualProductionRulesAndReachTheirGoals() {
         val links = GoLearningLibrary.lessons.flatMap { GoLessonPracticeLink.forLesson(it.id) }
-        assertEquals(15, links.size)
+        assertEquals(17, links.size)
         links.forEach { link ->
             val puzzle = checkNotNull(GoEndgameLibrary.puzzle(link.puzzleId))
             val plan = GoEndgameLibrary.open(puzzle)
@@ -226,6 +226,8 @@ class GoLessonPracticeNavigationTest {
             assertFalse(before.completed)
             val moves = when (puzzle.id) {
                 "corner-snapback" -> listOf(puzzle.answer, puzzle.answer)
+                "shared-liberty-squeeze" -> listOf(puzzle.answer, BoardPosition(4, 4))
+                "diagonal-shared-exits" -> listOf(puzzle.answer, BoardPosition(3, 3))
                 "edge-four-move-chase" ->
                     listOf(puzzle.answer, BoardPosition(1, 5), BoardPosition(1, 6), BoardPosition(0, 7))
                 else -> listOf(puzzle.answer)
@@ -256,10 +258,10 @@ class GoLessonPracticeNavigationTest {
         val cases = listOf(
             "corner-bent-chain-capture" to listOf(BoardPosition(12, 2)),
             "shared-liberty-squeeze" to listOf(BoardPosition(3, 3), BoardPosition(4, 4)),
+            "diagonal-shared-exits" to listOf(BoardPosition(4, 4), BoardPosition(3, 3)),
             "edge-four-move-chase" to listOf(
                 BoardPosition(0, 3), BoardPosition(1, 5), BoardPosition(1, 6), BoardPosition(0, 7),
             ),
-            "diagonal-shared-exits" to listOf(BoardPosition(4, 4), BoardPosition(3, 3)),
         )
         cases.forEach { (id, moves) ->
             val puzzle = checkNotNull(GoEndgameLibrary.puzzle(id))
@@ -272,7 +274,7 @@ class GoLessonPracticeNavigationTest {
             compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
             awaitLesson(lesson)
 
-            val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != id }.map { it.id }.toSet()
+            val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != id }.map { it.id }.toSet()
             runBlocking { preceding.forEach { endgames.complete(it) } }
             link.performScrollTo().performClick()
             awaitTitle(puzzle.title)
@@ -306,7 +308,7 @@ class GoLessonPracticeNavigationTest {
             Triple("repair-separated-eye", "connection", "连成一个棋组"),
         )
         openLessons()
-        val legacyPrefix = GoEndgameLibrary.puzzles.take(26).map { it.id }.toSet()
+        val legacyPrefix = GoEndgameLibrary.mainline.takeWhile { it.id != "shared-escape" }.map { it.id }.toSet()
         val firstLink = compose.onNodeWithTag("go_lesson_practice_shared-escape")
         firstLink.performScrollTo().performClick()
         awaitTag("go_endgame_practice_locked")
@@ -367,7 +369,7 @@ class GoLessonPracticeNavigationTest {
         compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
         awaitLesson(lesson)
 
-        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
         runBlocking { preceding.forEach { endgames.complete(it) } }
         practice.performScrollTo().performClick()
         awaitTitle(puzzle.title)
@@ -385,7 +387,7 @@ class GoLessonPracticeNavigationTest {
 
     @Test fun koLessonOpensTheCapturePracticeAndReturnsAfterTheFirstClear() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("corner-ko-capture"))
-        val prerequisites = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val prerequisites = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
         val lessons = RoomGoLearningProgressRepository(database)
         val endgames = RoomGoEndgameProgressRepository(database)
         runBlocking { prerequisites.forEach { endgames.complete(it) } }
@@ -427,7 +429,7 @@ class GoLessonPracticeNavigationTest {
         capture("counter-capture-locked")
         compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
         awaitLesson(lesson)
-        val prerequisites = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val prerequisites = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
         runBlocking { prerequisites.forEach { endgames.complete(it) } }
         link.performScrollTo().performClick()
         awaitTitle(puzzle.title)
@@ -470,7 +472,7 @@ class GoLessonPracticeNavigationTest {
         compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
         awaitLesson(captureLesson)
         val beforeCapture = runBlocking { lessons.load() }
-        val prerequisites = GoEndgameLibrary.puzzles.takeWhile { it.id != captureId }.map { it.id }.toSet()
+        val prerequisites = GoEndgameLibrary.mainline.takeWhile { it.id != captureId }.map { it.id }.toSet()
         runBlocking { prerequisites.forEach { endgames.complete(it) } }
         enterAdvanced(captureId)
         awaitTitle("一气双提")
@@ -517,7 +519,7 @@ class GoLessonPracticeNavigationTest {
         compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
         awaitLesson(lesson)
 
-        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
         runBlocking { preceding.forEach { endgames.complete(it) } }
         link.performScrollTo().performClick()
         awaitTitle(puzzle.title)
@@ -537,7 +539,7 @@ class GoLessonPracticeNavigationTest {
     }
 
     @Test fun twoMoveCaptureCompletesOnlyAfterBothTargetsAndPersistsProgress() {
-        val puzzles = GoEndgameLibrary.puzzles
+        val puzzles = GoEndgameLibrary.mainline
         val tactical = checkNotNull(GoEndgameLibrary.puzzle("two-corners-two-moves"))
         val preceding = puzzles.takeWhile { it.id != tactical.id }.map { it.id }
         val repository = RoomGoEndgameProgressRepository(database)
@@ -574,7 +576,7 @@ class GoLessonPracticeNavigationTest {
 
     @Test fun snapbackShowsTheOpponentCaptureBeforeTheFirstClear() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("corner-snapback"))
-        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
         val repository = RoomGoEndgameProgressRepository(database)
         runBlocking { preceding.forEach { repository.complete(it) } }
         val lessons = RoomGoLearningProgressRepository(database)
@@ -603,7 +605,7 @@ class GoLessonPracticeNavigationTest {
 
         first.performClick()
         awaitTag("go_endgame_completed")
-        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 18 星 · 620 分")
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 18 星 · 500 分")
         assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
         assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
         compose.onNodeWithTag("go_endgame_feedback").performScrollTo().assertIsDisplayed()
@@ -615,7 +617,7 @@ class GoLessonPracticeNavigationTest {
 
     @Test fun nineteenLineTripleCaptureAwardsOnlyTheFirstClear() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("shared-liberty-triple-capture"))
-        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
         val repository = RoomGoEndgameProgressRepository(database)
         runBlocking {
             preceding.forEach { repository.complete(it) }
@@ -625,7 +627,7 @@ class GoLessonPracticeNavigationTest {
         compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG).performScrollTo().performClick()
         awaitTitle(puzzle.title)
         compose.onNodeWithTag("go_intersection_8_9").assertContentDescriptionContains("白子", substring = true)
-        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 18 星 · 620 分")
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 18 星 · 500 分")
         capture("triple-capture-ready")
 
         repeat(2) { attempt ->
@@ -635,7 +637,7 @@ class GoLessonPracticeNavigationTest {
                 compose.onNodeWithTag("go_intersection_${point.x}_${point.y}")
                     .assertContentDescriptionContains("空点", substring = true)
             }
-            compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 19 星 · 660 分")
+            compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 19 星 · 540 分")
             assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
             if (attempt == 0) {
                 capture("triple-capture-completed")
@@ -647,7 +649,7 @@ class GoLessonPracticeNavigationTest {
 
     @Test fun thirteenLineEdgeEscapeSavesOnlyTheFirstClear() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("edge-escape-link"))
-        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
         val repository = RoomGoEndgameProgressRepository(database)
         runBlocking {
             preceding.forEach { repository.complete(it) }
@@ -656,7 +658,7 @@ class GoLessonPracticeNavigationTest {
         compose.onNodeWithTag(HOME_GO_TAG).performScrollTo().performClick()
         compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG).performScrollTo().performClick()
         awaitTitle(puzzle.title)
-        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 19 星 · 660 分")
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 7 星 · 100 分")
         compose.onNodeWithTag("go_intersection_2_7").performClick()
         compose.waitUntil(15_000) {
             compose.onAllNodes(hasTestTag("go_endgame_feedback") and hasText("没有完成本题目标", substring = true))
@@ -668,7 +670,7 @@ class GoLessonPracticeNavigationTest {
             compose.onNodeWithTag("go_intersection_0_7").performClick()
             awaitTag("go_endgame_completed")
             compose.onNodeWithTag("go_endgame_feedback").performScrollTo().assertTextEquals(puzzle.success)
-            compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 20 星 · 680 分")
+            compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 8 星 · 120 分")
             assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
             if (attempt == 0) {
                 capture("edge-escape-completed")
@@ -680,7 +682,7 @@ class GoLessonPracticeNavigationTest {
 
     @Test fun thirteenLineBentChainCapturesAllThreeWhiteStones() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("corner-bent-chain-capture"))
-        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
         val repository = RoomGoEndgameProgressRepository(database)
         runBlocking {
             preceding.forEach { repository.complete(it) }
@@ -689,19 +691,35 @@ class GoLessonPracticeNavigationTest {
         compose.onNodeWithTag(HOME_GO_TAG).performScrollTo().performClick()
         compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG).performScrollTo().performClick()
         awaitTitle(puzzle.title)
-        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 20 星 · 680 分")
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 8 星 · 120 分")
+        val hard = compose.onNodeWithTag("go_endgame_level_HARD")
+        val next = checkNotNull(GoEndgameLibrary.puzzle("two-corners-two-moves"))
+        compose.onNodeWithTag("go_endgame_catalog").performScrollTo().performClick()
+        hard.performScrollTo().assertTextContains("未解锁", substring = true).performClick()
+        compose.onNodeWithTag("go_endgame_puzzle_${next.id}").assertIsNotEnabled()
+        capture("hard-locked", "go_catalog_panel")
+        compose.onNodeWithText("关闭").performClick()
         capture("bent-chain-ready")
         compose.onNodeWithTag("go_intersection_12_2").performClick()
         awaitTag("go_endgame_completed")
         compose.onNodeWithTag("go_endgame_feedback").performScrollTo().assertTextEquals(puzzle.success)
-        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 21 星 · 700 分")
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 9 星 · 140 分")
         assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
         capture("bent-chain-completed")
+        compose.onNodeWithTag("go_endgame_catalog").performScrollTo().performClick()
+        hard.performScrollTo().assertTextContains("困难 0/18")
+        compose.onNodeWithTag("go_endgame_puzzle_${next.id}").assertIsEnabled()
+        compose.onNodeWithTag("go_endgame_puzzle_corner-counter-capture").assertIsNotEnabled()
+        capture("hard-open", "go_catalog_panel")
+        compose.onNodeWithText("关闭").performClick()
+        compose.onNodeWithText("下一关").performScrollTo().performClick()
+        awaitTitle(next.title)
+        assertEquals(next.id, runBlocking { repository.load().lastPuzzleId })
     }
 
     @Test fun threeEnclosedExitsAwardsOnlyAfterTheThirdMoveAndKeepsThePriorPrefix() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("three-enclosed-exits"))
-        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
         val repository = RoomGoEndgameProgressRepository(database)
         runBlocking {
             preceding.forEach { repository.complete(it) }
@@ -711,7 +729,7 @@ class GoLessonPracticeNavigationTest {
         compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG).performScrollTo().performClick()
         awaitTitle(puzzle.title)
         val rewards = compose.onNodeWithTag("go_endgame_rewards")
-        rewards.performScrollTo().assertTextEquals("残局奖励 24 星 · 820 分")
+        rewards.performScrollTo().assertTextEquals("残局奖励 29 星 · 1020 分")
         for ((position, remaining) in listOf("3_4" to 2, "4_3" to 1)) {
             compose.onNodeWithTag("go_intersection_$position").performClick()
             compose.waitUntil(25_000) {
@@ -723,7 +741,7 @@ class GoLessonPracticeNavigationTest {
         capture("three-enclosed-exits-before-final")
         compose.onNodeWithTag("go_intersection_5_4").performClick()
         awaitTag("go_endgame_completed")
-        rewards.performScrollTo().assertTextEquals("残局奖励 25 星 · 900 分")
+        rewards.performScrollTo().assertTextEquals("残局奖励 30 星 · 1100 分")
         assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
         assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
         capture("three-enclosed-exits-completed")
@@ -731,7 +749,7 @@ class GoLessonPracticeNavigationTest {
 
     @Test fun threeMoveEndgameReopensAtTheCommittedReplyAndAwardsOnce() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("three-enclosed-exits"))
-        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
         val repository = RoomGoEndgameProgressRepository(database)
         runBlocking {
             preceding.forEach { repository.complete(it) }
@@ -761,13 +779,13 @@ class GoLessonPracticeNavigationTest {
         val saved = runBlocking { repository.load() }
         assertTrue(saved.blackMoves.isEmpty())
         assertEquals(preceding + puzzle.id, saved.completedIds)
-        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 25 星 · 900 分")
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 30 星 · 1100 分")
         capture("go-endgame-attempt-completed")
     }
 
     @Test fun distantCountercaptureShowsRefutationAndResumes() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("distant-countercapture"))
-        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
         val repository = RoomGoEndgameProgressRepository(database)
         runBlocking {
             preceding.forEach { repository.complete(it) }
@@ -800,13 +818,13 @@ class GoLessonPracticeNavigationTest {
         awaitTag("go_endgame_completed")
         assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
         assertTrue(runBlocking { repository.load().blackMoves.isEmpty() })
-        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 31 星 · 1180 分")
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 27 星 · 860 分")
         capture("go-distant-completed")
     }
 
     @Test fun diagonalPairResumesBeforeTheFinalCapture() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("diagonal-shared-exits"))
-        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
         val repository = RoomGoEndgameProgressRepository(database)
         runBlocking {
             preceding.forEach { repository.complete(it) }
@@ -831,13 +849,13 @@ class GoLessonPracticeNavigationTest {
         awaitTag("go_endgame_completed")
         assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
         assertTrue(runBlocking { repository.load().blackMoves.isEmpty() })
-        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 30 星 · 1140 分")
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 26 星 · 820 分")
         capture("go-diagonal-completed")
     }
 
     @Test fun fourMoveEdgeChaseResumesAfterTheThirdMoveAndSavesTheFirstClear() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("edge-four-move-chase"))
-        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
         val repository = RoomGoEndgameProgressRepository(database)
         runBlocking {
             preceding.forEach { repository.complete(it) }
@@ -865,12 +883,12 @@ class GoLessonPracticeNavigationTest {
         awaitTag("go_endgame_completed")
         assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
         assertTrue(runBlocking { repository.load().blackMoves.isEmpty() })
-        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 26 星 · 980 分")
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 31 星 · 1180 分")
         capture("go-edge-chase-completed")
     }
 
     @Test fun counterCaptureUnlocksDoubleConnectionAndAlternateAnswerPersists() {
-        val puzzles = GoEndgameLibrary.puzzles
+        val puzzles = GoEndgameLibrary.mainline
         val escape = checkNotNull(GoEndgameLibrary.puzzle("corner-counter-capture"))
         val connection = checkNotNull(GoEndgameLibrary.puzzle("connect-between-white-groups"))
         val preceding = puzzles.takeWhile { it.id != escape.id }.map { it.id }
@@ -896,9 +914,9 @@ class GoLessonPracticeNavigationTest {
 
         compose.onNodeWithText("下一关").performScrollTo().performClick()
         awaitTitle(connection.title)
-        compose.onNodeWithTag("go_intersection_5_6").assertContentDescriptionEquals("第7行第6列，黑子，高亮点")
-        compose.onNodeWithTag("go_intersection_7_6").assertContentDescriptionEquals("第7行第8列，黑子，高亮点")
-        compose.onNodeWithTag("go_intersection_6_5").assertContentDescriptionEquals("第6行第7列，黑子，高亮点")
+        compose.onNodeWithTag("go_intersection_8_8").assertContentDescriptionEquals("第9行第9列，黑子，高亮点")
+        compose.onNodeWithTag("go_intersection_10_8").assertContentDescriptionEquals("第9行第11列，黑子，高亮点")
+        compose.onNodeWithTag("go_intersection_9_9").assertContentDescriptionEquals("第10行第10列，空点")
         compose.onNodeWithTag("go_intersection_9_9").performClick()
         awaitTag("go_endgame_completed")
         compose.onNodeWithTag("go_endgame_completed").performScrollTo().assertIsDisplayed()
@@ -914,7 +932,7 @@ class GoLessonPracticeNavigationTest {
     @Test fun threeTwoMoveChallengesFinishInSequenceAndPersistRewards() {
         val ids = listOf("sealed-interior-liberties", "edge-extension-net", "shared-liberty-squeeze")
         val secondMoves = listOf("5_4", "0_6", "4_4")
-        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != ids.first() }.map { it.id }.toSet()
+        val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != ids.first() }.map { it.id }.toSet()
         val repository = RoomGoEndgameProgressRepository(database)
         runBlocking {
             preceding.forEach { repository.complete(it) }
@@ -937,7 +955,7 @@ class GoLessonPracticeNavigationTest {
             if (index < ids.lastIndex) compose.onNodeWithText("下一关").performScrollTo().performClick()
         }
         assertEquals(preceding + ids, runBlocking { repository.load().completedIds })
-        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 24 星 · 820 分")
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 22 星 · 660 分")
         capture("two-move-challenges-complete")
     }
 
@@ -980,7 +998,7 @@ class GoLessonPracticeNavigationTest {
 
     @Test fun masterPuzzleRequiresThreeMovesAndAwardsEightyPointsOnce() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("corner-liberty-race"))
-        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
         val repository = RoomGoEndgameProgressRepository(database)
         runBlocking {
             preceding.forEach { repository.complete(it) }
@@ -990,7 +1008,7 @@ class GoLessonPracticeNavigationTest {
         compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG).performScrollTo().performClick()
         awaitTitle(puzzle.title)
         val rewards = compose.onNodeWithTag("go_endgame_rewards")
-        rewards.performScrollTo().assertTextEquals("残局奖励 9 星 · 200 分")
+        rewards.performScrollTo().assertTextEquals("残局奖励 27 星 · 860 分")
         capture("master-initial")
         for ((point, remaining) in listOf("0_1" to 2, "8_7" to 1)) {
             compose.onNodeWithTag("go_intersection_$point").performClick()
@@ -1004,7 +1022,7 @@ class GoLessonPracticeNavigationTest {
         capture("master-second-move")
         compose.onNodeWithTag("go_intersection_7_8").performClick()
         awaitTag("go_endgame_completed")
-        rewards.performScrollTo().assertTextEquals("残局奖励 10 星 · 280 分")
+        rewards.performScrollTo().assertTextEquals("残局奖励 28 星 · 940 分")
         assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
         assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
         capture("master-first-clear")
@@ -1013,7 +1031,7 @@ class GoLessonPracticeNavigationTest {
     @Test fun lifeFilterUnlocksTheSecondPuzzleAfterAValidTwoEyeSolution() {
         val first = checkNotNull(GoEndgameLibrary.puzzle("corner-separate-eyes"))
         val second = checkNotNull(GoEndgameLibrary.puzzle("link-one-eye-groups"))
-        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != first.id }.map { it.id }.toSet()
+        val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != first.id }.map { it.id }.toSet()
         val repository = RoomGoEndgameProgressRepository(database)
         runBlocking {
             preceding.forEach { repository.complete(it) }
@@ -1047,22 +1065,31 @@ class GoLessonPracticeNavigationTest {
         // Reopening the catalog preserves the selected theme.
         compose.onNodeWithTag("go_endgame_catalog").performScrollTo().performClick()
         compose.onNodeWithTag("go_endgame_puzzle_${first.id}").assertIsSelected().assertTextContains("✓ 已完成", substring = true)
+        next.performScrollTo().assertIsNotEnabled()
         capture("life-filter-open", "go_catalog_panel")
+        compose.onNodeWithText("关闭").performClick()
+        compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
+        val required = GoEndgameLibrary.mainline.takeWhile { it.id != second.id }.map { it.id }.toSet()
+        runBlocking { (required - preceding - first.id).forEach { repository.complete(it) } }
+        compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG).performScrollTo().performClick()
+        awaitTitle(first.title)
+        openLifeFilter()
+        capture("life-chapter-open", "go_catalog_panel")
         next.performScrollTo().assertIsEnabled().performClick()
         awaitTitle(second.title)
         compose.onNodeWithTag("go_intersection_4_1").assertContentDescriptionEquals("第2行第5列，黑子，高亮点")
         compose.onNodeWithTag("go_intersection_2_0").performClick()
         awaitTag("go_endgame_completed")
         compose.onNodeWithTag("go_intersection_4_0").assertContentDescriptionEquals("第1行第5列，空点，高亮点")
-        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 12 星 · 340 分")
-        assertEquals(preceding + first.id + second.id, runBlocking { repository.load().completedIds })
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 13 星 · 300 分")
+        assertEquals(required + second.id, runBlocking { repository.load().completedIds })
         assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
         capture("life-second-clear")
     }
 
     @Test fun lifeCounterCaptureWaitsForTheSecondMoveBeforeAwardingCredit() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("corner-life-counter-capture"))
-        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
         val repository = RoomGoEndgameProgressRepository(database)
         runBlocking {
             preceding.forEach { repository.complete(it) }
@@ -1084,7 +1111,7 @@ class GoLessonPracticeNavigationTest {
         compose.onNodeWithTag("go_intersection_2_0").performClick()
         awaitTag("go_endgame_completed")
         compose.onNodeWithTag("go_intersection_3_0").assertContentDescriptionEquals("第1行第4列，空点，高亮点")
-        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 13 星 · 420 分")
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 29 星 · 1020 分")
         assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
         assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
         capture("life-counter-clear")
@@ -1092,7 +1119,7 @@ class GoLessonPracticeNavigationTest {
 
     @Test fun interiorLifeHighlightsThreeEyesOnThirteenLineBoard() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("interior-three-eyes"))
-        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
         val repository = RoomGoEndgameProgressRepository(database)
         runBlocking {
             preceding.forEach { repository.complete(it) }
@@ -1114,7 +1141,7 @@ class GoLessonPracticeNavigationTest {
         compose.onNodeWithTag("go_intersection_5_5").assertContentDescriptionEquals("第6行第6列，空点，高亮点")
         compose.onNodeWithTag("go_intersection_7_5").assertContentDescriptionEquals("第6行第8列，空点，高亮点")
         compose.onNodeWithTag("go_intersection_6_6").assertContentDescriptionEquals("第7行第7列，空点，高亮点")
-        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 14 星 · 460 分")
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 14 星 · 340 分")
         assertEquals(preceding + puzzle.id, runBlocking { repository.load().completedIds })
         assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
         capture("interior-life-clear")
@@ -1123,7 +1150,7 @@ class GoLessonPracticeNavigationTest {
     @Test fun captureAndConnectionExercisesAdvanceTheMainlineAndSaveRewards() {
         val capturePuzzle = checkNotNull(GoEndgameLibrary.puzzle("shared-liberty-double-capture"))
         val connection = checkNotNull(GoEndgameLibrary.puzzle("join-three-groups"))
-        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != capturePuzzle.id }.map { it.id }.toSet()
+        val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != capturePuzzle.id }.map { it.id }.toSet()
         val repository = RoomGoEndgameProgressRepository(database)
         runBlocking {
             preceding.forEach { repository.complete(it) }
@@ -1137,14 +1164,14 @@ class GoLessonPracticeNavigationTest {
         awaitTag("go_endgame_completed")
         compose.onNodeWithTag("go_intersection_3_4").assertContentDescriptionEquals("第5行第4列，空点")
         compose.onNodeWithTag("go_intersection_5_4").assertContentDescriptionEquals("第5行第6列，空点")
-        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 15 星 · 500 分")
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 15 星 · 380 分")
         capture("double-capture-clear")
         compose.onNodeWithText("下一关").performScrollTo().performClick()
         awaitTitle(connection.title)
         capture("three-groups-start")
         compose.onNodeWithTag("go_intersection_6_6").performClick()
         awaitTag("go_endgame_completed")
-        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 16 星 · 540 分")
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo().assertTextEquals("残局奖励 16 星 · 420 分")
         assertEquals(preceding + capturePuzzle.id + connection.id, runBlocking { repository.load().completedIds })
         assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
         capture("three-groups-clear")

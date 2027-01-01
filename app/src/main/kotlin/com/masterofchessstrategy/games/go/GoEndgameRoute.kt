@@ -33,12 +33,13 @@ data class GoEndgameUiState(
     val needsSave: Boolean = false,
     val mode: GoEndgameChallengeMode = GoEndgameChallengeMode.MAINLINE,
     val dailyDate: LocalDate? = null,
+    val legacyNext: String? = null,
     val lockedRequestedPuzzleId: String? = null,
 ) {
     val canOperate get() = !loading && !needsSave && error == null && exercise != null
+    val nextMainline get() = GoEndgameLibrary.mainline.firstOrNull { it.id !in completedIds }
     fun isUnlocked(id: String): Boolean {
-        val index = GoEndgameLibrary.puzzles.indexOfFirst { it.id == id }
-        return index >= 0 && index <= GoEndgameLibrary.puzzles.takeWhile { it.id in completedIds }.size
+        return id in completedIds || id == legacyNext || id == nextMainline?.id
     }
 }
 
@@ -125,7 +126,7 @@ fun GoEndgameScreen(
                         Modifier.testTag("go_endgame_source_lesson"))
                     state.lockedRequestedPuzzleId?.let { id ->
                         val target = GoEndgameLibrary.puzzle(id)
-                        val prerequisite = GoEndgameLibrary.puzzles.firstOrNull { it.id !in state.completedIds }
+                        val prerequisite = state.nextMainline
                         Text("${target?.title ?: "对应练习"}尚未解锁。请从“${prerequisite?.title ?: "主线"}”开始完成前置关卡。",
                             Modifier.testTag("go_endgame_practice_locked"))
                         Button(onClick = onRequiredMainline,
@@ -148,15 +149,13 @@ fun GoEndgameScreen(
                         Text(if (exercise.puzzle.id in state.completedIds) "首通奖励已计入"
                             else "首通奖励 1 星 · ${exercise.puzzle.level.firstClearScore} 分")
                         OutlinedButton(onClick = onReset, enabled = state.canOperate) { Text("重置本关") }
-                        val index = GoEndgameLibrary.puzzles.indexOfFirst { it.id == exercise.puzzle.id }
-                        if (exercise.completed && state.mode == GoEndgameChallengeMode.MAINLINE && index < GoEndgameLibrary.puzzles.lastIndex) Button(
-                            onClick = { onSelect(GoEndgameLibrary.puzzles[index + 1].id) }, enabled = state.canOperate &&
-                                state.isUnlocked(GoEndgameLibrary.puzzles[index + 1].id)) {
+                        val next = state.nextMainline
+                        if (exercise.completed && state.mode == GoEndgameChallengeMode.MAINLINE && next != null) Button(
+                            onClick = { onSelect(next.id) }, enabled = state.canOperate && next.id != exercise.puzzle.id) {
                             Text("下一关")
                         }
                         if (state.mode != GoEndgameChallengeMode.MAINLINE) OutlinedButton(onClick = {
-                            val next = GoEndgameLibrary.puzzles.takeWhile { it.id in state.completedIds }.size
-                            onSelect(GoEndgameLibrary.puzzles[minOf(next, GoEndgameLibrary.puzzles.lastIndex)].id)
+                            onSelect((next ?: GoEndgameLibrary.mainline.last()).id)
                         }, enabled = state.canOperate) { Text("返回主线") }
                     }
                     Text("项目自编种子题 · 已完成 ${state.completedIds.size}/${GoEndgameLibrary.puzzles.size}")
@@ -190,15 +189,17 @@ fun GoEndgameScreen(
         Surface(Modifier.fillMaxSize().padding(8.dp).testTag("go_catalog_panel"),
             shape = MaterialTheme.shapes.large) {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
-                val filtered = GoEndgameChallenges.catalog(theme, level)
+                val filtered = GoEndgameChallenges.catalog(theme, level).sortedBy { it.level }
                 val completed = filtered.count { it.id in state.completedIds }
                 val unlocked = filtered.count { state.isUnlocked(it.id) }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(level == null, { level = null }, label = { Text("全部难度") })
                     GoEndgameLevel.entries.forEach { option ->
-                        val locked = GoEndgameChallenges.catalog(level = option).none { state.isUnlocked(it.id) }
+                        val chapter = GoEndgameChallenges.catalog(level = option)
+                        val locked = chapter.none { state.isUnlocked(it.id) }
+                        val clears = chapter.count { it.id in state.completedIds }
                         FilterChip(level == option, { level = option },
-                            label = { Text(option.label + if (locked) " · 未解锁" else "") },
+                            label = { Text(option.label + if (locked) " · 未解锁" else " $clears/${chapter.size}") },
                             modifier = Modifier.testTag("go_endgame_level_${option.name}"))
                     }
                 }

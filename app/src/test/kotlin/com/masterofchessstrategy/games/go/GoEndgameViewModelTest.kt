@@ -187,7 +187,7 @@ class GoEndgameViewModelTest {
 
     @Test fun multiMoveSaveRetriesWithoutRepeatingTheMoveAndResetClearsTheStoredAttempt() = runTest(dispatcher) {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("two-corners-two-moves"))
-        val preceding = GoEndgameLibrary.puzzles.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
+        val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
         val repository = Repository(GoEndgameProgress(preceding, puzzle.id)).apply { failAttempt = true }
         val model = GoEndgameViewModel(repository, dispatcher, factory)
         val owner = ViewModelStore().apply { put("qa", model) }
