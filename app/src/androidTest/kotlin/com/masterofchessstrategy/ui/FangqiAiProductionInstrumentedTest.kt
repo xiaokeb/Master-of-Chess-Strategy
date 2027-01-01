@@ -469,15 +469,15 @@ class FangqiAiProductionInstrumentedTest {
         capture("formal-reopened-from-room")
     }
 
-    @Test fun realSourceLadderUnlocksAllTiersAndMasterUsesNoUndo() = withApp { f ->
-        // Bounded QA: 45 distinct real creation/terminal receipts reuse the legal red-win history.
-        // This proves qualification wiring, not human participation or AI strength.
+    // 使用合法红胜棋谱生成独立开局和结算凭据，只验证解锁路径与操作限制。
+    private fun unlockThrough(f: Fixture, target: Difficulty) {
         runBlocking {
             for (key in FangqiLearningCatalog.keys) f.db.fangqiLearningProgressDao()
                 .insert(FangqiLearningProgressEntity(key, 1, 1))
             val repository = RoomFangqiRankedRepository(f.db)
             var previous: FangqiStoredSession? = null
             for ((difficulty, count) in listOf(Difficulty.EASY to 10, Difficulty.MEDIUM to 15, Difficulty.HARD to 20)) {
+                if (difficulty == target) break
                 repeat(count) { index ->
                     val initial = repository.create(FangqiRankedRoomFixtures.creation("qa-${difficulty.code}-$index", difficulty), previous)
                     val terminal = FangqiRankedRoomFixtures.terminal(initial)
@@ -487,6 +487,68 @@ class FangqiAiProductionInstrumentedTest {
                 }
             }
         }
+    }
+
+    @Test fun mediumKeepsThreeIndependentAllowancesAcrossReentry() = checkAllowances(Difficulty.MEDIUM, 3)
+
+    @Test fun hardKeepsOneIndependentAllowanceAcrossReentry() = checkAllowances(Difficulty.HARD, 1)
+
+    private fun checkAllowances(difficulty: Difficulty, limit: Int) = withApp { f ->
+        unlockThrough(f, difficulty)
+        enterEntry()
+        compose.onNodeWithTag("fangqi_ai_difficulty_${difficulty.code}").performScrollTo().assertIsEnabled().performClick()
+        compose.onNodeWithTag("fangqi_ai_create").performScrollTo().assertIsEnabled().performClick()
+        awaitGame(f)
+        val initial = checkNotNull(f.active())
+        assertEquals(difficulty, f.game().state.value.difficulty)
+        val undo = compose.onNodeWithTag("lanzhou_fangqi_undo")
+        val hint = compose.onNodeWithTag("lanzhou_fangqi_hint")
+        fun checkCounts(hints: Int, undos: Int) {
+            hint.performScrollTo().assertTextEquals("提示（剩余 $hints 次）")
+            undo.performScrollTo().assertTextEquals("悔棋（剩余 $undos 次）")
+            val saved = checkNotNull(f.active())
+            assertEquals(initial.sessionId, saved.sessionId)
+            assertEquals(limit - hints, saved.hintUseCount)
+            assertEquals(limit - undos, saved.undoUseCount)
+        }
+        repeat(limit) { used ->
+            val remaining = limit - used
+            checkCounts(remaining, remaining)
+            undo.assertIsNotEnabled()
+            hint.performScrollTo().assertIsEnabled().performClick()
+            compose.waitUntil(15_000) { f.game().state.value.interaction!!.state.value.hint != null }
+            checkCounts(remaining - 1, remaining)
+            assertArrayEquals(initial.engineState, f.active()!!.engineState)
+            point(0, 5)
+            point(0, 4)
+            awaitHumanTurn(f)
+            undo.performScrollTo().assertIsEnabled()
+            if (used == 0) capture("tier-${difficulty.code}-reply")
+            undo.performClick()
+            compose.waitUntil(15_000) { f.active()?.let { it.acceptedMoveCount == 0 && it.undoUseCount == used + 1 } == true }
+            checkCounts(remaining - 1, remaining - 1)
+            assertArrayEquals(initial.engineState, f.active()!!.engineState)
+            if (used == 0) {
+                backFromGame()
+                awaitEntry()
+                compose.onNodeWithTag("fangqi_ai_resume").performScrollTo().performClick()
+                awaitGame(f)
+                checkCounts(remaining - 1, remaining - 1)
+            }
+        }
+        // 再走一回合，确保按钮禁用源于额度耗尽，而非开局无历史可退。
+        point(0, 5)
+        point(0, 4)
+        awaitHumanTurn(f)
+        checkCounts(0, 0)
+        hint.assertIsNotEnabled()
+        undo.assertIsNotEnabled()
+        assertTrue(f.game().state.value.interaction!!.state.value.snapshot.canUndo)
+        capture("tier-${difficulty.code}-spent")
+    }
+
+    @Test fun realSourceLadderUnlocksAllTiersAndMasterUsesNoUndo() = withApp { f ->
+        unlockThrough(f, Difficulty.MASTER)
         enterEntry()
         for (difficulty in Difficulty.entries) compose.onNodeWithTag("fangqi_ai_difficulty_${difficulty.code}")
             .performScrollTo().assertIsEnabled()

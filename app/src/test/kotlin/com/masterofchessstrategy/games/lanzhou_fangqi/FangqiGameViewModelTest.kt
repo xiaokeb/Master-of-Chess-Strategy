@@ -268,7 +268,7 @@ class FangqiGameViewModelTest {
     }
 
     @Test fun restoredMasterCannotUndoAndMediumFourthRequestIsRejectedBeforeNative() = runTest(dispatcher) {
-        for ((difficulty, used) in listOf(Difficulty.MASTER to 0, Difficulty.MEDIUM to 3)) {
+        for ((difficulty, used) in listOf(Difficulty.MASTER to 0, Difficulty.MEDIUM to 3, Difficulty.HARD to 1)) {
             val store = FangqiOwnerTestStore().apply {
                 saved = FangqiOwnerTestSession.saved(FangqiStoredMode.HUMAN_VS_AI, difficulty, 2, used)
             }
@@ -276,6 +276,7 @@ class FangqiGameViewModelTest {
             val vm = model(storage(store), session)
             runCurrent()
             assertFalse(vm.state.value.undoAllowed)
+            assertEquals(0, vm.state.value.undoRemaining)
             vm.state.value.interaction!!.undo()
             runCurrent()
             assertEquals(0, session.undoCalls)
@@ -293,9 +294,12 @@ class FangqiGameViewModelTest {
         runCurrent()
         store.saveFailure = IOException("late readback failure")
         val interaction = vm.state.value.interaction!!
+        assertEquals(1, vm.state.value.undoRemaining)
+        assertEquals(0, vm.state.value.hintRemaining)
         interaction.undo(); runCurrent()
         assertEquals(2, session.undoCalls)
         assertFalse(vm.state.value.undoAllowed)
+        assertEquals(0, vm.state.value.undoRemaining)
         assertEquals(3, store.attempts.single().undoUseCount)
         assertEquals(3, store.attempts.single().hintUseCount)
         store.saveFailure = null
@@ -303,6 +307,7 @@ class FangqiGameViewModelTest {
         assertEquals(2, store.attempts.size)
         assertSame(store.attempts[0], store.attempts[1])
         assertEquals(3, store.saved!!.undoUseCount)
+        assertEquals(0, vm.state.value.undoRemaining)
         assertEquals(2, session.undoCalls)
         assertTrue(vm.leave())
     }

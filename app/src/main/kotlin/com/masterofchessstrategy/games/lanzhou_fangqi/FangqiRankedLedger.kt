@@ -8,6 +8,15 @@ import java.io.DataOutputStream
 import java.io.IOException
 import java.security.MessageDigest
 
+/** 每局悔棋和提示分别计数。正式局、进度恢复和备份共用同一上限。 */
+internal val Difficulty.fangqiAssistLimit: Int
+    get() = when (this) {
+        Difficulty.EASY -> Int.MAX_VALUE
+        Difficulty.MEDIUM -> 3
+        Difficulty.HARD -> 1
+        Difficulty.MASTER -> 0
+    }
+
 /** Owned complete MOCS-LFQ bytes. A digest identifies bytes; it does not authenticate their origin. */
 internal class FangqiRankedHistory(bytes: ByteArray) {
     private val owned = bytes.copyOf()
@@ -242,12 +251,7 @@ internal class FangqiRankedLedger(private val nativeReplay: FangqiRankedNativeRe
         }
         compatible(position.updatedAtEpochMillis >= 0 && position.acceptedActionCount in 0..16_384 &&
             position.undoUseCount >= 0 && position.hintUseCount >= 0, "方棋正式局计数或时间无效")
-        val limit = when (position.identity.difficulty) {
-            Difficulty.EASY -> Int.MAX_VALUE
-            Difficulty.MEDIUM -> 3
-            Difficulty.HARD -> 1
-            Difficulty.MASTER -> 0
-        }
+        val limit = position.identity.difficulty.fangqiAssistLimit
         compatible(position.undoUseCount <= limit && position.hintUseCount <= limit, "方棋辅助次数超出本档规则")
     }
 

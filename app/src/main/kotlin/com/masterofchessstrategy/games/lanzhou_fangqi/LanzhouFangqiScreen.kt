@@ -67,6 +67,7 @@ internal fun LanzhouFangqiScreen(
     requestHint: (() -> Unit)? = null,
     hintRemaining: Int? = null,
     requestResignation: (() -> Unit)? = null,
+    undoRemaining: Int? = null,
 ) {
     val checkpointWriter by rememberUpdatedState(onPositionChanged)
     val interaction = interactionOverride ?: remember(session, aiDifficulty != null, onPositionChanged != null) {
@@ -174,7 +175,12 @@ internal fun LanzhouFangqiScreen(
             }
             OutlinedButton(onClick = interaction::undo, enabled = undoAllowed && !ui.aiThinking && !ui.savePending && !ui.saveFailed && snapshot.canUndo,
                 modifier = Modifier.testTag("lanzhou_fangqi_undo")) {
-                Text(stringResource(R.string.lanzhou_fangqi_undo))
+                val label = stringResource(R.string.lanzhou_fangqi_undo)
+                Text(when {
+                    requestHint == null -> label
+                    undoRemaining == null -> "$label（不限）"
+                    else -> "$label（剩余 $undoRemaining 次）"
+                })
             }
             OutlinedButton(onClick = interaction::reset, enabled = restartAllowed && !ui.aiThinking && !ui.savePending && !ui.saveFailed,
                 modifier = Modifier.testTag("lanzhou_fangqi_restart")) {

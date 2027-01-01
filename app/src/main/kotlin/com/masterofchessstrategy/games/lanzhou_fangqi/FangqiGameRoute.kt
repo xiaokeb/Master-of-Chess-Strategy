@@ -86,7 +86,7 @@ internal fun FangqiGameRoute(
                 }
                 LanzhouFangqiScreen(session, onBack = leave, modifier = Modifier.weight(1f),
                     aiDifficulty = page.difficulty, interactionOverride = interaction, aiManagedExternally = true,
-                    undoAllowed = page.undoAllowed, restartAllowed = page.restartAllowed,
+                    undoAllowed = page.undoAllowed, undoRemaining = page.undoRemaining, restartAllowed = page.restartAllowed,
                     requestHint = if (page.formalHumanGame) model::requestHint else null, hintRemaining = page.hintRemaining,
                     requestResignation = if (page.formalHumanGame) interaction::resign else null)
             }

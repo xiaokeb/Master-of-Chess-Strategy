@@ -38,6 +38,7 @@ internal data class FangqiGamePageState(
     val leaving: Boolean = false,
     val retired: Boolean = false,
     val undoAllowed: Boolean = true,
+    val undoRemaining: Int? = null,
     val formalHumanGame: Boolean = false,
     val hintRemaining: Int? = null,
     val historyLimited: Boolean = false,
@@ -155,7 +156,7 @@ internal class FangqiGameViewModel(
         val saved = metadata ?: return
         val controller = interaction ?: return
         if (retired || leaving || !formal || saved.mode != FangqiStoredMode.HUMAN_VS_AI ||
-            ai?.isActive == true || remainingHints() == 0) return
+            ai?.isActive == true || remaining(hintUses) == 0) return
         val difficulty = saved.difficulty ?: return
         val hint = viewModelScope.launch(start = CoroutineStart.LAZY) {
             controller.requestHint(difficulty) {
@@ -167,11 +168,9 @@ internal class FangqiGameViewModel(
         hint.start()
     }
 
-    private fun remainingHints(): Int? = when (metadata?.difficulty) {
-        Difficulty.EASY -> null
-        Difficulty.MEDIUM -> (3 - hintUses).coerceAtLeast(0)
-        Difficulty.HARD -> (1 - hintUses).coerceAtLeast(0)
-        Difficulty.MASTER, null -> 0
+    private fun remaining(used: Int): Int? {
+        val limit = metadata?.difficulty?.fangqiAssistLimit ?: return 0
+        return if (limit == Int.MAX_VALUE) null else (limit - used).coerceAtLeast(0)
     }
 
     private fun open() {
@@ -264,13 +263,15 @@ internal class FangqiGameViewModel(
             undoAllowed = ::canUndo,
             onUndoAccepted = {
                 if (undoUses < Int.MAX_VALUE) undoUses++
-                mutableState.value = state.value.copy(undoAllowed = canUndo(), historyLimited = false, aiBlocked = false, error = null)
+                mutableState.value = state.value.copy(undoAllowed = canUndo(), undoRemaining = remaining(undoUses),
+                    historyLimited = false, aiBlocked = false, error = null)
             },
             onRestartAccepted = {
                 sessionId = newId()
                 undoUses = 0
                 hintUses = 0
-                mutableState.value = state.value.copy(undoAllowed = canUndo(), historyLimited = false, aiBlocked = false, error = null)
+                mutableState.value = state.value.copy(undoAllowed = canUndo(), undoRemaining = remaining(undoUses),
+                    hintRemaining = remaining(hintUses), historyLimited = false, aiBlocked = false, error = null)
             },
             restartAllowed = { !formal },
             resignationAllowed = formal && saved.mode == FangqiStoredMode.HUMAN_VS_AI,
@@ -279,7 +280,8 @@ internal class FangqiGameViewModel(
         mutableState.value = FangqiGamePageState(loading = false, session = engine, interaction = controller,
             mode = saved.mode, difficulty = saved.difficulty, undoAllowed = canUndo(),
             formalHumanGame = formal && saved.mode == FangqiStoredMode.HUMAN_VS_AI,
-            hintRemaining = remainingHints(), restartAllowed = !formal, canStartNextGame = canStartNextGame())
+            undoRemaining = remaining(undoUses), hintRemaining = remaining(hintUses),
+            restartAllowed = !formal, canStartNextGame = canStartNextGame())
         observer = viewModelScope.launch { controller.state.collect { startAiIfNeeded() } }
     }
 
@@ -314,12 +316,7 @@ internal class FangqiGameViewModel(
         if (retired || leaving || formal && session?.snapshot()?.result != GameResult.ONGOING) return false
         val saved = metadata ?: return false
         if (saved.mode == FangqiStoredMode.LOCAL_TWO_PLAYER) return true
-        return when (saved.difficulty) {
-            Difficulty.EASY -> true
-            Difficulty.MEDIUM -> undoUses < 3
-            Difficulty.HARD -> undoUses < 1
-            Difficulty.MASTER, null -> false
-        }
+        return remaining(undoUses) != 0
     }
 
     private fun submitPendingRetry() {
@@ -360,7 +357,8 @@ internal class FangqiGameViewModel(
             request.done?.invoke(true)
             if (!leaving) {
                 mutableState.value = state.value.copy(loading = false, error = null, retrySave = false,
-                    historyLimited = false, aiBlocked = false, undoAllowed = canUndo(), hintRemaining = remainingHints(),
+                    historyLimited = false, aiBlocked = false, undoAllowed = canUndo(),
+                    undoRemaining = remaining(undoUses), hintRemaining = remaining(hintUses),
                     canStartNextGame = canStartNextGame())
                 if (interaction == null) showReady()
             }

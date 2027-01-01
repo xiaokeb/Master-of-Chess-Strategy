@@ -172,13 +172,7 @@ internal fun validateFangqiCheckpointTransition(before: FangqiStoredSession, aft
             after.undoUseCount.toLong() == before.undoUseCount.toLong() + 1 &&
             after.hintUseCount == before.hintUseCount, "方棋回退必须是一次有凭据的前缀悔棋")
     }
-    val limit = when (after.difficulty) {
-        com.masterofchessstrategy.engine.Difficulty.EASY -> Int.MAX_VALUE
-        com.masterofchessstrategy.engine.Difficulty.MEDIUM -> 3
-        com.masterofchessstrategy.engine.Difficulty.HARD -> 1
-        com.masterofchessstrategy.engine.Difficulty.MASTER -> 0
-        null -> invalid("方棋检查点缺难度")
-    }
+    val limit = after.difficulty?.fangqiAssistLimit ?: invalid("方棋检查点缺难度")
     compatible(after.undoUseCount <= limit && after.hintUseCount <= limit, "方棋检查点辅助超额")
 }
 

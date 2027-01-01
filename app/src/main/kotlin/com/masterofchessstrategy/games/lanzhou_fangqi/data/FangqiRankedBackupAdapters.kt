@@ -102,7 +102,7 @@ internal object FangqiRankedBackupWire {
         require(row.formatVersion == 1 && row.modeCode == FangqiStoredMode.HUMAN_VS_AI.code && row.humanPlayerIndex == 0 &&
             row.rulesVersion == FangqiRankedLedger.RULES_VERSION && row.engineFormatVersion == 1)
         val difficulty = requireNotNull(Difficulty.entries.singleOrNull { it.code == row.difficultyCode })
-        val limit = when (difficulty) { Difficulty.EASY -> Int.MAX_VALUE; Difficulty.MEDIUM -> 3; Difficulty.HARD -> 1; Difficulty.MASTER -> 0 }
+        val limit = difficulty.fangqiAssistLimit
         require(row.acceptedActionCount in 1..16_384 && row.acceptedActionCount == FangqiSessionAdmission.inspectHistory(row.terminalHistory.bytes) &&
             row.undoUseCount <= limit && row.hintUseCount <= limit && row.resultCode in 1..2 &&
             row.settledAtEpochMillis >= row.updatedAtEpochMillis &&

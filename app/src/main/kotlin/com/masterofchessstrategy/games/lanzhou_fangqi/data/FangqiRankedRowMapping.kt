@@ -5,6 +5,7 @@ import com.masterofchessstrategy.engine.Difficulty
 import com.masterofchessstrategy.engine.GameResult
 import com.masterofchessstrategy.engine.GameType
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiRankedCreation
+import com.masterofchessstrategy.games.lanzhou_fangqi.fangqiAssistLimit
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiRankedHistory
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiRankedIdentity
 import com.masterofchessstrategy.games.lanzhou_fangqi.FangqiRankedLedger
@@ -133,12 +134,7 @@ internal object FangqiRankedRowMapping {
                 humanPlayerIndex == 0 && rulesVersion == FangqiRankedLedger.RULES_VERSION &&
                 engineFormatVersion == FangqiRankedLedger.ENGINE_FORMAT_VERSION, "方棋正式行身份不兼容")
         }
-        val limit = when (position.identity.difficulty) {
-            Difficulty.EASY -> Int.MAX_VALUE
-            Difficulty.MEDIUM -> 3
-            Difficulty.HARD -> 1
-            Difficulty.MASTER -> 0
-        }
+        val limit = position.identity.difficulty.fangqiAssistLimit
         compatible(position.updatedAtEpochMillis >= 0 && position.acceptedActionCount in 0..16_384 &&
             position.undoUseCount in 0..limit && position.hintUseCount in 0..limit, "方棋正式行时钟或辅助次数不兼容")
         val bytes = position.history.bytes
