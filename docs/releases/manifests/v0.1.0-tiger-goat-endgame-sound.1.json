@@ -1,0 +1,123 @@
+{
+  "test": {
+    "lint_errors": 0,
+    "apks": {
+      "app-debug.apk": "c465646c8ce2fee186b5e9cc13f10cfab61ec0e024d89cb3419dd3a1950ce1a6",
+      "app-debug-androidTest.apk": "29dd14cf460a18e3d2dbea03e337f87a531ac888322e1852b537b83d834d774a"
+    },
+    "unit_tests": 19,
+    "runs": [
+      {
+        "count": 6,
+        "font": "1.0",
+        "selector": "com.masterofchessstrategy.games.tiger_goat.TigerGoatEndgameInstrumentedTest#onlyAcceptedMovesEmitCuesAndTheChallengeResultTakesPriority,com.masterofchessstrategy.games.tiger_goat.TigerGoatEndgameInstrumentedTest#forcedRepliesKeepPlayerAndTigerSoundsInOrder,com.masterofchessstrategy.games.tiger_goat.TigerGoatEndgameInstrumentedTest#liveMuteReleasesThePuzzlePlayerAndEnablingDoesNotReplayAMove,com.masterofchessstrategy.game.ChineseChessSoundPlayerInstrumentedTest,com.masterofchessstrategy.game.ChineseChessSoundLifecycleInstrumentedTest,com.masterofchessstrategy.games.tiger_goat.TigerGoatIntermediateEndgamePlayInstrumentedTest#officialChaptersUnlockNativeChainsAndGoatBlockades"
+      },
+      {
+        "count": 1,
+        "font": "1.5",
+        "selector": "com.masterofchessstrategy.games.tiger_goat.TigerGoatIntermediateEndgamePlayInstrumentedTest#officialChaptersUnlockNativeChainsAndGoatBlockades"
+      }
+    ],
+    "model": "Pixel_7_Pro_Go33",
+    "lint_warnings": 25,
+    "instrumented_tests": 7.0,
+    "restored_font": "1.0"
+  },
+  "evidence": [
+    {
+      "sha256": "429df59a897b75c251c7e083e309ccbdbd84362fd7145e6178f0b68b98f6e4d6",
+      "path": "build.log"
+    },
+    {
+      "sha256": "22c8be5f61fc83f98c491988638fdfb52ec9644b1a1fc01616efef072311532c",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "9fae05eddc1538b09a26f4d026b02f9efd11e9ecf9bfebdb4b56c4ed6e0dc620",
+      "path": "pixel/font-1.0/bait-complete.png"
+    },
+    {
+      "sha256": "e92bdaf2961310b7308eb9d174cfbbd992d5eb4c735f2ab860b2531316f3bc3a",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "cf3380c3f1c8dc55856f27b2003efa84d9e2770af45f7fecf352135ba1d59b84",
+      "path": "pixel/font-1.0/south-bait.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "4bac38ef19e308dd57f64835603a11fc6a8e3fd20ec1a14bdc6566f6a097f6f4",
+      "path": "pixel/font-1.0/tiger-bottom-edge-reply.png"
+    },
+    {
+      "sha256": "735f192043bd584b494737545fe9e5bd8e7fa047a791d184a34cea5128f63b68",
+      "path": "pixel/font-1.0/tiger-bottom-edge-won.png"
+    },
+    {
+      "sha256": "ddcc94a4d700b590c7563940b77e282767db1dc2b8a0613038a33e07b2b21044",
+      "path": "pixel/font-1.5/bait-complete.png"
+    },
+    {
+      "sha256": "b80bf79a5e53fdde70a13366e4f31bfaa0b2e00e7d9cb04f738e3cab97b234f1",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "d4630cf8d86e6c1af179d4b27a04a16a70536631708c2f6606e9b9f8d5662335",
+      "path": "pixel/font-1.5/south-bait.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "7402b50300b6abb94c119c5a40edf4211387e4e31717f3d47d1da188ce94b0b9",
+      "path": "pixel/font-1.5/tiger-bottom-edge-reply.png"
+    },
+    {
+      "sha256": "53fb65dcce6801c620a5d2e8cd093c8152d9e0adc87b907f3ccd7d0fb8adf283",
+      "path": "pixel/font-1.5/tiger-bottom-edge-won.png"
+    },
+    {
+      "sha256": "f10ccfb03cb1dafb2338c6e446ce7140d370b29466d45ee7ef6239990db663c6",
+      "path": "TEST-com.masterofchessstrategy.game.ChineseChessSoundPlaybackTest.xml"
+    },
+    {
+      "sha256": "cdd601e430f098d43ce712e55803b3b2250dfdd10e1bca01627b3661a3813205",
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameChallengesTest.xml"
+    },
+    {
+      "sha256": "07caf0215366d07b2dcbe301c9eaa0cd395d8bc11a96f3b5079b61838fb666a9",
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.TigerGoatGameControllerTest.xml"
+    }
+  ],
+  "tag": "v0.1.0-tiger-goat-endgame-sound.1",
+  "base": "fa87289ab0e84060502cf8ea9a0bbeafdd0eaad1",
+  "distribution": "source-only",
+  "evidence_root": ".build/tiger-audio-december2",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/endgame/TigerGoatEndgameLibrary.kt",
+      "sha256": "1bf85b2f7c740e7681363b43d1e39f310dfd69ea3ac4c9437582d7f625e0c0d8"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/endgame/TigerGoatEndgameRoute.kt",
+      "sha256": "4ecadb18d502fe17c072e7693de7dbd6f3eec98b8b066dc69a31117b343ecaa2"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/TigerGoatNavigationRoute.kt",
+      "sha256": "624c0aeff161aabcebf166c626a8c7a9ff54a410b432015bf89dc95f15301983"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/tiger_goat/TigerGoatEndgameInstrumentedTest.kt",
+      "sha256": "f0db6f9b0fdd59dedb24ff2aef0c9e47aa1ab90daaf9e9102cb03b094ad22000"
+    }
+  ],
+  "feature_branch": "codex/tiger-goat-endgame-sound"
+}

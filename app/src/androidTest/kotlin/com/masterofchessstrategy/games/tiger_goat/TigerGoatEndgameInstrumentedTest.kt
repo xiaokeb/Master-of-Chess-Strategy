@@ -1,6 +1,9 @@
 package com.masterofchessstrategy.games.tiger_goat
 
 import android.graphics.Bitmap
+import android.os.ParcelFileDescriptor
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
@@ -25,10 +28,13 @@ import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.data.TigerGoatActiveArchive
 import com.masterofchessstrategy.engine.GameType
 import com.masterofchessstrategy.engine.games.tiger_goat.NativeTigerGoatSession
+import com.masterofchessstrategy.game.ChineseChessSoundCue
 import com.masterofchessstrategy.games.tiger_goat.endgame.RoomTigerGoatEndgameProgressRepository
+import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameAttempt
 import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameLegacySource
 import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameProgress
 import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgamePuzzle
+import com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameRoute
 import com.masterofchessstrategy.games.tiger_goat.endgame.toRow
 import com.masterofchessstrategy.settings.LocalDataWriterRegistry
 import com.masterofchessstrategy.settings.awaitLocalDataWriters
@@ -69,6 +75,79 @@ class TigerGoatEndgameInstrumentedTest {
         TigerGoatNavigationCheckActivity.closeOwnedDatabase(databaseName)
         context.deleteDatabase(databaseName)
         progressFile.delete()
+    }
+
+    @Test fun onlyAcceptedMovesEmitCuesAndTheChallengeResultTakesPriority() {
+        TigerGoatEndgameAttempt(TigerGoatEndgamePuzzle.TRIPLE_CAPTURE_PIVOT).use { attempt ->
+            assertTrue(attempt.endChain().isEmpty())
+            assertTrue(attempt.tap(-1).isEmpty())
+            assertTrue(attempt.tap(2).isEmpty())
+            assertTrue(attempt.tap(2).isEmpty())
+            assertTrue(attempt.tap(2).isEmpty())
+            assertEquals(listOf(ChineseChessSoundCue.CAPTURE), attempt.tap(12))
+            assertEquals(listOf(ChineseChessSoundCue.DEFEAT), attempt.endChain())
+            assertTrue(attempt.tap(22).isEmpty())
+        }
+        TigerGoatEndgameAttempt(TigerGoatEndgamePuzzle.TURNING_DOUBLE_CAPTURE).use { attempt ->
+            assertTrue(attempt.tap(6).isEmpty())
+            assertEquals(listOf(ChineseChessSoundCue.CAPTURE), attempt.tap(8))
+            assertEquals(listOf(ChineseChessSoundCue.VICTORY), attempt.tap(18))
+            assertTrue(attempt.endChain().isEmpty())
+        }
+    }
+
+    @Test fun forcedRepliesKeepPlayerAndTigerSoundsInOrder() {
+        val moves = listOf(ChineseChessSoundCue.MOVE, ChineseChessSoundCue.MOVE)
+        TigerGoatEndgameAttempt(TigerGoatEndgamePuzzle.BOTTOM_EDGE).use { attempt ->
+            assertEquals(moves, attempt.tap(20))
+            assertEquals(listOf(ChineseChessSoundCue.VICTORY), attempt.tap(21))
+            assertTrue(attempt.tap(21).isEmpty())
+        }
+        TigerGoatEndgameAttempt(TigerGoatEndgamePuzzle.SOUTH_BAIT).use { attempt ->
+            assertTrue(attempt.tap(8).isEmpty())
+            assertEquals(listOf(ChineseChessSoundCue.MOVE, ChineseChessSoundCue.CAPTURE), attempt.tap(9))
+            assertTrue(attempt.tap(13).isEmpty())
+            assertEquals(moves, attempt.tap(14))
+            assertTrue(attempt.tap(23).isEmpty())
+            assertEquals(listOf(ChineseChessSoundCue.VICTORY), attempt.tap(24))
+        }
+        TigerGoatEndgameAttempt(TigerGoatEndgamePuzzle.MOUNTAIN_GATE).use { attempt ->
+            assertTrue(attempt.tap(0).isEmpty())
+            assertEquals(listOf(ChineseChessSoundCue.DEFEAT), attempt.tap(1))
+        }
+    }
+
+    @Test fun liveMuteReleasesThePuzzlePlayerAndEnablingDoesNotReplayAMove() {
+        val enabled = mutableStateOf(true)
+        fun audio() = ParcelFileDescriptor.AutoCloseInputStream(
+            InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("dumpsys audio")
+        ).bufferedReader().use { it.readText() }
+        val player = Regex("new player piid:(\\d+)[^\\r\\n]*package:com\\.masterofchessstrategy[^\\r\\n]*")
+        fun latest() = player.findAll(audio()).lastOrNull()?.groupValues?.get(1)
+        runBlocking { database.tigerGoatEndgameProgressDao().save(TigerGoatEndgameProgress(8).toRow()) }
+        compose.activityRule.scenario.onActivity { activity ->
+            activity.setContent { TigerGoatEndgameRoute(database, enabled.value) {} }
+        }
+        val level = "tiger_goat_endgame_bottom-edge"
+        awaitTag(level)
+        val previous = latest()
+        compose.onNodeWithTag(level).performScrollTo().performClick()
+        awaitTag("tiger_goat_board")
+        compose.waitUntil(5_000) { latest()?.let { it != previous } == true }
+        val first = checkNotNull(latest())
+        tap(20)
+        compose.waitUntil(5_000) { "player piid:$first event:started" in audio() }
+        compose.runOnIdle { enabled.value = false }
+        compose.waitUntil(5_000) { "releasing player piid:$first" in audio() }
+        tap(21)
+        awaitTag("tiger_goat_endgame_completed")
+        assertEquals(first, latest())
+        compose.runOnIdle { enabled.value = true }
+        compose.waitUntil(5_000) { latest()?.let { it != first } == true }
+        val second = checkNotNull(latest())
+        compose.onNodeWithText("返回关卡").assertIsDisplayed().assertIsEnabled().performClick()
+        compose.waitUntil(5_000) { "releasing player piid:$second" in audio() }
+        assertFalse("player piid:$second event:started" in audio())
     }
 
     @Test fun eachOriginalPositionHasExactlyOneNativeWinningAction() {

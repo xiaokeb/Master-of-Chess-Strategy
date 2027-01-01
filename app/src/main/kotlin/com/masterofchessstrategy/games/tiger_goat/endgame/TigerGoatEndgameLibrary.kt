@@ -1,6 +1,7 @@
 package com.masterofchessstrategy.games.tiger_goat.endgame
 
 import com.masterofchessstrategy.engine.games.tiger_goat.NativeTigerGoatSession
+import com.masterofchessstrategy.game.ChineseChessSoundCue
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatActionKind
 import com.masterofchessstrategy.games.tiger_goat.NativeTigerGoatRulesSession
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatGameController
@@ -250,9 +251,33 @@ internal class TigerGoatEndgameAttempt(val puzzle: TigerGoatEndgamePuzzle, mirro
             }
         }
 
-    fun tap(point: Int) {
-        if (result != TigerGoatEndgameResult.PLAYING) return
+    fun tap(point: Int) = act {
         controller.onPointTap(point)
+        replyIfForced()
+    }
+
+    fun endChain() = act { controller.endChain() }
+
+    // 按实际提交的动作发声。选中、取消和非法点击不增加原生动作数。
+    private inline fun act(action: () -> Unit): List<ChineseChessSoundCue> {
+        if (result != TigerGoatEndgameResult.PLAYING) return emptyList()
+        val count = rules.actionCount
+        val captured = board.value.captured
+        action()
+        val added = rules.actionCount - count
+        if (added == 0) return emptyList()
+        val last = when (result) {
+            TigerGoatEndgameResult.SOLVED -> ChineseChessSoundCue.VICTORY
+            TigerGoatEndgameResult.MISSED -> ChineseChessSoundCue.DEFEAT
+            TigerGoatEndgameResult.PLAYING -> if (board.value.captured > captured) {
+                ChineseChessSoundCue.CAPTURE
+            } else ChineseChessSoundCue.MOVE
+        }
+        // 同一次点击只有摆羊或移羊后才可能追加唯一虎步。
+        return if (added == 2) listOf(ChineseChessSoundCue.MOVE, last) else listOf(last)
+    }
+
+    private fun replyIfForced() {
         // 只执行题目要求的唯一虎步。有多种应手时，不能替玩家挑选有利分支。
         if (!puzzle.forcedTigerStep || rules.actionCount >= puzzle.maxActions) return
         val state = rules.snapshot()
@@ -264,10 +289,6 @@ internal class TigerGoatEndgameAttempt(val puzzle: TigerGoatEndgamePuzzle, mirro
         lastReplyCaptured = capture
         controller.onPointTap(reply.from)
         controller.onPointTap(reply.to)
-    }
-
-    fun endChain() {
-        if (result == TigerGoatEndgameResult.PLAYING) controller.endChain()
     }
 
     override fun close() = controller.close()

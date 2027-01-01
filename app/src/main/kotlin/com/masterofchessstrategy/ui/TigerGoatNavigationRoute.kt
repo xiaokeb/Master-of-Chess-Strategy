@@ -95,7 +95,7 @@ internal fun TigerGoatNavigationRoute(
             val progress = remember(database) { TigerGoatTutorialProgress(database) }
             TigerGoatTutorialScreen(progress, onBack = { page = TigerGoatPage.MODES }, backLabel = "返回模式选择")
         }
-        TigerGoatPage.ENDGAME -> TigerGoatEndgameRoute(database, onBack = { page = TigerGoatPage.MODES })
+        TigerGoatPage.ENDGAME -> TigerGoatEndgameRoute(database, soundEnabled) { page = TigerGoatPage.MODES }
     }
 }
 

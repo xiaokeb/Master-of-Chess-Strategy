@@ -38,17 +38,25 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import com.masterofchessstrategy.data.MocsDatabase
+import com.masterofchessstrategy.game.ChineseChessSoundCue
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatBoard
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatPhase
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatStorageEpochGate
 import com.masterofchessstrategy.progress.EndgameRewardTotals
+import com.masterofchessstrategy.ui.ChineseChessSoundEffect
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun TigerGoatEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
+internal fun TigerGoatEndgameRoute(database: MocsDatabase, soundEnabled: Boolean, onBack: () -> Unit) {
     val context = LocalContext.current.applicationContext
     val gate = remember(database) { TigerGoatStorageEpochGate.forDatabase(database) }
     val epoch by gate.epoch.collectAsState()
@@ -56,12 +64,16 @@ internal fun TigerGoatEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
         val repository = remember(context, database) {
             RoomTigerGoatEndgameProgressRepository(database, TigerGoatEndgameLegacySource.from(context, database))
         }
-        TigerGoatEndgameRoute(repository, onBack)
+        TigerGoatEndgameRoute(repository, soundEnabled, onBack)
     }
 }
 
 @Composable
-internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepository, onBack: () -> Unit) {
+internal fun TigerGoatEndgameRoute(
+    repository: TigerGoatEndgameProgressRepository,
+    soundEnabled: Boolean,
+    onBack: () -> Unit,
+) {
     var mirrored by rememberSaveable { mutableStateOf(false) }
     var selection by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedTheme by rememberSaveable { mutableStateOf<String?>(null) }
@@ -243,6 +255,7 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
                         }
                     }
                     TigerGoatEndgameBoard(puzzle, Modifier.weight(1f), activeDailyDate, saving, saved, saveFailed,
+                        soundEnabled = soundEnabled,
                         rewards = loaded.endgameRewards,
                         mirrored = mirrored, onSwitchSide = { mirrored = !mirrored },
                         onRestart = { attemptNumber++ }, onSolved = ::save)
@@ -260,6 +273,7 @@ private fun TigerGoatEndgameBoard(
     saving: Boolean,
     saved: Boolean,
     saveFailed: Boolean,
+    soundEnabled: Boolean,
     rewards: EndgameRewardTotals,
     onRestart: () -> Unit,
     onSolved: () -> Unit,
@@ -293,10 +307,26 @@ private fun TigerGoatEndgameBoard(
     }
 
     val board by attempt.board.collectAsState()
+    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val audible = soundEnabled && lifecycle.isAtLeast(Lifecycle.State.STARTED)
+    val sounds = remember(attempt) { MutableSharedFlow<List<ChineseChessSoundCue>>(extraBufferCapacity = 4) }
+    if (audible) {
+        // 只延后同一步的虎方应手。静音、后台或离开本题即取消待播事件。
+        val playback = remember(sounds) {
+            sounds.transform { cues ->
+                cues.forEachIndexed { index, cue ->
+                    if (index > 0) delay(100)
+                    emit(cue)
+                }
+            }
+        }
+        ChineseChessSoundEffect(playback, enabled = true)
+    }
     var result by remember(attempt) { mutableStateOf(TigerGoatEndgameResult.PLAYING) }
-    fun takeAction(action: () -> Unit) {
+    fun takeAction(action: () -> List<ChineseChessSoundCue>) {
         if (result != TigerGoatEndgameResult.PLAYING) return
-        action()
+        val cues = action()
+        if (audible && cues.isNotEmpty()) sounds.tryEmit(cues)
         result = attempt.result
         if (result == TigerGoatEndgameResult.SOLVED) onSolved()
     }
