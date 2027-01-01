@@ -1,0 +1,93 @@
+{
+  "base": "ebdde814d4d288768cc4a8a353bf38d1efceb57d",
+  "evidence_root": ".build/go-upgrade-december1",
+  "evidence": [
+    {
+      "sha256": "624f3ec20bcad724fcc7a537e7cef644f6474f5d8821d283b2eb7c08ce798cd1",
+      "path": "build.log"
+    },
+    {
+      "sha256": "9fb3761636f995a6b91f732a4c338aa74276afc2c3745c6675055e85ccbd59a8",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "1ad068a06775e779fe682f073a088391b1b1bcf63e72444ab24fe54b4460ebc4",
+      "path": "pixel/regular/identity.txt"
+    },
+    {
+      "sha256": "9dfe80a11d9c1b01f3d6ccc7fbc05b8636b0fd28b7375f904f75eb1794dc2298",
+      "path": "pixel/regular/interrupted-instrumentation.log"
+    },
+    {
+      "sha256": "adf99f9993ffab2c0fc2d83202fbed5d5e0c27f8bed0b59b06b4a25b868ae8b3",
+      "path": "pixel/regular/restored-instrumentation.log"
+    },
+    {
+      "sha256": "ecbef07506ce979d2688848b1dd1bf92d44420298140ad945decce15ef277838",
+      "path": "pixel/upgrade/identity.txt"
+    },
+    {
+      "sha256": "1620a75e282fba4e4ad544d1742e07372b4a12b0d5da0a83cb3d0c6098d1e041",
+      "path": "pixel/upgrade/installed.txt"
+    },
+    {
+      "sha256": "9dfe80a11d9c1b01f3d6ccc7fbc05b8636b0fd28b7375f904f75eb1794dc2298",
+      "path": "pixel/upgrade/interrupted-instrumentation.log"
+    },
+    {
+      "sha256": "246ea8a0abf32c3f7c2840a65319c80d4b1305454a1e4ab70e6996becf6b0126",
+      "path": "pixel/upgrade/next-master.png"
+    },
+    {
+      "sha256": "f76a48aadd3e099e1797792ccf386b2b1ece439b28e9cefbf9aab6a0a5aaf040",
+      "path": "pixel/upgrade/preserved-master.png"
+    },
+    {
+      "sha256": "c24c6e4f35c816af139809e2046592ff8915500b1f0c2f031b21b1d8d834d278",
+      "path": "pixel/upgrade/restored-instrumentation.log"
+    },
+    {
+      "sha256": "42d2634d9e5e7554fc6e5933271c6ec28c417d8c67d5f014fed4e1c9b41f6afd",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameProgressTest.xml"
+    }
+  ],
+  "distribution": "source-only",
+  "test": {
+    "lint_warnings": 25,
+    "cases": [
+      "31-to-34",
+      "34-to-34"
+    ],
+    "lint_errors": 0,
+    "lint_hints": 2,
+    "installs": [
+      "chapters com.masterofchessstrategy ada64d79a96622e98cd013d7a6968a27687b59b0899de0866ee83b360c5d6c52",
+      "chapters com.masterofchessstrategy.test 8eb5747bc808c58ceef2f952783d72adfbbc24cdda8be017b41af0c0be532738",
+      "expansion com.masterofchessstrategy 86727dc163767b4d1c9d31b9f15122f0f2774b349a8f839018a176029918006f",
+      "expansion com.masterofchessstrategy.test 81bd537efedbcc06695d32c4ed4d86d0acbfee35c94b7fcdf20a01d512167af0"
+    ],
+    "apks": {
+      "app-debug-androidTest.apk": "81bd537efedbcc06695d32c4ed4d86d0acbfee35c94b7fcdf20a01d512167af0",
+      "app-debug.apk": "86727dc163767b4d1c9d31b9f15122f0f2774b349a8f839018a176029918006f"
+    },
+    "instrumented_tests": 2,
+    "unit_tests": 14,
+    "model": "Pixel_7_Pro"
+  },
+  "tag": "v0.1.0-go-upgrade.1",
+  "feature_branch": "codex/go-upgrade",
+  "overlays": [
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoEndgameProcessRestartTest.kt",
+      "sha256": "ea8e809f63154a88c80881d715eb7227e53a5af5987068d30a2812c9ac00e578"
+    },
+    {
+      "path": "tools/android/go/test-endgame-process-restart.ps1",
+      "sha256": "b83ab6cb08a8a57a5ab6ffddd8fabdb9c08c821dac8cbad1d07861d73b0b9715"
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory)][string]$Adb,
     [Parameter(Mandatory)][ValidatePattern('^emulator-\d+$')][string]$Device,
-    [Parameter(Mandatory)][string]$OutputDirectory
+    [Parameter(Mandatory)][string]$OutputDirectory,
+    [string]$UpgradeTestApk
 )
 
 $ErrorActionPreference = 'Stop'
@@ -22,13 +23,62 @@ $output = (New-Item -ItemType Directory -Path $OutputDirectory).FullName
 $stageLog = Join-Path $output 'interrupted-instrumentation.log'
 $ready = "files/go-endgame-restart-$token.pid"
 
-# Observe the driver and the checkpoint from this PowerShell session.
-$stage = Start-ThreadJob -ArgumentList $adbExecutable,$Device,"$testClass#saveAndWaitForProcessDeath",$token,$runner,$stageLog -ScriptBlock {
-    param($adbPath, $serial, $case, $testToken, $instrumentRunner, $log)
-    & $adbPath -s $serial shell am instrument -w -r -e class $case -e goEndgameRestartToken $testToken $instrumentRunner *> $log
-    $LASTEXITCODE
+# Optional installation test for the archived 31- and 34-puzzle builds.
+# The current test APK must match the 34-puzzle app's test interfaces.
+function Get-UpgradePair([string]$Milestone, [string]$TestOverride) {
+    $root = (Resolve-Path "$PSScriptRoot/../../..").Path
+    $file = Join-Path $root "docs/releases/manifests/v0.1.0-go-$Milestone.1.json"
+    $manifest = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
+    $pair = foreach ($name in 'app-debug.apk', 'app-debug-androidTest.apk') {
+        $test = $name -eq 'app-debug-androidTest.apk'
+        $override = $test -and $TestOverride
+        $path = if ($override) { $TestOverride } else { Join-Path $root $manifest.evidence_root $name }
+        $resolved = (Resolve-Path -LiteralPath $path).Path
+        $sha = (Get-FileHash -LiteralPath $resolved -Algorithm SHA256).Hash.ToLowerInvariant()
+        if (!$override -and $sha -cne $manifest.test.apks.$name) { throw "Archive mismatch: $name" }
+        [pscustomobject]@{ Path=$resolved; Sha=$sha; Package=if ($test) { "$app.test" } else { $app } }
+    }
+    return $pair
 }
+
+function Assert-InstalledApk($Apk) {
+    $remote = (Invoke-Device @('shell','pm','path',$Apk.Package)) -replace '^package:', ''
+    if (!$remote.StartsWith('/data/app/') -or $remote.Contains("`n")) { throw 'Expected a single installed APK' }
+    $digest = ((Invoke-Device @('shell','sha256sum',$remote)) -split '\s+')[0]
+    if ($digest -cne $Apk.Sha) { throw "Installed APK mismatch: $($Apk.Package)" }
+}
+
+function Install-UpgradePair($Pair, [string]$Label) {
+    foreach ($apk in $Pair) {
+        if ((Invoke-Device @('install','-r','-t',$apk.Path)) -notmatch '(?m)^Success\s*$') {
+            throw "Install failed: $($apk.Package)"
+        }
+        Assert-InstalledApk $apk
+        "$Label $($apk.Package) $($apk.Sha)" | Add-Content -LiteralPath "$output/installed.txt"
+    }
+}
+
+if ($UpgradeTestApk) {
+    if ((Invoke-Device @('emu','avd','name')) -notmatch '(?m)^Pixel_7_Pro\s*$') { throw 'Expected Pixel_7_Pro' }
+    $before = Get-UpgradePair 'chapters' ''
+    $after = Get-UpgradePair 'expansion' $UpgradeTestApk
+    Assert-InstalledApk $after[0]
+    try {
+        Install-UpgradePair $before 'chapters'
+    } catch {
+        Install-UpgradePair $after 'recovery'
+        throw
+    }
+}
+
+# Observe the driver and the checkpoint from this PowerShell session.
+$stage = $null
 try {
+    $stage = Start-ThreadJob -ArgumentList $adbExecutable,$Device,"$testClass#saveAndWaitForProcessDeath",$token,$runner,$stageLog -ScriptBlock {
+        param($adbPath, $serial, $case, $testToken, $instrumentRunner, $log)
+        & $adbPath -s $serial shell am instrument -w -r -e class $case -e goEndgameRestartToken $testToken $instrumentRunner *> $log
+        $LASTEXITCODE
+    }
     $deadline = [Diagnostics.Stopwatch]::StartNew()
     $ownerPid = $null
     while ($stage.State -in @('NotStarted', 'Running') -and $deadline.Elapsed.TotalSeconds -lt 45) {
@@ -52,17 +102,27 @@ try {
     "token=$token interrupted_pid=$ownerPid instrument_exit=$stageExit" |
         Set-Content -LiteralPath (Join-Path $output 'identity.txt')
 } finally {
-    Remove-Job $stage -Force
+    if ($stage) { Remove-Job $stage -Force }
+    if ($UpgradeTestApk) { Install-UpgradePair $after 'expansion' }
 }
 
 $verifyLog = Join-Path $output 'restored-instrumentation.log'
 $verifyArguments = @('shell','am','instrument','-w','-r','-e','class',"$testClass#reopenCheckpointAfterProcessDeath",
     '-e','goEndgameRestartToken',$token,$runner)
+if ($UpgradeTestApk) {
+    $verifyArguments = $verifyArguments[0..($verifyArguments.Count - 2)] + @('-e','goChapterUpgrade','31-to-34',$runner)
+}
 & $adbExecutable -s $Device @verifyArguments *> $verifyLog
 $verifyExit = $LASTEXITCODE
 $restored = Get-Content -LiteralPath $verifyLog -Raw
 if ($verifyExit -or $restored -notmatch '(?m)^OK \(1 test\)\s*$' -or
     $restored -notmatch 'INSTRUMENTATION_CODE: -1' -or $restored -match 'FAILURES!!!|shortMsg=|INSTRUMENTATION_FAILED') {
     throw "Restore verification failed. See $verifyLog"
+}
+if ($UpgradeTestApk) {
+    foreach ($label in 'preserved-master','next-master') {
+        $remote = "/sdcard/Android/data/$app/files/$token-$label.png"
+        $null = Invoke-Device @('pull',$remote,"$output/$label.png")
+    }
 }
 Get-Content -LiteralPath $verifyLog -Tail 12

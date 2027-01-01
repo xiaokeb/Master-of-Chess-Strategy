@@ -1,8 +1,13 @@
 package com.masterofchessstrategy.ui
 
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Process
 import android.util.AtomicFile
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
@@ -89,9 +94,13 @@ class GoEndgameProcessRestartTest {
             compose.onNodeWithTag("go_intersection_5_4").performClick()
             awaitText("go_endgame_completed", "本关完成")
             val saved = runBlocking { repository.load() }
-            assertEquals(preceding + puzzle.id, saved.completedIds)
             assertTrue(saved.blackMoves.isEmpty())
-            awaitText("go_endgame_rewards", "33 星 · 1220 分")
+            if (argument("goChapterUpgrade") == "31-to-34") {
+                verifyChapterUpgrade(repository)
+            } else {
+                assertEquals(preceding + puzzle.id, saved.completedIds)
+                awaitText("go_endgame_rewards", "33 星 · 1220 分")
+            }
         }
         runBlocking {
             awaitLocalDataWriters(LocalDataWriterRegistry.forDatabase(database).snapshot()) { }
@@ -101,6 +110,43 @@ class GoEndgameProcessRestartTest {
         assertTrue(context.deleteDatabase(databaseName))
         marker.delete()
         File(context.cacheDir, "go-local-ui-$token-legacy").delete()
+    }
+
+    // The old APK staged this master puzzle before the three new hard exercises existed.
+    private fun verifyChapterUpgrade(repository: RoomGoEndgameProgressRepository) {
+        val added = listOf("split-countercapture", "four-arm-link", "corner-eye-capture")
+        val lastMaster = "edge-four-move-chase"
+        val oldClears = preceding - added.toSet() + puzzle.id
+        val restored = runBlocking { repository.load() }
+        assertEquals(oldClears, restored.completedIds)
+        assertTrue(!restored.isUnlocked(lastMaster))
+        awaitText("go_endgame_rewards", "30 星 · 1100 分")
+        capture("preserved-master")
+
+        added.forEachIndexed { index, id ->
+            val next = checkNotNull(GoEndgameLibrary.puzzle(id))
+            compose.onNodeWithText("下一关").performScrollTo().performClick()
+            awaitText("go_endgame_title", next.title)
+            compose.onNodeWithTag("go_intersection_${next.answer.x}_${next.answer.y}").performClick()
+            awaitText("go_endgame_completed", "本关完成")
+            val updated = runBlocking { repository.load() }
+            assertEquals(oldClears + added.take(index + 1), updated.completedIds)
+            assertEquals(index == added.lastIndex, updated.isUnlocked(lastMaster))
+        }
+        compose.onNodeWithText("下一关").performScrollTo().performClick()
+        awaitText("go_endgame_title", checkNotNull(GoEndgameLibrary.puzzle(lastMaster)).title)
+        awaitText("go_endgame_rewards", "33 星 · 1220 分")
+        assertEquals(lastMaster, runBlocking { repository.load().lastPuzzleId })
+        capture("next-master")
+    }
+
+    private fun capture(label: String) {
+        compose.onNodeWithTag("go_endgame_rewards").performScrollTo()
+        compose.waitForIdle()
+        val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+        File(context.getExternalFilesDir(null), "$token-$label.png").outputStream().use {
+            check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+        }
     }
 
     private fun open(): ActivityScenario<GoLocalDataCheckActivity> =
