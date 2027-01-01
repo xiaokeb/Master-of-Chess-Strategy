@@ -71,6 +71,41 @@ class TigerGoatDailyEndgameTest {
     private fun roundTrip(progress: TigerGoatEndgameProgress) =
         TigerGoatEndgameProgressCodec.decode(TigerGoatEndgameProgressCodec.encode(progress))
 
+    @Test fun olderSavesKeepOnlyThePreviouslyOpenMasterUntilTheNewChapterIsCleared() {
+        val codec = TigerGoatEndgameProgressCodec
+        val levels = TigerGoatEndgamePuzzle.entries
+        val gate = TigerGoatEndgamePuzzle.MOUNTAIN_GATE
+        val fresh = codec.decode(codec.encode(TigerGoatEndgameProgress(17)))
+        assertFalse(fresh.isOpen(levels[17]))
+        for (count in 17..22) {
+            val ids = levels.take(count).joinToString(",") { it.id }
+            val last = levels[minOf(count, 21)]
+            for (bytes in listOf(wire("TGEP\n1\n$ids\n"), wire("TGEP\n2\n$ids\n2027-01-01\n${last.id}\n"))) {
+                var saved = codec.decode(bytes)
+                assertArrayEquals(bytes, codec.encode(saved))
+                assertEquals(gate, saved.next)
+                assertEquals(370 + (count - 17) * 80, saved.endgameRewards.score)
+                val rotated = saved.selectDaily(LocalDate.ofEpochDay(17))
+                assertEquals(gate, codec.decode(codec.encode(rotated)).daily?.puzzle)
+                saved = codec.decode(codec.encode(saved.complete(last)))
+                assertEquals(saved, saved.complete(last))
+                if (count < 21) assertFalse(saved.isOpen(levels[count + 1]))
+                repeat(5) { saved = codec.decode(codec.encode(saved.complete(levels[22 + it]))) }
+                assertEquals(TigerGoatEndgameProgress(minOf(count + 1, 22) + 5, saved.daily), saved)
+            }
+        }
+    }
+
+    @Test fun impossibleChapterStatesAreRejectedEvenWithMatchingChecksums() {
+        val ids = TigerGoatEndgamePuzzle.entries.take(22).joinToString(",") { it.id }
+        for (payload in listOf(
+            "TGEP\n2\n$ids\n2027-01-01\nmountain-gate\n",
+            "TGEP\n3\n$ids\n\n\n5\n1\n",
+            "TGEP\n3\n$ids\n2027-01-01\nlower-corner\n5\n0\n",
+            "TGEP\n3\n$ids\n\n\n-\n0\n",
+        )) assertThrows(IOException::class.java) { TigerGoatEndgameProgressCodec.decode(wire(payload)) }
+    }
+
     private fun wire(payload: String): ByteArray {
         val crc = CRC32().apply { update(payload.toByteArray()) }.value.toString(16).padStart(8, '0')
         return "$payload$crc\n".toByteArray()

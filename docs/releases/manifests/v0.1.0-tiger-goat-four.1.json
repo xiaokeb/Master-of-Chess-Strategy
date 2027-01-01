@@ -1,0 +1,171 @@
+{
+  "base": "d1552a96850a058bb920fa2938d7ff0e62f9c174",
+  "tag": "v0.1.0-tiger-goat-four.1",
+  "distribution": "source-only",
+  "test": {
+    "restored_font": "1.0",
+    "lint_warnings": 25,
+    "instrumented_tests": 26.0,
+    "apks": {
+      "app-debug.apk": "7d7892ee80972731012fe3a86efc89d6c1b2adf79b1ba3bd5260811cd069d0ef",
+      "app-debug-androidTest.apk": "03a14a47098554682a53648696ea18a78e1066caef320feb14e7e7fd1ad1224a"
+    },
+    "runs": [
+      {
+        "selector": "com.masterofchessstrategy.games.tiger_goat.TigerGoatBlockadeInstrumentedTest,com.masterofchessstrategy.games.tiger_goat.TigerGoatEndgameBackupInstrumentedTest,com.masterofchessstrategy.games.tiger_goat.TigerGoatIntermediateEndgamePlayInstrumentedTest#officialChaptersUnlockNativeChainsAndGoatBlockades,com.masterofchessstrategy.games.tiger_goat.TigerGoatEndgameInstrumentedTest",
+        "count": 25,
+        "font": "1.0"
+      },
+      {
+        "selector": "com.masterofchessstrategy.games.tiger_goat.TigerGoatIntermediateEndgamePlayInstrumentedTest#officialChaptersUnlockNativeChainsAndGoatBlockades",
+        "count": 1,
+        "font": "1.5"
+      }
+    ],
+    "unit_tests": 16,
+    "model": "Pixel_7_Pro",
+    "lint_errors": 0
+  },
+  "feature_branch": "codex/tiger-goat-four",
+  "evidence_root": ".build/tiger-four-december1",
+  "evidence": [
+    {
+      "sha256": "64a067fdd5e06e34cac0ea14052a60ddbb8004a034ff3243ed80c605e2f8dcff",
+      "path": "build.log"
+    },
+    {
+      "sha256": "a4c3180bbb8fc043c9fe94cbf72a2f0d6118a95c897264a397a688aaebf5175b",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "c91e4f0812e8c1b366a71fc394929f250cb749f3b4d49df8c518c73dbd2c1d5f",
+      "path": "pixel/font-1.0/corner-relay.png"
+    },
+    {
+      "sha256": "3f4e771f5ae160428f2b3546596930f9d5eecf3f8fd698dc3e0a979c44c84009",
+      "path": "pixel/font-1.0/cross-block.png"
+    },
+    {
+      "sha256": "86f9543e62eca50aa524fcb313719da4ebc0849b140c82109565f2011007f1ba",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "a674f4b154f1e15572dcdf35f5315929d924aa5f6095fde3cbb947db571a5016",
+      "path": "pixel/font-1.0/four-grid.png"
+    },
+    {
+      "sha256": "2d2bc3fec937f4843a350633a51d004112e9a0c434584acfc404768a726ae683",
+      "path": "pixel/font-1.0/four-master.png"
+    },
+    {
+      "sha256": "9af4f013d7ca5c668b38eb926f8eaca9f21c48e09889c908e5f6345f9ab6a2d8",
+      "path": "pixel/font-1.0/lower-corner.png"
+    },
+    {
+      "sha256": "1f9412d263df91ae03b4d71bcd2f44402647d1cbbdb89b0baeda8199cf63e1d1",
+      "path": "pixel/font-1.0/mountain-gate.png"
+    },
+    {
+      "sha256": "5b87ceec8f326cb6b2f4e2e4fb62a238c25f813adc1f4c3143c4dd76d710dc90",
+      "path": "pixel/font-1.0/north-edge.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "96fa155fdae44c9c02e13385eb332bb018e5d8cea30022feeb95f6e5edae4e1b",
+      "path": "pixel/font-1.5/corner-relay.png"
+    },
+    {
+      "sha256": "f4dc08b9e423c77d03719617538cfabdad259cc07256dbd25e7c117b2a899da8",
+      "path": "pixel/font-1.5/cross-block.png"
+    },
+    {
+      "sha256": "bd2abdf05718f6d0a9a4e7e01bf58e9d32cdbd76fc59a172750855c163caa63b",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "b7b6c3dba5565834639c385b202131191f7627d3cdf9154ef9bcb74ad8f626db",
+      "path": "pixel/font-1.5/four-grid.png"
+    },
+    {
+      "sha256": "12aeb7b93a7f24d2f6204b5d223a24a76d913dcfab59ee289385d7541d35ae34",
+      "path": "pixel/font-1.5/four-master.png"
+    },
+    {
+      "sha256": "a6874bda5ef9caf38c946f262ca5675709cb3f8d93cb3283d0df87810dc0e1ba",
+      "path": "pixel/font-1.5/lower-corner.png"
+    },
+    {
+      "sha256": "cb29554dee3cf3ed6168667bc90deb4e2274a8920a434a644f1abccd208f1e46",
+      "path": "pixel/font-1.5/mountain-gate.png"
+    },
+    {
+      "sha256": "78fce3a387eccd13fec2d1e31d14261f6df3985d5e82fa27aa17ba7e9eeddd31",
+      "path": "pixel/font-1.5/north-edge.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "7930cdd6558c57421f0a12c519d12b1f672f90dcbb82c416c7baf31449f0f4ef",
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatDailyEndgameTest.xml"
+    },
+    {
+      "sha256": "3319f8e49a3dc654cebdc6c6a4bb7e0eefc34e7036db68808549aedf0aa84bbb",
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatDailyRotationTest.xml"
+    },
+    {
+      "sha256": "e914cb04c41aeeae8b7d6d7b84c9928ea8ac666e5400c7fcca89890c5283ac4f",
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameChallengesTest.xml"
+    },
+    {
+      "sha256": "4fb72383e1f4c712f6cab4d75338c9234b06e621ad8dedd701744ed09b6e9665",
+      "path": "host-tests.log"
+    }
+  ],
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/endgame/TigerGoatEndgameLibrary.kt",
+      "sha256": "3156999f07734d2b3440c336f3687d0b11601283f783259d2fcce9430cfdee22"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/endgame/TigerGoatEndgameRoute.kt",
+      "sha256": "10899ba9489cad087474cad2d04a1bf96866f5fcd9dce324002b23256368bcd6"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/tiger_goat/endgame/TigerGoatEndgameChallengesTest.kt",
+      "sha256": "9263f89ffdbbe73a6ef3f87f4d13dc20ad97d63e3ddd758ed5926b26c9949192"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/tiger_goat/TigerGoatIntermediateEndgamePlayInstrumentedTest.kt",
+      "sha256": "ea9ee03b262a64beec3773c8d907d94d79411026935b0962099594c8b2ff8bc4"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/tiger_goat/TigerGoatBlockadeInstrumentedTest.kt",
+      "sha256": "2abfe4eb448b549acd767d59113ab97e92f2c0ba617a542ac285e22dafafd849"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/endgame/TigerGoatEndgameProgress.kt",
+      "sha256": "cfb6ca0a4844fbf5a174b31a6375d1c52f184980249b5c9990d824343217e5a6"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/tiger_goat/endgame/TigerGoatDailyEndgameTest.kt",
+      "sha256": "a7a1b02f3d272b4fdbdb6d4d6e61c2ba5a63d6f3e062009ab12159565bda34c9"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/tiger_goat/endgame/TigerGoatDailyRotationTest.kt",
+      "sha256": "27942c94bd82b191af6d1f72f7c134c26ac57f00c37d7f9193143a2f06bf843d"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/tiger_goat/TigerGoatEndgameBackupInstrumentedTest.kt",
+      "sha256": "2564a4fd7c5e78a7f7094bcba9466c297976d02fd1be9106622ac039421feb3d"
+    }
+  ]
+}

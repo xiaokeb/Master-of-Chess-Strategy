@@ -8,11 +8,11 @@ class TigerGoatDailyRotationTest {
 
     @Test
     fun `daily selection covers all unlocked puzzles without repetition`() {
-        val totalEntries = TigerGoatEndgamePuzzle.entries.size
+        val totalEntries = TigerGoatEndgameChallenges.mainline.size
 
         for (completed in 0..totalEntries) {
             val unlockedCount = minOf(completed + 1, totalEntries)
-            val expectedSelections = TigerGoatEndgamePuzzle.entries.take(unlockedCount)
+            val expectedSelections = TigerGoatEndgameChallenges.mainline.take(unlockedCount)
             val startDate = LocalDate.ofEpochDay(-1)
 
             var progress = TigerGoatEndgameProgress(completed = completed)
@@ -44,7 +44,7 @@ class TigerGoatDailyRotationTest {
 
     @Test
     fun `encode decode preserves daily selection and rewards`() {
-        val totalEntries = TigerGoatEndgamePuzzle.entries.size
+        val totalEntries = TigerGoatEndgameChallenges.mainline.size
 
         for (completed in 0..totalEntries) {
             val unlockedCount = minOf(completed + 1, totalEntries)
@@ -65,7 +65,7 @@ class TigerGoatDailyRotationTest {
 
                 // 通关后可选题池扩大，重新打开当天挑战仍应保持原题。
                 if (completed < totalEntries) {
-                    val nextPuzzle = TigerGoatEndgamePuzzle.entries[completed]
+                    val nextPuzzle = TigerGoatEndgameChallenges.mainline[completed]
                     val afterComplete = restored.complete(nextPuzzle)
                     val saved = TigerGoatEndgameProgressCodec.encode(afterComplete)
                     val reopened = TigerGoatEndgameProgressCodec.decode(saved).selectDaily(date)

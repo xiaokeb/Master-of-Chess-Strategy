@@ -155,6 +155,36 @@ internal enum class TigerGoatEndgamePuzzle(
         TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
         "4d4f435402010102000302020002010200020200020002020202000200000000020200020002000000000200020102000037f74bf0",
         maxActions = 9, chapter = TigerGoatEndgameChapter.MASTER, forcedTigerStep = true, allowsTigerCapture = true,
+    ),
+    MOUNTAIN_GATE(
+        "mountain-gate", "横封山门", "羊先，四步内封住双虎。先收紧山口，再用斜步调羊。",
+        TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
+        "4d4f4354020101020003020002020102020200000000000002020202020200000202020202000000000200000002010000f1aff6e1",
+        maxActions = 7, chapter = TigerGoatEndgameChapter.HARD, forcedTigerStep = true,
+    ),
+    LOWER_CORNER(
+        "lower-corner", "南角接力", "羊先，四步内封住双虎。封好山口后，调两只羊配合。",
+        TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
+        "4d4f43540201010200030200020002020002000200020202000002000200000202010002020000000200020002010200008522dbe5",
+        maxActions = 7, chapter = TigerGoatEndgameChapter.HARD, forcedTigerStep = true,
+    ),
+    NORTH_EDGE(
+        "north-edge", "北沿换防", "羊先，四步内封住双虎。先转移北边的羊，再让后排补位。",
+        TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
+        "4d4f4354020101020003020002010202000200000002020202020200000200000002020002000200000002000201020000b1a472bc",
+        maxActions = 7, chapter = TigerGoatEndgameChapter.HARD, forcedTigerStep = true,
+    ),
+    CROSS_BLOCK(
+        "cross-block", "斜线回堵", "羊先，四步内封住双虎。先守住东侧，再从北边收口。",
+        TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
+        "4d4f4354020101020003020202010202020200000000000200020202020200000000000002020000020002000201020000f5fc4027",
+        maxActions = 7, chapter = TigerGoatEndgameChapter.HARD, forcedTigerStep = true,
+    ),
+    CORNER_RELAY(
+        "corner-relay", "角上接应", "羊先，四步内封住双虎。从北侧起步，轮流补住空点。",
+        TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
+        "4d4f43540201010200030200020200020200010000020002020002020202020200000002020000000000020002010200006fff65b4",
+        maxActions = 7, chapter = TigerGoatEndgameChapter.HARD, forcedTigerStep = true,
     );
 
     constructor(seed: TigerGoatIntermediateEndgameSeed) : this(
@@ -185,8 +215,12 @@ internal enum class TigerGoatEndgamePuzzle(
 }
 
 internal object TigerGoatEndgameChallenges {
+    // 枚举顺序固定已发布的题号，主线按篇章推进，同篇仍按题号排列。
+    val mainline = TigerGoatEndgamePuzzle.entries.sortedBy { it.chapter }
+    val masters = mainline.filter { it.chapter == TigerGoatEndgameChapter.MASTER }
+
     fun catalog(theme: TigerGoatEndgameTheme?, chapter: TigerGoatEndgameChapter? = null) =
-        TigerGoatEndgamePuzzle.entries.filter {
+        mainline.filter {
             (chapter == null || it.chapter == chapter) && (theme == null || it.theme == theme)
         }
 

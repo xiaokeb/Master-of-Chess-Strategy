@@ -251,6 +251,26 @@ class TigerGoatEndgameBackupInstrumentedTest {
         }
     }
 
+    @Test fun restoredMasterAccessSurvivesAnEarlyWinAndAnotherWholeBackup() = runBlocking {
+        val levels = TigerGoatEndgamePuzzle.entries
+        val ids = levels.take(18).joinToString(",") { it.id }
+        val body = "TGEP\n2\n$ids\n2027-01-01\neight-jumps\n"
+        val legacy = (body + crc(body) + "\n").toByteArray()
+        source.tigerGoatEndgameProgressDao().save(TigerGoatEndgameProgress().toRow().copy(payload = legacy))
+        backup(target).restore(backup(source).export(11))
+        val repository = progress(target)
+        val won = repository.complete(TigerGoatEndgamePuzzle.EIGHT_JUMPS)
+        assertEquals(EndgameRewardTotals(19, 19, 530), won.endgameRewards)
+        assertFalse(won.isOpen(TigerGoatEndgamePuzzle.SOUTH_BAIT))
+        val saved = repository.complete(TigerGoatEndgamePuzzle.MOUNTAIN_GATE)
+        backup(source).restore(backup(target).export(12))
+        val restored = progress(source)
+        assertEquals(saved, restored.load())
+        for (level in levels.slice(23..26)) restored.complete(level)
+        assertEquals(TigerGoatEndgamePuzzle.SOUTH_BAIT, restored.load().next)
+        assertEquals(TigerGoatEndgamePuzzle.EIGHT_JUMPS, restored.load().daily?.puzzle)
+    }
+
     private fun crc(payload: String): String = java.util.zip.CRC32().apply {
         update(payload.toByteArray(Charsets.UTF_8))
     }.value.toString(16).padStart(8, '0')

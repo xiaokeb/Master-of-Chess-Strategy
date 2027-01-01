@@ -147,7 +147,7 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
                     val chapterFilter = TigerGoatEndgameChapter.entries.firstOrNull { it.name == selectedChapter }
                     val catalog = TigerGoatEndgameChallenges.catalog(theme, chapterFilter)
                     val randomPool = TigerGoatEndgameChallenges.randomPool(catalog, loaded)
-                    val next = TigerGoatEndgamePuzzle.entries.getOrNull(loaded.completed)
+                    val next = loaded.next
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(selected = chapterFilter == null, onClick = { selectedChapter = null },
                             label = { Text("全部难度") }, modifier = Modifier.testTag("tiger_goat_endgame_chapter_all"))
@@ -198,6 +198,8 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
                                         for (level in levels) {
                                             val status = when {
                                                 loaded.isComplete(level) -> " · 已通关"
+                                                !loaded.isOpen(level) && level == TigerGoatEndgamePuzzle.SEVEN_JUMPS ->
+                                                    " · 完成困难篇后解锁"
                                                 !loaded.isOpen(level) -> " · 完成上一关后解锁"
                                                 else -> ""
                                             }
@@ -343,6 +345,7 @@ private fun TigerGoatEndgameBoard(
                                 }
                                 "$response，羊方还可走 $left 步。"
                             }
+                            puzzle.maxActions == 7 -> "只留唯一虎步，羊方还可走 ${4 - attempt.tigerReplies} 步。"
                             puzzle.maxActions == 5 && attempt.tigerReplies == 0 -> "请移羊，让虎只能走一步。"
                             puzzle.maxActions == 5 && attempt.tigerReplies == 1 -> "虎已退一步，请再逼退一次。"
                             attempt.tigerReplies > 0 && placing -> "虎已应手，请摆第二只羊。"
