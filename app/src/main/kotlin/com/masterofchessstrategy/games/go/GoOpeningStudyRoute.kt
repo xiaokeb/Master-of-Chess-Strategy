@@ -144,7 +144,8 @@ private fun GoOpeningStudyRoute(
         for (branch in branches.filter { frame.eventIndex >= it.sharedMoves }) {
             OutlinedButton(onClick = { model.controller.pause(); onBranch(branch) }, enabled = state.ready,
                 modifier = Modifier.testTag("go_opening_branch_${branch.line.id}")) {
-                Text("第 ${branch.sharedMoves} 手后改走：${branch.line.title}")
+                val point = branch.line.steps[branch.sharedMoves].point
+                Text("第 ${branch.sharedMoves} 手后改走：${branch.line.title}（第${point.y + 1}行第${point.x + 1}列）")
             }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

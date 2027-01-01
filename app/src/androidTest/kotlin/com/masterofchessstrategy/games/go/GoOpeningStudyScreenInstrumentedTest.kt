@@ -21,10 +21,13 @@ class GoOpeningStudyScreenInstrumentedTest {
         composeRule.onNodeWithTag("go_opening_line_9-corners-center").performScrollTo().performClick()
         composeRule.waitUntil(15_000) { composeRule.onAllNodesWithText("行棋 0 / 6 着 · 事件 0 / 6").fetchSemanticsNodes().isNotEmpty() }
         composeRule.onNodeWithTag("go_opening_start_auto").performScrollTo().assertIsNotEnabled()
-        composeRule.onNodeWithText("末步").performClick()
+        composeRule.onNodeWithText("末步").performScrollTo().assertIsDisplayed().performClick()
         composeRule.waitUntil(15_000) { composeRule.onAllNodesWithText("行棋 6 / 6 着 · 事件 6 / 6").fetchSemanticsNodes().isNotEmpty() }
         composeRule.onNodeWithTag("go_opening_explanation").assertExists()
-        composeRule.onNodeWithText("困难").performClick()
+        // 末步会展开可比较的分支，先让难度按钮滚入视口再点击。
+        val hard = composeRule.onNodeWithText("困难")
+        hard.performScrollTo().assertIsDisplayed().assertIsNotSelected().performClick()
+        hard.assertIsSelected()
         composeRule.onNodeWithTag("go_opening_start_auto").performScrollTo().performClick()
         composeRule.waitUntil(5_000) { started != null }
         val (opening, config) = checkNotNull(started)

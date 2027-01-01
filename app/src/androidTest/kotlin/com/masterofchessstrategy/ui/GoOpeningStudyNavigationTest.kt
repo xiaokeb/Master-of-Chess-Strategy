@@ -207,6 +207,16 @@ class GoOpeningStudyNavigationTest {
         sharedMoves = 5,
     )
 
+    @Test fun invasionTurnsAlongTopAndHandsWhiteToKataGo() = verifyBranchContinuation(
+        "19-invasion-block-top", "19-invasion-block-left", GoPlayer.WHITE, "4_3",
+        "第4行第5列，黑子，最后落点", "黑补在星位右侧", sharedMoves = 2,
+    )
+
+    @Test fun invasionTurnsAlongLeftAndHandsWhiteToKataGo() = verifyBranchContinuation(
+        "19-invasion-block-left", "19-invasion-block-top", GoPlayer.WHITE, "3_4",
+        "第5行第4列，黑子，最后落点", "黑补在星位下方", sharedMoves = 2,
+    )
+
     private fun verifyBranchContinuation(
         primaryId: String,
         branchId: String,
@@ -229,13 +239,20 @@ class GoOpeningStudyNavigationTest {
         awaitEvent("事件 0 / ${primary.steps.size}")
         compose.onNodeWithText("末步").performScrollTo().performClick()
         awaitEvent("事件 ${primary.steps.size} / ${primary.steps.size}")
-        compose.onNodeWithTag("go_opening_branch_${branch.id}").performScrollTo().performClick()
+        val move = branch.steps[sharedMoves].point
+        compose.onNodeWithTag("go_opening_branch_${branch.id}").performScrollTo()
+            .assertTextContains("第${move.y + 1}行第${move.x + 1}列", substring = true).performClick()
         awaitEvent("事件 $sharedMoves / ${branch.steps.size}")
         compose.onNodeWithTag("go_opening_start_auto").performScrollTo().assertIsNotEnabled()
         capture("${branch.boardSize}-shared-position")
         for (event in (sharedMoves + 1)..branch.steps.size) {
             compose.onNodeWithText("下一步").performScrollTo().performClick()
             awaitEvent("事件 $event / ${branch.steps.size}")
+            if (event == sharedMoves + 1) {
+                compose.onNodeWithTag("go_intersection_${move.x}_${move.y}")
+                    .assertContentDescriptionContains("最后落点", substring = true)
+                capture("${branch.boardSize}-first-change")
+            }
         }
         compose.onNodeWithTag("go_intersection_$lastIntersection").assertContentDescriptionEquals(lastDescription)
         compose.onNodeWithTag("go_opening_explanation").performScrollTo().assertTextContains(lastExplanation, substring = true)

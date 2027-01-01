@@ -7,9 +7,20 @@ import org.junit.Test
 class GoOpeningStudyLibraryTest {
     @Test fun authoredCatalogHasUniqueStableMetadataAcrossAllSupportedSizes() {
         val lines = GoOpeningStudyLibrary.lines
-        assertEquals(10, lines.size); assertEquals(lines.size, lines.map { it.id }.toSet().size)
+        assertEquals(12, lines.size); assertEquals(lines.size, lines.map { it.id }.toSet().size)
         assertEquals(setOf(9, 13, 19), lines.map { it.boardSize }.toSet())
         assertTrue(lines.all { it.steps.size >= 4 && it.title.isNotBlank() && it.focus.isNotBlank() })
+    }
+
+    @Test fun bothInvasionDirectionsStartAtTheSameCornerAndMirrorEveryStone() {
+        val top = checkNotNull(GoOpeningStudyLibrary.line("19-invasion-block-top"))
+        val left = checkNotNull(GoOpeningStudyLibrary.line("19-invasion-block-left"))
+        assertEquals(listOf(GoOpeningStudyBranch(left, 2)), GoOpeningStudyLibrary.branches(top))
+        assertEquals(listOf(GoOpeningStudyBranch(top, 2)), GoOpeningStudyLibrary.branches(left))
+        assertEquals(9, top.steps.size)
+        assertEquals(listOf(BoardPosition(3, 3), BoardPosition(2, 2), BoardPosition(3, 2)),
+            top.steps.take(3).map { it.point })
+        assertEquals(top.steps.map { BoardPosition(it.point.y, it.point.x) }, left.steps.map { it.point })
     }
 
     @Test fun branchesUseTheLastSharedMoveAndNeverCrossBoardSizes() {

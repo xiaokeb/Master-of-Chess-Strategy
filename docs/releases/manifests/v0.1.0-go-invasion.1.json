@@ -1,0 +1,173 @@
+{
+  "feature_branch": "codex/go-invasion",
+  "distribution": "source-only",
+  "evidence": [
+    {
+      "sha256": "245fd6694099f0c7b864151d9cb044e16d69932ee3de55481eae6c6b095d65ef",
+      "path": "build.log"
+    },
+    {
+      "sha256": "2845981b19bf7f382108c0bf40f99377a1b729fa0a12827af76c29f44adb2715",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "561da92913391b7e33e8e1e938ef293ecade95bbd6c813530f594103a4fb575a",
+      "path": "pixel/font-1.0/Left-branch-endpoint.png"
+    },
+    {
+      "sha256": "ef19b91fb0afef577f8d67b9e124292f3c7a744d2fabb31e29587bc3ebf34662",
+      "path": "pixel/font-1.0/Left-branch-katago.png"
+    },
+    {
+      "sha256": "a50d12bbb812c0637513675f10f95c1a53222878de5dfd4d0b5bdd0a885719ad",
+      "path": "pixel/font-1.0/Left-first-change.png"
+    },
+    {
+      "sha256": "3cd97750c548974de98578144d620a1b863548dad986a96a845d758c91f4a331",
+      "path": "pixel/font-1.0/Left-shared-position.png"
+    },
+    {
+      "sha256": "7a4eead415c2f313d6f9db6a607c6ed23f8fc2f1f7cd4ebb027cf0334335c028",
+      "path": "pixel/font-1.0/Left.log"
+    },
+    {
+      "sha256": "85d97a05ce1c3015ec80c7df5eeb3491357e096128b5cba6bed84d50299a28fa",
+      "path": "pixel/font-1.0/Top-branch-endpoint.png"
+    },
+    {
+      "sha256": "19fc70af6b964eba650569bd4f167b21edb5d9ef08bc78efada6c435f9f2eb25",
+      "path": "pixel/font-1.0/Top-branch-katago.png"
+    },
+    {
+      "sha256": "549700e936acbdcb20c880c272cac9a87353f2ea4feb7e66ee43514d9f68b5f6",
+      "path": "pixel/font-1.0/Top-first-change.png"
+    },
+    {
+      "sha256": "2bb46dfec002b360e7e402c0a9787db58f861ca9a344b90b0fb740774888462f",
+      "path": "pixel/font-1.0/Top-shared-position.png"
+    },
+    {
+      "sha256": "90f408da0df4c5353891f77d19f4933177d1c0f3a7fb64360fb3c58ea7e717a1",
+      "path": "pixel/font-1.0/Top.log"
+    },
+    {
+      "sha256": "b8835adf49dd1e829bb4afc920ba459c7b1e97454568588ebc6c68f2109a0844",
+      "path": "pixel/font-1.5/Left-branch-endpoint.png"
+    },
+    {
+      "sha256": "d9f81e9daecccc46f072b24deacd1b15b301a3bb17f9ca5e612a511dc833fdfa",
+      "path": "pixel/font-1.5/Left-branch-katago.png"
+    },
+    {
+      "sha256": "9f608d115ed834da2bb53509bf96d3e322178b17c2eb0f4b1b7eefa660c174f1",
+      "path": "pixel/font-1.5/Left-first-change.png"
+    },
+    {
+      "sha256": "7388de40b0ea582553d4adcdfe6c45b8f34f9b57f0d0d7aaa1c74b9f817acaf6",
+      "path": "pixel/font-1.5/Left-shared-position.png"
+    },
+    {
+      "sha256": "c96158d0dc7fd1a0522b3b14734613ef5b28ee8b6ba1e353fec9a0fbf9cd1f4e",
+      "path": "pixel/font-1.5/Left.log"
+    },
+    {
+      "sha256": "71575a0597bf821ed7766ee5e827ace1c5092e54538cc182c0ff2d3aaa6a80e3",
+      "path": "pixel/font-1.5/Top-branch-endpoint.png"
+    },
+    {
+      "sha256": "5457afd97c3d1eca4db2eec0752c2d5a3f2cdaf1ac98a6357e48f49c92e7016e",
+      "path": "pixel/font-1.5/Top-branch-katago.png"
+    },
+    {
+      "sha256": "d58b21e79f4ad9fe853408855c75569c9e22b51b4605708b7ae2267208c2bf7d",
+      "path": "pixel/font-1.5/Top-first-change.png"
+    },
+    {
+      "sha256": "ec04873d892b0a4a60e9c09b06c54f02733f9ec5a14ba472b9128c71a7873186",
+      "path": "pixel/font-1.5/Top-shared-position.png"
+    },
+    {
+      "sha256": "b52fe394b9f419e70b4198d918155e8c3c9b479125cfca1e9accf56721270c80",
+      "path": "pixel/font-1.5/Top.log"
+    },
+    {
+      "sha256": "3cb6aa9289780e1370dec4d2e2e253dfdd8eb525a653cd39d824e0a2ff77002a",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoAiOpeningTest.xml"
+    },
+    {
+      "sha256": "f5b19b7593b083db0b1958aeb31856f5c31a5fce40f187078a5183c0c1b50708",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoOpeningStudyLibraryTest.xml"
+    },
+    {
+      "sha256": "186809668505f847192ba35d5204cef63d00b648c350a849bb3ea286957f2bcd",
+      "path": "host-tests.log"
+    }
+  ],
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoOpeningStudyLibrary.kt",
+      "sha256": "dafdf38b4adecaada7e697c178b32d8d31c27fced5be5fec065231fe77c7bb65"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoOpeningStudyRoute.kt",
+      "sha256": "d98b28934de84341af34edd07dbf460548c9833ffe6d4aa7715eedaff67960de"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoOpeningStudyLibraryTest.kt",
+      "sha256": "7d62de7d37ea46229a0f42d6535c28ca957856729598494576146c03bf3c79a8"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/go/GoOpeningStudyNativeInstrumentedTest.kt",
+      "sha256": "898d0778b4927279cd798daaae7382e087ac475ed158021cf033d6ba6ea80a72"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/go/GoOpeningStudyScreenInstrumentedTest.kt",
+      "sha256": "b64dcaf84f2fcb05d00809537bb1381214ae81bb99a3ee43b31e5c409540a7ea"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoOpeningStudyNavigationTest.kt",
+      "sha256": "2d0dbab048cbdae61281c360a082dfd38fdbd87a010f8f83e4bba8ccf3540630"
+    }
+  ],
+  "tag": "v0.1.0-go-invasion.1",
+  "test": {
+    "unit_tests": 21,
+    "model": "Pixel_7_Pro_Go33",
+    "lint_errors": 0,
+    "lint_warnings": 25,
+    "instrumented_tests": 6.0,
+    "runs": [
+      {
+        "count": 3,
+        "font": "1.0",
+        "selector": "com.masterofchessstrategy.ui.GoOpeningStudyNavigationTest#invasionTurnsAlongTopAndHandsWhiteToKataGo,com.masterofchessstrategy.games.go.GoOpeningStudyNativeInstrumentedTest,com.masterofchessstrategy.games.go.GoOpeningStudyScreenInstrumentedTest"
+      },
+      {
+        "count": 1,
+        "font": "1.0",
+        "selector": "com.masterofchessstrategy.ui.GoOpeningStudyNavigationTest#invasionTurnsAlongLeftAndHandsWhiteToKataGo"
+      },
+      {
+        "count": 1,
+        "font": "1.5",
+        "selector": "com.masterofchessstrategy.ui.GoOpeningStudyNavigationTest#invasionTurnsAlongTopAndHandsWhiteToKataGo"
+      },
+      {
+        "count": 1,
+        "font": "1.5",
+        "selector": "com.masterofchessstrategy.ui.GoOpeningStudyNavigationTest#invasionTurnsAlongLeftAndHandsWhiteToKataGo"
+      }
+    ],
+    "apks": {
+      "app-debug.apk": "f6526e5bb177ca0db3be0091dee9b77752bbcf8d62d16ea4bf94640fd301d82e",
+      "app-debug-androidTest.apk": "7c1f407b71a3e5f8a36ab0359a3f9343c4b406ffaf4fa2a7fa68ecf6f35fd32b"
+    },
+    "restored_font": "1.0"
+  },
+  "base": "858aeb61ccbbc3fbcff66661e46b75e710434ca6",
+  "evidence_root": ".build/go-invasion-qa-december2"
+}
