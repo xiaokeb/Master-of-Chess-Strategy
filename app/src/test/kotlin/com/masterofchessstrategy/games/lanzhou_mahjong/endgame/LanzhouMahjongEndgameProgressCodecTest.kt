@@ -11,6 +11,18 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class LanzhouMahjongEndgameProgressCodecTest {
+    @Test fun lastTilePairPreservesFourteenClearsAndDailyAndAwardsOnlyOnce() {
+        val codec = LanzhouMahjongEndgameProgressCodec
+        val day = LocalDate.of(2027, 1, 1)
+        val old = LanzhouMahjongEndgameProgress(14, LanzhouMahjongDailyEndgame(day, LanzhouMahjongEndgame.KEEP_WAITS))
+        val restored = codec.decode(codec.encode(old))
+        assertFalse(restored.isOpen(LanzhouMahjongEndgame.LAST_CLAIM))
+        val result = restored.complete(LanzhouMahjongEndgame.LAST_PAIRS)
+            .complete(LanzhouMahjongEndgame.LAST_CLAIM).complete(LanzhouMahjongEndgame.LAST_CLAIM)
+        assertEquals(old.daily, result.selectDaily(day).daily)
+        assertEquals(EndgameRewardTotals(16, 16, 160), codec.decode(codec.encode(result)).rewards)
+    }
+
     @Test fun lockedKongPairExtendsTwelveWithoutDuplicateRewards() {
         val first = LanzhouMahjongEndgame.READY_KONG
         val second = LanzhouMahjongEndgame.KEEP_WAITS

@@ -245,11 +245,14 @@ private fun LanzhouMahjongEndgamePlay(
             return
         }
         val board = attempt.board
+        if (puzzle.lastTile) Text("牌墙余牌 ${board.wallRemaining} 张",
+            Modifier.testTag("lanzhou_mahjong_endgame_wall"))
         val local = board.seats.first()
         val hand = local.concealedTiles.sorted()
         val robKong = puzzle.robsKong
         val turn = when (step) {
             LanzhouMahjongEndgameStep.Claim -> when {
+                puzzle.lastTile -> "南家摸打末张，东家回应"
                 !robKong && local.ready -> "东家已报听，回应南家弃牌"
                 !robKong -> "东家回应南家弃牌"
                 local.ready -> "东家已报听，南家申请续杠"
@@ -262,6 +265,7 @@ private fun LanzhouMahjongEndgamePlay(
             LanzhouMahjongEndgameStep.ReadyDiscard -> "已报听，刚摸到2筒，只能原张打出"
             LanzhouMahjongEndgameStep.SelfDraw ->
                 when {
+                    puzzle.lastTile -> "东家摸到末张七条"
                     puzzle == LanzhouMahjongEndgame.ADDED_KONG -> "三席过牌，东家续杠成功并从牌墙尾补牌"
                     puzzle == LanzhouMahjongEndgame.READY_KONG -> "仍只听四万，暗杠成立，从牌墙尾补牌"
                     puzzle == LanzhouMahjongEndgame.CONCEALED_KONG -> "东家暗杠后从牌墙尾补牌"
@@ -366,6 +370,8 @@ private fun LanzhouMahjongEndgamePlay(
                 Button({ play { winFromDraw() } }, modifier = Modifier.testTag("lanzhou_mahjong_endgame_win")) { Text("自摸") }
             }
             LanzhouMahjongEndgameStep.Missed -> Text(when {
+                puzzle.lastTile && local.ready -> "末张已过，牌墙无牌可摸。重来试试接炮。"
+                puzzle.lastTile -> "留万、条两门，打掉唯一的筒子报听。"
                 puzzle.checksKong && local.ready && local.concealedTiles.count { it == 0 } == 4 ->
                     if (puzzle == LanzhouMahjongEndgame.READY_KONG) "杠前杠后都只听四万。本题请尝试暗杠。"
                     else "原听二、三、五万，杠后只听三万。报听后不能这样杠。"
@@ -374,6 +380,8 @@ private fun LanzhouMahjongEndgamePlay(
                 modifier = Modifier.testTag("lanzhou_mahjong_endgame_missed"))
             LanzhouMahjongEndgameStep.Won -> {
                 Text(when {
+                    board.outcome.lastTile && board.outcome.sevenPairs -> "报听七对自摸，捉老鼠再加一番"
+                    board.outcome.lastTile -> "七九万嵌八万，南家点炮，捉老鼠加一番"
                     robKong -> if (board.outcome.ready) "报听后抢杠胡，南家续杠未成立" else "抢杠胡，南家续杠未成立"
                     board.outcome.sevenPairs && board.outcome.payerSeat != null -> "报听后七对胡牌，南家点炮"
                     board.outcome.sevenPairs -> if (board.outcome.ready) "报听后七对自摸" else "七对自摸"

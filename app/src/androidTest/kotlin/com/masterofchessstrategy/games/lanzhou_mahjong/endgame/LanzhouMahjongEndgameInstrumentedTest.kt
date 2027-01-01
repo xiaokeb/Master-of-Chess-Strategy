@@ -182,6 +182,65 @@ class LanzhouMahjongEndgameInstrumentedTest {
         }
     }
 
+    @Test fun lastTileRequiresConfirmationAndPreservesProgressOnPass() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = compose.activity.ownedDatabase
+        val name = compose.activity.ownedDatabaseName
+        val legacyDirectory = compose.activity.ownedLegacyDirectory
+        val dao = database.lanzhouMahjongEndgameProgressDao()
+        suspend fun completed() = LanzhouMahjongEndgameProgressCodec.decode(dao.readBoundedRows().single().payload).completed
+        fun choose(index: Int) {
+            node("hand_$index").performScrollTo().performTouchInput { click(center) }
+            click("discard")
+        }
+        try {
+            dao.save(LanzhouMahjongEndgameProgressRow(0, LanzhouMahjongEndgameProgressCodec.encode(LanzhouMahjongEndgameProgress(14))))
+            compose.onNodeWithText("兰州麻将").performScrollTo().performClick()
+            compose.onNodeWithTag("lanzhou_mahjong_entry_endgame").performScrollTo().performClick()
+            awaitTag("theme_last-tile")
+            click("theme_last-tile")
+            node("last-claim").assertIsNotEnabled()
+            click("random")
+            node("wall").performScrollTo().assertTextEquals("牌墙余牌 4 张")
+            capture("last-four")
+            choose(0)
+            awaitTag("missed")
+            click("replay")
+            choose(13)
+            node("wall").performScrollTo().assertTextEquals("牌墙余牌 0 张")
+            node("turn").performScrollTo().assertTextEquals("东家摸到末张七条")
+            assertEquals(14, completed())
+            click("win")
+            awaitTag("complete")
+            node("scores").performScrollTo().assertTextEquals("东家 48 · 南家 -16 · 西家 -16 · 北家 -16")
+            capture("last-pairs")
+            click("back")
+            click("last-claim")
+            node("wall").performScrollTo().assertTextEquals("牌墙余牌 1 张")
+            choose(13)
+            node("wall").performScrollTo().assertTextEquals("牌墙余牌 0 张")
+            node("win").performScrollTo().assertIsDisplayed()
+            capture("last-offer")
+            click("pass")
+            awaitTag("missed")
+            assertEquals(15, completed())
+            click("replay")
+            choose(13)
+            click("win")
+            awaitTag("complete")
+            node("scores").performScrollTo().assertTextEquals("东家 12 · 南家 -12 · 西家 0 · 北家 0")
+            node("rewards").performScrollTo().assertTextEquals("残局奖励 16 星 · 160 分")
+            capture("last-claim")
+            assertEquals(16, completed())
+            assertTrue(database.matchOutcomeDao().listAll().isEmpty())
+        } finally {
+            compose.activityRule.scenario.close()
+            GoLocalDataCheckActivity.closeOwnedDatabase(name)
+            assertTrue(context.deleteDatabase(name))
+            assertTrue(legacyDirectory.delete())
+        }
+    }
+
     @Test fun readyClaimNeedsConfirmationAndOnlySouthPays() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val database = compose.activity.ownedDatabase
@@ -684,6 +743,37 @@ class LanzhouMahjongEndgameInstrumentedTest {
 }
 
 class LanzhouMahjongEndgameRulesInstrumentedTest {
+    @Test fun lastTileHandsHaveOneReadyDiscardAndDifferentPayers() {
+        for (puzzle in listOf(LanzhouMahjongEndgame.LAST_PAIRS, LanzhouMahjongEndgame.LAST_CLAIM)) {
+            val pairs = puzzle == LanzhouMahjongEndgame.LAST_PAIRS
+            val first = LanzhouMahjongEndgameAttempt(puzzle).board
+            assertEquals(if (pairs) 4 else 1, first.wallRemaining)
+            val choices = first.seats.first().concealedTiles.distinct()
+            assertEquals(if (pairs) 8 else 13, choices.size)
+            val winners = choices.filter { tile ->
+                val attempt = LanzhouMahjongEndgameAttempt(puzzle).apply { discardTile(tile) }
+                if (attempt.step == LanzhouMahjongEndgameStep.Missed) return@filter false
+                assertEquals(0, attempt.board.wallRemaining)
+                assertTrue(attempt.board.seats.drop(1).all { it.concealedTiles.isEmpty() })
+                if (pairs) {
+                    assertEquals(LanzhouMahjongEndgameStep.SelfDraw, attempt.step)
+                    attempt.winFromDraw()
+                } else {
+                    assertEquals(7, attempt.board.pendingTile)
+                    attempt.claim(LanzhouMahjongActionKind.WIN)
+                }
+                val outcome = attempt.board.outcome
+                assertTrue(outcome.ready && outcome.lastTile && !outcome.kongDraw)
+                assertEquals(pairs, outcome.sevenPairs)
+                assertEquals(if (pairs) null else 1, outcome.payerSeat)
+                val scores = if (pairs) listOf(48L, -16L, -16L, -16L) else listOf(12L, -12L, 0L, 0L)
+                assertEquals(scores, attempt.board.netScores)
+                attempt.step == LanzhouMahjongEndgameStep.Won
+            }
+            assertEquals(listOf(18), winners)
+        }
+    }
+
     @Test fun readyPairsClaimHasOneWinningDiscard() {
         val puzzle = LanzhouMahjongEndgame.READY_PAIRS_CLAIM
         val choices = LanzhouMahjongEndgameAttempt(puzzle).board.seats.first().concealedTiles.distinct()

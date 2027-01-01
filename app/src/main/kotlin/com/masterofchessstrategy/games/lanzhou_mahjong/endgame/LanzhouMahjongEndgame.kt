@@ -15,6 +15,7 @@ internal enum class LanzhouMahjongEndgameTheme(val id: String, val title: String
     KONG_DRAW("kong-draw", "杠上开花"),
     READY("ready", "报听"),
     ROB_KONG("rob-kong", "抢杠胡"),
+    LAST_TILE("last-tile", "捉老鼠"),
 }
 
 internal enum class LanzhouMahjongEndgame(
@@ -48,11 +49,14 @@ internal enum class LanzhouMahjongEndgame(
     THREE_SIDED("three-sided", "三面听接炮", "保留三至七条的连张，打出一张牌报听。判断南家的弃牌能否组成两副顺子。",
         LanzhouMahjongEndgameTheme.DISCARD_WIN),
     READY_KONG("ready-kong", "报听后看等张", "选牌报听。摸到第四张一万后，判断暗杠会不会改变等张，能杠就杠。", LanzhouMahjongEndgameTheme.READY),
-    KEEP_WAITS("keep-waits", "再看第四张", "万子换了两张。先报听，再判断能否保留全部等张，能杠就杠。", LanzhouMahjongEndgameTheme.READY);
+    KEEP_WAITS("keep-waits", "再看第四张", "万子换了两张。先报听，再判断能否保留全部等张，能杠就杠。", LanzhouMahjongEndgameTheme.READY),
+    LAST_PAIRS("last-pairs", "末巡凑七对", "留六对报听，争取用最后一张牌自摸。", LanzhouMahjongEndgameTheme.LAST_TILE),
+    LAST_CLAIM("last-claim", "末张接炮", "选牌报听，判断南家最后摸打的牌能否补成顺子。", LanzhouMahjongEndgameTheme.LAST_TILE);
 
     val checksKong get() = this == READY_KONG || this == KEEP_WAITS
 
-    val requiresReady get() = checksKong || this == READY_WIN || this == READY_ROB_KONG || this == READY_SEVEN_PAIRS ||
+    val lastTile get() = theme == LanzhouMahjongEndgameTheme.LAST_TILE
+    val requiresReady get() = lastTile || checksKong || this == READY_WIN || this == READY_ROB_KONG || this == READY_SEVEN_PAIRS ||
         this == READY_CLAIM || this == READY_PAIRS_CLAIM || this == THREE_SIDED
     val robsKong get() = this == ROB_KONG || this == READY_ROB_KONG
 }
@@ -72,8 +76,14 @@ internal class LanzhouMahjongEndgameAttempt(
     private val puzzle: LanzhouMahjongEndgame,
     wait: ThreeSidedWait = ThreeSidedWait.MIDDLE,
 ) {
-    private val claimTile = if (puzzle == LanzhouMahjongEndgame.THREE_SIDED) wait.tile else CLAIM_TILE
+    private val claimTile = when (puzzle) {
+        LanzhouMahjongEndgame.THREE_SIDED -> wait.tile
+        LanzhouMahjongEndgame.LAST_CLAIM -> 7
+        else -> CLAIM_TILE
+    }
     private var history = when (puzzle) {
+        LanzhouMahjongEndgame.LAST_PAIRS -> lastTurn(sevenPairs = true, winningTile = 15)
+        LanzhouMahjongEndgame.LAST_CLAIM -> lastTurn(sevenPairs = false, winningTile = claimTile)
         LanzhouMahjongEndgame.ROB_KONG -> southOffersKong(apply(beforeRobKong(), 0, discard(18)))
         LanzhouMahjongEndgame.READY_ROB_KONG -> beforeRobKong()
         LanzhouMahjongEndgame.DISCARD_WIN -> {
@@ -140,12 +150,14 @@ internal class LanzhouMahjongEndgameAttempt(
         )
     }
     private val responses = when (puzzle) {
+        LanzhouMahjongEndgame.LAST_CLAIM,
         LanzhouMahjongEndgame.KEEP_WAITS,
         LanzhouMahjongEndgame.THREE_SIDED, LanzhouMahjongEndgame.DISCARD_WIN,
         LanzhouMahjongEndgame.READY_CLAIM, LanzhouMahjongEndgame.READY_PAIRS_CLAIM,
         LanzhouMahjongEndgame.ROB_KONG, LanzhouMahjongEndgame.READY_ROB_KONG ->
             listOf(LanzhouMahjongActionKind.WIN, LanzhouMahjongActionKind.PASS)
-        LanzhouMahjongEndgame.SEVEN_PAIRS, LanzhouMahjongEndgame.READY_SEVEN_PAIRS -> emptyList()
+        LanzhouMahjongEndgame.SEVEN_PAIRS, LanzhouMahjongEndgame.READY_SEVEN_PAIRS,
+        LanzhouMahjongEndgame.LAST_PAIRS -> emptyList()
         LanzhouMahjongEndgame.ADDED_KONG, LanzhouMahjongEndgame.CONCEALED_KONG,
         LanzhouMahjongEndgame.READY_KONG, LanzhouMahjongEndgame.READY_WIN -> emptyList()
         LanzhouMahjongEndgame.EXPOSED_KONG ->
@@ -260,7 +272,7 @@ internal class LanzhouMahjongEndgameAttempt(
     fun winFromDraw() {
         if (step != LanzhouMahjongEndgameStep.SelfDraw) return
         publishWin(apply(history, 0, WIN), payer = null,
-            sevenPairs = puzzle == LanzhouMahjongEndgame.SEVEN_PAIRS || puzzle == LanzhouMahjongEndgame.READY_SEVEN_PAIRS,
+            sevenPairs = puzzle.theme == LanzhouMahjongEndgameTheme.SEVEN_PAIRS || puzzle == LanzhouMahjongEndgame.LAST_PAIRS,
             kongDraw = replacementTile != null)
     }
 
@@ -286,7 +298,7 @@ internal class LanzhouMahjongEndgameAttempt(
         with(result.outcome) {
             check(result.phase == LanzhouMahjongPhase.WON && winnerSeat == 0 && !falseWin &&
                 payerSeat == payer && this.sevenPairs == sevenPairs && this.kongDraw == kongDraw &&
-                ready == puzzle.requiresReady)
+                ready == puzzle.requiresReady && lastTile == puzzle.lastTile)
         }
         history = position
         board = result
@@ -311,6 +323,41 @@ internal class LanzhouMahjongEndgameAttempt(
         const val CLAIM_TILE = 13
 
         fun discard(tile: Int) = LanzhouMahjongAction(LanzhouMahjongActionKind.DISCARD, tile)
+
+        // 南家碰后东家摸第 104 张，西家碰后东家摸第 107 张。其余前序一律摸切、过牌。
+        fun lastTurn(sevenPairs: Boolean, winningTile: Int): ByteArray {
+            val caller = if (sevenPairs) 1 else 2
+            val turn = if (sevenPairs) 103 else 106
+            val hand = if (sevenPairs) listOf(1, 1, 4, 4, 7, 7, 10, 10, 13, 13, 15, 16, 16)
+                else listOf(5, 5, 6, 8) + (9..17)
+            val fixed = buildMap {
+                put(caller, 21)
+                put(caller + 4, 21)
+                put(caller + 8, 22)
+                put(turn, 18)
+                if (sevenPairs) for (seat in 1..3) put(turn + seat, 23 + seat)
+                put(107, winningTile)
+            }
+            return fixedLanzhouPracticeRound(hand + 21, fixed) { wall ->
+                buildList {
+                    fun discardAndPass(seat: Int, tile: Int) {
+                        add(seat to discard(tile))
+                        for (offset in 1..3) add((seat + offset) % 4 to PASS)
+                    }
+                    add(0 to discard(21))
+                    for (seat in 1..3) add(seat to if (seat == caller) PUNG else PASS)
+                    discardAndPass(caller, 22)
+                    var seat = (caller + 1) % 4
+                    for (index in 53 until turn) {
+                        add(seat to DRAW)
+                        discardAndPass(seat, wall[index])
+                        seat = (seat + 1) % 4
+                    }
+                    check(seat == 0)
+                    add(0 to DRAW)
+                }
+            }
+        }
         fun apply(history: ByteArray, seat: Int, action: LanzhouMahjongAction) =
             checkNotNull(applyLanzhouPracticeAction(history, seat, action))
 
