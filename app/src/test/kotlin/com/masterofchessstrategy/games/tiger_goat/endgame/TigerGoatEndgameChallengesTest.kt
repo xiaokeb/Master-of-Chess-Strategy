@@ -22,6 +22,23 @@ class TigerGoatEndgameChallengesTest {
         TigerGoatEndgamePuzzle.SOUTH_TRAP, TigerGoatEndgamePuzzle.LEFT_ESCAPE,
         TigerGoatEndgamePuzzle.RIGHT_CORNER, TigerGoatEndgamePuzzle.DOUBLE_RETREAT)
 
+    @Test fun chapterAndThemeRestrictRandomUntilTheMainlineReachesEachPuzzle() {
+        val simple = TigerGoatEndgameChapter.SIMPLE
+        val medium = TigerGoatEndgameChapter.MEDIUM
+        val tiger = TigerGoatEndgameTheme.TIGER_CAPTURE
+        val goat = TigerGoatEndgameTheme.GOAT_BLOCKADE
+        assertEquals(listOf(first, second, third), TigerGoatEndgameChallenges.catalog(null, simple))
+        assertEquals(listOf(first, third), TigerGoatEndgameChallenges.catalog(tiger, simple))
+        assertEquals(listOf(second), TigerGoatEndgameChallenges.catalog(goat, simple))
+        val chains = TigerGoatEndgameChallenges.catalog(tiger, medium)
+        assertEquals(listOf(fourth, fifth), chains)
+        assertEquals(listOf(sixth, seventh, eighth) + forced, TigerGoatEndgameChallenges.catalog(goat, medium))
+        for (count in 0..TigerGoatEndgamePuzzle.entries.size) {
+            val expected = chains.filter { it.ordinal <= count }
+            assertEquals(expected, TigerGoatEndgameChallenges.randomPool(chains, TigerGoatEndgameProgress(count)))
+        }
+    }
+
     @Test fun catalogsKeepMainlineOrderAndMembership() {
         assertEquals(listOf(first, second, third, fourth, fifth, sixth, seventh, eighth) + forced, TigerGoatEndgameChallenges.catalog(null))
         assertEquals(forced, TigerGoatEndgamePuzzle.entries.filter { it.forcedTigerStep })

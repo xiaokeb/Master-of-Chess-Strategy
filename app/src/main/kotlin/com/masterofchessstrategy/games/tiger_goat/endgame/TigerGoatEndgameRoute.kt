@@ -2,6 +2,10 @@ package com.masterofchessstrategy.games.tiger_goat.endgame
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -31,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.masterofchessstrategy.data.MocsDatabase
@@ -60,6 +65,7 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
     var mirrored by rememberSaveable { mutableStateOf(false) }
     var selection by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedTheme by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedChapter by rememberSaveable { mutableStateOf<String?>(null) }
     var activeDailyDate by rememberSaveable { mutableStateOf<String?>(null) }
     var progress by remember(repository) { mutableStateOf<TigerGoatEndgameProgress?>(null) }
     var loadingFailed by remember { mutableStateOf(false) }
@@ -138,9 +144,18 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
                 ) {
                     TigerGoatEndgameRewards(loaded.endgameRewards)
                     val theme = TigerGoatEndgameTheme.entries.firstOrNull { it.name == selectedTheme }
-                    val catalog = TigerGoatEndgameChallenges.catalog(theme)
+                    val chapterFilter = TigerGoatEndgameChapter.entries.firstOrNull { it.name == selectedChapter }
+                    val catalog = TigerGoatEndgameChallenges.catalog(theme, chapterFilter)
                     val randomPool = TigerGoatEndgameChallenges.randomPool(catalog, loaded)
+                    val next = TigerGoatEndgamePuzzle.entries.getOrNull(loaded.completed)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(selected = chapterFilter == null, onClick = { selectedChapter = null },
+                            label = { Text("全部难度") }, modifier = Modifier.testTag("tiger_goat_endgame_chapter_all"))
+                        for (option in TigerGoatEndgameChapter.entries) {
+                            FilterChip(selected = chapterFilter == option, onClick = { selectedChapter = option.name },
+                                label = { Text(option.label) },
+                                modifier = Modifier.testTag("tiger_goat_endgame_chapter_${option.name}"))
+                        }
                         FilterChip(selected = theme == null, onClick = { selectedTheme = null },
                             label = { Text("全部主题") }, modifier = Modifier.testTag("tiger_goat_endgame_theme_all"))
                         for (option in TigerGoatEndgameTheme.entries) {
@@ -152,29 +167,48 @@ internal fun TigerGoatEndgameRoute(repository: TigerGoatEndgameProgressRepositor
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { randomPool.randomOrNull()?.let(::open) },
                             enabled = !openingDaily && randomPool.isNotEmpty(), modifier = Modifier.testTag("tiger_goat_endgame_random")) {
-                            Text("随机挑战")
+                            Text(if (chapterFilter == null && theme == null) "随机挑战" else "按筛选随机")
                         }
                         Button(onClick = ::openDaily, enabled = !openingDaily,
                             modifier = Modifier.testTag("tiger_goat_endgame_daily")) {
                             Text(if (openingDaily) "正在打开每日挑战…" else "每日挑战")
                         }
+                        // 主线按总进度推进，回到目录仍保留用户之前的筛选。
+                        if (next != null) Button(onClick = { open(next) }, enabled = !openingDaily,
+                            modifier = Modifier.testTag("tiger_goat_endgame_continue")) {
+                            Text("继续主线 · 第${next.ordinal + 1}关")
+                        }
                     }
-                    if (randomPool.isEmpty()) Text("当前主题暂无已解锁关卡。")
+                    if (randomPool.isEmpty()) Text(if (chapterFilter == null) "当前主题暂无已解锁关卡。"
+                        else "筛选结果尚未解锁，请先继续主线。")
                     if (dailyOpenFailed) Text("每日挑战打开失败，请重试。", color = MaterialTheme.colorScheme.error)
                     for ((chapter, visibleLevels) in catalog.groupBy { it.chapter }) {
                         val chapterLevels = TigerGoatEndgamePuzzle.entries.filter { it.chapter == chapter }
                         val finished = chapterLevels.count(loaded::isComplete)
                         Text("${chapter.label} · 已通关 $finished/${chapterLevels.size}")
-                        for (level in visibleLevels) {
-                            val status = when {
-                                loaded.isComplete(level) -> " · 已通关"
-                                !loaded.isOpen(level) -> " · 完成上一关后解锁"
-                                else -> ""
+                        BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            val columns = (maxWidth / (220.dp * LocalDensity.current.fontScale)).toInt().coerceIn(1, 4)
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                for (levels in visibleLevels.chunked(columns)) {
+                                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        for (level in levels) {
+                                            val status = when {
+                                                loaded.isComplete(level) -> " · 已通关"
+                                                !loaded.isOpen(level) -> " · 完成上一关后解锁"
+                                                else -> ""
+                                            }
+                                            Button(onClick = { open(level) }, enabled = !openingDaily && loaded.isOpen(level),
+                                                shape = MaterialTheme.shapes.medium,
+                                                modifier = Modifier.weight(1f).fillMaxHeight()
+                                                    .testTag("tiger_goat_endgame_${level.id}")) {
+                                                Text("${level.ordinal + 1}. ${level.title}$status")
+                                            }
+                                        }
+                                        repeat(columns - levels.size) { Spacer(Modifier.weight(1f)) }
+                                    }
+                                }
                             }
-                            Button(
-                                onClick = { open(level) }, enabled = !openingDaily && loaded.isOpen(level),
-                                modifier = Modifier.testTag("tiger_goat_endgame_${level.id}"),
-                            ) { Text("${level.ordinal + 1}. ${level.title}$status") }
                         }
                     }
                 }

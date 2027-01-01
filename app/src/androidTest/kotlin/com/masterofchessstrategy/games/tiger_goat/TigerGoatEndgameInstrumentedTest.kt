@@ -267,6 +267,52 @@ class TigerGoatEndgameInstrumentedTest {
         assertEquals(TigerGoatEndgameProgress(3), runBlocking { repository.load() })
     }
 
+    @Test fun chapterFilterSurvivesMainlineAndRestrictsRandomToUnlockedMatches() {
+        val repository = RoomTigerGoatEndgameProgressRepository(database, null)
+        runBlocking {
+            repository.complete(TigerGoatEndgamePuzzle.FINAL_CAPTURE)
+            repository.complete(TigerGoatEndgamePuzzle.CLOSE_ESCAPE)
+        }
+        fun node(suffix: String) = compose.onNodeWithTag("tiger_goat_endgame_$suffix")
+        fun choose(suffix: String) { node(suffix).performScrollTo().assertIsEnabled().performClick() }
+        fun solve(vararg points: Int) {
+            awaitTag("tiger_goat_board")
+            points.forEach(::tap)
+            awaitTag("tiger_goat_endgame_completed")
+            compose.onNodeWithText("返回关卡").performClick()
+            awaitTag("tiger_goat_endgame_random")
+        }
+        compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("tiger_goat_modes_endgame").performScrollTo().performClick()
+        awaitTag("tiger_goat_endgame_chapter_MEDIUM")
+        choose("chapter_MEDIUM")
+        choose("theme_GOAT_BLOCKADE")
+        node("final-capture").assertDoesNotExist()
+        node("triple-capture-pivot").assertDoesNotExist()
+        node("place-last-exit").assertIsNotEnabled()
+        node("random").assertIsNotEnabled()
+        node("continue").performScrollTo().assertIsDisplayed()
+        capture("chapter-locked")
+        choose("continue")
+        solve(6, 8, 18)
+        node("chapter_MEDIUM").assertIsSelected()
+        node("theme_GOAT_BLOCKADE").assertIsSelected()
+        node("random").assertIsNotEnabled()
+        choose("theme_TIGER_CAPTURE")
+        node("turning-double-capture").assertDoesNotExist()
+        node("triple-capture-pivot").performScrollTo().assertIsEnabled()
+        capture("chapter-chains")
+        choose("random")
+        solve(2, 12, 22, 20)
+        assertEquals(TigerGoatEndgameProgress(4), runBlocking { repository.load() })
+        compose.onNodeWithText("中等篇 · 已通关 1/11").performScrollTo().assertIsDisplayed()
+        choose("chapter_all")
+        choose("theme_all")
+        node("triple-capture-pivot").performScrollTo().assertIsDisplayed()
+        capture("chapter-grid")
+    }
+
     @Test fun themedRandomUsesUnlockedCatalogAndReplaysInProduction() {
         val repository = RoomTigerGoatEndgameProgressRepository(database, null)
         val tiger = compose.onNodeWithTag("tiger_goat_endgame_theme_TIGER_CAPTURE")

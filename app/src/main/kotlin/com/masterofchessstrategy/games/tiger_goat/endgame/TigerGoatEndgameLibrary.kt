@@ -134,7 +134,10 @@ internal enum class TigerGoatEndgamePuzzle(
 }
 
 internal object TigerGoatEndgameChallenges {
-    fun catalog(theme: TigerGoatEndgameTheme?) = TigerGoatEndgamePuzzle.entries.filter { theme == null || it.theme == theme }
+    fun catalog(theme: TigerGoatEndgameTheme?, chapter: TigerGoatEndgameChapter? = null) =
+        TigerGoatEndgamePuzzle.entries.filter {
+            (chapter == null || it.chapter == chapter) && (theme == null || it.theme == theme)
+        }
 
     fun randomPool(catalog: List<TigerGoatEndgamePuzzle>, progress: TigerGoatEndgameProgress) = catalog.filter(progress::isOpen)
 }
