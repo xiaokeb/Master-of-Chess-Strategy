@@ -38,7 +38,7 @@ internal fun LanzhouMahjongEntryNavigationRoute(
     val epoch by gate.epoch.collectAsState()
     var showEndgame by rememberSaveable(epoch) { mutableStateOf(false) }
     if (showEndgame) {
-        LanzhouMahjongEndgameRoute(database, onBack = { showEndgame = false })
+        LanzhouMahjongEndgameRoute(database, soundEnabled) { showEndgame = false }
         return
     }
     var showAuto by rememberSaveable(epoch) { mutableStateOf(false) }

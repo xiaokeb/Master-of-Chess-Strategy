@@ -30,6 +30,7 @@ import com.masterofchessstrategy.engine.LanzhouMahjongActionKind
 import com.masterofchessstrategy.engine.LanzhouMahjongMeld
 import com.masterofchessstrategy.engine.LanzhouMahjongMeldKind
 import com.masterofchessstrategy.engine.LanzhouMahjongPhase
+import com.masterofchessstrategy.game.ChineseChessSoundCue
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.LanzhouMahjongLearningProgressEntity
 import com.masterofchessstrategy.games.lanzhou_mahjong.data.withOwnedLanzhouDatabase
 import com.masterofchessstrategy.ui.GoLocalDataCheckActivity
@@ -135,6 +136,7 @@ class LanzhouMahjongEndgameInstrumentedTest {
             click("win")
             awaitTag("complete")
             node("scores").performScrollTo().assertTextEquals("东家 15 · 南家 -5 · 西家 -5 · 北家 -5")
+            node("payment").performScrollTo().assertTextEquals("杠上开花，共 1 番\n胡牌收 12 分（三家各付 4 分），另计杠分 3 分")
             capture("lanzhou-endgame-added-win")
             click("back")
             node("ready-win").performScrollTo().assertIsEnabled()
@@ -171,6 +173,7 @@ class LanzhouMahjongEndgameInstrumentedTest {
             awaitTag("complete")
             node("scores").performScrollTo().assertTextEquals("东家 18 · 南家 -6 · 西家 -6 · 北家 -6")
             node("rewards").performScrollTo().assertTextEquals("残局奖励 6 星 · 60 分")
+            node("payment").performScrollTo().assertTextEquals("杠上开花，共 1 番\n胡牌收 12 分（三家各付 4 分），另计杠分 6 分")
             capture("lanzhou-endgame-concealed-win")
             assertEquals(6, LanzhouMahjongEndgameProgressCodec.decode(dao.readBoundedRows().single().payload).completed)
             assertTrue(database.matchOutcomeDao().listAll().isEmpty())
@@ -213,6 +216,7 @@ class LanzhouMahjongEndgameInstrumentedTest {
             click("win")
             awaitTag("complete")
             node("scores").performScrollTo().assertTextEquals("东家 48 · 南家 -16 · 西家 -16 · 北家 -16")
+            node("payment").performScrollTo().assertTextEquals("报听、七对、捉老鼠，共 3 番\n胡牌收 48 分（三家各付 16 分）")
             capture("last-pairs")
             click("back")
             click("last-claim")
@@ -223,6 +227,7 @@ class LanzhouMahjongEndgameInstrumentedTest {
             capture("last-offer")
             click("pass")
             awaitTag("missed")
+            node("payment").assertDoesNotExist()
             assertEquals(15, completed())
             click("replay")
             choose(13)
@@ -230,6 +235,7 @@ class LanzhouMahjongEndgameInstrumentedTest {
             awaitTag("complete")
             node("scores").performScrollTo().assertTextEquals("东家 12 · 南家 -12 · 西家 0 · 北家 0")
             node("rewards").performScrollTo().assertTextEquals("残局奖励 16 星 · 160 分")
+            node("payment").performScrollTo().assertTextEquals("报听、捉老鼠，共 2 番\n胡牌收 12 分（南家付 12 分）")
             capture("last-claim")
             assertEquals(16, completed())
             assertTrue(database.matchOutcomeDao().listAll().isEmpty())
@@ -408,6 +414,7 @@ class LanzhouMahjongEndgameInstrumentedTest {
             click("win")
             awaitTag("complete")
             node("scores").performScrollTo().assertTextEquals("东家 3 · 南家 -3 · 西家 0 · 北家 0")
+            node("payment").performScrollTo().assertTextEquals("胡牌收 3 分（南家付 3 分）")
             capture("lanzhou-rob-win")
             click("back")
             click("ready-rob-kong")
@@ -743,6 +750,30 @@ class LanzhouMahjongEndgameInstrumentedTest {
 }
 
 class LanzhouMahjongEndgameRulesInstrumentedTest {
+    @Test fun onlyConfirmedTransitionsPlayAndWinningKeepsTheEarlierKongPaymentSeparate() {
+        val ready = LanzhouMahjongEndgameAttempt(LanzhouMahjongEndgame.READY_KONG)
+        assertEquals(null, ready.playWithCue { winFromDraw() })
+        assertEquals(null, ready.playWithCue { discardTile(-1) })
+        assertEquals(ChineseChessSoundCue.MOVE, ready.playWithCue { discardTile(26) })
+        assertEquals(ChineseChessSoundCue.CAPTURE, ready.playWithCue { decideKong(true) })
+        assertEquals(null, ready.scoreBeforeWin)
+        assertEquals(ChineseChessSoundCue.VICTORY, ready.playWithCue { winFromDraw() })
+        assertEquals(6L, ready.scoreBeforeWin)
+        assertEquals(30L, ready.board.netScores.first())
+        assertEquals(null, ready.playWithCue { winFromDraw() })
+
+        val keep = LanzhouMahjongEndgameAttempt(LanzhouMahjongEndgame.KEEP_WAITS)
+        assertEquals(ChineseChessSoundCue.MOVE, keep.playWithCue { discardTile(26) })
+        assertEquals(ChineseChessSoundCue.MOVE, keep.playWithCue { decideKong(false) })
+        assertEquals(ChineseChessSoundCue.VICTORY, keep.playWithCue { claim(LanzhouMahjongActionKind.WIN) })
+        assertEquals(0L, keep.scoreBeforeWin)
+        val missed = LanzhouMahjongEndgameAttempt(LanzhouMahjongEndgame.LAST_CLAIM)
+        assertEquals(ChineseChessSoundCue.MOVE, missed.playWithCue { discardTile(18) })
+        assertEquals(ChineseChessSoundCue.DEFEAT, missed.playWithCue { claim(LanzhouMahjongActionKind.PASS) })
+        assertEquals(null, missed.scoreBeforeWin)
+        assertEquals(null, missed.playWithCue { claim(LanzhouMahjongActionKind.WIN) })
+    }
+
     @Test fun lastTileHandsHaveOneReadyDiscardAndDifferentPayers() {
         for (puzzle in listOf(LanzhouMahjongEndgame.LAST_PAIRS, LanzhouMahjongEndgame.LAST_CLAIM)) {
             val pairs = puzzle == LanzhouMahjongEndgame.LAST_PAIRS

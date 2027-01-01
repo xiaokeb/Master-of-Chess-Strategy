@@ -175,6 +175,9 @@ internal class LanzhouMahjongEndgameAttempt(
     val claimActions get() = if (step == LanzhouMahjongEndgameStep.Claim) responses else emptyList()
     var replacementTile: Int? = null
         private set
+    // 训练固定由东家胡牌。保留确认前的杠分，用原生净分差说明本次胡牌收支。
+    var scoreBeforeWin: Long? = null
+        private set
 
     init {
         if (step == LanzhouMahjongEndgameStep.Claim) {
@@ -300,6 +303,7 @@ internal class LanzhouMahjongEndgameAttempt(
                 payerSeat == payer && this.sevenPairs == sevenPairs && this.kongDraw == kongDraw &&
                 ready == puzzle.requiresReady && lastTile == puzzle.lastTile)
         }
+        scoreBeforeWin = board.netScores.first()
         history = position
         board = result
         step = LanzhouMahjongEndgameStep.Won

@@ -32,30 +32,38 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import com.masterofchessstrategy.data.MocsDatabase
 import com.masterofchessstrategy.engine.LanzhouMahjongActionKind
 import com.masterofchessstrategy.engine.LanzhouMahjongMeldKind
+import com.masterofchessstrategy.game.ChineseChessSoundCue
 import com.masterofchessstrategy.games.lanzhou_mahjong.LanzhouMahjongTile
+import com.masterofchessstrategy.games.lanzhou_mahjong.lanzhouMahjongResultSound
 import com.masterofchessstrategy.games.lanzhou_mahjong.tileName
+import com.masterofchessstrategy.ui.ChineseChessSoundEffect
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun LanzhouMahjongEndgameRoute(database: MocsDatabase, onBack: () -> Unit) {
+internal fun LanzhouMahjongEndgameRoute(database: MocsDatabase, soundEnabled: Boolean, onBack: () -> Unit) {
     val context = LocalContext.current.applicationContext
     val repository = remember(context, database) {
         RoomLanzhouMahjongEndgameProgressRepository(database, database.lanzhouMahjongEndgameProgressDao(),
             LanzhouMahjongEndgameLegacySource.from(context, database))
     }
     val epoch by repository.epoch.collectAsState()
-    LanzhouMahjongEndgameContent(repository, epoch != repository.ownerEpoch, onBack)
+    LanzhouMahjongEndgameContent(repository, epoch != repository.ownerEpoch, soundEnabled, onBack)
 }
 
 @Composable
 private fun LanzhouMahjongEndgameContent(
     repository: LanzhouMahjongEndgameProgressRepository,
     retired: Boolean,
+    soundEnabled: Boolean,
     onBack: () -> Unit,
 ) {
     var progress by remember(repository) { mutableStateOf<LanzhouMahjongEndgameProgress?>(null) }
@@ -85,7 +93,7 @@ private fun LanzhouMahjongEndgameContent(
     if (!retired && puzzle != null && ready != null) {
         var wait by remember(repository, puzzle) { mutableStateOf(ThreeSidedWait.MIDDLE) }
         key(repository, puzzle, attempt, wait) {
-            LanzhouMahjongEndgamePlay(puzzle, ready, dailyDate, wait, onNextWait = { wait = wait.next() },
+            LanzhouMahjongEndgamePlay(puzzle, ready, dailyDate, wait, soundEnabled, onNextWait = { wait = wait.next() },
                 onComplete = { progress = repository.complete(puzzle) }, onReplay = { attempt++ }, onList = {
                     selected = null
                     dailyDate = null
@@ -176,6 +184,7 @@ private fun LanzhouMahjongEndgamePlay(
     progress: LanzhouMahjongEndgameProgress,
     dailyDate: LocalDate?,
     wait: ThreeSidedWait,
+    soundEnabled: Boolean,
     onNextWait: () -> Unit,
     onComplete: suspend () -> Unit,
     onReplay: () -> Unit,
@@ -209,12 +218,17 @@ private fun LanzhouMahjongEndgamePlay(
             }
         }
     }
+    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val audible = soundEnabled && lifecycle.isAtLeast(Lifecycle.State.STARTED)
+    val sounds = remember(attempt) { MutableSharedFlow<ChineseChessSoundCue>(extraBufferCapacity = 2) }
+    if (audible && attempt != null && !actionFailed) ChineseChessSoundEffect(sounds, enabled = true)
     fun play(action: LanzhouMahjongEndgameAttempt.() -> Unit) {
         if (attempt == null || actionFailed) return
         try {
-            attempt.action()
+            val cue = attempt.playWithCue(action)
             step = attempt.step
             selectedIndex = null
+            if (audible && cue != null) sounds.tryEmit(cue)
         } catch (_: Exception) {
             actionFailed = true
         }
@@ -396,6 +410,7 @@ private fun LanzhouMahjongEndgamePlay(
                     else -> "南家点炮，东家胡牌"
                 })
                 EndgameScores(board.netScores, directions)
+                Text(attempt.paymentExplanation(directions), Modifier.testTag("lanzhou_mahjong_endgame_payment"))
                 EndgameRewards(progress)
                 if (completed) {
                     // 横屏保留手牌对照空间，窄屏允许顺子说明和换题按钮换行。
@@ -415,6 +430,40 @@ private fun LanzhouMahjongEndgamePlay(
             }
             null -> Unit
         }
+    }
+}
+
+// 一次确认只反馈一次，自动摸打、重组和重试保存都不产生额外音效。
+internal fun LanzhouMahjongEndgameAttempt.playWithCue(
+    action: LanzhouMahjongEndgameAttempt.() -> Unit,
+): ChineseChessSoundCue? {
+    val previous = step
+    action()
+    if (previous == step) return null
+    return when (step) {
+        LanzhouMahjongEndgameStep.Missed -> ChineseChessSoundCue.DEFEAT
+        LanzhouMahjongEndgameStep.Won -> lanzhouMahjongResultSound(board, 0)
+        LanzhouMahjongEndgameStep.SelfDraw -> if (replacementTile != null) ChineseChessSoundCue.CAPTURE
+            else ChineseChessSoundCue.MOVE
+        else -> ChineseChessSoundCue.MOVE
+    }
+}
+
+private fun LanzhouMahjongEndgameAttempt.paymentExplanation(seats: List<String>): String {
+    val prior = checkNotNull(scoreBeforeWin)
+    val won = board.netScores.first() - prior
+    val outcome = board.outcome
+    val bonuses = buildList {
+        if (outcome.ready) add("报听")
+        if (outcome.sevenPairs) add("七对")
+        if (outcome.kongDraw) add("杠上开花")
+        if (outcome.lastTile) add("捉老鼠")
+    }
+    val payment = outcome.payerSeat?.let { "${seats[it]}付 ${won} 分" } ?: "三家各付 ${won / 3} 分"
+    return buildString {
+        if (bonuses.isNotEmpty()) append("${bonuses.joinToString("、")}，共 ${bonuses.size} 番\n")
+        append("胡牌收 $won 分（$payment）")
+        if (prior != 0L) append("，另计杠分 $prior 分")
     }
 }
 

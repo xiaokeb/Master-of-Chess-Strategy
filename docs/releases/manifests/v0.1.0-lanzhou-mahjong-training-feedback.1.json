@@ -1,0 +1,127 @@
+{
+  "base": "88478597116eed2fc998e4c02f8f88b06fde3129",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "1576d602d6e026507f68003fe46411ed37517b17331a193284188c850bcd3a3c"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "50e4897b75567277abb6351b97978bdaad70da2774c6acb5484879e84dc3d5e7"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "176b8cbd3b1e9fb2346a1d2f581966d16ab6b4b2dbf5a725bb502c5a89459ab8"
+    },
+    {
+      "path": "pixel/font-1.0/lanzhou-endgame-added-win.png",
+      "sha256": "01fea4461753d7bb032904fa40e068ad8bca1edf74648e3af7bef73ddad5e12d"
+    },
+    {
+      "path": "pixel/font-1.0/lanzhou-endgame-concealed-win.png",
+      "sha256": "f3e98d86da5eddd241b656f111247ab47c3b5ba357cde0aad19629cda8f09d58"
+    },
+    {
+      "path": "pixel/font-1.0/lanzhou-rob-win.png",
+      "sha256": "9b09f5c43ee612073f4c2dcb38d7ca3bd33dbae1bb4bce111b0213a69586d3ec"
+    },
+    {
+      "path": "pixel/font-1.0/last-claim.png",
+      "sha256": "3aa61f503dcefcad5e718035537d8ac3a63c9704a5a9f87ebc77d142b79ce17b"
+    },
+    {
+      "path": "pixel/font-1.0/last-pairs.png",
+      "sha256": "5dc76cbbe5c6d68c0c3277a8b82c296d0bcb47691d42207353e3703f3d6cc8ce"
+    },
+    {
+      "path": "pixel/font-1.0/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "a550609f7e86cf77ed4af472b3866743bb9fc6b445da6cbad76634059efd16ec"
+    },
+    {
+      "path": "pixel/font-1.5/lanzhou-endgame-added-win.png",
+      "sha256": "b9b762646d2a7dd373b6a5f85e5eeaca49e6f97d9141b247d026cf6562e9a98f"
+    },
+    {
+      "path": "pixel/font-1.5/lanzhou-endgame-concealed-win.png",
+      "sha256": "11172672d24db88f36d765f7ad88c27afa2702c2050c8026c8af9c9615cb2feb"
+    },
+    {
+      "path": "pixel/font-1.5/lanzhou-rob-win.png",
+      "sha256": "55cfe30c08b4dc941bdfd9ba013711aa4731f5310986f124188e4ece0ef09a8d"
+    },
+    {
+      "path": "pixel/font-1.5/last-claim.png",
+      "sha256": "b0f235141c9202134bc22bbba49c40150e2c7c2e8505c0d591064e2349c74714"
+    },
+    {
+      "path": "pixel/font-1.5/last-pairs.png",
+      "sha256": "1e13aaa0ab87fa4bb8e090d6f0ce675a5ffd32245b1a4efc4788971a8181227d"
+    },
+    {
+      "path": "pixel/font-1.5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.game.ChineseChessSoundPlaybackTest.xml",
+      "sha256": "d8c42de8dc1249d0fd26146871c40618efec37e77991c6cf40959d96bdaa22a6"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameProgressCodecTest.xml",
+      "sha256": "d03c4b556fad1081ad5a92a7fdf2d574ba441be275551f5b18e1c2f0e2231be2"
+    }
+  ],
+  "feature_branch": "codex/lanzhou-mahjong-training-feedback",
+  "evidence_root": ".build/lz-feedback-december1",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgame.kt",
+      "sha256": "0378472cfb7552b3123756f71fb2b2c3dfb4c53b2bdcc2e8c88070d7d9dc5ad4"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameRoute.kt",
+      "sha256": "a34cd2b96787d3fed78f26784f711fdff99297324ec48fb546e88623c9b0d05d"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/LanzhouMahjongNavigationRoutes.kt",
+      "sha256": "96f8ac1c277f0714743f2d48dabcb42bbbe9e5588e5c3bb2c4c6fbf55ad3cbb3"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/lanzhou_mahjong/endgame/LanzhouMahjongEndgameInstrumentedTest.kt",
+      "sha256": "473d13967642308d82e0e72c9b466fa21f654d05f9208dc158df9509af8d0056"
+    }
+  ],
+  "test": {
+    "model": "Pixel_7_Pro_Go33",
+    "lint_errors": 0,
+    "runs": [
+      {
+        "selector": "com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameInstrumentedTest,com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameRulesInstrumentedTest,com.masterofchessstrategy.game.ChineseChessSoundPlayerInstrumentedTest,com.masterofchessstrategy.game.ChineseChessSoundLifecycleInstrumentedTest",
+        "count": 23,
+        "font": "1.0"
+      },
+      {
+        "selector": "com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameInstrumentedTest#lastTileRequiresConfirmationAndPreservesProgressOnPass,com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameInstrumentedTest#addedKongAndReadyLockUnlockSuccessivelyThroughTileTouches,com.masterofchessstrategy.games.lanzhou_mahjong.endgame.LanzhouMahjongEndgameInstrumentedTest#robKongAndReadyRobKongRequireConfirmedWins",
+        "count": 3,
+        "font": "1.5"
+      }
+    ],
+    "lint_warnings": 25,
+    "apks": {
+      "app-debug.apk": "a202bdf44b36ba301cb693e32c62fed37bb8d06d27268b8401a58a42d12d34a5",
+      "app-debug-androidTest.apk": "1c61ee21fa6fe75d651fafd2f3cfd596b08240a166b845e1728882599e6074e6"
+    },
+    "restored_font": "1.0",
+    "instrumented_tests": 26.0,
+    "unit_tests": 18
+  },
+  "tag": "v0.1.0-lanzhou-mahjong-training-feedback.1",
+  "distribution": "source-only"
+}
