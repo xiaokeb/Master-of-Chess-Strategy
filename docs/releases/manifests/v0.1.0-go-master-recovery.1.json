@@ -1,0 +1,101 @@
+{
+  "evidence_root": ".build/go-restore37-december1",
+  "feature_branch": "codex/go-master-recovery",
+  "overlays": [
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoEndgameProcessRestartTest.kt",
+      "sha256": "8c9de35189702502e206fc4fcb7ca47f2ca6d1270050ba2090c800cfa09fca87"
+    },
+    {
+      "path": "tools/android/go/test-endgame-process-restart.ps1",
+      "sha256": "74f0ca00a51cfd35e655b4291540bc153a175f5e7b61f8521e8fb9c9b4bf9fee"
+    }
+  ],
+  "distribution": "source-only",
+  "tag": "v0.1.0-go-master-recovery.1",
+  "test": {
+    "model": "Pixel_7_Pro_Go33",
+    "lint_warnings": 25,
+    "apks": {
+      "app-debug-androidTest.apk": "fa4691655a44e960280abd898aa550020c1d5ad9ba6a61a0edd810d5ae2e51ba",
+      "app-debug.apk": "dc024c48a5e8b056c39020c8566a1cdf6e2ded66d5f409b215de9e4e87ccaadd"
+    },
+    "unit_tests": 14,
+    "cases": [
+      "34-to-37",
+      "37-restart"
+    ],
+    "instrumented_tests": 2,
+    "installs": [
+      "expansion com.masterofchessstrategy 86727dc163767b4d1c9d31b9f15122f0f2774b349a8f839018a176029918006f",
+      "expansion com.masterofchessstrategy.test 8c3890cd88b800f4c3e169d81be51e29d66d0eb7bbd4b6e94ceade7345a3bec9",
+      "master-life com.masterofchessstrategy dc024c48a5e8b056c39020c8566a1cdf6e2ded66d5f409b215de9e4e87ccaadd",
+      "master-life com.masterofchessstrategy.test fa4691655a44e960280abd898aa550020c1d5ad9ba6a61a0edd810d5ae2e51ba"
+    ],
+    "lint_errors": 0,
+    "lint_hints": 2
+  },
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "146c82b85f89d1db294a493a0b0d07630106171ef4697c0d963dfaf2337f0a94"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "7eef67bee7fc64c91a4b1cd1646b890b4f6f10a93441fa0d3cf37ad17917d323"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/34-to-37/first-new-master.png",
+      "sha256": "0e5a927a91196a2a08c3ce18dad53fdba1343ed4462cf5b0bff102cbe6690ea9"
+    },
+    {
+      "path": "pixel/34-to-37/identity.txt",
+      "sha256": "224c842d913e81cd56fe4ba0e2398f88835e1169156a35e9f7a7f67dd19744f5"
+    },
+    {
+      "path": "pixel/34-to-37/installed.txt",
+      "sha256": "8c1fa84705b0938c184964dc60648aab52cd469c882e4d3e035c75db448f1781"
+    },
+    {
+      "path": "pixel/34-to-37/interrupted-instrumentation.log",
+      "sha256": "9dfe80a11d9c1b01f3d6ccc7fbc05b8636b0fd28b7375f904f75eb1794dc2298"
+    },
+    {
+      "path": "pixel/34-to-37/old-master.png",
+      "sha256": "96493cfa74dde192793c86c2f40f95d8a2ba6e625e10d6dbe6a7c301f2074a46"
+    },
+    {
+      "path": "pixel/34-to-37/restored-instrumentation.log",
+      "sha256": "9b02806da2a00c1b104e1555195f1880a617f32d2fd7c2e4d0057d91aeb1af58"
+    },
+    {
+      "path": "pixel/37-restart/identity.txt",
+      "sha256": "8fe6b2ed52d57abad6f5532605d83d7c9964ce6b688116356f05a6f8c5e697dd"
+    },
+    {
+      "path": "pixel/37-restart/interrupted-instrumentation.log",
+      "sha256": "9dfe80a11d9c1b01f3d6ccc7fbc05b8636b0fd28b7375f904f75eb1794dc2298"
+    },
+    {
+      "path": "pixel/37-restart/pockets-finished.png",
+      "sha256": "8088495f86b65522c70069c5fce5744ca324e83cdcc586cd2cacaaa50e4216b9"
+    },
+    {
+      "path": "pixel/37-restart/pockets-recovered.png",
+      "sha256": "f87c1b8efc5d1b256367dc7c6dd8e6e0926d618fb83cf10f2cdd3e765477e177"
+    },
+    {
+      "path": "pixel/37-restart/restored-instrumentation.log",
+      "sha256": "ddf96fba4c54bb756e09730a7ca68151b78b1e8ee94151563759627874105148"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameProgressTest.xml",
+      "sha256": "e466d30f5bf0e0d90e9f5147dafcbfce70de1e813fee557118f8992ca683d23e"
+    }
+  ],
+  "base": "a71d182a7bdc9b7e8ad7123a7589630c6e2323d1"
+}

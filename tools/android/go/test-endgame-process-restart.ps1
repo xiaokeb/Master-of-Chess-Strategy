@@ -2,7 +2,8 @@ param(
     [Parameter(Mandatory)][string]$Adb,
     [Parameter(Mandatory)][ValidatePattern('^emulator-\d+$')][string]$Device,
     [Parameter(Mandatory)][string]$OutputDirectory,
-    [string]$UpgradeTestApk
+    [string]$UpgradeTestApk,
+    [ValidateSet('31-to-34','34-to-37','37-restart')][string]$Scenario
 )
 
 $ErrorActionPreference = 'Stop'
@@ -23,8 +24,11 @@ $output = (New-Item -ItemType Directory -Path $OutputDirectory).FullName
 $stageLog = Join-Path $output 'interrupted-instrumentation.log'
 $ready = "files/go-endgame-restart-$token.pid"
 
-# Optional installation test for the archived 31- and 34-puzzle builds.
-# The current test APK must match the 34-puzzle app's test interfaces.
+# Keep the original no-argument and 31-to-34 invocation paths.
+if (!$Scenario -and $UpgradeTestApk) { $Scenario = '31-to-34' }
+if ($Scenario -and !$UpgradeTestApk) { throw 'Supply a test APK for the selected scenario' }
+$upgrade = $Scenario -in @('31-to-34','34-to-37')
+$legacy = $Scenario -eq '31-to-34'
 function Get-UpgradePair([string]$Milestone, [string]$TestOverride) {
     $root = (Resolve-Path "$PSScriptRoot/../../..").Path
     $file = Join-Path $root "docs/releases/manifests/v0.1.0-go-$Milestone.1.json"
@@ -59,24 +63,33 @@ function Install-UpgradePair($Pair, [string]$Label) {
 }
 
 if ($UpgradeTestApk) {
-    if ((Invoke-Device @('emu','avd','name')) -notmatch '(?m)^Pixel_7_Pro\s*$') { throw 'Expected Pixel_7_Pro' }
-    $before = Get-UpgradePair 'chapters' ''
-    $after = Get-UpgradePair 'expansion' $UpgradeTestApk
+    $avd = if ($legacy) { 'Pixel_7_Pro' } else { 'Pixel_7_Pro_Go33' }
+    if (((Invoke-Device @('emu','avd','name')) -split '\r?\n')[0] -cne $avd) { throw "Expected $avd" }
+    $afterLabel = if ($legacy) { 'expansion' } else { 'master-life' }
+    $after = Get-UpgradePair $afterLabel $UpgradeTestApk
     Assert-InstalledApk $after[0]
-    try {
-        Install-UpgradePair $before 'chapters'
-    } catch {
-        Install-UpgradePair $after 'recovery'
-        throw
+    if ($upgrade) {
+        $beforeLabel = if ($legacy) { 'chapters' } else { 'expansion' }
+        $before = Get-UpgradePair $beforeLabel ''
+        try {
+            Install-UpgradePair $before $beforeLabel
+        } catch {
+            Install-UpgradePair $after 'recovery'
+            throw
+        }
+    } else {
+        Assert-InstalledApk $after[1]
     }
 }
 
 # Observe the driver and the checkpoint from this PowerShell session.
 $stage = $null
 try {
-    $stage = Start-ThreadJob -ArgumentList $adbExecutable,$Device,"$testClass#saveAndWaitForProcessDeath",$token,$runner,$stageLog -ScriptBlock {
-        param($adbPath, $serial, $case, $testToken, $instrumentRunner, $log)
-        & $adbPath -s $serial shell am instrument -w -r -e class $case -e goEndgameRestartToken $testToken $instrumentRunner *> $log
+    $stage = Start-ThreadJob -ArgumentList $adbExecutable,$Device,"$testClass#saveAndWaitForProcessDeath",$token,$runner,$stageLog,$Scenario -ScriptBlock {
+        param($adbPath, $serial, $case, $testToken, $instrumentRunner, $log, $scenarioName)
+        $params = @('shell','am','instrument','-w','-r','-e','class',$case,'-e','goEndgameRestartToken',$testToken)
+        if ($scenarioName -eq '37-restart') { $params += @('-e','goChapterUpgrade',$scenarioName) }
+        & $adbPath -s $serial @params $instrumentRunner *> $log
         $LASTEXITCODE
     }
     $deadline = [Diagnostics.Stopwatch]::StartNew()
@@ -103,14 +116,14 @@ try {
         Set-Content -LiteralPath (Join-Path $output 'identity.txt')
 } finally {
     if ($stage) { Remove-Job $stage -Force }
-    if ($UpgradeTestApk) { Install-UpgradePair $after 'expansion' }
+    if ($upgrade) { Install-UpgradePair $after $afterLabel }
 }
 
 $verifyLog = Join-Path $output 'restored-instrumentation.log'
 $verifyArguments = @('shell','am','instrument','-w','-r','-e','class',"$testClass#reopenCheckpointAfterProcessDeath",
     '-e','goEndgameRestartToken',$token,$runner)
 if ($UpgradeTestApk) {
-    $verifyArguments = $verifyArguments[0..($verifyArguments.Count - 2)] + @('-e','goChapterUpgrade','31-to-34',$runner)
+    $verifyArguments = $verifyArguments[0..($verifyArguments.Count - 2)] + @('-e','goChapterUpgrade',$Scenario,$runner)
 }
 & $adbExecutable -s $Device @verifyArguments *> $verifyLog
 $verifyExit = $LASTEXITCODE
@@ -120,7 +133,12 @@ if ($verifyExit -or $restored -notmatch '(?m)^OK \(1 test\)\s*$' -or
     throw "Restore verification failed. See $verifyLog"
 }
 if ($UpgradeTestApk) {
-    foreach ($label in 'preserved-master','next-master') {
+    $labels = switch ($Scenario) {
+        '31-to-34' { 'preserved-master','next-master' }
+        '34-to-37' { 'old-master','first-new-master' }
+        '37-restart' { 'pockets-recovered','pockets-finished' }
+    }
+    foreach ($label in $labels) {
         $remote = "/sdcard/Android/data/$app/files/$token-$label.png"
         $null = Invoke-Device @('pull',$remote,"$output/$label.png")
     }

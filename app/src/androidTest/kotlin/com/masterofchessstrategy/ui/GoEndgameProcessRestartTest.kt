@@ -44,9 +44,11 @@ class GoEndgameProcessRestartTest {
     private val token by lazy { UUID.fromString(checkNotNull(argument("goEndgameRestartToken"))).toString() }
     private val databaseName get() = "go-local-ui-$token.db"
     private val marker get() = AtomicFile(File(context.filesDir, "go-endgame-restart-$token.pid"))
-    private val puzzle = checkNotNull(GoEndgameLibrary.puzzle("three-enclosed-exits"))
+    private val pockets = argument("goChapterUpgrade") == "37-restart"
+    private val puzzle = checkNotNull(GoEndgameLibrary.puzzle(
+        if (pockets) "defend-two-pockets" else "three-enclosed-exits"))
     private val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
-    private val partial = listOf(BoardPosition(3, 4), BoardPosition(4, 3))
+    private val partial = if (pockets) listOf(BoardPosition(1, 0)) else listOf(BoardPosition(3, 4), BoardPosition(4, 3))
 
     @Test fun saveAndWaitForProcessDeath() {
         assumeNotNull(argument("goEndgameRestartToken"))
@@ -91,15 +93,27 @@ class GoEndgameProcessRestartTest {
             assertEquals(partial, runBlocking { repository.load().blackMoves })
             enterEndgame()
             awaitText("go_endgame_feedback", "剩余 1 手")
-            compose.onNodeWithTag("go_intersection_5_4").performClick()
+            if (pockets) {
+                awaitText("go_endgame_feedback", "请完成三眼")
+                awaitText("go_endgame_rewards", "36 星 · 1460 分")
+                capture("pockets-recovered")
+            }
+            compose.onNodeWithTag(if (pockets) "go_intersection_6_0" else "go_intersection_5_4").performClick()
             awaitText("go_endgame_completed", "本关完成")
             val saved = runBlocking { repository.load() }
             assertTrue(saved.blackMoves.isEmpty())
-            if (argument("goChapterUpgrade") == "31-to-34") {
-                verifyChapterUpgrade(repository)
-            } else {
-                assertEquals(preceding + puzzle.id, saved.completedIds)
-                awaitText("go_endgame_rewards", "33 星 · 1220 分")
+            when (argument("goChapterUpgrade")) {
+                "31-to-34" -> verifyChapterUpgrade(repository)
+                "34-to-37" -> verifyNewMasters(repository)
+                "37-restart" -> {
+                    assertEquals(preceding + puzzle.id, saved.completedIds)
+                    awaitText("go_endgame_rewards", "37 星 · 1540 分")
+                    capture("pockets-finished")
+                }
+                else -> {
+                    assertEquals(preceding + puzzle.id, saved.completedIds)
+                    awaitText("go_endgame_rewards", "33 星 · 1220 分")
+                }
             }
         }
         runBlocking {
@@ -110,6 +124,38 @@ class GoEndgameProcessRestartTest {
         assertTrue(context.deleteDatabase(databaseName))
         marker.delete()
         File(context.cacheDir, "go-local-ui-$token-legacy").delete()
+    }
+
+    private fun verifyNewMasters(repository: RoomGoEndgameProgressRepository) {
+        val old = runBlocking { repository.load() }
+        assertEquals(preceding + puzzle.id, old.completedIds)
+        assertTrue(old.isUnlocked("edge-four-move-chase") && !old.isUnlocked("bridge-third-eye"))
+        awaitText("go_endgame_rewards", "33 星 · 1220 分")
+        capture("old-master")
+        compose.onNodeWithText("下一关").performScrollTo().performClick()
+        awaitText("go_endgame_title", "沿边四手追提")
+        val line = listOf(BoardPosition(0, 3), BoardPosition(1, 5), BoardPosition(1, 6), BoardPosition(0, 7))
+        line.forEachIndexed { index, point ->
+            compose.onNodeWithTag("go_intersection_${point.x}_${point.y}").performClick()
+            if (index < line.lastIndex) compose.waitUntil(40_000) {
+                runBlocking { repository.load().blackMoves == line.take(index + 1) } &&
+                    compose.onAllNodesWithTag("go_endgame_pending_save").fetchSemanticsNodes().isEmpty()
+            }
+        }
+        awaitText("go_endgame_completed", "本关完成")
+        awaitText("go_endgame_rewards", "34 星 · 1300 分")
+        val allOld = runBlocking { repository.load() }
+        assertEquals(old.completedIds + "edge-four-move-chase", allOld.completedIds)
+        assertTrue(allOld.isUnlocked("bridge-third-eye") && !allOld.isUnlocked("triple-eye-capture"))
+        compose.onNodeWithText("下一关").performScrollTo().performClick()
+        awaitText("go_endgame_title", "提接生眼")
+        compose.onNodeWithTag("go_intersection_4_1").performClick()
+        awaitText("go_endgame_completed", "本关完成")
+        awaitText("go_endgame_rewards", "35 星 · 1380 分")
+        val firstNew = runBlocking { repository.load() }
+        assertEquals(allOld.completedIds + "bridge-third-eye", firstNew.completedIds)
+        assertTrue(firstNew.isUnlocked("triple-eye-capture") && !firstNew.isUnlocked("defend-two-pockets"))
+        capture("first-new-master")
     }
 
     // The old APK staged this master puzzle before the three new hard exercises existed.
