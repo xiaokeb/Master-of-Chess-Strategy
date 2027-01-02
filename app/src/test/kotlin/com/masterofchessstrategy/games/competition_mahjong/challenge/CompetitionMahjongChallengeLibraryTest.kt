@@ -49,7 +49,9 @@ class CompetitionMahjongChallengeLibraryTest {
         assertTrue(all[78] in CompetitionMahjongChallenges.catalog(query = "四归一"))
         assertEquals(listOf(all[77]), CompetitionMahjongChallenges.catalog(query = "九莲听风"))
         assertEquals(listOf(all[77]), CompetitionMahjongChallenges.catalog(query = "78"))
-        for (invalid in listOf("#", "#0", "#82", "0", "84", "没有这种番")) {
+        assertEquals(listOf(all[83]), CompetitionMahjongChallenges.catalog(query = "84"))
+        assertEquals(listOf(all[84]), CompetitionMahjongChallenges.catalog(query = "85"))
+        for (invalid in listOf("#", "#0", "#82", "0", "86", "没有这种番")) {
             assertTrue(CompetitionMahjongChallenges.catalog(query = invalid).isEmpty())
         }
     }
@@ -75,10 +77,10 @@ class CompetitionMahjongChallengeLibraryTest {
 
     @Test fun catalogHasFourLevelsThemesAndTraceableOfficialFanIds() {
         val values = CompetitionMahjongChallengeLibrary.challenges
-        assertEquals(83, values.size)
+        assertEquals(85, values.size)
         assertEquals(values.size, values.map { it.id }.toSet().size)
         CompetitionMahjongChallengeLevel.entries.forEach { level ->
-            assertEquals(if (level == CompetitionMahjongChallengeLevel.MASTER) 74 else 3, values.count { it.level == level })
+            assertEquals(if (level == CompetitionMahjongChallengeLevel.MASTER) 76 else 3, values.count { it.level == level })
         }
         CompetitionMahjongChallengeTheme.entries.forEach { theme ->
             assertTrue(values.any { it.theme == theme })
@@ -204,12 +206,23 @@ class CompetitionMahjongChallengeLibraryTest {
             CompetitionMahjongPracticePosition.GATES_ONE_DISCARD_ID to 5890,
             CompetitionMahjongPracticePosition.LESSER_HONORS_DISCARD_ID to 5970,
             CompetitionMahjongPracticePosition.THREE_WINDS_DISCARD_ID to 6050,
-            CompetitionMahjongPracticePosition.TWO_DRAGONS_DISCARD_ID to 6130)) {
+            CompetitionMahjongPracticePosition.TWO_DRAGONS_DISCARD_ID to 6130,
+            CompetitionMahjongPracticePosition.TRIPLE_KONG_ID to 6210,
+            CompetitionMahjongPracticePosition.FOUR_KONG_ID to 6290)) {
             assertTrue(progress.isUnlocked(id))
             progress = progress.complete(id)
             assertEquals(EndgameRewardTotals(progress.completedIds.size, progress.completedIds.size, points),
                 competitionChallengeRewards(progress.completedIds))
         }
+    }
+
+    @Test fun existingEightyThreeClearsUnlockOnlyTripleKong() {
+        val old = CompetitionMahjongChallengeLibrary.challenges.take(83).map { it.id }
+        val codec = CompetitionMahjongChallengeProgressCodec
+        val restored = checkNotNull(codec.decode(codec.encode(CompetitionMahjongChallengeProgress(old.toSet(), old.last()))))
+        assertEquals(EndgameRewardTotals(83, 83, 6130), competitionChallengeRewards(restored.completedIds))
+        assertTrue(restored.isUnlocked(CompetitionMahjongPracticePosition.TRIPLE_KONG_ID))
+        assertFalse(restored.isUnlocked(CompetitionMahjongPracticePosition.FOUR_KONG_ID))
     }
 
     @Test fun existingEightyClearsUnlockOnlyTheNextHonorsPuzzle() {

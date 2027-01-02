@@ -60,13 +60,14 @@ data class CompetitionMahjongChallengeState(
     val flowers: List<Int> = emptyList(),
     val qualifyingFan: Int? = null,
     val awaitingKongResponses: Boolean = false,
-    val awaitingSecondKong: Boolean = false,
+    val declaredKongs: Int = 0,
 ) {
     val robbingKong: Boolean get() = challenge.id == CompetitionMahjongPracticePosition.ROB_KONG_ID
     val responseTraining: Boolean get() = CompetitionMahjongPracticePosition.isResponseTraining(challenge.id)
     val kongTraining: Boolean get() = CompetitionMahjongPracticePosition.isKongDrawTraining(challenge.id)
     val exposedKong: Boolean get() = challenge.id == CompetitionMahjongPracticePosition.EXPOSED_KONG_DRAW_ID
-    val doubleKong: Boolean get() = challenge.id == CompetitionMahjongPracticePosition.DOUBLE_KONG_ID
+    val concealedKongs: List<Int> get() = CompetitionMahjongPracticePosition.concealedKongs(challenge.id)
+    val nextKong: Int? get() = concealedKongs.getOrNull(declaredKongs)
     val addedKong: Boolean get() = challenge.id == CompetitionMahjongPracticePosition.ADDED_KONG_DRAW_ID
     val kongLabel: String get() = when {
         addedKong -> "加杠"
@@ -115,8 +116,7 @@ class CompetitionMahjongChallengeSession(
             openTile != null || winPriority || closestWin -> "请回应东家的弃牌。"
             challenge.id == CompetitionMahjongPracticePosition.ADDED_KONG_DRAW_ID -> "南家摸到第四张二万，可以把原碰加成杠。"
             challenge.id == CompetitionMahjongPracticePosition.EXPOSED_KONG_DRAW_ID -> "东家弃二万，请用手中的三张二万直明杠。"
-            challenge.id == CompetitionMahjongPracticePosition.DOUBLE_KONG_ID ||
-                challenge.id == CompetitionMahjongPracticePosition.CONCEALED_KONG_DRAW_ID -> "请暗杠四张二万。"
+            CompetitionMahjongPracticePosition.concealedKongs(challenge.id).isNotEmpty() -> "请暗杠四张二万。"
             discardTraining -> "请选择要打出的手牌。"
             else -> "请选择答案。"
         })
@@ -170,18 +170,19 @@ class CompetitionMahjongChallengeSession(
 
     internal fun declareKong(): CompetitionMahjongChallengeState {
         require(current.kongTraining && !current.completed && current.winningTile == null)
-        if (current.doubleKong && !current.awaitingSecondKong) {
-            val first = CompetitionMahjongPracticePosition.kongDraw(challenge.id, declare = true, stopAfterFirst = true)
-            current = current.copy(attempts = current.attempts + 1, awaitingSecondKong = true,
-                visibleHand = Collections.unmodifiableList(first.hand),
-                feedback = "补到第四张五条。请再次暗杠。")
+        val count = current.declaredKongs + 1
+        if (count < current.concealedKongs.size) {
+            val turn = CompetitionMahjongPracticePosition.kongDraw(challenge.id, declare = true, stopAfter = count)
+            current = current.copy(attempts = current.attempts + 1, declaredKongs = count,
+                visibleHand = Collections.unmodifiableList(turn.hand),
+                feedback = "补牌后又有四张相同的牌。请再次暗杠。")
             return current
         }
         val pending = current.addedKong && !current.awaitingKongResponses
         val turn = CompetitionMahjongPracticePosition.kongDraw(challenge.id, declare = true, holdForResponses = pending)
         current = if (pending) current.copy(attempts = current.attempts + 1, awaitingKongResponses = true,
             feedback = "加杠声明已送出。等待其他三家回应，原碰保留，牌墙尚未补牌。")
-        else current.copy(attempts = current.attempts + 1, awaitingKongResponses = false, awaitingSecondKong = false,
+        else current.copy(attempts = current.attempts + 1, awaitingKongResponses = false, declaredKongs = current.declaredKongs + 1,
             visibleHand = Collections.unmodifiableList(turn.hand), winningTile = turn.tile,
             feedback = if (current.addedKong) "三家均过，加杠成立。补到东风，请选择自摸。"
                 else "${current.kongLabel}后从牌墙尾补到东风。请选择自摸。")
@@ -630,6 +631,14 @@ object CompetitionMahjongChallengeLibrary {
             "保留红中和发财两副刻子，等五条作将。该打哪张？", "",
             "打东风，自摸五条成将。双箭刻计 6 番，不再分别计箭刻。将牌不是白板，不计小三元。",
             setOf(54, 59, 10)),
+        challenge(CompetitionMahjongPracticePosition.TRIPLE_KONG_ID, "三杠连开",
+            CompetitionMahjongChallengeTheme.CONTEXT, CompetitionMahjongChallengeLevel.MASTER,
+            "你坐东家。暗杠二万，留意每次补牌能否组成新的暗杠。保留一二三条。", "",
+            "三杠计 32 番。本题三副全是暗杠，另计三暗刻 16 番，不再计双暗杠或暗杠。补东风成将，杠上开花计 8 番。", setOf(17, 48, 67, 46, 33)),
+        challenge(CompetitionMahjongPracticePosition.FOUR_KONG_ID, "四杠成局",
+            CompetitionMahjongChallengeTheme.CONTEXT, CompetitionMahjongChallengeLevel.MASTER,
+            "你坐东家。从二万开始，依次声明四副暗杠，最后补牌配成将。", "",
+            "四杠计 88 番。本题四副全是暗杠，另计四暗刻 64 番，不再计三杠、双暗杠或暗杠。补东风成将，杠上开花计 8 番，不另计自摸。", setOf(5, 12, 17, 48, 67, 46, 80)),
     ))
 
     init {

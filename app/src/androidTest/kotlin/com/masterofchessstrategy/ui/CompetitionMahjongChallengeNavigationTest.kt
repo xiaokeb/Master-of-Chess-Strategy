@@ -1052,11 +1052,33 @@ class CompetitionMahjongChallengeNavigationTest {
         verifyKongReplacement(CompetitionMahjongPracticePosition.DOUBLE_KONG_ID, exposed = false)
     }
 
+    @Test fun tripleKongRequiresThreeDeclarations() {
+        verifyKongReplacement(CompetitionMahjongPracticePosition.TRIPLE_KONG_ID, exposed = false)
+    }
+
+    @Test fun fourKongsRequireFourDeclarations() {
+        verifyKongReplacement(CompetitionMahjongPracticePosition.FOUR_KONG_ID, exposed = false)
+    }
+
     private fun verifyKongReplacement(id: String, exposed: Boolean) {
-        val doubleKong = id == CompetitionMahjongPracticePosition.DOUBLE_KONG_ID
+        val labels = when (id) {
+            CompetitionMahjongPracticePosition.DOUBLE_KONG_ID -> listOf("2万", "5条")
+            CompetitionMahjongPracticePosition.TRIPLE_KONG_ID -> listOf("2万", "5条", "7筒")
+            CompetitionMahjongPracticePosition.FOUR_KONG_ID -> listOf("2万", "5条", "7筒", "7万")
+            else -> listOf("2万")
+        }
         val before = CompetitionMahjongChallengeLibrary.challenges.takeWhile { it.id != id }.map { it.id }.toSet()
+        // Fail at the native opening check instead of timing out waiting for an absent hand.
+        val opening = CompetitionMahjongPracticePosition.kongDraw(id)
+        assertEquals(if (exposed) 13 else 14, opening.hand.size)
+        assertEquals(opening.hand.sorted(), opening.hand)
         val caption = if (exposed) "直明杠" else "暗杠"
-        val evidence = if (doubleKong) "double-kong" else if (exposed) "exposed-kong" else "concealed-kong"
+        val evidence = when (labels.size) {
+            4 -> "four-kong"
+            3 -> "triple-kong"
+            2 -> "double-kong"
+            else -> if (exposed) "exposed-kong" else "concealed-kong"
+        }
         val store = RoomCompetitionMahjongChallengeProgress(database)
         runBlocking {
             before.forEach { store.complete(it) }
@@ -1073,17 +1095,18 @@ class CompetitionMahjongChallengeNavigationTest {
         capture("$evidence-start")
 
         kong.performClick()
-        if (doubleKong) {
-            waitFor("competition_mahjong_challenge_first_kong")
+        for (step in 1 until labels.size) {
+            val message = "已暗杠 " + labels.take(step).joinToString("、") + " · 补牌 " + labels[step]
+            compose.waitUntil(10_000) { compose.onAllNodesWithText(message).fetchSemanticsNodes().isNotEmpty() }
             confirm.assertDoesNotExist()
             assertEquals(before, runBlocking { store.load().completedIds })
-            kong.performScrollTo().assertTextEquals("暗杠 5条")
-            capture("double-kong-first")
+            kong.performScrollTo().assertTextEquals("暗杠 ${labels[step]}")
+            capture(if (step == 1) "$evidence-first" else "$evidence-$step")
             kong.performClick()
         }
         waitFor("competition_mahjong_challenge_kong_meld")
         compose.onNodeWithTag("competition_mahjong_challenge_kong_meld").performScrollTo()
-            .assertTextEquals(if (doubleKong) "已暗杠 2万、5条" else if (exposed) "已直明杠 2万 · 来自东家" else "已暗杠 2万")
+            .assertTextEquals(if (exposed) "已直明杠 2万 · 来自东家" else "已暗杠 " + labels.joinToString("、"))
         compose.onNodeWithText("本次摸牌 东").performScrollTo().assertIsDisplayed()
         assertEquals(before, runBlocking { store.load().completedIds })
         capture("$evidence-replacement")
@@ -1105,7 +1128,12 @@ class CompetitionMahjongChallengeNavigationTest {
         assertEquals(before + id, runBlocking { store.load().completedIds })
         assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
         compose.onNodeWithTag("competition_mahjong_challenge_rewards").performScrollTo()
-            .assertTextEquals(if (doubleKong) "训练奖励 66 星 · 4770 分" else if (exposed) "训练奖励 30 星 · 1890 分" else "训练奖励 29 星 · 1810 分")
+            .assertTextEquals(when (labels.size) {
+                4 -> "训练奖励 85 星 · 6290 分"
+                3 -> "训练奖励 84 星 · 6210 分"
+                2 -> "训练奖励 66 星 · 4770 分"
+                else -> if (exposed) "训练奖励 30 星 · 1890 分" else "训练奖励 29 星 · 1810 分"
+            })
         capture("$evidence-settlement")
     }
 

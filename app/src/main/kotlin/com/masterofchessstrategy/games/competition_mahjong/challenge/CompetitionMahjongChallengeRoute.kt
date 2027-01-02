@@ -157,11 +157,15 @@ internal fun CompetitionMahjongChallengeScreen(
                                 else -> "${competitionMahjongTileName(27 + source)}家弃牌 $name"
                             })
                         }
-                        if (exercise.awaitingSecondKong) {
-                            Text("已暗杠 2万 · 补牌 5条", modifier = Modifier.testTag("competition_mahjong_challenge_first_kong"))
+                        if (exercise.declaredKongs > 0 && exercise.nextKong != null) {
+                            val declared = exercise.concealedKongs.take(exercise.declaredKongs)
+                                .joinToString("、", transform = ::competitionMahjongTileName)
+                            Text("已暗杠 $declared · 补牌 ${competitionMahjongTileName(checkNotNull(exercise.nextKong))}",
+                                modifier = Modifier.testTag("competition_mahjong_challenge_first_kong"))
                         } else if (exercise.kongTraining && exercise.winningTile != null) {
                             val meld = when {
-                                exercise.doubleKong -> "已暗杠 2万、5条"
+                                exercise.concealedKongs.size > 1 -> "已暗杠 " +
+                                    exercise.concealedKongs.joinToString("、", transform = ::competitionMahjongTileName)
                                 exercise.addedKong -> "已加杠 2万 · 原碰来自东家"
                                 exercise.exposedKong -> "已直明杠 2万 · 来自东家"
                                 else -> "已暗杠 2万"
@@ -194,7 +198,7 @@ internal fun CompetitionMahjongChallengeScreen(
                                 modifier = Modifier.testTag("competition_mahjong_challenge_declare_kong")) {
                                 Text(when {
                                     exercise.awaitingKongResponses -> "查看三家回应"
-                                    exercise.awaitingSecondKong -> "暗杠 5条"
+                                    exercise.nextKong != null -> "暗杠 ${competitionMahjongTileName(checkNotNull(exercise.nextKong))}"
                                     else -> "${exercise.kongLabel} 2万"
                                 })
                             } else Button(onClick = onConfirmWin, enabled = state.canOperate,
