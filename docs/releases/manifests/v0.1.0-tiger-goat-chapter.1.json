@@ -1,0 +1,107 @@
+{
+  "feature_branch": "codex/tiger-goat-chapter",
+  "distribution": "source-only",
+  "evidence_root": ".build/tiger-chapter-december1",
+  "base": "b92070804eb675a1df4e97a34619f462b395f9ef",
+  "tag": "v0.1.0-tiger-goat-chapter.1",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "a51067d04c2cf5551dd9fca508a87f2bd4a74ec8a7012a631402df4baf727e09"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "51a35dd5c1e5e37515e404d0a9065d1ca4a6db0465283097575b34c452033e1e"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/bait-complete.png",
+      "sha256": "6bdd3ee191f96958edf40822795934d2dba6e2fc0716e5d2282abf0dc6d82496"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "6d5a503b929e0e21f43277ee3bed49df63752c0e78fb016c27f91c3b22620806"
+    },
+    {
+      "path": "pixel/font-1.0/four-grid.png",
+      "sha256": "4d6154125e4173049e80dad25834db5f5128cbe965775aee2d671213b8d2c76e"
+    },
+    {
+      "path": "pixel/font-1.0/four-master.png",
+      "sha256": "e32068d8ef2d624809d61737b866e2886b149bcaa160de46172a3472353e3cf9"
+    },
+    {
+      "path": "pixel/font-1.0/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.5/bait-complete.png",
+      "sha256": "3fb63070682092331777083c2239c8b2e8eaabcc0f694d3f95b9a59ef10a4b5f"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "831a353b1a39b0eddc2c0d4dfa4b8694865e35ba74b1bd8f79c03a012a14f3f2"
+    },
+    {
+      "path": "pixel/font-1.5/four-grid.png",
+      "sha256": "8520c8bdb7a67ac3c109288cedf9680a01d98cd71df26cd94f3830cbfe91f7f3"
+    },
+    {
+      "path": "pixel/font-1.5/four-master.png",
+      "sha256": "34006ca0ec8daa1229a86806dbf3bf492a9240215352fe1c0ec77527c9aed7d4"
+    },
+    {
+      "path": "pixel/font-1.5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatDailyEndgameTest.xml",
+      "sha256": "7394fcc228199435fb95379183f14db4d4f7829eaecf562a6f71c3f4faa975c8"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatDailyRotationTest.xml",
+      "sha256": "9d7c5f387f7db46c862b2134c8af10493f4ef953d3e25b030a6542abbb0a85c9"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.tiger_goat.endgame.TigerGoatEndgameChallengesTest.xml",
+      "sha256": "65ad0bd01a8732f31cb350d9ad558d86da722ddda7abdb225107fea72c254a3f"
+    }
+  ],
+  "overlays": [
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/tiger_goat/TigerGoatIntermediateEndgamePlayInstrumentedTest.kt",
+      "sha256": "dda7b55a6957201962f7492e0cce580e4ba34750cbbe1a34acfb38dcf742629d"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/tiger_goat/endgame/TigerGoatEndgameRoute.kt",
+      "sha256": "ae84023a12e7e0653466d1f53656aaba85b1ff21b1a47f06e93c8cba2fe8eb6b"
+    }
+  ],
+  "test": {
+    "unit_tests": 17,
+    "model": "Pixel_7_Pro_Go33",
+    "instrumented_tests": 2.0,
+    "restored_font": "1.0",
+    "runs": [
+      {
+        "count": 1,
+        "selector": "com.masterofchessstrategy.games.tiger_goat.TigerGoatIntermediateEndgamePlayInstrumentedTest#officialChaptersUnlockNativeChainsAndGoatBlockades",
+        "font": "1.0"
+      },
+      {
+        "count": 1,
+        "selector": "com.masterofchessstrategy.games.tiger_goat.TigerGoatIntermediateEndgamePlayInstrumentedTest#officialChaptersUnlockNativeChainsAndGoatBlockades",
+        "font": "1.5"
+      }
+    ],
+    "lint_warnings": 25,
+    "apks": {
+      "app-debug.apk": "699b7b0d932b3025db9ebedc67661a7edc231989607f01e6ae2e98158f5660af",
+      "app-debug-androidTest.apk": "57eff7ba9c07518a8c816bb25933c34247524b461542604df6d2024bfe02b73b"
+    },
+    "lint_errors": 0
+  }
+}

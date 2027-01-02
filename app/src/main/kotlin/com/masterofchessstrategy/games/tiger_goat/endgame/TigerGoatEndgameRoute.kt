@@ -188,7 +188,8 @@ internal fun TigerGoatEndgameRoute(
                         // 主线按总进度推进，回到目录仍保留用户之前的筛选。
                         if (next != null) Button(onClick = { open(next) }, enabled = !openingDaily,
                             modifier = Modifier.testTag("tiger_goat_endgame_continue")) {
-                            Text("继续主线 · 第${next.ordinal + 1}关")
+                            // 固定题号按入库顺序排列，跨章时可能变小。用章节和题名指明实际下一关。
+                            Text("继续主线 · ${next.chapter.label} · ${next.title}")
                         }
                     }
                     if (randomPool.isEmpty()) Text(when {

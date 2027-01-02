@@ -245,6 +245,7 @@ class TigerGoatIntermediateEndgamePlayInstrumentedTest {
                     firstMaster.performScrollTo().assertIsNotEnabled()
                     choose("chapter_HARD")
                     choose("theme_GOAT_BLOCKADE")
+                    compose.onNodeWithText("继续主线 · 困难篇 · 横封山门").performScrollTo().assertIsDisplayed()
                     capture("four-grid")
                     for ((offset, puzzle) in hardBlockades.withIndex()) {
                         begin(compose.onNodeWithTag("tiger_goat_endgame_${puzzle.level.id}"))
@@ -273,6 +274,7 @@ class TigerGoatIntermediateEndgamePlayInstrumentedTest {
                     choose("chapter_MASTER")
                     choose("theme_TIGER_CAPTURE")
                     firstMaster.performScrollTo().assertIsEnabled()
+                    compose.onNodeWithText("继续主线 · 大师篇 · 两次转折").performScrollTo().assertIsDisplayed()
                     capture("four-master")
                 }
                 begin(compose.onNodeWithTag("tiger_goat_endgame_${level.id}"))
