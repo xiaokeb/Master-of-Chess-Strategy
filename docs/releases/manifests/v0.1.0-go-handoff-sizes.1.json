@@ -1,0 +1,307 @@
+{
+  "base": "6a3cb7f65594f0a3a350552bb4403522c4f0f5fa",
+  "overlays": [
+    {
+      "path": "app/src/debug/kotlin/com/masterofchessstrategy/ui/GoFormalProcessCheckActivity.kt",
+      "sha256": "f3c8d61b6bd86842b0ed4d6766222d15719291138ce48b91ba4aff981595c528"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/go/data/GoFormalProcessCheckpointInstrumentedTest.kt",
+      "sha256": "a509f4c446706237b84f687e369d79811376d952881f78d3897c3c5b4737f793"
+    },
+    {
+      "path": "tools/android/go/test-auto-continuation-process-restart.ps1",
+      "sha256": "8553f26f07b023acd735eb545791e1705463b6ec62c08840481457014ba41f01"
+    }
+  ],
+  "tag": "v0.1.0-go-handoff-sizes.1",
+  "evidence_root": ".build/go-handoff-december1",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "c119988a28afc693e5e1bdab1f6f5c809f3f0ff84ca34a44c55a3793a062ef3e"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "f26e16c82d4c8c45226263d8898ec83ccac8a5a5ea66f909059b200a46c44fa6"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0-size-13/continuation-projected-restored.json",
+      "sha256": "3b201938db3fa7e7f96cb003a4bccac920e5d4591e8868b084da7c3c86df9095"
+    },
+    {
+      "path": "pixel/font-1.0-size-13/continuation-projected-resumed.json",
+      "sha256": "a36eb8a42b1c157799d097d4495eac745de634d987247b92fbdbb351a1b6c534"
+    },
+    {
+      "path": "pixel/font-1.0-size-13/continuation-projected-resumed.png",
+      "sha256": "c0a37fe4be6aac45a90392cf39e28d3a71c410e002811b42691ad9966a5ecbbc"
+    },
+    {
+      "path": "pixel/font-1.0-size-13/continuation-projected-seed.log",
+      "sha256": "be109a83fc4286edd2fc82d145b8c52c7d5f4a6155f47bee3416e0bc05b643d9"
+    },
+    {
+      "path": "pixel/font-1.0-size-13/continuation-projected-terminal.json",
+      "sha256": "49f279e2ecc28325406c7587a9f3b080dfd97d64d0bd532c900291f0d0c87079"
+    },
+    {
+      "path": "pixel/font-1.0-size-13/continuation-reserved-restored.json",
+      "sha256": "7382dc63a6d4a9b4ebf9b41bae7182d711826fbd590161118e7f38c24308cc94"
+    },
+    {
+      "path": "pixel/font-1.0-size-13/continuation-reserved-resumed.json",
+      "sha256": "500b9c0975780e2f7bda9805f3ccd740792679d0855baddc197399fcc2d62836"
+    },
+    {
+      "path": "pixel/font-1.0-size-13/continuation-reserved-resumed.png",
+      "sha256": "cdb466d2c6daa7009af03a8eea3f3f2f2c8e0ea7076a54541b48b8901b04a5c4"
+    },
+    {
+      "path": "pixel/font-1.0-size-13/continuation-reserved-seed.log",
+      "sha256": "24a48963bfe5815b6dab5005ac9700a4c408ce994191021db031c3b4f00b1dc0"
+    },
+    {
+      "path": "pixel/font-1.0-size-13/continuation-reserved-terminal.json",
+      "sha256": "bf0c41b6a0f68d1421e398115f36bbaf5c75fadd6375e5ae0ff39b4a8daa5920"
+    },
+    {
+      "path": "pixel/font-1.0-size-19/continuation-projected-restored.json",
+      "sha256": "e5a56cf0130416c1829921fcca9384bc32e208f61c19896bb8ca53a642530cd5"
+    },
+    {
+      "path": "pixel/font-1.0-size-19/continuation-projected-resumed.json",
+      "sha256": "b7dd6155ee295a374120ef0e923db5700723e3e7d20086583889932c8c68bcea"
+    },
+    {
+      "path": "pixel/font-1.0-size-19/continuation-projected-resumed.png",
+      "sha256": "e6eaf2cac6b3e41f8c3cb85f90a28694a1235d12ab9ee5f6eb5a212de5ffb0a5"
+    },
+    {
+      "path": "pixel/font-1.0-size-19/continuation-projected-seed.log",
+      "sha256": "d275efe96242f1c1a8f83e6ea79d6c4ca05d1d8e4831acd746279eb2bfff58d3"
+    },
+    {
+      "path": "pixel/font-1.0-size-19/continuation-projected-terminal.json",
+      "sha256": "6176d3d1b432f8fb8ccef03eba1834182d6dd328aaf0fa2decdf941ed7f32ef3"
+    },
+    {
+      "path": "pixel/font-1.0-size-19/continuation-reserved-restored.json",
+      "sha256": "70b0db30fb1a0b4f8dc5cf400ad89bf5e7f4a8c9f2a579d41f284998a6ce48cc"
+    },
+    {
+      "path": "pixel/font-1.0-size-19/continuation-reserved-resumed.json",
+      "sha256": "22a2223e7493cd5c7289c87b5b4746e0dee43d318c997386476b5265e781eb5c"
+    },
+    {
+      "path": "pixel/font-1.0-size-19/continuation-reserved-resumed.png",
+      "sha256": "e2c5ea876a62fa60ac45854200e69f2a7bb94b1a728e8ae33fa0a0f5b881fcbc"
+    },
+    {
+      "path": "pixel/font-1.0-size-19/continuation-reserved-seed.log",
+      "sha256": "19092a075a9fe251d6124b423546dba3a2c4b3b9751db80714dbfa0235701456"
+    },
+    {
+      "path": "pixel/font-1.0-size-19/continuation-reserved-terminal.json",
+      "sha256": "629ec94589ff505fee5b9342652b984e9a974599caecd03b9564fb25d1f6f913"
+    },
+    {
+      "path": "pixel/font-1.0-size-9/continuation-projected-restored.json",
+      "sha256": "688feaf95d83a7ba066d67a8b6203623a5fe8e54ea69ccb1a622e59558d0929b"
+    },
+    {
+      "path": "pixel/font-1.0-size-9/continuation-projected-resumed.json",
+      "sha256": "62df3650b327d9e547bfc5f9f8f682db97851f18428b2ec18d81249fd2c218ba"
+    },
+    {
+      "path": "pixel/font-1.0-size-9/continuation-projected-resumed.png",
+      "sha256": "b318b2aa2c382393b3906a6621ba1a289e5cba2b399703484e31e68e4e1952df"
+    },
+    {
+      "path": "pixel/font-1.0-size-9/continuation-projected-seed.log",
+      "sha256": "ac5646a0003d1de9c71c86ec521e579ad51184ab40ca9301db9dc524eecc7823"
+    },
+    {
+      "path": "pixel/font-1.0-size-9/continuation-projected-terminal.json",
+      "sha256": "bb13037832735ce472928d4a5404c0564c081fd708cbaa587283ff36d906642a"
+    },
+    {
+      "path": "pixel/font-1.0-size-9/continuation-reserved-restored.json",
+      "sha256": "8d0b95943623c859587d07d6b6727df1e9300c8b42bacdecba1ae3a1f85155d2"
+    },
+    {
+      "path": "pixel/font-1.0-size-9/continuation-reserved-resumed.json",
+      "sha256": "9692562065b8de74bf47256c6e3abfe07a9002d376690066bdf76d9a1fccfddc"
+    },
+    {
+      "path": "pixel/font-1.0-size-9/continuation-reserved-resumed.png",
+      "sha256": "b318b2aa2c382393b3906a6621ba1a289e5cba2b399703484e31e68e4e1952df"
+    },
+    {
+      "path": "pixel/font-1.0-size-9/continuation-reserved-seed.log",
+      "sha256": "a317799165bad0c512c82536c2947442040dc5bd67be31c468328d86aa74a114"
+    },
+    {
+      "path": "pixel/font-1.0-size-9/continuation-reserved-terminal.json",
+      "sha256": "acac59fbfbf20de63e0437a50c4c1a51e85618e58e2b0865fbd5ec916704b39f"
+    },
+    {
+      "path": "pixel/font-1.5-size-13/continuation-projected-restored.json",
+      "sha256": "9ae1ca753840a8f7d43ef4f7195b56ae1b5120db026758e48170dc95ada219c2"
+    },
+    {
+      "path": "pixel/font-1.5-size-13/continuation-projected-resumed.json",
+      "sha256": "634ff36951a349f74e618e86a4e19f1bfe08a4dda54335685abe1b9345714848"
+    },
+    {
+      "path": "pixel/font-1.5-size-13/continuation-projected-resumed.png",
+      "sha256": "067b1e534ea68f323356827002f6038237978f1d9e3baa218951cec675e52c8b"
+    },
+    {
+      "path": "pixel/font-1.5-size-13/continuation-projected-seed.log",
+      "sha256": "55bac6095976f8ed7be7892b4dfc034bada11ac539bca2efbf18ca95de53c520"
+    },
+    {
+      "path": "pixel/font-1.5-size-13/continuation-projected-terminal.json",
+      "sha256": "4ff04d2afff246e514088ede5775e4a0d103270e129277c7ed40c556e6adb704"
+    },
+    {
+      "path": "pixel/font-1.5-size-13/continuation-reserved-restored.json",
+      "sha256": "ef8a1b88c2153865a9c3d887b9bea55b530c445e7a1e656b59c5ebb17c0b839f"
+    },
+    {
+      "path": "pixel/font-1.5-size-13/continuation-reserved-resumed.json",
+      "sha256": "bd1cb663db25a752f0dbc3075cdb6963a1a994d902f799de8e4dd649cfeb1945"
+    },
+    {
+      "path": "pixel/font-1.5-size-13/continuation-reserved-resumed.png",
+      "sha256": "27eb813587c0eb824b09440da217a54478871f50a8037fd769a1c2dbf779fc01"
+    },
+    {
+      "path": "pixel/font-1.5-size-13/continuation-reserved-seed.log",
+      "sha256": "dffb1242ae8eb9569d484d7fd14ec6ec502f6d96e7c3c1ca6b2b0a854a513db4"
+    },
+    {
+      "path": "pixel/font-1.5-size-13/continuation-reserved-terminal.json",
+      "sha256": "bead526912eb1a0aaa232ab5997f01c0315e6730210752f989ee3ecd6b0a221e"
+    },
+    {
+      "path": "pixel/font-1.5-size-19/continuation-projected-restored.json",
+      "sha256": "8443d95fde86e853e9beb4e3f090b991d319a332bf98068bf080e013f7ecb818"
+    },
+    {
+      "path": "pixel/font-1.5-size-19/continuation-projected-resumed.json",
+      "sha256": "484181121991204e0900e74ff1695fb28a5cb9c8b408411053b5ac8be2ff60f2"
+    },
+    {
+      "path": "pixel/font-1.5-size-19/continuation-projected-resumed.png",
+      "sha256": "8260023cbf8d94ce1be42607e262e1f36e07c9d580f117d0373ebe8e250973b3"
+    },
+    {
+      "path": "pixel/font-1.5-size-19/continuation-projected-seed.log",
+      "sha256": "d079bf285f564c993ccd428fd8dd166ff66a3c6080f1c716ff39476b24d85ea5"
+    },
+    {
+      "path": "pixel/font-1.5-size-19/continuation-projected-terminal.json",
+      "sha256": "9ea948056752fdd540c2282c2f9a3c8c5b6f27343829c760777cae1bb4a642f7"
+    },
+    {
+      "path": "pixel/font-1.5-size-19/continuation-reserved-restored.json",
+      "sha256": "e4a81a99fc1293e909eed5d4a963f67190d98afb14eabece4d9385770a40a592"
+    },
+    {
+      "path": "pixel/font-1.5-size-19/continuation-reserved-resumed.json",
+      "sha256": "77c236752379ea55bf0dfd123900f41686f7d8d9ffc34f0ed996b77aeb792540"
+    },
+    {
+      "path": "pixel/font-1.5-size-19/continuation-reserved-resumed.png",
+      "sha256": "fefc56939469eedafea1c6acf95e2a1638058555a361bb64606193a917c3bd3c"
+    },
+    {
+      "path": "pixel/font-1.5-size-19/continuation-reserved-seed.log",
+      "sha256": "a317799165bad0c512c82536c2947442040dc5bd67be31c468328d86aa74a114"
+    },
+    {
+      "path": "pixel/font-1.5-size-19/continuation-reserved-terminal.json",
+      "sha256": "78e0a0fc5783694e4959dc124337efb830a890f168cf4c7618d5104899a66dd7"
+    },
+    {
+      "path": "pixel/font-1.5-size-9/continuation-projected-restored.json",
+      "sha256": "0960a1091f8ca219306923ea4e35937ee92b2138746993832eff14a82f16dcf7"
+    },
+    {
+      "path": "pixel/font-1.5-size-9/continuation-projected-resumed.json",
+      "sha256": "8cd5aafd98a0b835c0f578140c5f964d466d05bf5ea67fe519e64a3a5480b422"
+    },
+    {
+      "path": "pixel/font-1.5-size-9/continuation-projected-resumed.png",
+      "sha256": "87831650e3e2b14c4c4604ff801b125fe7e58baf53e314577ef50854b32bf468"
+    },
+    {
+      "path": "pixel/font-1.5-size-9/continuation-projected-seed.log",
+      "sha256": "bbb4005b0545891037b3ce368c6fe096951a8cbca112ad80d9bd0835b3ae118b"
+    },
+    {
+      "path": "pixel/font-1.5-size-9/continuation-projected-terminal.json",
+      "sha256": "98d648e3a1ef17b5addc95115d5077aa6625b9237c3eecbf5485bd03afc1e4a9"
+    },
+    {
+      "path": "pixel/font-1.5-size-9/continuation-reserved-restored.json",
+      "sha256": "a461ff5ab70dbc48c5b34b5ba9cc79dc244bca0001050a112d4c10c6388eed07"
+    },
+    {
+      "path": "pixel/font-1.5-size-9/continuation-reserved-resumed.json",
+      "sha256": "d7273d8fbbb9e61eff600668e9922c1019b4220cdb79a18f614824461c753215"
+    },
+    {
+      "path": "pixel/font-1.5-size-9/continuation-reserved-resumed.png",
+      "sha256": "715d1193cc1a4512082d5d267a27a0ac15beaaceae12b19f84076014665c8204"
+    },
+    {
+      "path": "pixel/font-1.5-size-9/continuation-reserved-seed.log",
+      "sha256": "dcd0a1a65e057089431ca990df8e5a88b45bfc1aa4e6f3f51233cfb0980a18a8"
+    },
+    {
+      "path": "pixel/font-1.5-size-9/continuation-reserved-terminal.json",
+      "sha256": "af13843724a2d043aff71e084779e2b34ec0da05c64e23d4e9bc4274a5f443be"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.data.GoAiCheckpointRepositoryTest.xml",
+      "sha256": "2a9fd29a8c5772223e15de8e3e640334016aef458fa23b9b47dd8fe07ba7dddc"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoAiAutoContinuationTest.xml",
+      "sha256": "f3ab1f346b3f3724e79c380cb48d80f864b04e9a535353ece1ad5a2e72c2fa2d"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.games.go.GoAiMatchOpeningSessionTest.xml",
+      "sha256": "60ca40ab4d5b4cbc62787859240cbcce66331e4d7b987eec2e2cbdc26e9fcb32"
+    },
+    {
+      "path": "host-tests.log",
+      "sha256": "4855ed9dcce4040a39883aaf43d3d34b6e18893de7fda1ca4c4c1c3b2586d7ac"
+    }
+  ],
+  "distribution": "source-only",
+  "test": {
+    "lint_warnings": 25,
+    "lint_errors": 0,
+    "instrumented_tests": 12,
+    "model": "Pixel_7_Pro_Go33",
+    "restored_font": "1.0",
+    "unit_tests": 47,
+    "fonts": [
+      "1.0",
+      "1.5"
+    ],
+    "apks": {
+      "app-debug.apk": "e0a4f1b4f2218c04225da94d6a928c140fa9d437ccf1f83470797b51ccecf514",
+      "app-debug-androidTest.apk": "92f46ea3d7eee2435126b1cefbbf3a23ad6fb3c53d6b8acc201b25d66f9765d9"
+    }
+  },
+  "feature_branch": "codex/go-handoff-sizes"
+}

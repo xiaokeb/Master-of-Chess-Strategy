@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory)][string]$Adb,
     [Parameter(Mandatory)][string]$Device,
-    [Parameter(Mandatory)][string]$OutputDirectory
+    [Parameter(Mandatory)][string]$OutputDirectory,
+    [ValidateSet(9, 13, 19)][int]$BoardSize = 9
 )
 
 $ErrorActionPreference = 'Stop'
@@ -63,7 +64,7 @@ function Wait-Receipt([string]$Path, [string]$Database, [int]$OwnerPid, [string]
 
 function Assert-Handoff($Proof, $Terminal) {
     if ($Proof.match_id -ceq $Terminal.match_id -or $Proof.match_id -cnotmatch '^[0-9a-f-]{36}$' -or
-        $Proof.automatic -ne $true -or $Proof.human_player -or $Proof.auto_continue -ne $true -or
+        $Proof.board_size -ne $BoardSize -or $Proof.automatic -ne $true -or $Proof.human_player -or $Proof.auto_continue -ne $true -or
         $Proof.paused -ne $true -or $Proof.series_limit -ne 3 -or $Proof.current_player -ne 'BLACK' -or
         $Proof.opening_sha256 -cne $Terminal.opening_sha256 -or $Proof.opening_event_count -ne 2 -or $Proof.event_count -ne 2) {
         throw 'Cold start did not keep the same opening and paused automatic series on game 3 of 3'
@@ -85,7 +86,7 @@ foreach ($mode in @('continuation-reserved', 'continuation-projected')) {
     $proofPath = "files/go-formal-process-qa/go-formal-process-qa-$token.json"
     $seedLog = Join-Path $out "$mode-seed.log"
     $instrument = @('shell', 'am', 'instrument', '-w', '-r', '-e', 'class', $selector,
-        '-e', 'go_process_token', $token, '-e', 'go_process_case', $mode, $runner)
+        '-e', 'go_process_token', $token, '-e', 'go_process_case', $mode, '-e', 'go_handoff_size', "$BoardSize", $runner)
     & $adbExecutable -s $Device @instrument *> $seedLog
     $code = $LASTEXITCODE
     $seed = Get-Content -LiteralPath $seedLog -Raw
@@ -105,7 +106,7 @@ foreach ($mode in @('continuation-reserved', 'continuation-projected')) {
         $owner = Start-Owner $db $oldMatch -InspectTerminal
         $terminal = Wait-Receipt $proofPath $db $owner 'ARCHIVED_TERMINAL' 2
         $terminal | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out "$mode-terminal.json")
-        if ($terminal.match_id -cne $oldMatch -or $terminal.series_limit -ne 3 -or
+        if ($terminal.board_size -ne $BoardSize -or $terminal.match_id -cne $oldMatch -or $terminal.series_limit -ne 3 -or
             $terminal.archive_count -ne 1 -or !$terminal.first_archive_id -or $terminal.first_archive_time -le 0 -or
             $terminal.opening_sha256 -cnotmatch '^[0-9a-f]{64}$' -or $terminal.ranked_settlement_count -ne 0 -or
             $terminal.record_count -ne $expectedProjections -or $terminal.projection_count -ne $expectedProjections) {

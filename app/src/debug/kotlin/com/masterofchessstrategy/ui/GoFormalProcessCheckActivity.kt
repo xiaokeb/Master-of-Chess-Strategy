@@ -64,6 +64,7 @@ class GoFormalProcessCheckActivity : ComponentActivity() {
                     JSONObject().put("database", name).put("pid", Process.myPid())
                         .put("match_id", saved.matchId).put("phase", "ARCHIVED_TERMINAL")
                         .put("series_game", saved.autoContinueGameNumber).put("series_limit", saved.autoContinueMaxGames)
+                        .put("board_size", saved.config.boardSize)
                         .put("opening_sha256", sha256(checkNotNull(saved.copyOpeningBytes())))
                         .also { addArchiveReceipt(db, it, inspectContinuation = true) }
                 }

@@ -76,7 +76,14 @@ class GoFormalProcessCheckpointInstrumentedTest {
             val automatic = longGame || mode == "continuation" || interruptedHandoff || mode == "timed-auto"
             val blind = mode.startsWith("blind-")
             val ranked = mode == "standard" || mode == "resignation" || (blind && !automatic)
-            val config = GoAiMatchConfig(if (longGame) 19 else 9,
+            val size = when {
+                interruptedHandoff -> (args.getString("go_handoff_size") ?: "9").toInt().also {
+                    require(it in setOf(9, 13, 19))
+                }
+                longGame -> 19
+                else -> 9
+            }
+            val config = GoAiMatchConfig(size,
                 humanPlayer = if (automatic) null else GoPlayer.BLACK,
                 blind = blind,
                 perMoveLimitSeconds = 30.takeIf { perMove })
