@@ -13,12 +13,12 @@ import kotlinx.coroutines.flow.map
 
 @Composable
 internal fun CompetitionMahjongChallengeProductionRoute(database: MocsDatabase, writers: LocalDataWriterRegistry,
-    onBack: () -> Unit) {
+    soundEnabled: Boolean, onBack: () -> Unit) {
     val gate = remember(database) { CompetitionMahjongStorageEpochGate.forDatabase(database) }
     val epoch by gate.epoch.collectAsState()
     val repository = remember(database, epoch) { RoomCompetitionMahjongChallengeProgress(database, gate) }
     CompetitionMahjongChallengeRoute(onBack, repository = repository, ownerKey = "competition-mahjong-challenge-$epoch",
-        onWriterReady = writers::register)
+        soundEnabled = soundEnabled, onWriterReady = writers::register)
 }
 
 internal fun observeCompetitionChallengeRewards(database: MocsDatabase) = database.competitionMahjongChallengeProgressDao()

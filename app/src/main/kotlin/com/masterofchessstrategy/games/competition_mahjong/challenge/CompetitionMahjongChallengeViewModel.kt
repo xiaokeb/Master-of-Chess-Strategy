@@ -2,6 +2,10 @@ package com.masterofchessstrategy.games.competition_mahjong.challenge
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.masterofchessstrategy.game.ChineseChessSoundCue
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,6 +49,10 @@ class CompetitionMahjongChallengeViewModel(
     private val mutex = Mutex()
     private val mutableState = MutableStateFlow(CompetitionMahjongChallengeUiState())
     val state = mutableState.asStateFlow()
+    // 只通知当前可见页面。恢复状态、重新订阅或重试写入时不补播。
+    private val mutableSounds = MutableSharedFlow<ChineseChessSoundCue>(
+        extraBufferCapacity = 2, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    internal val sounds = mutableSounds.asSharedFlow()
     private var session: CompetitionMahjongChallengeSession? = null
     private var pendingCompletion: String? = null
     private var pendingSelection: Selection? = null
@@ -94,9 +102,10 @@ class CompetitionMahjongChallengeViewModel(
 
     internal fun confirmWin(): Job = answerWith { it.confirmWin() }
     internal fun declareKong(): Job = answerWith { it.declareKong() }
-    internal fun passClaim(): Job = answerWith { it.passClaim() }
+    internal fun passClaim(): Job = answerWith(pass = true) { it.passClaim() }
 
-    private fun answerWith(answer: (CompetitionMahjongChallengeSession) -> CompetitionMahjongChallengeState): Job =
+    private fun answerWith(pass: Boolean = false,
+        answer: (CompetitionMahjongChallengeSession) -> CompetitionMahjongChallengeState): Job =
         operation("牌型题操作失败，题面已保留") {
         val active = checkNotNull(session)
         val previous = active.state()
@@ -107,6 +116,14 @@ class CompetitionMahjongChallengeViewModel(
             publish(exercise = result, needsSave = true)
             persistCompletion()
         } else publish(exercise = result)
+        // 首次通关等待保存成功。加杠声明尚未成立时只播放普通动作音。
+        if (result != previous) mutableSounds.tryEmit(when {
+            result.completed -> ChineseChessSoundCue.VICTORY
+            pass || result.awaitingKongResponses -> ChineseChessSoundCue.MOVE
+            result.kongTraining -> ChineseChessSoundCue.CAPTURE
+            result.chosenDiscard != null -> ChineseChessSoundCue.MOVE
+            else -> ChineseChessSoundCue.DEFEAT
+        })
     }
 
     fun reset(): Job = operation("牌型题重置失败") {

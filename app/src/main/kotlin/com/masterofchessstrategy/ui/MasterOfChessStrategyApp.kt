@@ -544,7 +544,8 @@ internal fun MasterOfChessStrategyApp(database: MocsDatabase, goStorageOverride:
                 )
             }
             composable(AppDestination.COMPETITION_MAHJONG_CHALLENGE) {
-                CompetitionMahjongChallengeProductionRoute(database, gameWriters, navController::popBackStack)
+                CompetitionMahjongChallengeProductionRoute(database, gameWriters,
+                    settingsViewModel.uiState.settings.soundEnabled, navController::popBackStack)
             }
             composable(AppDestination.COMPETITION_MAHJONG_FORMAL, arguments = listOf(
                 navArgument(AppDestination.COMPETITION_MAHJONG_VIEWER) { type = NavType.IntType },

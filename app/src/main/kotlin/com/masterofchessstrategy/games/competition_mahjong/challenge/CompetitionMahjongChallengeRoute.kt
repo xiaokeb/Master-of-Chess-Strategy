@@ -21,6 +21,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
+import com.masterofchessstrategy.ui.ChineseChessSoundEffect
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.masterofchessstrategy.games.competition_mahjong.MahjongTile
@@ -32,6 +36,7 @@ fun CompetitionMahjongChallengeRoute(
     modifier: Modifier = Modifier,
     repository: CompetitionMahjongChallengeProgressRepository,
     ownerKey: String,
+    soundEnabled: Boolean,
     onWriterReady: (CompetitionMahjongChallengeViewModel) -> Unit,
 ) {
     val factory = remember(repository, ownerKey) {
@@ -45,6 +50,10 @@ fun CompetitionMahjongChallengeRoute(
         key = ownerKey, factory = factory)
     SideEffect { onWriterReady(game) }
     val state by game.state.collectAsState()
+    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    if (soundEnabled && lifecycle.isAtLeast(Lifecycle.State.STARTED) && !state.closed) {
+        ChineseChessSoundEffect(game.sounds, enabled = true)
+    }
     BackHandler(onBack = onBack)
     CompetitionMahjongChallengeScreen(
         state = state,

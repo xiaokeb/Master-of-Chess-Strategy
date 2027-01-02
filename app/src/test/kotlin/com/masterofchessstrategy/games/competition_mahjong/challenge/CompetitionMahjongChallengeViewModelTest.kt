@@ -2,6 +2,8 @@ package com.masterofchessstrategy.games.competition_mahjong.challenge
 
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collect
+import com.masterofchessstrategy.game.ChineseChessSoundCue
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.IOException
@@ -62,8 +64,32 @@ class CompetitionMahjongChallengeViewModelTest {
         } finally { harness.close() }
     }
 
+    @Test fun soundBelongsOnlyToTheLiveAttemptAndNeverReplaysOnReload() = runBlocking {
+        val harness = Harness()
+        val game = harness.game
+        val cues = mutableListOf<ChineseChessSoundCue>()
+        try {
+            harness.ready()
+            val listener = harness.scope.launch { game.sounds.collect { cues.add(it) } }
+            game.answer("a").join()
+            game.answer("b").join()
+            game.answer("b").join()
+            game.reset().join()
+            game.answer("b").join()
+            game.reload().join()
+            assertEquals(listOf(ChineseChessSoundCue.DEFEAT, ChineseChessSoundCue.VICTORY,
+                ChineseChessSoundCue.VICTORY), cues)
+            listener.cancelAndJoin()
+            game.answer("a").join()
+            harness.scope.launch { game.sounds.collect { cues.add(it) } }
+            assertEquals(3, cues.size)
+        } finally { harness.close() }
+    }
+
     @Test fun completionSaveFailureKeepsSolvedQuestionForExplicitRetry() = runBlocking {
         val harness = Harness()
+        val cues = mutableListOf<ChineseChessSoundCue>()
+        harness.scope.launch { harness.game.sounds.collect { cues.add(it) } }
         try {
             harness.ready()
             harness.repository.failComplete = true
@@ -79,6 +105,7 @@ class CompetitionMahjongChallengeViewModelTest {
             assertFalse(state.needsSave)
             assertNull(state.error)
             assertTrue("seven-plus-flowers" in state.completedIds)
+            assertTrue(cues.isEmpty())
         } finally { harness.close() }
     }
 

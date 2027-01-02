@@ -1,6 +1,14 @@
 package com.masterofchessstrategy.games.competition_mahjong.challenge
 
 import androidx.activity.ComponentActivity
+import android.os.ParcelFileDescriptor
+import androidx.compose.runtime.mutableStateOf
+import androidx.test.platform.app.InstrumentationRegistry
+import com.masterofchessstrategy.game.ChineseChessSoundCue
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -31,6 +39,69 @@ class CompetitionMahjongChallengeContentTest {
         scope = null
     }
 
+    @Test fun liveMuteDropsCompletionAndReturningDoesNotReplayIt() {
+        val enabled = mutableStateOf(true)
+        val mounted = mutableStateOf(true)
+        val repository = UiRepository()
+        fun audio() = ParcelFileDescriptor.AutoCloseInputStream(
+            InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("dumpsys audio")
+        ).bufferedReader().use { it.readText() }
+        val player = Regex("new player piid:(\\d+)[^\\r\\n]*package:com\\.masterofchessstrategy[^\\r\\n]*")
+        fun latest() = player.findAll(audio()).lastOrNull()?.groupValues?.get(1)
+        val previous = latest()
+        compose.setContent {
+            if (mounted.value) CompetitionMahjongChallengeRoute(onBack = {}, repository = repository,
+                ownerKey = "sound-test", soundEnabled = enabled.value, onWriterReady = {})
+        }
+        compose.waitUntil(5_000) { latest()?.let { it != previous } == true }
+        val first = checkNotNull(latest())
+        val tag = "competition_mahjong_challenge_"
+        compose.onNodeWithTag(tag + "choice_a").performScrollTo().performClick()
+        compose.waitUntil(5_000) { "player piid:$first event:started" in audio() }
+        compose.runOnIdle { enabled.value = false }
+        compose.waitUntil(5_000) { "releasing player piid:$first" in audio() }
+        compose.onNodeWithTag(tag + "choice_b").performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag(tag + "completed").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(first, latest())
+        compose.runOnIdle { enabled.value = true }
+        compose.waitUntil(5_000) { latest()?.let { it != first } == true }
+        val second = checkNotNull(latest())
+        compose.onNodeWithTag(tag + "completed").performScrollTo().assertIsDisplayed()
+        compose.runOnIdle { mounted.value = false }
+        compose.waitUntil(5_000) { "releasing player piid:$second" in audio() }
+        assertEquals(false, "player piid:$second event:started" in audio())
+    }
+
+    @Test fun nativeDiscardAndAddedKongEmitOneCuePerAcceptedStage() {
+        fun verify(id: String, expected: List<ChineseChessSoundCue>) {
+            val prior = CompetitionMahjongChallengeLibrary.challenges.takeWhile { it.id != id }.map { it.id }.toSet()
+            val game = createGame(UiRepository(CompetitionMahjongChallengeProgress(prior, id)))
+            awaitReady(game)
+            val events = mutableListOf<ChineseChessSoundCue>()
+            runBlocking {
+                val listener = launch(Dispatchers.Unconfined, start = CoroutineStart.UNDISPATCHED) {
+                    game.sounds.collect { events.add(it) }
+                }
+                try {
+                    if (id == CompetitionMahjongPracticePosition.DISCARD_PUZZLE_ID) {
+                        game.discard(27).join()
+                        game.discard(31).join()
+                    } else {
+                        game.declareKong().join()
+                        game.declareKong().join()
+                    }
+                    game.confirmWin().join()
+                    assertEquals(expected, events)
+                } finally { listener.cancel() }
+            }
+            closeScope()
+        }
+        verify(CompetitionMahjongPracticePosition.DISCARD_PUZZLE_ID,
+            listOf(ChineseChessSoundCue.DEFEAT, ChineseChessSoundCue.MOVE, ChineseChessSoundCue.VICTORY))
+        verify(CompetitionMahjongPracticePosition.ADDED_KONG_DRAW_ID,
+            listOf(ChineseChessSoundCue.MOVE, ChineseChessSoundCue.CAPTURE, ChineseChessSoundCue.VICTORY))
+    }
+
     @Test fun wrongThenCorrectAnswerPersistsAndUnlocksNextAt150Percent() {
         val repository = UiRepository()
         val game = createGame(repository)
@@ -38,10 +109,12 @@ class CompetitionMahjongChallengeContentTest {
         awaitReady(game)
 
         compose.onNodeWithText("国标麻将 · 牌型训练").assertIsDisplayed()
-        compose.onNodeWithTag("competition_mahjong_challenge_prompt").assertTextContains("基本番为7番")
+        compose.onNodeWithTag("competition_mahjong_challenge_prompt")
+            .assertTextEquals("手牌基本番为7番，另有8张花牌。按竞赛规则能否和牌？")
         compose.onNodeWithTag("competition_mahjong_challenge_choice_a").performScrollTo().performClick()
         compose.waitUntil(5_000) { game.state.value.exercise?.attempts == 1 }
-        compose.onNodeWithTag("competition_mahjong_challenge_feedback").assertTextContains("不符合题面条件")
+        compose.onNodeWithTag("competition_mahjong_challenge_feedback")
+            .assertTextEquals("这项不符合题面条件，请结合番种定义和排斥关系再判断。")
 
         compose.onNodeWithTag("competition_mahjong_challenge_choice_b").performScrollTo().performClick()
         compose.waitUntil(5_000) { game.state.value.completedIds.size == 1 && !game.state.value.loading }

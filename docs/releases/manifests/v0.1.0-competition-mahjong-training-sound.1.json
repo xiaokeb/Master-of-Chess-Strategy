@@ -1,0 +1,123 @@
+{
+  "distribution": "source-only",
+  "overlays": [
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeContentTest.kt",
+      "sha256": "0ec0f3e6da26da3e010bd0bedbac28ee9060e1fba200c4189eff58914aa74350"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeProductionRoute.kt",
+      "sha256": "969dae6d72fe3a7d625cef060b214bdfff2ab937f75d0db305492cabf2e8c0cd"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeRoute.kt",
+      "sha256": "af63ea9596a87353c16fc14fca77b5d8f901b8d3a923731acd4526d026eb3cd1"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeViewModel.kt",
+      "sha256": "fce0b1e658c7de0b9b876efd0878a9f7e3a061d29a85d0107b0e860e5a37347b"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeViewModelTest.kt",
+      "sha256": "0fd0444244202c8c734d155fe4c0e405ddca946da579b55f6e585f32cfa6d519"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/MasterOfChessStrategyApp.kt",
+      "sha256": "b8ca6316a410e7743274b49f858f1e7529ca9048d7cc9fa330c6db1edd6e3aad"
+    }
+  ],
+  "tag": "v0.1.0-competition-mahjong-training-sound.1",
+  "test": {
+    "lint_errors": 0,
+    "lint_warnings": 25,
+    "unit_tests": 34,
+    "restored_font": "1.0",
+    "apks": {
+      "app-debug.apk": "0064aaa1fa348aee3d1745e679d6232f496e842bb217cdefaf099194c0b8b440",
+      "app-debug-androidTest.apk": "2cd1d4165b6d8338ba0cbdba36051958c918d591155a8ffbb81c2dda699d0bc7"
+    },
+    "instrumented_tests": 9.0,
+    "model": "Pixel_7_Pro_Go33",
+    "runs": [
+      {
+        "selector": "com.masterofchessstrategy.games.competition_mahjong.challenge.CompetitionMahjongChallengeContentTest,com.masterofchessstrategy.game.ChineseChessSoundLifecycleInstrumentedTest,com.masterofchessstrategy.game.ChineseChessSoundPlayerInstrumentedTest,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#wrongAnswerKeepsNextLockedAndFirstClearReachesProfile",
+        "font": "1.0",
+        "count": 8
+      },
+      {
+        "selector": "com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#wrongAnswerKeepsNextLockedAndFirstClearReachesProfile",
+        "font": "1.5",
+        "count": 1
+      }
+    ]
+  },
+  "feature_branch": "codex/competition-mahjong-training-sound",
+  "base": "90ebf1df9462bf2e484a4b7c9c3c95741cb6d2dc",
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "05b4e0378576b689207d7c2ca3645b06118003009d84c3973594bc21ee87869d"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "29a802832916e99661109da4b2f911a5c76b19d4ac2f507dfdcaf265c428ce0c"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/challenge-profile.png",
+      "sha256": "fa8feab7e20741ade414ac2022d0f6c22476758f28db99de7586df82fb05b024"
+    },
+    {
+      "path": "pixel/font-1.0/challenge-rejected.png",
+      "sha256": "c2daa58d8b9fff6e66a84db7ff1f42e58c261d9b3f9a8ad9c10c859e8447e0b4"
+    },
+    {
+      "path": "pixel/font-1.0/challenge-reward.png",
+      "sha256": "53c2e4287cf4625793463931ac9c153d70ec749cf88d52db9577c389e311e099"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "31af0f3db9a191c3da1dc7f9cbb0c9f4df95b3b5c983d5f6d2f1d3861e372adf"
+    },
+    {
+      "path": "pixel/font-1.0/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.5/challenge-profile.png",
+      "sha256": "f36683889ac039dc45073ec6e7754f93e25d6621a213f26ef49751d825de7f1f"
+    },
+    {
+      "path": "pixel/font-1.5/challenge-rejected.png",
+      "sha256": "1f9ae6cd3375b66743c041f417fcb567785218486a2982539de9c49d855e7481"
+    },
+    {
+      "path": "pixel/font-1.5/challenge-reward.png",
+      "sha256": "c8439b2af283c9529be1a6b3e56892b9d098693bc35a970c2e0b5024e4b00969"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "fca987e6343a7a3131e00c33c2e9613d3c7c42d717fcbfc261f464b04c38b513"
+    },
+    {
+      "path": "pixel/font-1.5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TEST-com.masterofchessstr-E07R487T4U5P4.games.competition_mahjong.challenge.CompetitionMahjongChallengeViewModelTest.xml",
+      "sha256": "4d64faf6219b5f522b17cabddec34351fc44a3fb22323a48ea639a321402a8db"
+    },
+    {
+      "path": "TEST-com.masterofchessstrat-FU91LTSR2O05M.games.competition_mahjong.challenge.CompetitionMahjongChallengeLibraryTest.xml",
+      "sha256": "864ca0809e17651e0b41ba067d63afd5791b5a8e946a9ba223d327a0406cade5"
+    },
+    {
+      "path": "TEST-com.masterofchessstrategy.game.ChineseChessSoundPlaybackTest.xml",
+      "sha256": "4850c1e4584de13d4a12c3cdc4ba3b6f43a303899873e60e20035110fdb002d7"
+    }
+  ],
+  "evidence_root": ".build/cm-cue-december2"
+}
