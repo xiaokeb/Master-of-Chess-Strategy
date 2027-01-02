@@ -91,6 +91,12 @@ class XiangqiEndgameGameFlowInstrumentedTest {
     }
 
     @Test
+    fun adaptiveMediumLevelsRenderAndWinThroughRealBoardTouchesInLandscape() {
+        assertEquals(7, ADAPTIVE_IDS.size)
+        renderAndWinThroughBoardTouches(ADAPTIVE_IDS)
+    }
+
+    @Test
     fun december25MediumLevelsRenderAndWinThroughRealBoardTouchesInLandscape() {
         assertEquals(12, LATEST_MEDIUM_IDS.size)
         renderAndWinThroughBoardTouches(LATEST_MEDIUM_IDS)
@@ -183,7 +189,8 @@ class XiangqiEndgameGameFlowInstrumentedTest {
         Fixture().use { fixture ->
             // Prerequisite fixtures use real Native wins, not inserted reward rows.
             val coveredLevels = pack.levels.filter {
-                it.difficulty in setOf(Difficulty.EASY, Difficulty.MEDIUM) && it.id !in LATEST_MEDIUM_IDS
+                it.difficulty in setOf(Difficulty.EASY, Difficulty.MEDIUM) && it.id !in LATEST_MEDIUM_IDS &&
+                    it.id !in ADAPTIVE_IDS
             }
             assertEquals(43, coveredLevels.size)
             assertEquals(12, NEW_IDS.size)
@@ -519,5 +526,6 @@ class XiangqiEndgameGameFlowInstrumentedTest {
         val NEW_IDS = (19..22).map { "xq-easy-${it.toString().padStart(3, '0')}" } +
             (14..21).map { "xq-medium-${it.toString().padStart(3, '0')}" }
         val LATEST_MEDIUM_IDS = (22..33).map { "xq-medium-${it.toString().padStart(3, '0')}" }
+        val ADAPTIVE_IDS = (34..40).map { "xq-medium-${it.toString().padStart(3, '0')}" }
     }
 }

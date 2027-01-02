@@ -1,0 +1,2 @@
+# Review records identify the original candidate streams by byte count and SHA-256.
+*.txt text eol=lf

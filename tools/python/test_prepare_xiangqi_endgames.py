@@ -24,6 +24,7 @@ HORSE_SECTION = "\n# Project-generated horse/cannon review batch."
 TRIM_SECTION = "\n# Project-generated horse/cannon trimmed review batch."
 DECEMBER_SECTION = "\n# Project-generated December mixed finish review batch."
 THREE_MOVE_SECTION = "\n# Project-authored three-move variants."
+JANUARY_SECTION = "\n# Project-generated January 2 adaptive finishes."
 DECEMBER_25_SECTION = "\n# Project-generated December 25 two-move review batch."
 
 
@@ -81,11 +82,19 @@ class PrepareXiangqiEndgamesTest(unittest.TestCase):
         self.assertEqual(47, report["level_count"])
         self.assertIn("xq-medium-021", report["curated_ids"])
 
-    def test_december_25_review_reproduces_current_pack_byte_for_byte(self) -> None:
+    def test_january_review_reproduces_current_pack_byte_for_byte(self) -> None:
+        review_path = ROOT / "config/games/xiangqi/reviews/2027-01-02-adaptive-finishes.json"
+        review = json.loads(review_path.read_text(encoding="utf-8"))
+        prepared, report = prepare_pack(self.current.split(JANUARY_SECTION, 1)[0], review, ROOT)
+        self.assertEqual(self.current, prepared)
+        self.assertEqual(70, report["level_count"])
+        self.assertEqual([f"xq-medium-{n:03d}" for n in range(34, 41)], report["curated_ids"])
+
+    def test_december_25_review_reproduces_previous_pack_byte_for_byte(self) -> None:
         review_path = ROOT / "config/games/xiangqi/reviews/2026-12-25-two-move-variety.json"
         review = json.loads(review_path.read_text(encoding="utf-8"))
         prepared, report = prepare_pack(self.current.split(DECEMBER_25_SECTION, 1)[0], review, ROOT)
-        self.assertEqual(self.current, prepared)
+        self.assertEqual(self.current.split(JANUARY_SECTION, 1)[0], prepared)
         self.assertEqual(63, report["level_count"])
         self.assertEqual([f"xq-medium-{n:03d}" for n in range(22, 34)], report["curated_ids"])
 

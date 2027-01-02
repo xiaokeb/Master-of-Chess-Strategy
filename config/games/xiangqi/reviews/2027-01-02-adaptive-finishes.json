@@ -1,0 +1,180 @@
+{
+  "format": "MOCS-XQ-REVIEW|1",
+  "base_sha256": "67f133de8af0de6e83fde57cd7b7556b0c4d326263497d4e52eb172d7bed5ff3",
+  "section_comment": "# Project-generated January 2 adaptive finishes.",
+  "curated": [
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 16,
+      "id": "xq-medium-034",
+      "difficulty": "medium",
+      "order": 34,
+      "title": "双马借兵",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "先跃马，黑将有三种走法。将进时须横兵取士，另两路要分辨第二匹马的落点。去除非必要红子后重新验证。",
+      "drop_pieces": [
+        [
+          0,
+          2,
+          "RED",
+          "CANNON"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 28,
+      "id": "xq-medium-035",
+      "difficulty": "medium",
+      "order": 35,
+      "title": "跃马分路",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "先马入宫侧。黑将前移与黑士补位要求不同的后续马步，飞象则两路皆可。去除非必要红子后重新验证。",
+      "drop_pieces": [
+        [
+          8,
+          3,
+          "RED",
+          "SOLDIER"
+        ],
+        [
+          8,
+          1,
+          "RED",
+          "HORSE"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 50,
+      "id": "xq-medium-036",
+      "difficulty": "medium",
+      "order": 36,
+      "title": "回马择位",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "先退马。若黑士补中，马回宫侧；若黑将前移，马须落在更靠下的位置。去除非必要红子后重新验证。",
+      "drop_pieces": [
+        [
+          0,
+          1,
+          "RED",
+          "SOLDIER"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 54,
+      "id": "xq-medium-037",
+      "difficulty": "medium",
+      "order": 37,
+      "title": "平炮调马",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "平炮后观察将与卒。将退可向两侧跃马，将横移或卒前进时须换落点。去除非必要红子后重新验证。",
+      "drop_pieces": [
+        [
+          8,
+          4,
+          "RED",
+          "SOLDIER"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 64,
+      "id": "xq-medium-038",
+      "difficulty": "medium",
+      "order": 38,
+      "title": "马退炮随",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "退马后黑将可平移或前进，根据将所在的纵线选择平炮落点。去除非必要红子后重新验证。",
+      "drop_pieces": [
+        [
+          6,
+          2,
+          "RED",
+          "SOLDIER"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 91,
+      "id": "xq-medium-039",
+      "difficulty": "medium",
+      "order": 39,
+      "title": "边马取士",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "边马跃出后，黑将向右移时可跃马取士；向左移或前进则另走中路。去除非必要红子后重新验证。",
+      "drop_pieces": [
+        [
+          2,
+          0,
+          "RED",
+          "SOLDIER"
+        ],
+        [
+          4,
+          8,
+          "RED",
+          "HORSE"
+        ]
+      ]
+    },
+    {
+      "source": "config/games/xiangqi/candidates/xiangqi-horse-cannon-two-move-seed-20261009.txt",
+      "source_sha256": "6410a99e4693f85bc45c6f2555917d50be8afa6f628e4fe1b1b7ee405b5340a9",
+      "ordinal": 99,
+      "id": "xq-medium-040",
+      "difficulty": "medium",
+      "order": 40,
+      "title": "跃马开炮",
+      "theme": "两步强制胜",
+      "stars": 1,
+      "score": 20,
+      "review_status": "curated",
+      "curator": "MOCS project curation (agent-assisted)",
+      "review_note": "先跃马腾开边线。黑将横移时平炮，黑将前进时进炮。去除非必要红子后重新验证。",
+      "drop_pieces": [
+        [
+          0,
+          0,
+          "RED",
+          "SOLDIER"
+        ]
+      ]
+    }
+  ]
+}

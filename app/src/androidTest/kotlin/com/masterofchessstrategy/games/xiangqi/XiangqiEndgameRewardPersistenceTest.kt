@@ -46,8 +46,8 @@ class XiangqiEndgameRewardPersistenceTest {
     @Test
     fun addedLevelsAwardOnceAndKeepOriginalRecordsAfterDatabaseReopen() = runBlocking {
         TestDatabase().use { store ->
-            assertEquals(63, pack.levels.size)
-            assertEquals(12, NEW_IDS.size)
+            assertEquals(70, pack.levels.size)
+            assertEquals(7, NEW_IDS.size)
             val completions = NEW_IDS.map { id -> terminal(level(id)) }
             completions.forEach { completion ->
                 val reward = repository(store.database).complete(completion).endgame!!
@@ -89,10 +89,10 @@ class XiangqiEndgameRewardPersistenceTest {
             val coveredLevels = pack.levels.filter {
                 it.difficulty in setOf(Difficulty.EASY, Difficulty.MEDIUM)
             }
-            assertEquals(55, coveredLevels.size)
-            assertEquals(12, NEW_IDS.size)
+            assertEquals(62, coveredLevels.size)
+            assertEquals(7, NEW_IDS.size)
             val prerequisites = coveredLevels.filter { it.id !in NEW_IDS }
-            assertEquals(43, prerequisites.size)
+            assertEquals(55, prerequisites.size)
             prerequisites.forEach { repository(store.database).complete(terminal(it)) }
             val legacy = prerequisites.first()
             // Explicit compatibility fixture, not a claim that an old APK ran here.
@@ -120,7 +120,7 @@ class XiangqiEndgameRewardPersistenceTest {
                 }
             }
             val allProgress = progress(store.database)
-            assertEquals(55, expectedCount)
+            assertEquals(62, expectedCount)
             assertEquals(coveredLevels.size, expectedCount)
             assertEquals(expectedCount, allProgress.completedById.size)
             assertEquals(legacyRow, store.database.endgameProgressDao().listAll().single { it.levelId == legacy.id })
@@ -319,6 +319,6 @@ class XiangqiEndgameRewardPersistenceTest {
     }
 
     private companion object {
-        val NEW_IDS = (22..33).map { "xq-medium-${it.toString().padStart(3, '0')}" }
+        val NEW_IDS = (34..40).map { "xq-medium-${it.toString().padStart(3, '0')}" }
     }
 }

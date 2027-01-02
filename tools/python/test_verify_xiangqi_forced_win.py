@@ -5,7 +5,7 @@ import unittest
 
 from audit_chinese_chess_endgames import parse_pack
 from verify_xiangqi_forced_win import (
-    _attacks, _in_check, audit_published_pack, principal_variation_wins,
+    _after, _attacks, _in_check, board_from_level, legal_moves, audit_published_pack, principal_variation_wins,
     prove_red_win, RED, BLACK,
 )
 
@@ -35,7 +35,28 @@ class XiangqiShallowOracleTest(unittest.TestCase):
                     self.assertEqual(shallow.status, "complete")
                     self.assertEqual(shallow.winning_first_moves, ())
                 counts[level.theme] += 1
-        self.assertEqual(counts, {"多解胜局": 5, "唯一一步杀": 21, "两步强制胜": 33, "三步强制胜": 4})
+        self.assertEqual(counts, {"多解胜局": 5, "唯一一步杀": 21, "两步强制胜": 40, "三步强制胜": 4})
+
+    def test_adaptive_finishes_require_reading_the_defense(self) -> None:
+        levels = {level.id: level for level in self.levels}
+        for number, count in enumerate((3, 4, 2, 3, 2, 3, 2), 34):
+            level = levels[f"xq-medium-{number:03d}"]
+            with self.subTest(level=level.id):
+                fx, fy, tx, ty = level.moves[0]
+                after = _after(board_from_level(level), (fy * 9 + fx, ty * 9 + tx))
+                replies = legal_moves(after, BLACK)
+                self.assertEqual(count, len(replies))
+                finishes = []
+                for defense in replies:
+                    board = _after(after, defense)
+                    wins = set()
+                    for move in legal_moves(board, RED):
+                        end = _after(board, move)
+                        if BLACK not in end or not legal_moves(end, BLACK):
+                            wins.add(move)
+                    self.assertTrue(wins, defense)
+                    finishes.append(wins)
+                self.assertFalse(set.intersection(*finishes))
 
     def test_horse_leg_cannon_screen_and_facing_generals(self) -> None:
         board = [0] * 90
@@ -68,8 +89,8 @@ class XiangqiShallowOracleTest(unittest.TestCase):
 
     def test_release_pack_audit_reports_current_scope(self) -> None:
         report = audit_published_pack(PACK.read_text(encoding="utf-8"))
-        self.assertEqual(report["level_count"], 63)
-        self.assertEqual(report["themes"], {"多解胜局": 5, "唯一一步杀": 21, "两步强制胜": 33, "三步强制胜": 4})
+        self.assertEqual(report["level_count"], 70)
+        self.assertEqual(report["themes"], {"多解胜局": 5, "唯一一步杀": 21, "两步强制胜": 40, "三步强制胜": 4})
         self.assertGreater(report["visited_nodes"], 0)
 
 
