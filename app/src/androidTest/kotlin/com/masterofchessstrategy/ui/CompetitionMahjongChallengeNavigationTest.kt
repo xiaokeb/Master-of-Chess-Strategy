@@ -1060,10 +1060,20 @@ class CompetitionMahjongChallengeNavigationTest {
         verifyKongReplacement(CompetitionMahjongPracticePosition.FOUR_KONG_ID, exposed = false)
     }
 
+    @Test fun mixedTripleKongSwitchesFromClaimToConcealedKongs() {
+        verifyKongReplacement(CompetitionMahjongPracticePosition.MIXED_TRIPLE_KONG_ID, exposed = true)
+    }
+
+    @Test fun mixedFourKongsKeepTheDiscardSourceThroughSettlement() {
+        verifyKongReplacement(CompetitionMahjongPracticePosition.MIXED_FOUR_KONG_ID, exposed = true)
+    }
+
     private fun verifyKongReplacement(id: String, exposed: Boolean) {
         val labels = when (id) {
             CompetitionMahjongPracticePosition.DOUBLE_KONG_ID -> listOf("2万", "5条")
+            CompetitionMahjongPracticePosition.MIXED_TRIPLE_KONG_ID,
             CompetitionMahjongPracticePosition.TRIPLE_KONG_ID -> listOf("2万", "5条", "7筒")
+            CompetitionMahjongPracticePosition.MIXED_FOUR_KONG_ID,
             CompetitionMahjongPracticePosition.FOUR_KONG_ID -> listOf("2万", "5条", "7筒", "7万")
             else -> listOf("2万")
         }
@@ -1074,8 +1084,8 @@ class CompetitionMahjongChallengeNavigationTest {
         assertEquals(opening.hand.sorted(), opening.hand)
         val caption = if (exposed) "直明杠" else "暗杠"
         val evidence = when (labels.size) {
-            4 -> "four-kong"
-            3 -> "triple-kong"
+            4 -> if (exposed) "mixed-four" else "four-kong"
+            3 -> if (exposed) "mixed-three" else "triple-kong"
             2 -> "double-kong"
             else -> if (exposed) "exposed-kong" else "concealed-kong"
         }
@@ -1094,19 +1104,25 @@ class CompetitionMahjongChallengeNavigationTest {
         if (exposed) compose.onNodeWithText("东家弃牌 2万").performScrollTo().assertIsDisplayed()
         capture("$evidence-start")
 
+        fun declared(count: Int): String {
+            if (!exposed) return "已暗杠 " + labels.take(count).joinToString("、")
+            val first = "已直明杠 2万 · 来自东家"
+            return if (count == 1) first else first + " · 暗杠 " + labels.subList(1, count).joinToString("、")
+        }
         kong.performClick()
         for (step in 1 until labels.size) {
-            val message = "已暗杠 " + labels.take(step).joinToString("、") + " · 补牌 " + labels[step]
+            val message = declared(step) + " · 补牌 " + labels[step]
             compose.waitUntil(10_000) { compose.onAllNodesWithText(message).fetchSemanticsNodes().isNotEmpty() }
             confirm.assertDoesNotExist()
             assertEquals(before, runBlocking { store.load().completedIds })
+            compose.onNodeWithText(message).performScrollTo().assertIsDisplayed()
             kong.performScrollTo().assertTextEquals("暗杠 ${labels[step]}")
             capture(if (step == 1) "$evidence-first" else "$evidence-$step")
             kong.performClick()
         }
         waitFor("competition_mahjong_challenge_kong_meld")
         compose.onNodeWithTag("competition_mahjong_challenge_kong_meld").performScrollTo()
-            .assertTextEquals(if (exposed) "已直明杠 2万 · 来自东家" else "已暗杠 " + labels.joinToString("、"))
+            .assertTextEquals(declared(labels.size))
         compose.onNodeWithText("本次摸牌 东").performScrollTo().assertIsDisplayed()
         assertEquals(before, runBlocking { store.load().completedIds })
         capture("$evidence-replacement")
@@ -1129,8 +1145,8 @@ class CompetitionMahjongChallengeNavigationTest {
         assertTrue(runBlocking { database.matchOutcomeDao().listAll().isEmpty() })
         compose.onNodeWithTag("competition_mahjong_challenge_rewards").performScrollTo()
             .assertTextEquals(when (labels.size) {
-                4 -> "训练奖励 85 星 · 6290 分"
-                3 -> "训练奖励 84 星 · 6210 分"
+                4 -> if (exposed) "训练奖励 87 星 · 6450 分" else "训练奖励 85 星 · 6290 分"
+                3 -> if (exposed) "训练奖励 86 星 · 6370 分" else "训练奖励 84 星 · 6210 分"
                 2 -> "训练奖励 66 星 · 4770 分"
                 else -> if (exposed) "训练奖励 30 星 · 1890 分" else "训练奖励 29 星 · 1810 分"
             })

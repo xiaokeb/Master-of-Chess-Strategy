@@ -158,19 +158,11 @@ internal fun CompetitionMahjongChallengeScreen(
                             })
                         }
                         if (exercise.declaredKongs > 0 && exercise.nextKong != null) {
-                            val declared = exercise.concealedKongs.take(exercise.declaredKongs)
-                                .joinToString("、", transform = ::competitionMahjongTileName)
-                            Text("已暗杠 $declared · 补牌 ${competitionMahjongTileName(checkNotNull(exercise.nextKong))}",
+                            val tile = competitionMahjongTileName(checkNotNull(exercise.nextKong))
+                            Text("${exercise.kongSummary()} · 补牌 $tile",
                                 modifier = Modifier.testTag("competition_mahjong_challenge_first_kong"))
                         } else if (exercise.kongTraining && exercise.winningTile != null) {
-                            val meld = when {
-                                exercise.concealedKongs.size > 1 -> "已暗杠 " +
-                                    exercise.concealedKongs.joinToString("、", transform = ::competitionMahjongTileName)
-                                exercise.addedKong -> "已加杠 2万 · 原碰来自东家"
-                                exercise.exposedKong -> "已直明杠 2万 · 来自东家"
-                                else -> "已暗杠 2万"
-                            }
-                            Text(meld, modifier = Modifier.testTag("competition_mahjong_challenge_kong_meld"))
+                            Text(exercise.kongSummary(), modifier = Modifier.testTag("competition_mahjong_challenge_kong_meld"))
                         } else if (exercise.exposedKong) {
                             Text("东家弃牌 2万")
                         } else if (exercise.addedKong) {
@@ -198,7 +190,7 @@ internal fun CompetitionMahjongChallengeScreen(
                                 modifier = Modifier.testTag("competition_mahjong_challenge_declare_kong")) {
                                 Text(when {
                                     exercise.awaitingKongResponses -> "查看三家回应"
-                                    exercise.nextKong != null -> "暗杠 ${competitionMahjongTileName(checkNotNull(exercise.nextKong))}"
+                                    exercise.nextKong != null -> "${exercise.kongLabel} ${competitionMahjongTileName(checkNotNull(exercise.nextKong))}"
                                     else -> "${exercise.kongLabel} 2万"
                                 })
                             } else Button(onClick = onConfirmWin, enabled = state.canOperate,
@@ -421,6 +413,15 @@ internal fun CompetitionMahjongChallengeScreen(
             }
         }
     }
+}
+
+private fun CompetitionMahjongChallengeState.kongSummary(): String {
+    if (addedKong) return "已加杠 2万 · 原碰来自东家"
+    val tiles = kongSequence.take(declaredKongs)
+    if (!exposedKong) return "已暗杠 " + tiles.joinToString("、", transform = ::competitionMahjongTileName)
+    val first = "已直明杠 2万 · 来自东家"
+    if (tiles.size <= 1) return first
+    return first + " · 暗杠 " + tiles.drop(1).joinToString("、", transform = ::competitionMahjongTileName)
 }
 
 @Composable

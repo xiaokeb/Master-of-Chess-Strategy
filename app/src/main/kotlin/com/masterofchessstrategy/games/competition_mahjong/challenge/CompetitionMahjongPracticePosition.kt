@@ -71,6 +71,8 @@ internal object CompetitionMahjongPracticePosition {
         MULTI_PAIR_ID -> 8
         else -> null
     }
+    const val MIXED_TRIPLE_KONG_ID = "mixed-triple-kong-draw"
+    const val MIXED_FOUR_KONG_ID = "mixed-four-kong-draw"
     const val TRIPLE_KONG_ID = "triple-concealed-kong-draw"
     const val FOUR_KONG_ID = "four-concealed-kong-draw"
     const val DOUBLE_KONG_ID = "double-concealed-kong-draw"
@@ -302,17 +304,20 @@ internal object CompetitionMahjongPracticePosition {
         id == ROB_KONG_ID || id == LAST_WALL_CLAIM_ID || id == LAST_WALL_SELF_DRAW_ID ||
             id == WIN_PRIORITY_ID || id == CLOSEST_WIN_ID || openClaimTile(id) != null
 
+    fun startsWithExposedKong(id: String) =
+        id == EXPOSED_KONG_DRAW_ID || id == MIXED_TRIPLE_KONG_ID || id == MIXED_FOUR_KONG_ID
+
     // Each replacement completes the next concealed kong, then East completes the pair.
-    fun concealedKongs(id: String): List<Int> = when (id) {
+    fun kongSequence(id: String): List<Int> = when (id) {
         CONCEALED_KONG_DRAW_ID -> listOf(KONG_TILE)
         DOUBLE_KONG_ID -> listOf(KONG_TILE, 13)
-        TRIPLE_KONG_ID -> listOf(KONG_TILE, 13, 24)
-        FOUR_KONG_ID -> listOf(KONG_TILE, 13, 24, 6)
+        TRIPLE_KONG_ID, MIXED_TRIPLE_KONG_ID -> listOf(KONG_TILE, 13, 24)
+        FOUR_KONG_ID, MIXED_FOUR_KONG_ID -> listOf(KONG_TILE, 13, 24, 6)
         else -> emptyList()
     }
 
     fun isKongDrawTraining(id: String) =
-        concealedKongs(id).isNotEmpty() || id == EXPOSED_KONG_DRAW_ID || id == ADDED_KONG_DRAW_ID
+        kongSequence(id).isNotEmpty() || id == EXPOSED_KONG_DRAW_ID || id == ADDED_KONG_DRAW_ID
 
     /** South responds to East's discard before West's competing pung is resolved. */
     fun pungPriority(decision: CompetitionMahjongRoundActionKind? = null): List<Int> {
@@ -461,9 +466,9 @@ internal object CompetitionMahjongPracticePosition {
     fun kongDraw(id: String, declare: Boolean = false, settle: Boolean = false, holdForResponses: Boolean = false,
         stopAfter: Int? = null): WinningTurn {
         require(isKongDrawTraining(id))
-        val chain = concealedKongs(id)
+        val chain = kongSequence(id)
         require(stopAfter == null || (declare && !settle && stopAfter in 1 until chain.size))
-        val exposed = id == EXPOSED_KONG_DRAW_ID
+        val exposed = startsWithExposedKong(id)
         val added = id == ADDED_KONG_DRAW_ID
         require(!holdForResponses || (added && declare && !settle))
         val viewer = if (exposed || added) 1 else 0
@@ -478,7 +483,8 @@ internal object CompetitionMahjongPracticePosition {
         val scoring = CompetitionMahjongScoring.WMO_2021_KONGS
         val opening = if (exposed) {
             val southSlots = (4..7).toList() + (20..23) + (36..39) + 50
-            val wall = roundOpening(southSlots.zip(hand) + listOf(49 to KONG_TILE, 143 to 27), scoring)
+            val tail = (chain.drop(1) + 27).mapIndexed { index, tile -> 143 - index to tile }
+            val wall = roundOpening(southSlots.zip(hand) + (49 to KONG_TILE) + tail, scoring)
             val journal = TrainingJournal().apply {
                 event(CompetitionMahjongRoundActionKind.DISCARD, 0, KONG_TILE)
                 event(CompetitionMahjongRoundActionKind.PASS, 2, KONG_TILE)
@@ -518,7 +524,7 @@ internal object CompetitionMahjongPracticePosition {
                 val middle = session.snapshot()
                 val seat = middle.seats[viewer]
                 val tile = chain[index]
-                val next = CompetitionMahjongAction(kind, tile)
+                val next = CompetitionMahjongAction(CompetitionMahjongRoundActionKind.CONCEALED_KONG, tile)
                 check(middle.drawnTile == tile && middle.wallRemaining == initial.wallRemaining - index &&
                     seat.melds.map { it.tile } == chain.take(index) && seat.concealedTiles.count { it == tile } == 4 &&
                     next in session.legalActions())
@@ -529,9 +535,13 @@ internal object CompetitionMahjongPracticePosition {
             val local = frame.seats[viewer]
             val kongCount = chain.size.coerceAtLeast(1)
             check(local.melds.size == kongCount)
-            if (chain.isNotEmpty()) check(local.melds.map { it.tile } == chain && local.melds.all {
-                it.kind == CompetitionMahjongMeldKind.KONG && it.fromSeat == viewer && !it.addedKong
-            })
+            if (chain.isNotEmpty()) {
+                check(local.melds.map { it.tile } == chain)
+                // Only the first kong may use East's discard. The rest belong to the viewer.
+                check(local.melds.drop(1).all {
+                    it.kind == CompetitionMahjongMeldKind.KONG && it.fromSeat == viewer && !it.addedKong
+                })
+            }
             val meld = local.melds.first()
             val win = CompetitionMahjongAction(CompetitionMahjongRoundActionKind.WIN, 27)
             check(frame.phase == CompetitionMahjongRoundPhase.DISCARD && frame.currentSeat == viewer &&
@@ -550,10 +560,18 @@ internal object CompetitionMahjongPracticePosition {
                 val target = if (kongCount == 4) 5 else 17
                 val points = if (kongCount == 4) 88 else 32
                 check(fan.entries.any { it.id == target && it.points == points && it.count == 1 })
-                // These two walls contain only concealed kongs, unlike mixed-kong exercises.
-                val concealed = if (kongCount == 4) 12 else 33
-                check(fan.entries.any { it.id == concealed && it.count == 1 })
-                check(fan.entries.none { it.id in setOf(48, 57, 67, 74) || (kongCount == 4 && it.id == 17) })
+                // WMO 2021 multi-kong scoring uses the number of concealed sets.
+                val concealedCount = if (exposed) kongCount - 1 else kongCount
+                val (bonus, bonusPoints) = when (concealedCount) {
+                    2 -> 48 to 8
+                    3 -> 33 to 16
+                    else -> 12 to 64
+                }
+                check(fan.entries.any { it.id == bonus && it.points == bonusPoints && it.count == 1 })
+                check(fan.entries.none {
+                    (it.id in setOf(12, 33, 48, 57, 66, 67, 74) && it.id != bonus) ||
+                        (kongCount == 4 && it.id == 17)
+                })
             } else if (kongCount == 2) {
                 check(fan.entries.any { it.id == 48 && it.points == 8 && it.count == 1 })
                 check(fan.entries.none { it.id in setOf(66, 67, 74) })
@@ -563,7 +581,7 @@ internal object CompetitionMahjongPracticePosition {
             check(applied.accepted && !applied.falseWin && result.phase == CompetitionMahjongRoundPhase.WON &&
                 result.winnerSeat == viewer && result.payerSeat == null && result.winningTile == 27 && fan.qualifies &&
                 fan.entries.any { it.id == 46 && it.points == 8 && it.count == 1 } &&
-                (!(exposed || added) || fan.entries.any { it.id == 74 && it.points == 1 && it.count == 1 }) &&
+                (kongCount > 1 || !(exposed || added) || fan.entries.any { it.id == 74 && it.points == 1 && it.count == 1 }) &&
                 fan.entries.none { it.id == 44 || it.id == 80 || it.id == 81 } &&
                 result.netScores == List(4) { if (it == viewer) 3 * payment else -payment })
             turn.copy(totalFan = fan.totalFan, netScores = result.netScores, qualifyingFan = fan.fanWithoutFlowers)

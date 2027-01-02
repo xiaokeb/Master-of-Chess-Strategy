@@ -1,0 +1,183 @@
+{
+  "tag": "v0.1.0-competition-mahjong-mixed-kongs.1",
+  "evidence": [
+    {
+      "sha256": "fa33695368259fd907426929bd0c951819e24249f0a6f8a08b38c2859e282784",
+      "path": "build.log"
+    },
+    {
+      "sha256": "0c2160a7eaaeb326cb42edb2a114b939079c90a0d464fec2d4c619b5a90a7c1d",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "9efc0bc29eac216d4128176be69fbaac0addb5670fae7bc653cd3beb889b1111",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "a3f9300b96a12cccdf64a09e1e80948a779beb656b26774193dab4a9a9861c05",
+      "path": "pixel/font-1.0/mixed-four-2.png"
+    },
+    {
+      "sha256": "bbe8a7b0d1e96d850d5feb62d3edaa5124ffa38e2eca1d67ef9e45d2f977f25f",
+      "path": "pixel/font-1.0/mixed-four-3.png"
+    },
+    {
+      "sha256": "186240e54816c54400c5b39105d4015db2c060d6225b083cc0fd34f7f23ae38c",
+      "path": "pixel/font-1.0/mixed-four-first.png"
+    },
+    {
+      "sha256": "263923f0c1814c9c9724bc7648a1639150a458cab6ac57bed0672f6892e19963",
+      "path": "pixel/font-1.0/mixed-four-replacement.png"
+    },
+    {
+      "sha256": "2b213a66a8765b7130717c817b7c6faaa709166a3686e083e2be5931b9d9d091",
+      "path": "pixel/font-1.0/mixed-four-settlement.png"
+    },
+    {
+      "sha256": "03ba9766178a1e7b7b03831a56ffbfc20651d93272d61632e497dc4cd127f583",
+      "path": "pixel/font-1.0/mixed-four-start.png"
+    },
+    {
+      "sha256": "7a3abc2de0d349ffaa0d4ad1caa28367ab84001db65f022f49f7d7b9aa329e54",
+      "path": "pixel/font-1.0/mixed-three-2.png"
+    },
+    {
+      "sha256": "15b1de479cc047a37b1aa59c838c49cbb6c727038e3b5add8aa59daa7b98bbf4",
+      "path": "pixel/font-1.0/mixed-three-first.png"
+    },
+    {
+      "sha256": "8daa9292449fa7e75d59c5b2562a19db8b4a9db381faab8cbddd9f9368b7ba88",
+      "path": "pixel/font-1.0/mixed-three-replacement.png"
+    },
+    {
+      "sha256": "9bdb5774e5a2cdb2372ed2c80e282c51b84556752f40717edf8a5cb34e93d890",
+      "path": "pixel/font-1.0/mixed-three-settlement.png"
+    },
+    {
+      "sha256": "71c93c89878adad429c458d650ff3acb8ba5ab036e10bc73d8ce0aa12844643a",
+      "path": "pixel/font-1.0/mixed-three-start.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "40828001efcb9c260fb9c5ba5d32d6fac137801e9dc2594c601bfffe45290731",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "c4327ba8acad62a0ffca82b1373c37ae0fae986e6e4ef0df0e44d5c9d1818285",
+      "path": "pixel/font-1.5/mixed-four-2.png"
+    },
+    {
+      "sha256": "311d9043a9b9efb4f6fea8637c7b72250234b9fcf0d907c9f75cb604659a9d4f",
+      "path": "pixel/font-1.5/mixed-four-3.png"
+    },
+    {
+      "sha256": "4f019a49540ee05f2ae8a556fdaed591b02c6d6af9bfb550e11f868c793b6aa2",
+      "path": "pixel/font-1.5/mixed-four-first.png"
+    },
+    {
+      "sha256": "d6b2c1ef17f8bd9c2374413868d6ff64ed141fcf1a607e09b12fa44c51981254",
+      "path": "pixel/font-1.5/mixed-four-replacement.png"
+    },
+    {
+      "sha256": "a6f61447307cac8cf2bd07f695f4a6c215f584221a978323394d04a823e9b684",
+      "path": "pixel/font-1.5/mixed-four-settlement.png"
+    },
+    {
+      "sha256": "e05500d027004e54a1afe866895055f356a93d4a41cba6c1c40f4f6e442dca35",
+      "path": "pixel/font-1.5/mixed-four-start.png"
+    },
+    {
+      "sha256": "868a0aa5bd53c3502d9828e5428e16c01794b09c3b3cb673560da63d3120af79",
+      "path": "pixel/font-1.5/mixed-three-2.png"
+    },
+    {
+      "sha256": "901b3304691396acc52417f9f18cd9779e25efd81edd0512c9bccae18346ae46",
+      "path": "pixel/font-1.5/mixed-three-first.png"
+    },
+    {
+      "sha256": "215f412c9c1b288ef44ae979aa4fc4acc9ba44b837e9a79dbd411daf91d63b30",
+      "path": "pixel/font-1.5/mixed-three-replacement.png"
+    },
+    {
+      "sha256": "b53d1d0cf2880e47facc9ebd895b216c4a1ea22ebfbb6c222d6746d81d530232",
+      "path": "pixel/font-1.5/mixed-three-settlement.png"
+    },
+    {
+      "sha256": "d2f45578cc3ff0c1f52cb42642522229b219dbb15e15cb7d1b291ec64cfa16f4",
+      "path": "pixel/font-1.5/mixed-three-start.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "b1b58d7f2109b6063c14c8381a467e7f893f854d6a0b29b29f4393b0a9615006",
+      "path": "TEST-com.masterofchessstr-E07R487T4U5P4.games.competition_mahjong.challenge.CompetitionMahjongChallengeViewModelTest.xml"
+    },
+    {
+      "sha256": "021b65f6f16e958a9058e6c7f109864e6d59314148f7dbb814d930496ed194e1",
+      "path": "TEST-com.masterofchessstrat-FU91LTSR2O05M.games.competition_mahjong.challenge.CompetitionMahjongChallengeLibraryTest.xml"
+    },
+    {
+      "sha256": "372882b3e948304cee9fdadc89db732bf4689335c9b6501f21d5a40894bfbf21",
+      "path": "host-tests.log"
+    }
+  ],
+  "feature_branch": "codex/competition-mahjong-mixed-kongs",
+  "distribution": "source-only",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeLibrary.kt",
+      "sha256": "b90cc548cedc10427e707a0767034c46e94fd7b06457433045f3039b68f14c9b"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongPracticePosition.kt",
+      "sha256": "4fd2116b3c17a83d9817c3787c3b5857dd7b7b9c0420126a9303e1771ba63ce6"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeRoute.kt",
+      "sha256": "bdfc8fe38628c65ef2ec164b4351178a096e6461b4e78c8d770b98ebcdb1f9e7"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeLibraryTest.kt",
+      "sha256": "3e07ad08c6ea7ebf5a1ee25ff7dbb090e721dbba5565e14d39c3bc88104fa2c3"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/CompetitionMahjongChallengeNavigationTest.kt",
+      "sha256": "6f95c03f9af3e27c4a276c234b835204c2400538f831784564bc4c3943f9dbea"
+    }
+  ],
+  "test": {
+    "restored_font": "1.0",
+    "apks": {
+      "app-debug.apk": "7a29c7c4050d174bd95b052a71fa4ea7551e89e21240cce966ffb6537f336350",
+      "app-debug-androidTest.apk": "feff6d8521629b47c1a72172bcf04becee11028e1426cb6b2caf09fcc627c9c0"
+    },
+    "model": "Pixel_7_Pro_Go33",
+    "runs": [
+      {
+        "font": "1.0",
+        "selector": "com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#mixedTripleKongSwitchesFromClaimToConcealedKongs,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#mixedFourKongsKeepTheDiscardSourceThroughSettlement,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#tripleKongRequiresThreeDeclarations,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#fourKongsRequireFourDeclarations,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#doubleKongWaitsForBothDeclarationsBeforeWinning,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#concealedKongDrawProducesReplacementWinAndAwardsOnlyOnSettlement,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#exposedKongUsesTheDiscardAndAwardsOnlyOnSelfDraw,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#addedKongWaitsForAllThreeResponsesBeforeDrawingTheReplacement",
+        "count": 8
+      },
+      {
+        "font": "1.5",
+        "selector": "com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#mixedTripleKongSwitchesFromClaimToConcealedKongs,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#mixedFourKongsKeepTheDiscardSourceThroughSettlement",
+        "count": 2
+      }
+    ],
+    "lint_warnings": 25,
+    "unit_tests": 31,
+    "instrumented_tests": 10.0,
+    "lint_errors": 0
+  },
+  "base": "5cd184b6d2b08693cb64a10b88441a1e8fabba65",
+  "evidence_root": ".build/cm-mixed-december1"
+}
