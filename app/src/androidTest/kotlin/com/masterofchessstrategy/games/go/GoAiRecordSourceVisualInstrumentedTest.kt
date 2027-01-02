@@ -1,6 +1,7 @@
 package com.masterofchessstrategy.games.go
 
 import android.graphics.Bitmap
+import android.os.ParcelFileDescriptor
 import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -45,8 +46,16 @@ class GoAiRecordSourceVisualInstrumentedTest {
             database.gameRecordDao().listAll().single().recordId
         }
         val gate = GoStorageEpochGate.forDatabase(database)
+        fun audio() = ParcelFileDescriptor.AutoCloseInputStream(
+            InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("dumpsys audio")
+        ).bufferedReader().use { it.readText() }
+        val pattern = Regex("new player piid:(\\d+)[^\\r\\n]*package:com\\.masterofchessstrategy[^\\r\\n]*")
+        fun players() = pattern.findAll(audio()).map { it.groupValues[1] }.toSet()
+        val before = players()
         compose.activityRule.scenario.onActivity { activity ->
-            activity.setContent { MaterialTheme { GoStoredRecordRoute(id, database, gate, onBack = {}) } }
+            activity.setContent { MaterialTheme {
+                GoStoredRecordRoute(id, database, gate, onBack = {}, soundEnabled = associated)
+            } }
         }
         compose.waitUntil(15_000) { compose.onAllNodesWithTag("go_stored_record_origin").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("go_stored_record_origin").performScrollTo().assertIsDisplayed()
@@ -60,6 +69,13 @@ class GoAiRecordSourceVisualInstrumentedTest {
         File(directory, if (associated) "ai-associated.png" else "legacy-unknown.png").outputStream().use {
             check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
         }
+        // 首事件为落子，后续全为虚手和数子确认。自动播放不应写入新战绩。
+        compose.onNodeWithTag("go_replay_play").performScrollTo().performClick()
+        compose.waitUntil(15_000) { controller?.state?.value?.frame?.canNext == false }
+        if (associated) {
+            val player = (players() - before).single()
+            assertEquals(1, audio().lineSequence().count { "player piid:$player event:started" in it })
+        } else assertTrue((players() - before).isEmpty())
         runBlocking {
             assertEquals(1, database.gameRecordDao().listAll().size)
             assertEquals(if (associated) 1 else 0, database.goAiProjectionDao().listAll().size)

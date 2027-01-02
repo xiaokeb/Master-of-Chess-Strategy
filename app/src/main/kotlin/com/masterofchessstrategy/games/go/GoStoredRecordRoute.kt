@@ -43,9 +43,10 @@ internal fun GoStoredRecordRoute(
     database: MocsDatabase,
     gate: GoStorageEpochGate,
     onBack: () -> Unit,
+    soundEnabled: Boolean = true,
 ) {
     key(recordId, database, gate) {
-        GoStoredRecordContent(recordId, database, gate, onBack)
+        GoStoredRecordContent(recordId, database, gate, onBack, soundEnabled)
     }
 }
 
@@ -55,6 +56,7 @@ private fun GoStoredRecordContent(
     database: MocsDatabase,
     gate: GoStorageEpochGate,
     onBack: () -> Unit,
+    soundEnabled: Boolean,
 ) {
     val context = LocalContext.current.applicationContext
     val export: GoStoredRecordExport = viewModel(
@@ -141,6 +143,7 @@ private fun GoStoredRecordContent(
     GoReplayRoute(
         recordKey = "stored-$ownerEpoch-$recordId",
         source = source,
+        soundEnabled = soundEnabled,
         onBack = onBack,
         extraControls = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

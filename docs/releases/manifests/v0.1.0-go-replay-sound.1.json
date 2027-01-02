@@ -1,0 +1,163 @@
+{
+  "evidence": [
+    {
+      "sha256": "5a46b6fca795f6dce5c4c09431455510b06a91216f707642ef68799985e7943a",
+      "path": "build.log"
+    },
+    {
+      "sha256": "7cf20213553980f7ff8718543786718345cefbd6cfbd75e208008315ff209e5a",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "88b3583fe8a14db301b9265aef08fd5514fcf7b1478be374a2bd345965762d87",
+      "path": "pixel/font-1.0/audible-step.png"
+    },
+    {
+      "sha256": "db89f7744580609b9c4d7b189d28279ba104b54930e4725e283a7c10ca2f8774",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "6a6e4307f29228c7c698ceb46ed90edcd498b48546c902146cce1f62e34f862e",
+      "path": "pixel/font-1.0/muted-step.png"
+    },
+    {
+      "sha256": "02162aa5d4e28a997fbb5b5769e0de4b1645de70563f42e1f99e0f73f2a12d14",
+      "path": "pixel/font-1.0/opening-branch-choice.png"
+    },
+    {
+      "sha256": "67fa162bab1857a64da5b3fd7c310d840e903d8ea105b3f8383be00f72a96d2d",
+      "path": "pixel/font-1.0/opening-branch-move.png"
+    },
+    {
+      "sha256": "c2cbf142abf7f2bf419312a32524690a2ed83c51f3e59215d7f93d95b2b4085c",
+      "path": "pixel/font-1.0/opening-shared-position.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "4ec784d48ddf4c5067f8025e63a32fa759ad3fceb2b6321e8dcafb71eda0252d",
+      "path": "pixel/font-1.5/audible-step.png"
+    },
+    {
+      "sha256": "2f2f32cbc08913ae034298c14b374db8f4472c254dbaaee749f26d4b44259d63",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "d4bbf8993892e9463a027d9c087af878b292403adec063a5ac3c6460edbb8afc",
+      "path": "pixel/font-1.5/muted-step.png"
+    },
+    {
+      "sha256": "1f02590a56a221369a73c5dd5811a5da7331ff83f26602d5969e678d50a204e4",
+      "path": "pixel/font-1.5/opening-branch-choice.png"
+    },
+    {
+      "sha256": "09c0321d34dafe270408eb98c66852f5b717dd5b48b66cad9b859ea3ad67ce0a",
+      "path": "pixel/font-1.5/opening-branch-move.png"
+    },
+    {
+      "sha256": "bd6525d1b305c466a08bcb64893c8a4c5e8f9d82f9ba4e9eb097a57edc7cc6e6",
+      "path": "pixel/font-1.5/opening-shared-position.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "fc2775ee0b1fa57746e4f543d5c0b9f55b8bbc56976d125d072a72f7bef9df25",
+      "path": "TEST-com.masterofchessstrategy.game.ChineseChessSoundPlaybackTest.xml"
+    },
+    {
+      "sha256": "9040580f4759e69f10c3cd5b24638906f9ecc17d2503f2ae59f5015289e889b8",
+      "path": "TEST-com.masterofchessstrategy.games.go.data.GoStoredRecordLoaderTest.xml"
+    },
+    {
+      "sha256": "f432b1cc22b7160bd84dc0d7f7abaa38e544bf5f275145c984d7b5bcf09b2a32",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoOpeningStudyLibraryTest.xml"
+    },
+    {
+      "sha256": "6bb048c4d26f45a0af3bcdbd5385ae9e60e1fcfbc0261cc3806f79465895d447",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoReplayControllerTest.xml"
+    },
+    {
+      "sha256": "acf38282ac27494a241190390cc562ddc92cce6a15986449aa7916267a40461c",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoReplaySessionTest.xml"
+    }
+  ],
+  "base": "79c53e1f92d450cfe7c4746c6b9455cfaa63c088",
+  "feature_branch": "codex/go-replay-sound",
+  "test": {
+    "runs": [
+      {
+        "count": 9,
+        "selector": "com.masterofchessstrategy.ui.GoOpeningStudyNavigationTest#switchingFromTheEndReturnsToTheSharedPositionThenPlaysTheSelectedBranch,com.masterofchessstrategy.ui.GoOpeningStudyNavigationTest#openingSoundsOnlyOnForwardStepsAndRespectsGlobalMute,com.masterofchessstrategy.games.go.GoReplayScreenInstrumentedTest,com.masterofchessstrategy.games.go.GoOpeningStudyScreenInstrumentedTest,com.masterofchessstrategy.games.go.GoAiRecordSourceVisualInstrumentedTest",
+        "font": "1.0"
+      },
+      {
+        "count": 2,
+        "selector": "com.masterofchessstrategy.ui.GoOpeningStudyNavigationTest#switchingFromTheEndReturnsToTheSharedPositionThenPlaysTheSelectedBranch,com.masterofchessstrategy.ui.GoOpeningStudyNavigationTest#openingSoundsOnlyOnForwardStepsAndRespectsGlobalMute",
+        "font": "1.5"
+      }
+    ],
+    "unit_tests": 38,
+    "model": "Pixel_7_Pro_Go33",
+    "lint_errors": 0,
+    "instrumented_tests": 11.0,
+    "restored_font": "1.0",
+    "lint_warnings": 25,
+    "apks": {
+      "app-debug.apk": "7f8280406eec5fb9bfa1cccbddba964c26e04fe61e3505af36d62aee31be880f",
+      "app-debug-androidTest.apk": "9433d3b5f48bbcab9d37a1237afad4e5b5846ca3e80ca7462be7b31a2dde68f9"
+    }
+  },
+  "overlays": [
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/games/go/GoAiRecordSourceVisualInstrumentedTest.kt",
+      "sha256": "7ad40f226bfb11c15fc89d37a55390c021dd6722f9260995e9380053a9eaa81b"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoOpeningStudyNavigationTest.kt",
+      "sha256": "4cff1da364c73f4e4fc0b344122b987b1c1f2361602d749d91d396e79bbb062d"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoOpeningStudyRoute.kt",
+      "sha256": "c4753927562d1b917efeb0cc364976fe66f3509e40aa909967a82d8e6dc0149f"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoReplayController.kt",
+      "sha256": "b3e497e5fa625d1a1350c3b9e30e08fd285f7821a00397337d1afbb940d08c60"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoReplayRoute.kt",
+      "sha256": "8032a6c4cf9831621d2e59009b45e589deccb44f3119d65e63571276867e148a"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoReplayScreen.kt",
+      "sha256": "75f439dd3c56c0fcc7b0d4d953232866a74caa4e3c1b66637fd3e760d2063146"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoStoredRecordRoute.kt",
+      "sha256": "e6c389c715a536d78adb245008d7d1b87a42eafde9b840035d13c29c1fff0f32"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/GoOpeningStudyNavigationRoute.kt",
+      "sha256": "7fa00dbcb3911d0f8981f5b3a9902f8d217efafa746b5717c81ac53ac394945c"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoReplayControllerTest.kt",
+      "sha256": "4e53943738225a4cb35b54d4b2d63d31423a64957a084bf32f2d22fb7b0a9610"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/MasterOfChessStrategyApp.kt",
+      "sha256": "c4544d1c8e638d5fc11823162419d0e28af8a117acba4284969c9f7626e44638"
+    }
+  ],
+  "evidence_root": ".build/gr-cue-december1",
+  "distribution": "source-only",
+  "tag": "v0.1.0-go-replay-sound.1"
+}

@@ -1,6 +1,7 @@
 package com.masterofchessstrategy.ui
 
 import android.graphics.Bitmap
+import android.os.ParcelFileDescriptor
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -34,7 +35,8 @@ class GoOpeningStudyNavigationTest {
     private val line = checkNotNull(GoOpeningStudyLibrary.line("9-corners-center"))
     private val images by lazy {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        File(context.getExternalFilesDir(null), "go-opening-study-qa/${UUID.randomUUID()}").apply { check(mkdirs()) }
+        val token = InstrumentationRegistry.getArguments().getString("goStudyRun")?.let(UUID::fromString) ?: UUID.randomUUID()
+        File(context.getExternalFilesDir(null), "go-opening-study-qa/$token").apply { check(mkdirs() || isDirectory) }
     }
 
     @After fun cleanup() {
@@ -50,6 +52,44 @@ class GoOpeningStudyNavigationTest {
         assertTrue(InstrumentationRegistry.getInstrumentation().targetContext.deleteDatabase(name))
         assertTrue(legacy.listFiles()!!.isEmpty())
         assertTrue(legacy.delete())
+    }
+
+    @Test fun openingSoundsOnlyOnForwardStepsAndRespectsGlobalMute() {
+        fun audio() = ParcelFileDescriptor.AutoCloseInputStream(
+            InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("dumpsys audio")
+        ).bufferedReader().use { it.readText() }
+        val pattern = Regex("new player piid:(\\d+)[^\\r\\n]*package:com\\.masterofchessstrategy[^\\r\\n]*")
+        fun players() = pattern.findAll(audio()).map { it.groupValues[1] }.toSet()
+        fun next() {
+            compose.onNodeWithText("下一步").performScrollTo().performClick()
+            awaitEvent("事件 1 / 6")
+        }
+        val before = players()
+        openStudy()
+        openEndpoint()
+        compose.waitUntil(5_000) { (players() - before).size == 1 }
+        val player = (players() - before).single()
+        compose.onNodeWithText("首步").performScrollTo().performClick()
+        awaitEvent("事件 0 / 6")
+        assertFalse("player piid:$player event:started" in audio())
+        next()
+        compose.waitUntil(5_000) { "player piid:$player event:started" in audio() }
+        capture("audible-step")
+        compose.onNodeWithText("返回").performScrollTo().performClick()
+        compose.waitUntil(5_000) { "releasing player piid:$player" in audio() }
+        compose.onNodeWithText("返回").performScrollTo().performClick()
+        compose.onNodeWithTag(GO_MODES_BACK_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(HOME_SETTINGS_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(SETTINGS_SOUND_TAG).performScrollTo().assertIsOn().performClick()
+        compose.waitUntil(5_000) { runBlocking { database.appSettingsDao().find()?.soundEnabled } == false }
+        compose.onNodeWithText("返回").performScrollTo().performClick()
+        val muted = players()
+        openStudy()
+        compose.onNodeWithTag("go_opening_line_${line.id}").performScrollTo().performClick()
+        awaitEvent("事件 0 / 6")
+        next()
+        assertTrue((players() - muted).isEmpty())
+        capture("muted-step")
     }
 
     @Test fun openingRemainsReadableBeforeTutorialAndCannotStartAi() {

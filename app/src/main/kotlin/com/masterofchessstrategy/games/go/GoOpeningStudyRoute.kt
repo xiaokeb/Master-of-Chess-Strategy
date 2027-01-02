@@ -10,12 +10,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -60,6 +58,7 @@ fun GoOpeningStudyHub(
     onStartAutomatic: (GoAiOpening, GoAiMatchConfig) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    soundEnabled: Boolean = true,
 ) {
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var startEventIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -78,7 +77,7 @@ fun GoOpeningStudyHub(
         key(line.id) {
             CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
                 GoOpeningStudyRoute(line, startEventIndex, availableDifficulties, onStartAutomatic, { selectedId = null }, modifier,
-                    onBranch = { branch -> open(branch.line.id, branch.sharedMoves) })
+                    soundEnabled = soundEnabled, onBranch = { branch -> open(branch.line.id, branch.sharedMoves) })
             }
         }
     }
@@ -121,6 +120,7 @@ private fun GoOpeningStudyRoute(
     onStartAutomatic: (GoAiOpening, GoAiMatchConfig) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier,
+    soundEnabled: Boolean,
     onBranch: (GoOpeningStudyBranch) -> Unit,
 ) {
     val model: GoOpeningStudyViewModel = viewModel(key = "go-opening-study-${line.id}", factory = remember(line) {
@@ -134,9 +134,10 @@ private fun GoOpeningStudyRoute(
     var choice by rememberSaveable(line.id) { mutableStateOf<GoAiDifficulty?>(null) }
     val difficulty = choice?.takeIf { it in difficulties } ?: difficulties.minByOrNull { it.ordinal }
     val branches = remember(line) { GoOpeningStudyLibrary.branches(line) }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { model.controller.pause() }
+    GoReplayEffects(model.controller, soundEnabled)
     GoReplayScreen(state, model.controller::seek, model.controller::play, model.controller::pause,
-        model.controller::setSpeed, { model.controller.pause(); onBack() }, modifier, title = line.title) { frame ->
+        model.controller::setSpeed, { model.controller.pause(); onBack() }, modifier, title = line.title,
+        onNext = model.controller::next) { frame ->
         HorizontalDivider()
         Text(line.focus)
         Text(if (frame.eventIndex == 0) "从空盘开始，使用下一步或播放查看线路。"

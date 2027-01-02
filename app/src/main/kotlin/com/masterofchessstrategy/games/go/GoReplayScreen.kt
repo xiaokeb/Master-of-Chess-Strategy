@@ -25,6 +25,7 @@ fun GoReplayScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     title: String = "围棋棋谱回放",
+    onNext: () -> Unit,
     extraControls: @Composable (GoReplayFrame) -> Unit = {},
 ) {
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -80,7 +81,7 @@ fun GoReplayScreen(
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton({ onSeek(0) }, enabled = state.ready && frame.canPrevious) { Text("首步") }
                             OutlinedButton({ onSeek((frame.eventIndex - 1).coerceAtLeast(0)) }, enabled = state.ready && frame.canPrevious) { Text("上一步") }
-                            OutlinedButton({ onSeek((frame.eventIndex + 1).coerceAtMost(frame.eventCount)) }, enabled = state.ready && frame.canNext) { Text("下一步") }
+                            OutlinedButton(onNext, enabled = state.ready && frame.canNext) { Text("下一步") }
                             OutlinedButton({ onSeek(frame.eventCount) }, enabled = state.ready && frame.canNext) { Text("末步") }
                         }
                         Button(if (state.playing) onPause else onPlay,

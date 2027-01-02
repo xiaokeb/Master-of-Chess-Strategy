@@ -41,6 +41,7 @@ internal fun GoOpeningStudyNavigationRoute(
     writers: LocalDataWriterRegistry,
     onOpen: (String) -> Unit,
     onBack: () -> Unit,
+    soundEnabled: Boolean,
     newGameLimitMinutes: Int? = null,
 ) {
     val epoch by storage.gate.epoch.collectAsState()
@@ -78,7 +79,8 @@ internal fun GoOpeningStudyNavigationRoute(
             if (!state.loading) TextButton(onClick = model::reload) { Text("重试读取") }
             TextButton(onClick = leave) { Text("返回") }
         } else Box(Modifier.weight(1f)) {
-            GoOpeningStudyHub(difficulties, { opening, config -> model.requestCreate(config, opening) }, leave)
+            GoOpeningStudyHub(difficulties, { opening, config -> model.requestCreate(config, opening) }, leave,
+                soundEnabled = soundEnabled)
         }
     }
     if (state.pendingConfig != null) AlertDialog(

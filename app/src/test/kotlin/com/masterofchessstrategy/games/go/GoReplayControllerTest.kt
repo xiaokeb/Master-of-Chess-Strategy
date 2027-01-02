@@ -1,6 +1,8 @@
 package com.masterofchessstrategy.games.go
 
 import com.masterofchessstrategy.engine.*
+import com.masterofchessstrategy.game.ChineseChessSoundCue
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.*
 import kotlinx.coroutines.test.*
 import org.junit.Assert.*
@@ -11,6 +13,42 @@ import java.util.concurrent.TimeUnit
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GoReplayControllerTest {
+    private fun TestScope.listen(controller: GoReplayController): List<ChineseChessSoundCue> {
+        val events = mutableListOf<ChineseChessSoundCue>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.sounds.collect { events.add(it) } }
+        return events
+    }
+
+    @Test fun onlyPublishedForwardPlacementsMakeSound() = runTest {
+        val reader = Reader()
+        val controller = GoReplayController(this, { reader }, StandardTestDispatcher(testScheduler))
+        val cues = listen(controller)
+        try {
+            runCurrent()
+            controller.seek(1); runCurrent()
+            controller.previous(); runCurrent()
+            controller.last(); runCurrent()
+            controller.first(); runCurrent()
+            reader.brokenSeek = true
+            controller.next(); runCurrent()
+            reader.brokenSeek = false
+            reader.hook = { controller.pause() }
+            controller.next(); runCurrent()
+            reader.hook = null
+            assertTrue(cues.isEmpty())
+            controller.next(); runCurrent()
+            assertEquals(listOf(ChineseChessSoundCue.MOVE), cues)
+            controller.play(); runCurrent()
+            advanceTimeBy(2_001); runCurrent()
+            assertEquals(3, controller.state.value.frame!!.eventIndex)
+            assertEquals(listOf(ChineseChessSoundCue.MOVE, ChineseChessSoundCue.CAPTURE), cues)
+            assertTrue(listen(controller).isEmpty())
+            controller.previous(); runCurrent()
+            controller.next(); runCurrent()
+            assertEquals(2, cues.size)
+        } finally { controller.closeAndJoin() }
+    }
+
     @Test fun loadsInitialFrameAndStepsWithoutGameActions() = runTest {
         val reader = Reader()
         val controller = GoReplayController(this, { reader }, StandardTestDispatcher(testScheduler))
@@ -165,8 +203,20 @@ class GoReplayControllerTest {
         var hook: (() -> Unit)? = null
         override fun frame(): GoReplayFrame {
             check(!brokenFrame)
-            return GoReplayFrame(9, 0, 15, List(81) { 0 }, GoPlayer.BLACK, GoPhase.PLAYING,
-                GameResult.ONGOING, index, 3, index, 3, null, null, emptySet(), false, false, null, null)
+            // 第一手普通落子，第二手提掉角部一子，第三手虚手。
+            val stones = MutableList(81) { 0 }
+            if (index < 2) stones[0] = GoStone.BLACK.code
+            stones[1] = GoStone.WHITE.code
+            if (index >= 1) stones[40] = GoStone.BLACK.code
+            if (index >= 2) stones[9] = GoStone.WHITE.code
+            val event = when (index) {
+                1 -> GoAction.Place(BoardPosition(4, 4))
+                2 -> GoAction.Place(BoardPosition(0, 1))
+                3 -> GoAction.Pass
+                else -> null
+            }
+            return GoReplayFrame(9, 0, 15, stones, if (index % 2 == 0) GoPlayer.BLACK else GoPlayer.WHITE, GoPhase.PLAYING,
+                GameResult.ONGOING, index, 3, index, 3, null, event, emptySet(), false, false, null, null)
         }
         override fun seek(eventIndex: Int, cancelled: () -> Boolean): GoReplayFrame {
             seeks++

@@ -10,6 +10,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
+import com.masterofchessstrategy.ui.ChineseChessSoundEffect
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.*
@@ -52,6 +55,7 @@ fun GoReplayRoute(
     source: GoReplaySource,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    soundEnabled: Boolean = true,
     extraControls: @Composable (GoReplayFrame) -> Unit = {},
 ) {
     val replay: GoReplayViewModel = viewModel(key = "go-replay-$recordKey", factory = remember(source) {
@@ -62,11 +66,21 @@ fun GoReplayRoute(
     })
     val controller = replay.controller
     val state by controller.state.collectAsState()
+    GoReplayEffects(controller, soundEnabled)
+    GoReplayScreen(state, controller::seek, { controller.play() }, { controller.pause() },
+        { controller.setSpeed(it) }, { controller.pause(); onBack() }, modifier,
+        onNext = controller::next, extraControls = extraControls)
+}
+
+@Composable
+internal fun GoReplayEffects(controller: GoReplayController, soundEnabled: Boolean) {
+    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    if (soundEnabled && lifecycle.isAtLeast(Lifecycle.State.STARTED)) {
+        ChineseChessSoundEffect(controller.sounds, enabled = true)
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { controller.pause() }
     // A storage replacement can remove the viewer while the parent entry remains started.
     DisposableEffect(controller) {
         onDispose { controller.pause() }
     }
-    GoReplayScreen(state, controller::seek, { controller.play() }, { controller.pause() },
-        { controller.setSpeed(it) }, { controller.pause(); onBack() }, modifier, extraControls = extraControls)
 }

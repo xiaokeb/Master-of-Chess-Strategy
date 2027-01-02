@@ -601,6 +601,7 @@ internal fun MasterOfChessStrategyApp(database: MocsDatabase, goStorageOverride:
             }
             composable(AppDestination.GO_OPENING_STUDY) {
                 GoOpeningStudyNavigationRoute(goStorage, gameWriters,
+                    soundEnabled = settingsViewModel.uiState.settings.soundEnabled,
                     newGameLimitMinutes = settingsViewModel.uiState.settings.gameDurationMinutes,
                     onOpen = { navController.navigate(AppDestination.goAiMatch(it)) },
                     onBack = navController::popBackStack)
@@ -1795,7 +1796,8 @@ internal fun MasterOfChessStrategyApp(database: MocsDatabase, goStorageOverride:
                 type = NavType.StringType
             })) { entry ->
                 val recordId = checkNotNull(entry.arguments?.getString(AppDestination.GAME_RECORD_ID_ARGUMENT))
-                GoStoredRecordRoute(recordId, database, goStorage.gate, navController::popBackStack)
+                GoStoredRecordRoute(recordId, database, goStorage.gate, navController::popBackStack,
+                    soundEnabled = settingsViewModel.uiState.settings.soundEnabled)
             }
             composable(AppDestination.PROFILE) {
                 ProfileScreen(

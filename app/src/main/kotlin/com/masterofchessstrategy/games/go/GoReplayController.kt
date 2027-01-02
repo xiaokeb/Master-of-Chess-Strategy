@@ -1,6 +1,12 @@
 package com.masterofchessstrategy.games.go
 
+import com.masterofchessstrategy.engine.GoAction
+import com.masterofchessstrategy.engine.GoStone
+import com.masterofchessstrategy.game.ChineseChessSoundCue
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,6 +37,9 @@ class GoReplayController(
     private val scope = CoroutineScope(parentScope.coroutineContext + owner)
     private val mutableState = MutableStateFlow(GoReplayUiState())
     val state: StateFlow<GoReplayUiState> = mutableState.asStateFlow()
+    private val mutableSounds = MutableSharedFlow<ChineseChessSoundCue>(
+        extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    internal val sounds = mutableSounds.asSharedFlow()
     private var reader: GoReplayReader? = null // Access only under nativeMutex on the worker.
     private var generation = 0L
     private var operation: Job? = null
@@ -63,17 +72,19 @@ class GoReplayController(
         }
     }
 
-    fun seek(index: Int) = synchronized(monitor) {
+    fun seek(index: Int) = requestSeek(index, playStep = false)
+
+    private fun requestSeek(index: Int, playStep: Boolean) = synchronized(monitor) {
         val current = mutableState.value
         if (!current.ready) return@synchronized
         require(index in 0..current.frame!!.eventCount)
         val version = stopLocked()
         mutableState.value = mutableState.value.copy(seeking = true, error = null)
-        operation = scope.launch { advance(version, index) }
+        operation = scope.launch { advance(version, index, playStep) }
     }
 
     fun previous() { state.value.frame?.let { seek((it.eventIndex - 1).coerceAtLeast(0)) } }
-    fun next() { state.value.frame?.let { seek((it.eventIndex + 1).coerceAtMost(it.eventCount)) } }
+    fun next() { state.value.frame?.takeIf { it.canNext }?.let { requestSeek(it.eventIndex + 1, playStep = true) } }
     fun first() = seek(0)
     fun last() { state.value.frame?.let { seek(it.eventCount) } }
 
@@ -99,12 +110,12 @@ class GoReplayController(
                     mutableState.value = mutableState.value.copy(seeking = true)
                     frame.eventIndex + 1
                 }
-                if (!advance(version, index)) return@launch
+                if (!advance(version, index, playStep = true)) return@launch
             }
         }
     }
 
-    private suspend fun advance(version: Long, index: Int): Boolean {
+    private suspend fun advance(version: Long, index: Int, playStep: Boolean): Boolean {
         val request = currentCoroutineContext()[Job]!!
         var accepted = false
         withContext(worker + NonCancellable) {
@@ -117,6 +128,15 @@ class GoReplayController(
                         if (!stale()) {
                             val current = mutableState.value
                             mutableState.value = current.copy(frame = frame, seeking = false, playing = current.playing && frame.canNext)
+                            // 只为已经显示的相邻落子发声，定位、虚手和数子事件保持安静。
+                            val before = current.frame
+                            if (playStep && before != null && frame.eventIndex == before.eventIndex + 1 &&
+                                frame.lastEvent is GoAction.Place) {
+                                val captured = before.stones.indices.any {
+                                    before.stones[it] != GoStone.EMPTY.code && frame.stones[it] == GoStone.EMPTY.code
+                                }
+                                mutableSounds.tryEmit(if (captured) ChineseChessSoundCue.CAPTURE else ChineseChessSoundCue.MOVE)
+                            }
                             accepted = true
                         }
                     }
