@@ -1,5 +1,6 @@
 package com.masterofchessstrategy.games.competition_mahjong.match.play
 
+import com.masterofchessstrategy.games.competition_mahjong.challenge.CompetitionFanTrainingHost
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -86,7 +87,9 @@ internal fun CompetitionMahjongFormalRoute(
         }
     }
     if (ready != null) {
-        CompetitionMahjongFormalDestinations(host, ready.session, writers, onBack, soundEnabled)
+        CompetitionFanTrainingHost(database, writers, soundEnabled) {
+            CompetitionMahjongFormalDestinations(host, ready.session, writers, onBack, soundEnabled)
+        }
     } else {
         BackHandler(enabled = !confirming || error != null, onBack = onBack)
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

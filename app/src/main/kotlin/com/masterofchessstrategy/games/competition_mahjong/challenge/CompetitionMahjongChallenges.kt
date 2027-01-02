@@ -24,6 +24,10 @@ object CompetitionMahjongChallenges {
 
     internal fun fanName(id: Int): String = fanNames[id - 1]
 
+    // 只将经过编号和名称双重校验的计分项传给训练目录。
+    internal fun trainingQuery(id: Int?, name: String): String? =
+        if (id != null && id in 1..fanNames.size && name == fanName(id)) "#$id $name" else null
+
     // 复盘显示“#81 花牌”。粘贴整项时同时核对名称，避免错配后进入另一番种。
     private fun referencedFan(key: String): Int? {
         val text = key.drop(1).trimStart()

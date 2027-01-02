@@ -2,6 +2,7 @@ package com.masterofchessstrategy.games.competition_mahjong.auto.production
 
 import android.content.Context
 import android.net.Uri
+import com.masterofchessstrategy.games.competition_mahjong.challenge.CompetitionFanTrainingHost
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -150,13 +151,15 @@ internal fun CompetitionMahjongAutoProductionRoute(
                 ActivityResultContracts.CreateDocument(CompetitionMahjongAutoExport.MIME_TYPE), holder::chooseDocument,
             )
             val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), holder::chooseDocument)
-            CompetitionMahjongAutoReplayRoute(host.store, viewer, policy, onBack,
-                onExport = { holder.export(context, it) { name -> launcher.launch(name) } }, onWriterReady = writers::register,
-                onImport = {
-                    holder.importArchive(context) {
-                        importer.launch(arrayOf(CompetitionMahjongAutoExport.MIME_TYPE, "application/octet-stream"))
-                    }
-                })
+            CompetitionFanTrainingHost(database, writers, soundEnabled) {
+                CompetitionMahjongAutoReplayRoute(host.store, viewer, policy, onBack,
+                    onExport = { holder.export(context, it) { name -> launcher.launch(name) } }, onWriterReady = writers::register,
+                    onImport = {
+                        holder.importArchive(context) {
+                            importer.launch(arrayOf(CompetitionMahjongAutoExport.MIME_TYPE, "application/octet-stream"))
+                        }
+                    })
+            }
         }
         current && policy != null && firstLevel != null -> {
             val config = remember(host, firstLevel) {

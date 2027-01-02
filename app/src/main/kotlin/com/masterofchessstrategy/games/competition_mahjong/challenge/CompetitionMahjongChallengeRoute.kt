@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -38,6 +39,7 @@ fun CompetitionMahjongChallengeRoute(
     ownerKey: String,
     soundEnabled: Boolean,
     onWriterReady: (CompetitionMahjongChallengeViewModel) -> Unit,
+    initialQuery: String = "",
 ) {
     val factory = remember(repository, ownerKey) {
         object : ViewModelProvider.Factory {
@@ -57,6 +59,7 @@ fun CompetitionMahjongChallengeRoute(
     BackHandler(onBack = onBack)
     CompetitionMahjongChallengeScreen(
         state = state,
+        initialQuery = initialQuery,
         onAnswer = { game.answer(it) },
         onSelect = { game.select(it) },
         onThemedSelect = { game.select(it, CompetitionMahjongChallengeMode.THEME) },
@@ -89,9 +92,14 @@ internal fun CompetitionMahjongChallengeScreen(
     onConfirmWin: () -> Unit = {},
     onPassClaim: () -> Unit = {},
     onDeclareKong: () -> Unit = {},
+    initialQuery: String = "",
 ) {
-    var query by remember { mutableStateOf("") }
-    var catalogOpen by remember { mutableStateOf(false) }
+    var query by rememberSaveable(initialQuery) { mutableStateOf(initialQuery) }
+    var fromResult by rememberSaveable(initialQuery) { mutableStateOf(initialQuery.isNotEmpty()) }
+    var catalogOpen by rememberSaveable(initialQuery) { mutableStateOf(fromResult) }
+    fun closeCatalog() {
+        if (fromResult) onBack() else catalogOpen = false
+    }
     var theme by remember { mutableStateOf<CompetitionMahjongChallengeTheme?>(null) }
     var level by remember { mutableStateOf<CompetitionMahjongChallengeLevel?>(null) }
     val exercise = state.exercise
@@ -105,7 +113,8 @@ internal fun CompetitionMahjongChallengeScreen(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("国标麻将 · 牌型训练", style = MaterialTheme.typography.titleLarge,
                             modifier = Modifier.weight(1f))
-                        TextButton(onClick = onBack, enabled = !state.loading) { Text("返回") }
+                        TextButton(onClick = onBack, enabled = !state.loading,
+                            modifier = Modifier.testTag("competition_mahjong_challenge_back")) { Text("返回") }
                     }
                     Text("已完成 ${state.completedIds.size}/${CompetitionMahjongChallengeLibrary.challenges.size}")
                     if (settled && exercise != null) ChallengeHand(exercise.visibleHand)
@@ -306,7 +315,7 @@ internal fun CompetitionMahjongChallengeScreen(
             }
         }
     }
-    if (catalogOpen) Dialog(onDismissRequest = { catalogOpen = false },
+    if (catalogOpen) Dialog(onDismissRequest = ::closeCatalog,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val focus = LocalFocusManager.current
         // 横屏输入时保留查询和结果，收起键盘后恢复筛选项与统计。
@@ -335,6 +344,7 @@ internal fun CompetitionMahjongChallengeScreen(
                                         else -> "可挑战"
                                     }
                                     Surface(onClick = {
+                                        fromResult = false
                                         catalogOpen = false
                                         if (theme != null || level != null || query.isNotBlank()) onThemedSelect(item.id)
                                         else onSelect(item.id)
@@ -376,7 +386,7 @@ internal fun CompetitionMahjongChallengeScreen(
                         TextButton(onClick = { focus.clearFocus() },
                             modifier = Modifier.testTag("competition_mahjong_challenge_hide_keyboard")) { Text("收起") }
                         results(Modifier.weight(1.25f).fillMaxHeight())
-                    } else TextButton(onClick = { catalogOpen = false }) { Text("关闭") }
+                    } else TextButton(onClick = ::closeCatalog) { Text("关闭") }
                 }
                 if (!typing) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(theme == null, { theme = null }, label = { Text("全部主题") })
@@ -398,7 +408,7 @@ internal fun CompetitionMahjongChallengeScreen(
                     Text("已完成 $completed/${filtered.size} · 番种含排斥项",
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.weight(1f).testTag("competition_mahjong_challenge_filtered_progress"))
-                    OutlinedButton(onClick = { catalogOpen = false; onRandom(theme, level, query) },
+                    OutlinedButton(onClick = { fromResult = false; catalogOpen = false; onRandom(theme, level, query) },
                         enabled = state.canOperate && hasUnlocked,
                         modifier = Modifier.testTag("competition_mahjong_challenge_filtered_random")) {
                         Text("按筛选随机")

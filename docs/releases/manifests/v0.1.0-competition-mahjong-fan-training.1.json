@@ -1,0 +1,163 @@
+{
+  "overlays": [
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/CompetitionMahjongNavigationIntegrationTest.kt",
+      "sha256": "fba454e77af7b3fc9dcc96194d623634403d9c9f0b82e73bb8abf40c54e6e7bc"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/CompetitionMahjongPresenter.kt",
+      "sha256": "195c6c6d13abeecfaf1e390a9b000e4dcd62f0b79d27c1865f2336cae69121a2"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/CompetitionMahjongTableScreen.kt",
+      "sha256": "5d528077a467639467b9ab3ea2729cd11162da485eee7beb10060f4af1b4dda4"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/CompetitionMahjongTableUiState.kt",
+      "sha256": "8b913a2d6d27a8c4c5c575194d0229af62abe0de26ec42d9455da580d92a91d5"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/auto/production/CompetitionMahjongAutoProductionRoute.kt",
+      "sha256": "e26ad0f47340c043aa611b7db913c93070b7ca85493fbe292c11e7d5807d8e4f"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeProductionRoute.kt",
+      "sha256": "8dbb711f512b32c9a477f6ce273a135ace012fba9854f461df90cf30d4043a67"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeRoute.kt",
+      "sha256": "21c6407e83701c1ab625ee8c831183e8c1e352b5377a5bea032d1a8dc39c7478"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallenges.kt",
+      "sha256": "b38d969ceea476efcfa4c001f37c7aafe88d7d54b10b4aed4fc9b09a90ec42af"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/competition_mahjong/match/play/CompetitionMahjongFormalRoute.kt",
+      "sha256": "69ef378906bb5882c452d812a938ed6229f76aa2265f4e136998cefab8586888"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/competition_mahjong/challenge/CompetitionMahjongChallengeLibraryTest.kt",
+      "sha256": "7e7da797753ac0bf724a0ec55bdbb4032b58682c688f46aaea7bd5dd0c670d0d"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "build.log",
+      "sha256": "9c1712bbc5e6812af1b3dd34adef9951916ec3c925ed3b08905c99c26b533443"
+    },
+    {
+      "path": "test-receipt.json",
+      "sha256": "40bb53f21fefcebb2379ab6da87e76c4a1c47d7aa66c076449563c2e37f0f931"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2"
+    },
+    {
+      "path": "pixel/font-1.0/entry.log",
+      "sha256": "b0b891650d2b312c8e54be9047db7394d067307fc9e3c6ee50001c1fbdcd6de1"
+    },
+    {
+      "path": "pixel/font-1.0/fan-filter.png",
+      "sha256": "a5b24c92676173d613ba1546b887980d68aa1e5cf0e39d5dc372f9ea438fadcc"
+    },
+    {
+      "path": "pixel/font-1.0/fan-return.png",
+      "sha256": "d59533466b9395bf25892125a231c07f43f64968bc2c1beda3f53cfce9d0ed21"
+    },
+    {
+      "path": "pixel/font-1.0/fan-training.png",
+      "sha256": "a11eefa404b357c7004b6cba61803c4a0f5a9a729e0eca2fe68c08a673546804"
+    },
+    {
+      "path": "pixel/font-1.0/formal-replay-opening.png",
+      "sha256": "be39f4d3d056a315caef1d04a229c662df6ae6d443b25261f8e2da6d03521cc7"
+    },
+    {
+      "path": "pixel/font-1.0/formal-replay-terminal.png",
+      "sha256": "fd6f9409d06553606db64db7129e2834b39973eee74ff89e8ab0fb203de28b3d"
+    },
+    {
+      "path": "pixel/font-1.0/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pixel/font-1.5/entry.log",
+      "sha256": "dd117aed0fbf13cfc97a00e518f402cb05f9c64a52a8ec8c946f46b3dbf435e5"
+    },
+    {
+      "path": "pixel/font-1.5/fan-filter.png",
+      "sha256": "0b8b9a8840e174c38a6ff1e2c1b31228451bd11313bfc7d62a8e1c48efe901a1"
+    },
+    {
+      "path": "pixel/font-1.5/fan-return.png",
+      "sha256": "a43d13be711a93034942629544c366fdf7123e0691a7fb76d75087ab718f4aaa"
+    },
+    {
+      "path": "pixel/font-1.5/fan-training.png",
+      "sha256": "7c92078e9e2d59bb8b98b848163f01eefc7867911511cee6c6f13e4271f6f80b"
+    },
+    {
+      "path": "pixel/font-1.5/formal-replay-opening.png",
+      "sha256": "fcb3c8314f53c25847f4131caa5c02a8706410405daeec6e07884de376006b06"
+    },
+    {
+      "path": "pixel/font-1.5/formal-replay-terminal.png",
+      "sha256": "cde50183afe1d6f88819ff4b9ecdac8af2cc8401e38ab389f240fb4c720caa66"
+    },
+    {
+      "path": "pixel/font-1.5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TEST-com.masterofches-L4QMIQIJGD2CA.games.competition_mahjong.auto.replay.CompetitionMahjongAutoReplayControllerTest.xml",
+      "sha256": "8a498bc97df2985ca9dfe305aa8f18a2b964db69d14ef81e2a4f51cdb2ebfadd"
+    },
+    {
+      "path": "TEST-com.masterofchess-02TL2POJ8A5FM.games.competition_mahjong.auto.replay.CompetitionMahjongAutoReplayViewModelTest.xml",
+      "sha256": "938d0b4cbede75ca956573007d9b4eca48f05f12f07a61845d32157efb3d865f"
+    },
+    {
+      "path": "TEST-com.masterofchessstr-E07R487T4U5P4.games.competition_mahjong.challenge.CompetitionMahjongChallengeViewModelTest.xml",
+      "sha256": "337062ba79e91d89f275ea7413923474a821268222d74fc2398c74c61e962a38"
+    },
+    {
+      "path": "TEST-com.masterofchessstrat-FU91LTSR2O05M.games.competition_mahjong.challenge.CompetitionMahjongChallengeLibraryTest.xml",
+      "sha256": "5f5de5101251831a0b70311caf45aa05e935d014f8e1ffb765e33684a4515ddf"
+    },
+    {
+      "path": "host-tests.log",
+      "sha256": "d5cc29a4b289dae0ac9560a86e84414d664ccf5add451d4560749926f371a553"
+    }
+  ],
+  "tag": "v0.1.0-competition-mahjong-fan-training.1",
+  "feature_branch": "codex/competition-mahjong-fan-training",
+  "distribution": "source-only",
+  "test": {
+    "apks": {
+      "app-debug.apk": "1b3cea603785849b8698c1da4315dd659445284361a4bf422de9eb88f7f520b1",
+      "app-debug-androidTest.apk": "53ad0e8682a6274b0f591efa0306220646ad97f459603e082c924a3424462143"
+    },
+    "model": "Pixel_7_Pro_Go33",
+    "lint_warnings": 25,
+    "unit_tests": 52,
+    "restored_font": "1.0",
+    "lint_errors": 0,
+    "runs": [
+      {
+        "font": "1.0",
+        "selector": "com.masterofchessstrategy.ui.CompetitionMahjongNavigationIntegrationTest#completedFormalSeriesReplaysSelectedHandInReadOnlySeatView,com.masterofchessstrategy.ui.CompetitionMahjongChallengeNavigationTest#fanSearchFiltersRandomAndRevealsReferencesAfterSolving,com.masterofchessstrategy.games.competition_mahjong.challenge.CompetitionMahjongChallengeContentTest,com.masterofchessstrategy.games.competition_mahjong.auto.replay.CompetitionMahjongAutoReplayContentTest",
+        "count": 9
+      },
+      {
+        "font": "1.5",
+        "selector": "com.masterofchessstrategy.ui.CompetitionMahjongNavigationIntegrationTest#completedFormalSeriesReplaysSelectedHandInReadOnlySeatView",
+        "count": 1
+      }
+    ],
+    "instrumented_tests": 10.0
+  },
+  "evidence_root": ".build/cm-fan-december2",
+  "base": "07d9496fb65cb4644c996c5d658e4e1d68935319"
+}

@@ -428,6 +428,36 @@ class CompetitionMahjongNavigationIntegrationTest {
         waitForTag("competition_mahjong_result")
         compose.onNodeWithTag("competition_mahjong_result").performScrollTo().assertIsDisplayed()
         capture("formal-replay-terminal", replayVisual = true)
+        val end = step.fetchSemanticsNode().config[SemanticsProperties.Text]
+        val tag = "competition_mahjong_challenge_"
+        clickReady("competition_mahjong_fan_training_58")
+        waitForTag(tag + "search")
+        compose.onNodeWithTag(tag + "search").assertTextContains("#58 和绝张")
+        compose.onNodeWithTag(tag + "filtered_random").assertIsNotEnabled()
+        compose.onNodeWithText("关闭").performClick()
+        assertEquals(end, step.fetchSemanticsNode().config[SemanticsProperties.Text])
+        clickReady("competition_mahjong_fan_training_81")
+        waitForTag(tag + "search")
+        compose.onNodeWithTag(tag + "search").assertTextContains("#81 花牌")
+        compose.onNodeWithTag(tag + "filtered_progress").assertTextContains("0/2", substring = true)
+        capture("fan-filter", useSystemScreenshot = true, replayVisual = true)
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasTestTag(tag + "filtered_random") and isEnabled()).fetchSemanticsNodes().size == 1
+        }
+        compose.onNodeWithTag(tag + "filtered_random").assertIsDisplayed().performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasTestTag(tag + "mode") and hasText("随机挑战", substring = true))
+                .fetchSemanticsNodes().size == 1
+        }
+        clickReady(tag + "choice_b")
+        waitForTag(tag + "completed")
+        compose.onNodeWithTag(tag + "source").performScrollTo().assertTextContains("#81 花牌", substring = true)
+        capture("fan-training", useSystemScreenshot = true, replayVisual = true)
+        clickReady(tag + "back")
+        waitForTag("competition_formal_replay_step")
+        assertEquals(end, step.fetchSemanticsNode().config[SemanticsProperties.Text])
+        compose.onNodeWithTag("competition_mahjong_fan_training_81").performScrollTo().assertIsDisplayed()
+        capture("fan-return", replayVisual = true)
         clickReady("competition_formal_replay_back")
         waitForTag("competition_mahjong_history_detail")
         assertArrayEquals(before, runBlocking { storedFormalSeriesBytes() })

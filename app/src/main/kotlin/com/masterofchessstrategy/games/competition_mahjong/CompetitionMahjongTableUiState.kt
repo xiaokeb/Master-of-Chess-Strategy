@@ -92,6 +92,7 @@ data class CompetitionMahjongFanUi(
     val name: String,
     val points: Int,
     val count: Int = 1,
+    val id: Int? = null,
 ) {
     init {
         require(name.isNotBlank() && points > 0 && count > 0)

@@ -8,6 +8,17 @@ import java.util.zip.CRC32
 import kotlin.random.Random
 
 class CompetitionMahjongChallengeLibraryTest {
+    @Test fun onlyMatchingScoredFanIdsProduceTrainingQueries() {
+        for (id in 1..81) {
+            val name = CompetitionMahjongChallenges.fanName(id)
+            assertEquals("#$id $name", CompetitionMahjongChallenges.trainingQuery(id, name))
+            assertNull(CompetitionMahjongChallenges.trainingQuery(id, CompetitionMahjongChallenges.fanName(id % 81 + 1)))
+        }
+        for (invalid in listOf(null, 0, 82, Int.MAX_VALUE)) {
+            assertNull(CompetitionMahjongChallenges.trainingQuery(invalid, "花牌"))
+        }
+    }
+
     @Test fun pastedReviewLabelsAndFullWidthInputKeepFanIdsSeparateFromPuzzleNumbers() {
         val all = CompetitionMahjongChallengeLibrary.challenges
         fun search(text: String) = CompetitionMahjongChallenges.catalog(query = text)

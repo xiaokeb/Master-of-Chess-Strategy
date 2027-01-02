@@ -1,5 +1,7 @@
 package com.masterofchessstrategy.games.competition_mahjong
 
+import com.masterofchessstrategy.games.competition_mahjong.challenge.CompetitionMahjongChallenges
+import com.masterofchessstrategy.games.competition_mahjong.challenge.LocalCompetitionFanTraining
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -314,7 +316,19 @@ private fun ResultPanel(result: CompetitionMahjongResultUi) {
                 }
             }
             if (result.totalFan != null) Text("总番数 ${result.totalFan}")
-            result.fans.forEach { Text("${it.name} ${it.points} × ${it.count}") }
+            val train = LocalCompetitionFanTraining.current
+            result.fans.forEach { fan ->
+                val query = CompetitionMahjongChallenges.trainingQuery(fan.id, fan.name)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("${fan.name} ${fan.points} × ${fan.count}", Modifier.weight(1f))
+                    if (train != null && query != null) {
+                        OutlinedButton(onClick = { train(query) },
+                            modifier = Modifier.testTag("competition_mahjong_fan_training_${fan.id}")) {
+                            Text("练习 #${fan.id}")
+                        }
+                    }
+                }
+            }
             Text(result.netScores.indices.joinToString(" · ") {
                 "${result.seatLabels[it]} ${result.netScores[it]}"
             })

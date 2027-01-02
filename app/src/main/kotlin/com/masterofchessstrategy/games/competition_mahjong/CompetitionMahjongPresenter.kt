@@ -66,7 +66,7 @@ internal fun competitionMahjongTableState(
                     "下盘${wind(view.nextDealer)}家坐庄",
                 netScores = view.netScores,
                 fans = view.winningFan.entries.map {
-                    CompetitionMahjongFanUi(it.name, it.points, it.count)
+                    CompetitionMahjongFanUi(it.name, it.points, it.count, it.id)
                 },
                 totalFan = view.winningFan.totalFan,
                 seatLabels = List(4) { wind(it) },
