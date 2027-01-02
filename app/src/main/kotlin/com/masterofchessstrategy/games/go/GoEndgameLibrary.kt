@@ -257,7 +257,41 @@ object GoEndgameLibrary {
             listOf(p(0, 1), p(2, 0), p(1, 1), p(8, 8), p(2, 1), p(7, 8),
                 p(3, 1), p(8, 7), p(3, 0), p(7, 7)),
             p(1, 0), targetStones = setOf(p(0, 1), p(3, 0))),
+        run {
+            // 左右黑棋各有一眼。仅连接还不够，还须提掉上边白子，留下第三眼。
+            val gaps = setOf(p(1, 1), p(7, 1), p(4, 0), p(4, 1), p(4, 2))
+            val black = (0..2).flatMap { y -> (0..8).map { x -> p(x, y) } }.filterNot { it in gaps }
+            GoEndgamePuzzle("bridge-third-eye", "提接生眼", GoEndgameTheme.LIFE, GoEndgameLevel.MASTER,
+                "黑先。上边两组黑棋各有一眼。用一手把它们连成一组，并围出三只真眼。",
+                "在白子下方补断，提子处成为第三眼。只从下一路连接，白子仍在。", 9,
+                lifeSetup(black, listOf(p(4, 0))), p(4, 1), targetStones = setOf(p(3, 1), p(5, 1)), requiredEyes = 3)
+        },
+        run {
+            val invaders = listOf(p(3, 4), p(5, 4), p(4, 3))
+            val black = (2..5).flatMap { y -> (2..6).map { x -> p(x, y) } }
+                .filterNot { it in invaders || it == p(4, 4) }
+            GoEndgamePuzzle("triple-eye-capture", "一提三眼", GoEndgameTheme.LIFE, GoEndgameLevel.MASTER,
+                "黑先。三颗白子侵入中央，怎样一手使标记棋组围出三只真眼？",
+                "填上三颗白子共有的最后一气。黑棋从下方接入，三个提子点各成一眼。", 9,
+                lifeSetup(black, invaders), p(4, 4), targetStones = setOf(p(4, 5)), requiredEyes = 3)
+        },
+        run {
+            val black = listOf(p(2, 0), p(4, 0), p(7, 0)) + (0..7).map { p(it, 1) }
+            GoEndgamePuzzle("defend-two-pockets", "两侧护眼", GoEndgameTheme.LIFE, GoEndgameLevel.MASTER,
+                "黑先。中间已有一只真眼。两手内保住它，并在左右各做一眼，注意白方点入。",
+                "先在一侧分出真眼，再应对白方，另一侧也留下独立的眼。", 9,
+                lifeSetup(black, emptyList()), p(1, 0), targetStones = setOf(p(5, 1)),
+                maxBlackMoves = 2, requiredEyes = 3)
+        },
     )
+
+    // 九路题从空盘黑白交替落子。白方其余着手放在下边，避开上方题形。
+    private fun lifeSetup(black: List<BoardPosition>, invaders: List<BoardPosition>): List<BoardPosition> {
+        val lowerEdge = (8 downTo 6).flatMap { y -> (0..8).map { x -> p(x, y) } }
+        val white = invaders + lowerEdge.take(black.size - invaders.size)
+        require(white.size == black.size)
+        return black.zip(white).flatMap { (b, w) -> listOf(b, w) }
+    }
 
     // Published numbers and encoded IDs follow publication order, even across chapters.
     internal val mainline = puzzles.sortedBy { it.level }
@@ -344,6 +378,7 @@ class GoEndgameSession(
         var stones: List<Int>? = null
         var accepted = false
         var eyes: Set<BoardPosition> = emptySet()
+        val eyeGoal = if (puzzle.requiredEyes == 3) "三眼" else "双眼"
         var defense: ByteArray? = null
         var lastMove = point.y * puzzle.boardSize + point.x
         engineFactory(puzzle.boardSize, 15, 0).use { candidate ->
@@ -373,7 +408,7 @@ class GoEndgameSession(
                 lifeContinuation = defense
                 acceptedBlackMoves++
                 state.copy(stones = checkNotNull(stones), attempts = state.attempts + 1, lastMoveIndex = lastMove,
-                    feedback = "白方已应手。剩余 1 手，请完成双眼。")
+                    feedback = "白方已应手。剩余 1 手，请完成$eyeGoal。")
             }
             stones == null -> state.copy(attempts = state.attempts + 1, feedback = when {
                 puzzle.theme != GoEndgameTheme.LIFE -> "这手合法，但没有完成本题目标；请继续观察局部的气。"
@@ -381,7 +416,7 @@ class GoEndgameSession(
                     val eyeCount = if (puzzle.requiredEyes == 3) "三" else "两"
                     "这手合法，还需要让同一棋组围住${eyeCount}只真眼。"
                 }
-                else -> "这手合法，但无法在剩余手数内完成双眼。"
+                else -> "这手合法，但无法在剩余手数内完成$eyeGoal。"
             })
             else -> {
                 acceptedBlackMoves++

@@ -181,6 +181,7 @@ class GoEndgameNativeInstrumentedTest {
                     assertTrue(first.feedback.contains("剩余 1 手"))
                     session.answer(when (puzzle.id) {
                         "corner-life-counter-capture" -> BoardPosition(2, 0)
+                        "defend-two-pockets" -> BoardPosition(6, 0)
                         "corner-snapback" -> puzzle.answer
                         "sealed-interior-liberties" -> BoardPosition(5, 4)
                         "edge-extension-net" -> BoardPosition(0, 6)
@@ -220,6 +221,8 @@ class GoEndgameNativeInstrumentedTest {
 
     @Test fun authoredTacticsAcceptExactlyTheVerifiedPlacements() {
         val expected = mapOf(
+            "bridge-third-eye" to setOf(BoardPosition(4, 1)),
+            "triple-eye-capture" to setOf(BoardPosition(4, 4)),
             "corner-counter-capture" to setOf(BoardPosition(0, 1)),
             "connect-between-white-groups" to setOf(BoardPosition(9, 8), BoardPosition(9, 9)),
             "corner-separate-eyes" to setOf(BoardPosition(1, 0)),
@@ -364,6 +367,8 @@ class GoEndgameNativeInstrumentedTest {
 
     @Test fun eachCompletedLifeGroupRejectsImmediateWhitePlayInEveryEye() {
         val eyesById = mapOf(
+            "bridge-third-eye" to listOf(BoardPosition(1, 1), BoardPosition(7, 1), BoardPosition(4, 0)),
+            "triple-eye-capture" to listOf(BoardPosition(3, 4), BoardPosition(5, 4), BoardPosition(4, 3)),
             "corner-separate-eyes" to listOf(BoardPosition(0, 0), BoardPosition(2, 0)),
             "link-one-eye-groups" to listOf(BoardPosition(0, 0), BoardPosition(4, 0)),
             "interior-three-eyes" to listOf(BoardPosition(5, 5), BoardPosition(7, 5), BoardPosition(6, 6)),
@@ -377,6 +382,30 @@ class GoEndgameNativeInstrumentedTest {
                 for (eye in eyes) {
                     assertEquals(GoStone.EMPTY, engine.stoneAt(eye))
                     assertFalse(engine.apply(GoAction.Place(eye)) == ActionResult.Accepted)
+                }
+            }
+        }
+    }
+
+    @Test fun eitherPocketCanBeProtectedFirstAgainstEveryLegalWhiteResponse() {
+        val puzzle = checkNotNull(GoEndgameLibrary.puzzle("defend-two-pockets"))
+        val plan = GoEndgameLibrary.open(puzzle)
+        NativeGoEngine(9).use { engine ->
+            for (first in listOf(0, 1, 5, 6)) {
+                assertEquals(RestoreResult.Restored, engine.restore(plan.copyInitialBytes()))
+                assertEquals(ActionResult.Accepted, engine.apply(GoAction.Place(BoardPosition(first, 0))))
+                assertFalse(goEndgameGoalReached(puzzle, engine))
+                val moves = engine.legalActions().filter { it is GoAction.Place || it == GoAction.Pass }
+                val remaining = if (first < 2) listOf(5, 6) else listOf(0, 1)
+                assertTrue(GoAction.Pass in moves)
+                assertTrue(remaining.all { GoAction.Place(BoardPosition(it, 0)) in moves })
+                val afterFirst = engine.serialize()
+                for (response in moves) {
+                    assertEquals(RestoreResult.Restored, engine.restore(afterFirst))
+                    assertEquals(ActionResult.Accepted, engine.apply(response))
+                    val next = remaining.first { response != GoAction.Place(BoardPosition(it, 0)) }
+                    assertEquals(ActionResult.Accepted, engine.apply(GoAction.Place(BoardPosition(next, 0))))
+                    assertTrue(goEndgameGoalReached(puzzle, engine))
                 }
             }
         }

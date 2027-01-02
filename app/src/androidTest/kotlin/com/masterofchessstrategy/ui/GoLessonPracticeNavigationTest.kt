@@ -1183,6 +1183,55 @@ class GoLessonPracticeNavigationTest {
         capture("life-counter-clear")
     }
 
+    @Test fun threeMasterLifeProblemsKeepOldRewardsAndResumeTheLastDefense() {
+        val repository = RoomGoEndgameProgressRepository(database)
+        val additions = GoEndgameLibrary.mainline.drop(34)
+        runBlocking {
+            GoEndgameLibrary.mainline.take(34).forEach { repository.complete(it.id) }
+            repository.select(additions.first().id)
+        }
+        compose.onNodeWithTag(HOME_GO_TAG).performScrollTo().performClick()
+        val entry = compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG)
+        entry.performScrollTo().performClick()
+        awaitTitle("提接生眼")
+        compose.onNodeWithTag("go_intersection_4_2").performClick()
+        compose.waitUntil(15_000) {
+            compose.onAllNodes(hasTestTag("go_endgame_feedback") and hasText("围住三只真眼", substring = true))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(34, runBlocking { repository.load().completedIds.size })
+        capture("bridge-retry")
+        fun solve(x: Int, y: Int, count: Int, label: String) {
+            compose.onNodeWithTag("go_intersection_${x}_$y").performClick()
+            awaitTag("go_endgame_completed")
+            assertEquals(count, runBlocking { repository.load().completedIds.size })
+            compose.onNodeWithTag("go_endgame_rewards").performScrollTo()
+                .assertTextEquals("残局奖励 $count 星 · ${1300 + 80 * (count - 34)} 分")
+            capture(label)
+            if (count < 37) compose.onNodeWithText("下一关").performScrollTo().performClick()
+        }
+        solve(4, 1, 35, "bridge-clear")
+        awaitTitle("一提三眼")
+        solve(4, 4, 36, "triple-clear")
+        awaitTitle("两侧护眼")
+        compose.onNodeWithTag("go_intersection_1_0").performClick()
+        compose.waitUntil(30_000) {
+            runBlocking { repository.load().blackMoves == listOf(BoardPosition(1, 0)) } &&
+                compose.onAllNodesWithTag("go_endgame_pending_save").fetchSemanticsNodes().isEmpty()
+        }
+        compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
+        entry.performScrollTo().performClick()
+        awaitTitle("两侧护眼")
+        compose.onNodeWithTag("go_intersection_5_0").assertContentDescriptionEquals("第1行第6列，白子，最后落点")
+        compose.onNodeWithTag("go_endgame_feedback").performScrollTo().assertTextContains("请完成三眼", substring = true)
+        capture("pockets-resume")
+        solve(6, 0, 37, "pockets-clear")
+        for (x in listOf(0, 3, 5)) {
+            compose.onNodeWithTag("go_intersection_${x}_0").assertContentDescriptionEquals("第1行第${x + 1}列，空点，高亮点")
+        }
+        assertTrue(runBlocking { repository.load().blackMoves.isEmpty() })
+    }
+
     @Test fun interiorLifeHighlightsThreeEyesOnThirteenLineBoard() {
         val puzzle = checkNotNull(GoEndgameLibrary.puzzle("interior-three-eyes"))
         val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
