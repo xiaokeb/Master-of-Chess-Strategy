@@ -463,6 +463,30 @@ class CompetitionMahjongNavigationIntegrationTest {
         assertArrayEquals(before, runBlocking { storedFormalSeriesBytes() })
     }
 
+    @Test fun savedFormalSettlementOpensFanTrainingAndKeepsItsNextHand() {
+        runBlocking {
+            createCompletedSeries(CompetitionMahjongBotStrategy.POSITION_SEEDED_WMO_KONGS, stopAtFlowerWin = true)
+        }
+        val before = runBlocking { storedFormalSeriesBytes() }
+        val hand = checkNotNull(activeMatch()).activeHandIndex
+        enterModes()
+        clickReady("competition_formal_entry")
+        clickReady("competition_formal_play")
+        waitForTag("competition_mahjong_result")
+        val flower = "competition_mahjong_fan_training_81"
+        compose.onNodeWithTag(flower).performScrollTo().assertIsDisplayed()
+        capture("settlement", replayVisual = true)
+        clickReady(flower)
+        waitForTag("competition_mahjong_challenge_search")
+        compose.onNodeWithTag("competition_mahjong_challenge_search").assertTextContains("#81 花牌")
+        capture("settlement-filter", useSystemScreenshot = true, replayVisual = true)
+        compose.onNodeWithText("关闭").performClick()
+        waitForTag(flower)
+        assertArrayEquals(before, runBlocking { storedFormalSeriesBytes() })
+        clickReady("competition_mahjong_match_next")
+        compose.waitUntil(20_000) { activeMatch()?.activeHandIndex == hand + 1 }
+    }
+
     private suspend fun storedFormalSeriesBytes(): ByteArray = database.withTransaction {
         checkNotNull(CompetitionMahjongFormalRoomStorage.readMctxInTransaction(
             database, database.competitionMahjongFormalRoomDao(), 0))
@@ -470,6 +494,7 @@ class CompetitionMahjongNavigationIntegrationTest {
 
     private suspend fun createCompletedSeries(
         strategy: CompetitionMahjongBotStrategy = CompetitionMahjongBotStrategy.LEGACY_BATCH,
+        stopAtFlowerWin: Boolean = false,
     ): String {
         val learning = RoomCompetitionMahjongLearningProofStore(database, database.competitionMahjongLearningProofDao())
         for (chapter in CompetitionMahjongLearningProofCatalog.chapterIds) {
@@ -491,8 +516,11 @@ class CompetitionMahjongNavigationIntegrationTest {
             assertTrue(controller.open())
             for (index in 0 until 16) {
                 finishCompetitionMahjongTestHand(controller, index)
+                if (stopAtFlowerWin && index < 15 &&
+                    controller.state.value.table?.winningFan?.entries?.any { it.id == 81 } == true) return config.matchId
                 if (index < 15) assertTrue(controller.nextHand(index))
             }
+            check(!stopAtFlowerWin) { "Expected a flower win before the last hand" }
             assertEquals(config.matchId, session.history.load(0).entries.single().matchId)
             return config.matchId
         } finally {

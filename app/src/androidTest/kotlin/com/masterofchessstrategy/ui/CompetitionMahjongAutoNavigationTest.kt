@@ -130,6 +130,67 @@ class CompetitionMahjongAutoNavigationTest {
         capture("resumed")
     }
 
+    @Test fun jumpToHandEndAndTrainWithoutChangingTheAutomaticArchive() {
+        completeTutorial()
+        val archive = nativeArchive()
+        val viewer = archive.checkpoint.config.viewerPlayerId
+        val store = RoomCompetitionMahjongAutoStore(database, viewer)
+        runBlocking {
+            assertNull(store.load(viewer))
+            store.save(archive.checkpoint, archive)
+        }
+        val hand = archive.checkpoint.completedHands.indexOfFirst { it.result.totalFan > it.result.fanWithoutFlowers }
+        assertTrue(hand in 0..14)
+        openModes(viewer)
+        compose.onNodeWithTag("competition_auto_archive_entry").performScrollTo().performClick()
+        val replay = "competition_mahjong_auto_archive_replay_${archive.key}"
+        awaitTag(replay)
+        compose.onNodeWithTag(replay).performScrollTo().assertIsEnabled().performClick()
+        val prefix = "competition_mahjong_auto_replay_"
+        awaitTag(prefix + "position")
+        if (hand != 0) {
+            compose.onNodeWithTag(prefix + "hand_" + hand).performScrollTo().performClick()
+            compose.waitUntil(15_000) {
+                compose.onAllNodes(hasTestTag(prefix + "position") and hasText("第${hand + 1} /", substring = true))
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+        val end = compose.onNodeWithTag(prefix + "end")
+        end.performScrollTo().assertIsEnabled().performClick()
+        val flower = "competition_mahjong_fan_training_81"
+        awaitTag(flower)
+        end.assertIsNotEnabled()
+        compose.onNodeWithTag(prefix + "toggle").assertTextEquals("播放")
+        val position = compose.onNodeWithTag(prefix + "position")
+        val last = position.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text]
+        val token = InstrumentationRegistry.getArguments().getString("mocsVisualToken")
+            ?.takeIf { it.matches(Regex("qa-[a-f0-9]{32}")) }
+        val dir = token?.let { File(instrumentation.targetContext.getExternalFilesDir(null), "mocs-visual/$it") } ?: images
+        check(dir.isDirectory || dir.mkdirs())
+        fun screenshot(name: String) {
+            compose.waitForIdle()
+            val bitmap = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
+            try {
+                File(dir, "$name.png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+            } finally { bitmap.recycle() }
+        }
+        compose.onNodeWithTag(flower).performScrollTo().assertIsDisplayed()
+        screenshot("archive-terminal")
+        compose.onNodeWithTag(flower).performClick()
+        awaitTag("competition_mahjong_challenge_search")
+        compose.onNodeWithTag("competition_mahjong_challenge_search").assertTextContains("#81 花牌")
+        screenshot("archive-filter")
+        compose.onNodeWithText("关闭").performClick()
+        awaitTag(flower)
+        assertEquals(last, position.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text])
+        compose.onNodeWithTag(prefix + "previous").performScrollTo().performClick()
+        compose.waitUntil(15_000) {
+            compose.onAllNodes(hasTestTag(prefix + "end") and isEnabled()).fetchSemanticsNodes().size == 1
+        }
+        compose.onNodeWithTag(flower).assertDoesNotExist()
+        assertTrue(archive.sameContent(checkNotNull(runBlocking { store.load(archive.key, viewer) })))
+    }
+
     @Test fun liveAutomaticStepPlaysAfterSaveButArchivePlaybackStaysSilent() {
         completeTutorial()
         val archive = nativeArchive()

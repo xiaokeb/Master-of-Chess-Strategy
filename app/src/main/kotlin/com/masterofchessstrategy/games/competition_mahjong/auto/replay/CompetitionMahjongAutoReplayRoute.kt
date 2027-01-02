@@ -14,6 +14,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.masterofchessstrategy.games.competition_mahjong.CompetitionMahjongTableScreen
+import com.masterofchessstrategy.games.competition_mahjong.challenge.LocalCompetitionFanTraining
 import com.masterofchessstrategy.games.competition_mahjong.match.policy.CompetitionMahjongPlayPolicy
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -273,6 +274,9 @@ private fun ReplayContent(
                             OutlinedButton(onClick = { game.forward() },
                                 enabled = state.replay.canForward && !state.busy,
                                 modifier = Modifier.testTag("competition_mahjong_auto_replay_next")) { Text("下一步") }
+                            OutlinedButton(onClick = { game.seekHandEnd() },
+                                enabled = !state.busy && state.replay.ready && state.replay.eventIndex < state.replay.eventCount,
+                                modifier = Modifier.testTag("competition_mahjong_auto_replay_end")) { Text("本盘终局") }
                         }
                         Text("速度 " + String.format(Locale.ROOT, "%.2f×", state.speed))
                         Slider(state.speed, game::setSpeed, valueRange = .5f..4f,
@@ -285,8 +289,12 @@ private fun ReplayContent(
         }
         val board: @Composable (Modifier) -> Unit = { boardModifier ->
             table?.let {
-                CompetitionMahjongTableScreen(it, onAction = {}, onBack = null, onRestart = null,
-                    onSettings = onSettings, onUndo = null, modifier = boardModifier)
+                // 自动播放经过终局时不会停留，只有稳定的暂停帧可以进入训练。
+                val training = LocalCompetitionFanTraining.current.takeUnless { state.playing || state.busy }
+                CompositionLocalProvider(LocalCompetitionFanTraining provides training) {
+                    CompetitionMahjongTableScreen(it, onAction = {}, onBack = null, onRestart = null,
+                        onSettings = onSettings, onUndo = null, modifier = boardModifier)
+                }
             }
         }
         if (table == null) {

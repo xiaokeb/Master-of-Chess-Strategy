@@ -124,6 +124,10 @@ class CompetitionMahjongAutoReplayViewModel(
     fun backward(): Job = replayOperation { active, current ->
         active.backward(current.handIndex, current.eventIndex)
     }
+    /** 单盘末帧仍属于本盘，只有下一步才跨盘。手动定位会撤销自动播放计时。 */
+    fun seekHandEnd(): Job = replayOperation { active, current ->
+        active.seek(current.handIndex, current.eventCount)
+    }
     fun selectHand(index: Int): Job = replayOperation { active, _ -> active.selectHand(index) }
 
     fun togglePlayback() {

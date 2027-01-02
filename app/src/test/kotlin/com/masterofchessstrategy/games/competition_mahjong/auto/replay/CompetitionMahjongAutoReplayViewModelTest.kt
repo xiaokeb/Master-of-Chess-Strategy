@@ -140,6 +140,32 @@ class CompetitionMahjongAutoReplayViewModelTest {
         } finally { harness.cancel() }
     }
 
+    @Test fun handEndStopsTheTimerAndDoesNotAdvanceIntoTheNextHand() = runBlocking {
+        val harness = Harness()
+        try {
+            val game = harness.game
+            game.select(harness.firstKey()).join()
+            game.selectHand(4).join()
+            game.togglePlayback()
+            val timer = harness.gate.next()
+            game.seekHandEnd().join()
+            val end = game.state.value
+            assertTrue(timer.signal.isCancelled)
+            assertFalse(end.playing)
+            assertEquals(4, end.replay.handIndex)
+            assertEquals(3, end.replay.eventIndex)
+            assertTrue(end.replay.canForward)
+            game.forward().join()
+            assertEquals(5, game.state.value.replay.handIndex)
+            assertEquals(0, game.state.value.replay.eventIndex)
+            game.selectHand(15).join()
+            game.seekHandEnd().join()
+            assertTrue(game.state.value.replay.atEnd)
+            game.backward().join()
+            assertEquals(2, game.state.value.replay.eventIndex)
+        } finally { harness.cancel() }
+    }
+
     @Test fun speedChangeCancelsOldTimerAndPlaybackAdvancesOnlyAfterDelay() = runBlocking {
         val harness = Harness()
         try {
