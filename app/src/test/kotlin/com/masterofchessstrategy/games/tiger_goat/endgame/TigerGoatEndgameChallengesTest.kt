@@ -25,7 +25,8 @@ class TigerGoatEndgameChallengesTest {
     private val hard = listOf(TigerGoatEndgamePuzzle.TWIN_FORK, TigerGoatEndgamePuzzle.MOUNTAIN_DROP,
         TigerGoatEndgamePuzzle.SIX_JUMPS)
     private val blockades = listOf(TigerGoatEndgamePuzzle.MOUNTAIN_GATE, TigerGoatEndgamePuzzle.LOWER_CORNER,
-        TigerGoatEndgamePuzzle.NORTH_EDGE, TigerGoatEndgamePuzzle.CROSS_BLOCK, TigerGoatEndgamePuzzle.CORNER_RELAY)
+        TigerGoatEndgamePuzzle.NORTH_EDGE, TigerGoatEndgamePuzzle.CROSS_BLOCK, TigerGoatEndgamePuzzle.CORNER_RELAY,
+        TigerGoatEndgamePuzzle.NORTH_CHASE)
     private val master = listOf(TigerGoatEndgamePuzzle.SEVEN_JUMPS, TigerGoatEndgamePuzzle.EIGHT_JUMPS)
     private val bait = listOf(TigerGoatEndgamePuzzle.SOUTH_BAIT, TigerGoatEndgamePuzzle.NORTH_BAIT,
         TigerGoatEndgamePuzzle.EDGE_BAIT)
@@ -42,7 +43,7 @@ class TigerGoatEndgameChallengesTest {
             assertEquals(bait.take(index + 1), TigerGoatEndgameChallenges.randomPool(bait, progress))
             progress = codec.decode(codec.encode(progress.complete(puzzle))).complete(puzzle)
             assertEquals(old.daily, progress.daily)
-            assertEquals(EndgameRewardTotals(25 + index, 25 + index, 810 + 80 * index), progress.endgameRewards)
+            assertEquals(EndgameRewardTotals(26 + index, 26 + index, 850 + 80 * index), progress.endgameRewards)
         }
     }
 
@@ -60,7 +61,7 @@ class TigerGoatEndgameChallengesTest {
             val saved = progress.complete(level)
             progress = codec.decode(codec.encode(saved)).complete(level).selectDaily(date)
             assertEquals(old.daily, progress.daily)
-            val score = listOf(290, 330, 370, 410, 450, 490, 530, 570, 650, 730)[index]
+            val score = listOf(290, 330, 370, 410, 450, 490, 530, 570, 610, 690, 770)[index]
             assertEquals(EndgameRewardTotals(15 + index, 15 + index, score), progress.endgameRewards)
         }
     }

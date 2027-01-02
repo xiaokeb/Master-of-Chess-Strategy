@@ -19,6 +19,8 @@ internal data class TigerGoatDailyEndgame(val date: LocalDate, val puzzle: Tiger
 
 private const val OLD_MASTER_GATE = 17
 private const val OLD_MASTER_COUNT = 5
+// TGEP 3 的前 22 关之后直接进入大师篇。新增困难题不能顶替已有的大师胜场。
+private const val V3_MASTER_GATE = 22
 private val mainline get() = TigerGoatEndgameChallenges.mainline
 private val masters get() = TigerGoatEndgameChallenges.masters
 
@@ -85,11 +87,12 @@ internal object TigerGoatEndgameProgressCodec {
         if (bytes.isEmpty() || bytes.size > MAX_BYTES) throw IOException("虎羊棋残局进度大小无效")
         val lines = bytes.toString(Charsets.UTF_8).split('\n')
         val version = lines.getOrNull(1)
+        val extended = version == "3" || version == "4"
         val daily = when (version) {
             "1" -> null
-            "2", "3" -> {
-                if (lines.size != (if (version == "3") 9 else 7)) throw IOException("虎羊棋每日挑战字段无效")
-                if (version == "3" && lines[3].isEmpty() && lines[4].isEmpty()) null else {
+            "2", "3", "4" -> {
+                if (lines.size != (if (extended) 9 else 7)) throw IOException("虎羊棋每日挑战字段无效")
+                if (extended && lines[3].isEmpty() && lines[4].isEmpty()) null else {
                     val puzzle = TigerGoatEndgamePuzzle.entries.firstOrNull { it.id == lines[4] }
                         ?: throw IOException("虎羊棋每日挑战关卡无效")
                     val date = try {
@@ -106,7 +109,9 @@ internal object TigerGoatEndgameProgressCodec {
         val count = if (ids.isEmpty()) 0 else ids.count { it == ',' } + 1
         if (count > TigerGoatEndgamePuzzle.entries.size) throw IOException("虎羊棋残局进度无效")
         val progress = try {
-            if (version == "3") {
+            if (version == "3" && lines[5] == "-" && count >= V3_MASTER_GATE) {
+                TigerGoatEndgameProgress(count, daily, inheritedMasters = count - V3_MASTER_GATE)
+            } else if (extended) {
                 val inherited = if (lines[5] == "-") null else lines[5].toInt()
                 TigerGoatEndgameProgress(count, daily, inherited, lines[6] == "1")
             } else {
@@ -116,7 +121,7 @@ internal object TigerGoatEndgameProgressCodec {
         } catch (invalid: IllegalArgumentException) {
             throw IOException("虎羊棋章节进度无效", invalid)
         }
-        if (version != "3" && daily != null && (daily.puzzle.ordinal > count ||
+        if (!extended && daily != null && (daily.puzzle.ordinal > count ||
                 daily.puzzle.ordinal >= OLD_MASTER_GATE + OLD_MASTER_COUNT)) throw IOException("虎羊棋每日挑战关卡尚未开放")
         if (!encode(progress).contentEquals(bytes)) throw IOException("虎羊棋残局进度损坏或版本不兼容")
         return progress
@@ -129,9 +134,15 @@ internal object TigerGoatEndgameProgressCodec {
         val oldFormat = progress.completed < OLD_MASTER_GATE || (inherited != null && !progress.playedRetained &&
             progress.completed == OLD_MASTER_GATE + inherited &&
             (daily == null || daily.puzzle.ordinal < OLD_MASTER_GATE + OLD_MASTER_COUNT))
+        // 仍可用旧格式精确表示时保持原字节，便于导入时校验完整性。
+        val prefix = progress.completed - (inherited ?: 0) - (if (progress.playedRetained) 1 else 0)
+        val legacyGate = prefix == V3_MASTER_GATE && inherited != null && !progress.playedRetained &&
+            daily?.puzzle != TigerGoatEndgamePuzzle.NORTH_CHASE
+        val version = if (prefix < V3_MASTER_GATE || legacyGate) 3 else 4
+        val retained = if (legacyGate) null else inherited
         val payload = when {
-            !oldFormat -> "TGEP\n3\n$ids\n${daily?.date ?: ""}\n${daily?.puzzle?.id.orEmpty()}\n" +
-                "${inherited ?: "-"}\n${if (progress.playedRetained) 1 else 0}\n"
+            !oldFormat -> "TGEP\n$version\n$ids\n${daily?.date ?: ""}\n${daily?.puzzle?.id.orEmpty()}\n" +
+                "${retained ?: "-"}\n${if (progress.playedRetained) 1 else 0}\n"
             daily == null -> "TGEP\n1\n$ids\n"
             else -> "TGEP\n2\n$ids\n${daily.date}\n${daily.puzzle.id}\n"
         }

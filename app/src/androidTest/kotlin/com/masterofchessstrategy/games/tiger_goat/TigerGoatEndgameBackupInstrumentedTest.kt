@@ -266,7 +266,7 @@ class TigerGoatEndgameBackupInstrumentedTest {
         backup(source).restore(backup(target).export(12))
         val restored = progress(source)
         assertEquals(saved, restored.load())
-        for (level in levels.slice(23..26)) restored.complete(level)
+        for (level in levels.slice(23..27)) restored.complete(level)
         assertEquals(TigerGoatEndgamePuzzle.SOUTH_BAIT, restored.load().next)
         assertEquals(TigerGoatEndgamePuzzle.EIGHT_JUMPS, restored.load().daily?.puzzle)
     }

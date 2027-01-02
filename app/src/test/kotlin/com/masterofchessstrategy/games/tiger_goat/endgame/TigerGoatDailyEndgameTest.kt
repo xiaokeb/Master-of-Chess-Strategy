@@ -90,8 +90,8 @@ class TigerGoatDailyEndgameTest {
                 saved = codec.decode(codec.encode(saved.complete(last)))
                 assertEquals(saved, saved.complete(last))
                 if (count < 21) assertFalse(saved.isOpen(levels[count + 1]))
-                repeat(5) { saved = codec.decode(codec.encode(saved.complete(levels[22 + it]))) }
-                assertEquals(TigerGoatEndgameProgress(minOf(count + 1, 22) + 5, saved.daily), saved)
+                repeat(6) { saved = codec.decode(codec.encode(saved.complete(levels[22 + it]))) }
+                assertEquals(TigerGoatEndgameProgress(minOf(count + 1, 22) + 6, saved.daily), saved)
             }
         }
     }
@@ -104,6 +104,29 @@ class TigerGoatDailyEndgameTest {
             "TGEP\n3\n$ids\n2027-01-01\nlower-corner\n5\n0\n",
             "TGEP\n3\n$ids\n\n\n-\n0\n",
         )) assertThrows(IOException::class.java) { TigerGoatEndgameProgressCodec.decode(wire(payload)) }
+    }
+
+    @Test fun previousFourMoveChapterKeepsMasterAccessAndDailyUntilTheNewPuzzleIsWon() {
+        val codec = TigerGoatEndgameProgressCodec
+        val newLevel = TigerGoatEndgamePuzzle.NORTH_CHASE
+        val previous = TigerGoatEndgameChallenges.mainline - newLevel
+        for (count in 22..27) {
+            val ids = previous.take(count).joinToString(",") { it.id }
+            val daily = previous[minOf(count, 26)]
+            val bytes = wire("TGEP\n3\n$ids\n2027-01-02\n${daily.id}\n-\n0\n")
+            val old = codec.decode(bytes)
+            assertArrayEquals(bytes, codec.encode(old))
+            assertEquals(newLevel, old.next)
+            assertEquals(570 + (count - 22) * 80, old.endgameRewards.score)
+            val saved = codec.decode(codec.encode(old.complete(daily)))
+            assertEquals(minOf(count + 1, 27), saved.completed)
+            val merged = codec.decode(codec.encode(saved.complete(newLevel)))
+            assertEquals(TigerGoatEndgameProgress(saved.completed + 1, old.daily), merged)
+            assertEquals(saved.endgameRewards.score + 40, merged.endgameRewards.score)
+        }
+        val fresh = TigerGoatEndgameProgress(22)
+        assertEquals(fresh, codec.decode(codec.encode(fresh)))
+        assertFalse(fresh.isOpen(previous[22]))
     }
 
     private fun wire(payload: String): ByteArray {

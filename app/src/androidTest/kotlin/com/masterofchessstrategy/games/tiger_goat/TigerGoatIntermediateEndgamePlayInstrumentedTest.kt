@@ -269,7 +269,7 @@ class TigerGoatIntermediateEndgamePlayInstrumentedTest {
                         assertEquals(18 + offset, runBlocking { repository.load() }.completed)
                         compose.onNodeWithText("返回关卡").performClick()
                     }
-                    compose.onNodeWithText("残局奖励 · 22 星 / 570 积分").performScrollTo().assertIsDisplayed()
+                    compose.onNodeWithText("残局奖励 · 23 星 / 610 积分").performScrollTo().assertIsDisplayed()
                     choose("chapter_MASTER")
                     choose("theme_TIGER_CAPTURE")
                     firstMaster.performScrollTo().assertIsEnabled()
@@ -286,14 +286,14 @@ class TigerGoatIntermediateEndgamePlayInstrumentedTest {
                 }
                 play(*points.dropLast(1).toIntArray())
                 compose.onNodeWithText("再跳吃 1 只羊即可通关").performScrollTo().assertIsDisplayed()
-                assertEquals(14 + index + (if (index >= 3) 5 else 0), runBlocking { repository.load() }.completed)
+                assertEquals(14 + index + (if (index >= 3) hardBlockades.size else 0), runBlocking { repository.load() }.completed)
                 if (index == 2 || index == 4) capture(level.id)
                 play(points.last())
                 awaitTag(completion)
-                assertEquals(15 + index + (if (index >= 3) 5 else 0), runBlocking { repository.load() }.completed)
+                assertEquals(15 + index + (if (index >= 3) hardBlockades.size else 0), runBlocking { repository.load() }.completed)
                 compose.onNodeWithText("返回关卡").performClick()
             }
-            compose.onNodeWithText("残局奖励 · 24 星 / 730 积分").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("残局奖励 · 25 星 / 770 积分").performScrollTo().assertIsDisplayed()
             capture("master-grid")
             choose("theme_GOAT_BLOCKADE")
             compose.onNodeWithTag("tiger_goat_endgame_north-bait").performScrollTo().assertIsNotEnabled()
@@ -303,7 +303,7 @@ class TigerGoatIntermediateEndgamePlayInstrumentedTest {
                 if (index == 0) {
                     play(0, 1)
                     awaitTag("tiger_goat_endgame_missed")
-                    assertEquals(24, runBlocking { repository.load() }.completed)
+                    assertEquals(25, runBlocking { repository.load() }.completed)
                     compose.onNodeWithText("重新挑战").performScrollTo().performClick()
                     awaitTag("tiger_goat_board")
                 }
@@ -315,13 +315,13 @@ class TigerGoatIntermediateEndgamePlayInstrumentedTest {
                             .performScrollTo().assertIsDisplayed()
                         capture(puzzle.level.id)
                     }
-                    if (turn < steps.lastIndex) assertEquals(24 + index, runBlocking { repository.load() }.completed)
+                    if (turn < steps.lastIndex) assertEquals(25 + index, runBlocking { repository.load() }.completed)
                 }
                 awaitTag(completion)
-                assertEquals(25 + index, runBlocking { repository.load() }.completed)
+                assertEquals(26 + index, runBlocking { repository.load() }.completed)
                 compose.onNodeWithText("返回关卡").performClick()
             }
-            compose.onNodeWithText("残局奖励 · 27 星 / 970 积分").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("残局奖励 · 28 星 / 1010 积分").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("tiger_goat_endgame_continue").assertDoesNotExist()
             capture("bait-complete")
         } finally {

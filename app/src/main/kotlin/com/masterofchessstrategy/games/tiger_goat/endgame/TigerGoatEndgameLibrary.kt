@@ -186,6 +186,12 @@ internal enum class TigerGoatEndgamePuzzle(
         TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
         "4d4f43540201010200030200020200020200010000020002020002020202020200000002020000000000020002010200006fff65b4",
         maxActions = 7, chapter = TigerGoatEndgameChapter.HARD, forcedTigerStep = true,
+    ),
+    NORTH_CHASE(
+        "north-chase", "逐虎向北", "羊先，四步内封住双虎。先从侧翼补位，再沿虎的退路追堵。",
+        TigerGoatWinner.GOAT, TigerGoatEndgameTheme.GOAT_BLOCKADE,
+        "4d4f435402010102000302000202000202020000000002010202020202020000000200020200000000000200020102000025ea5752",
+        maxActions = 7, chapter = TigerGoatEndgameChapter.HARD, forcedTigerStep = true,
     );
 
     constructor(seed: TigerGoatIntermediateEndgameSeed) : this(
