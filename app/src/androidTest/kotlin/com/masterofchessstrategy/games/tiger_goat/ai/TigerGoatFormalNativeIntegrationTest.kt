@@ -22,7 +22,7 @@ class TigerGoatFormalNativeIntegrationTest {
             val store = MemoryStore()
             val config = TigerGoatFormalConfig(humanSide = 1)
             fun owner() = TigerGoatFormalGameOwner(store, NativeTigerGoatRulesSession(NativeTigerGoatSession()),
-                CoordinatedTigerGoatFormalSearch(TigerGoatAiSearchCoordinator()), config, isQualified = { true })
+                CoordinatedTigerGoatFormalSearch(TigerGoatAiSearchCoordinator()), config, entryError = { null })
 
             val first = owner()
             try {

@@ -51,7 +51,7 @@ internal class TigerGoatFormalGameOwner(
     private val rules: TigerGoatRulesSession,
     private val search: TigerGoatFormalSearch,
     private val initialConfig: TigerGoatFormalConfig,
-    private val isQualified: (TigerGoatFormalConfig) -> Boolean,
+    private val entryError: (TigerGoatFormalConfig) -> String?,
     private val now: () -> Long = System::currentTimeMillis,
     private val newId: () -> String = { UUID.randomUUID().toString() },
     private val onSound: (ChineseChessSoundCue) -> Unit = {},
@@ -86,7 +86,7 @@ internal class TigerGoatFormalGameOwner(
             if (!acceptsWork()) return@withLock
             when (result) {
                 TigerGoatFormalLoadResult.Missing -> {
-                    if (!isQualified(initialConfig)) return@withLock qualificationError()
+                    entryError(initialConfig)?.let { return@withLock publish(error = it, recoveryBlocked = true) }
                     config = initialConfig
                     rules.reset()
                     controller = TigerGoatGameController(rules)
@@ -102,11 +102,12 @@ internal class TigerGoatFormalGameOwner(
                 is TigerGoatFormalLoadResult.Loaded -> {
                     if (!acceptsWork()) return@withLock
                     val saved = result.checkpoint
-                    if (!isQualified(saved.config)) return@withLock qualificationError()
+                    // Even a locked save must identify its own tier and side in the recovery UI.
+                    config = saved.config
+                    entryError(config)?.let { return@withLock publish(error = it, recoveryBlocked = true) }
                     if (!rules.restore(saved.copyBytes()) || rules.actionCount != saved.actionCount) {
                         damagedCheckpoint(saved.config)
                     } else {
-                        config = saved.config
                         sessionId = saved.sessionId
                         revision = saved.revision
                         undoUsed = saved.undoUsed
@@ -166,7 +167,7 @@ internal class TigerGoatFormalGameOwner(
         control()
         if (!acceptsWork() || pendingSave != null || (!loaded && !uiState.value.canRestartRecovery)) return@withLock
         if (terminalOnly && (!loaded || rules.snapshot().winner == TigerGoatWinner.NONE)) return@withLock
-        if (!isQualified(config)) return@withLock qualificationError()
+        entryError(config)?.let { return@withLock publish(error = it, recoveryBlocked = true) }
         clearHint()
         search.cancel()
         rules.reset()
@@ -371,15 +372,14 @@ internal class TigerGoatFormalGameOwner(
         "虎羊棋对局必须在同一控制线程操作"
     }
 
-    private fun qualificationError() = publish(error = "请先完成老虎吃羊棋教程", recoveryBlocked = true)
     private fun recoveryError() = publish(error = "存档无法恢复，请重试载入", recoveryBlocked = true)
     private fun damagedCheckpoint(savedConfig: TigerGoatFormalConfig) {
-        val canRestart = isQualified(savedConfig)
+        val blocked = entryError(savedConfig)
         config = savedConfig
         publish(
-            error = if (canRestart) "正式存档已损坏，可重试载入或确认重开" else "请先完成老虎吃羊棋教程",
+            error = blocked ?: "正式存档已损坏，可重试载入或确认重开",
             recoveryBlocked = true,
-            canRestartRecovery = canRestart,
+            canRestartRecovery = blocked == null,
         )
     }
     private fun aiError() {

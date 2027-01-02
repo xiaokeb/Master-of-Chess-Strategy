@@ -33,7 +33,13 @@ internal class TigerGoatModeChange(private val database: MocsDatabase) {
         val savedMode: Int?, val qualified: Boolean, val autoOpening: TigerGoatAutoOpening?,
         val savedFormal: TigerGoatFormalConfig?, val wins: Map<TigerGoatTier, Int>,
     ) {
-        fun unlocked(tier: TigerGoatTier) = qualified && wins.allows(tier)
+        fun unlocked(tier: TigerGoatTier) = entryError(tier) == null
+
+        fun entryError(tier: TigerGoatTier): String? = when {
+            !qualified -> "请先完成老虎吃羊棋教程"
+            !wins.allows(tier) -> "正式胜场不足，请返回模式选择查看解锁条件"
+            else -> null
+        }
     }
 
     suspend fun selection(): Selection = gate.access(owner) {

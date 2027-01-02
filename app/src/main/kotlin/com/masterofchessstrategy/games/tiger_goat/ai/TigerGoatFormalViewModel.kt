@@ -32,7 +32,10 @@ internal class TigerGoatFormalViewModel(database: MocsDatabase) : ViewModel(), L
         NativeTigerGoatRulesSession(NativeTigerGoatSession()),
         CoordinatedTigerGoatFormalSearch(TigerGoatAiSearchCoordinator()),
         TigerGoatFormalConfig(humanSide = 1),
-        isQualified = { selection?.unlocked(it.tier) == true },
+        entryError = { config ->
+            val current = selection
+            if (current == null) "无法读取解锁进度，请重试载入" else current.entryError(config.tier)
+        },
         onSound = { soundEvents.tryEmit(it) },
     )
     val uiState = owner.uiState

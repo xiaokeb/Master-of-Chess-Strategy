@@ -11,6 +11,7 @@ import com.masterofchessstrategy.games.tiger_goat.TigerGoatRulesSession
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatSnapshot
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatWinner
 import com.masterofchessstrategy.games.tiger_goat.tigerGoatSound
+import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatModeChange
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
@@ -117,6 +118,7 @@ class TigerGoatFormalGameOwnerTest {
         val unqualified = Fixture(qualified = false)
         unqualified.owner.load()
         assertTrue(unqualified.owner.uiState.value.recoveryBlocked)
+        assertEquals("请先完成老虎吃羊棋教程", unqualified.owner.uiState.value.error)
         assertTrue(unqualified.store.saved.isEmpty())
         assertTrue(unqualified.search.startedAt.isEmpty())
         unqualified.owner.retire()
@@ -130,6 +132,30 @@ class TigerGoatFormalGameOwnerTest {
         assertTrue(local.store.saved.isEmpty())
         assertTrue(local.search.startedAt.isEmpty())
         local.owner.retire()
+    }
+
+    @Test fun lostWinsBlockSavedTierWithoutReplacingTheCheckpoint() = runBlocking {
+        val original = Fixture(tier = TigerGoatTier.MEDIUM)
+        original.owner.load()
+        val saved = original.store.saved.last()
+        original.owner.retire()
+        for (result in listOf(
+            TigerGoatFormalLoadResult.Loaded(saved),
+            TigerGoatFormalLoadResult.Damaged(saved.config),
+        )) {
+            val restored = Fixture(wins = emptyMap())
+            restored.store.loaded = result
+            restored.owner.load()
+            val state = restored.owner.uiState.value
+            assertEquals("正式胜场不足，请返回模式选择查看解锁条件", state.error)
+            assertEquals(saved.config, state.config)
+            assertTrue(state.recoveryBlocked)
+            assertFalse(state.canRestartRecovery)
+            restored.owner.restart()
+            assertTrue(restored.store.attempts.isEmpty())
+            assertTrue(restored.search.startedAt.isEmpty())
+            restored.owner.retire()
+        }
     }
 
     @Test fun damagedCheckpointRestartsWithItsSideOnlyAfterExplicitRequest() = runBlocking {
@@ -311,7 +337,7 @@ class TigerGoatFormalGameOwnerTest {
         val store = MemoryStore()
         val search = SearchSpy(events)
         val owner = TigerGoatFormalGameOwner(
-            store, rules, search, TigerGoatFormalConfig(1), { true }, now = { 100 },
+            store, rules, search, TigerGoatFormalConfig(1), { null }, now = { 100 },
         )
         owner.load()
         owner.onPointTap(0)
@@ -332,7 +358,7 @@ class TigerGoatFormalGameOwnerTest {
         val store = MemoryStore()
         val search = SearchSpy(events)
         val owner = TigerGoatFormalGameOwner(
-            store, rules, search, TigerGoatFormalConfig(1), { true }, now = { 100 },
+            store, rules, search, TigerGoatFormalConfig(1), { null }, now = { 100 },
         )
         owner.load()
         owner.onPointTap(0)
@@ -382,7 +408,7 @@ class TigerGoatFormalGameOwnerTest {
         val search = SearchSpy(events)
         var clock = 100L
         val owner = TigerGoatFormalGameOwner(
-            store, rules, search, TigerGoatFormalConfig(2), { true }, now = { clock++ },
+            store, rules, search, TigerGoatFormalConfig(2), { null }, now = { clock++ },
         )
         owner.load()
         val searchedAt = search.position!!.updatedAt
@@ -393,7 +419,12 @@ class TigerGoatFormalGameOwnerTest {
         owner.retire()
     }
 
-    private class Fixture(qualified: Boolean = true, allowResign: Boolean = false, tier: TigerGoatTier = TigerGoatTier.EASY) {
+    private class Fixture(
+        qualified: Boolean = true,
+        allowResign: Boolean = false,
+        tier: TigerGoatTier = TigerGoatTier.EASY,
+        wins: Map<TigerGoatTier, Int>? = null,
+    ) {
         val events = mutableListOf<String>()
         val sounds = mutableListOf<ChineseChessSoundCue>()
         val rules = ScriptedRules(events, allowResign)
@@ -401,7 +432,11 @@ class TigerGoatFormalGameOwnerTest {
         val search = SearchSpy(events)
         private var nextId = 0
         val owner = TigerGoatFormalGameOwner(
-            store, rules, search, TigerGoatFormalConfig(2, tier.difficulty), { qualified },
+            store, rules, search, TigerGoatFormalConfig(2, tier.difficulty),
+            { config ->
+                if (qualified && wins == null) null
+                else TigerGoatModeChange.Selection(null, qualified, null, null, wins.orEmpty()).entryError(config.tier)
+            },
             now = { 100 }, newId = { "test-${nextId++}" }, onSound = { sounds.add(it) },
         )
         suspend fun deliverAndAdvance() {

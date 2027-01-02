@@ -626,6 +626,25 @@ class TigerGoatNavigationIntegrationTest {
         compose.onNodeWithText("提示（剩余 2 次）").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("悔棋（剩余 2 次）").performScrollTo().assertIsDisplayed()
         capture("resumed")
+
+        // Simulate a restored history without the wins that unlocked this saved tier.
+        compose.onNodeWithText("返回").performClick()
+        compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).assertExists()
+        val before = runBlocking {
+            val row = checkNotNull(database.activeGameDao().find(5))
+            database.gameRecordDao().deleteAll()
+            row
+        }
+        compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("tiger_goat_resume_formal").performScrollTo().performClick()
+        val message = "正式胜场不足，请返回模式选择查看解锁条件"
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(message).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(message).assertIsDisplayed()
+        compose.onNodeWithTag("tiger_goat_recovery_restart").assertDoesNotExist()
+        capture("wins-required")
+        val after = runBlocking { checkNotNull(database.activeGameDao().find(5)) }
+        assertArrayEquals(before.engineState, after.engineState)
+        assertEquals(before.acceptedMoveCount, after.acceptedMoveCount)
     }
 
     @Test fun formalHintHighlightsALegalOpeningRemovalWithoutChangingTheCheckpoint() {
