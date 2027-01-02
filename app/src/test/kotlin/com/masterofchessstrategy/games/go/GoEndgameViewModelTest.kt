@@ -2,6 +2,8 @@ package com.masterofchessstrategy.games.go
 
 import androidx.lifecycle.ViewModelStore
 import com.masterofchessstrategy.engine.*
+import com.masterofchessstrategy.game.ChineseChessSoundCue
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.*
 import kotlinx.coroutines.test.*
 import org.junit.*
@@ -16,6 +18,40 @@ class GoEndgameViewModelTest {
     private val first = GoEndgameLibrary.puzzles[0]
     private val second = GoEndgameLibrary.puzzles[1]
     private val factory: (Int, Int, Int) -> GoRecordEngine = { size, _, _ -> GoEndgameLibraryTest.GridRules(size) }
+
+    private fun TestScope.listen(model: GoEndgameViewModel): List<ChineseChessSoundCue> {
+        val cues = mutableListOf<ChineseChessSoundCue>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.sounds.collect { cues.add(it) } }
+        return cues
+    }
+
+    @Test fun multiStepCuesDistinguishCapturesAndNeverReplayOnResume() = runTest(dispatcher) {
+        for ((id, expected) in listOf("two-corners-two-moves" to ChineseChessSoundCue.CAPTURE,
+            "shared-liberty-squeeze" to ChineseChessSoundCue.MOVE)) {
+            val puzzle = checkNotNull(GoEndgameLibrary.puzzle(id))
+            val prior = GoEndgameLibrary.mainline.takeWhile { it.id != id }.map { it.id }.toSet()
+            val repository = Repository(GoEndgameProgress(prior, id))
+            val store = ViewModelStore()
+            try {
+                val model = GoEndgameViewModel(repository, dispatcher, factory)
+                store.put("qa", model)
+                val firstCues = listen(model)
+                runCurrent()
+                model.answer(puzzle.answer); runCurrent()
+                assertEquals(id, listOf(expected), firstCues)
+                val resumed = GoEndgameViewModel(repository, dispatcher, factory)
+                store.put("qa", resumed)
+                val nextCues = listen(resumed)
+                runCurrent()
+                assertTrue(nextCues.isEmpty())
+                resumed.answer(if (id == "two-corners-two-moves") BoardPosition(8, 7) else BoardPosition(4, 4))
+                runCurrent()
+                assertEquals(listOf(ChineseChessSoundCue.VICTORY), nextCues)
+                assertTrue(id in repository.progress.completedIds)
+                assertTrue(listen(resumed).isEmpty())
+            } finally { store.clear(); runCurrent() }
+        }
+    }
 
     @Test fun initialLoadRestoresOnlyPersistedProgressAndLastUnlockedPuzzle() = runTest(dispatcher) {
         val repository = Repository(GoEndgameProgress(setOf(first.id), second.id))
@@ -33,6 +69,7 @@ class GoEndgameViewModelTest {
     @Test fun failedCompletionCannotUnlockNextAndRetryPreservesSolvedPuzzle() = runTest(dispatcher) {
         val repository = Repository().apply { failCompletion = true }
         val model = GoEndgameViewModel(repository, dispatcher, factory)
+        val cues = listen(model)
         val store = ViewModelStore().apply { put("qa", model) }
         try {
             runCurrent(); model.answer(first.answer); runCurrent()
@@ -44,6 +81,7 @@ class GoEndgameViewModelTest {
             repository.failCompletion = false; model.retry(); runCurrent()
             assertFalse(model.state.value.needsSave); assertTrue(model.state.value.canOperate)
             assertEquals(setOf(first.id), model.state.value.completedIds); assertEquals(2, repository.completions)
+            assertTrue(cues.isEmpty())
             model.select(second.id); runCurrent(); assertEquals(second.id, repository.progress.lastPuzzleId)
         } finally { store.clear(); runCurrent() }
     }
@@ -51,6 +89,7 @@ class GoEndgameViewModelTest {
     @Test fun wrongAnswerNeverWritesProgressAndRepeatChallengeNeverCompletesAgain() = runTest(dispatcher) {
         val repository = Repository()
         val model = GoEndgameViewModel(repository, dispatcher, factory)
+        val cues = listen(model)
         val store = ViewModelStore().apply { put("qa", model) }
         try {
             runCurrent(); model.answer(BoardPosition(4, 4)); runCurrent()
@@ -58,6 +97,8 @@ class GoEndgameViewModelTest {
             model.answer(first.answer); runCurrent(); assertEquals(1, repository.completions)
             model.reset(); runCurrent(); model.answer(first.answer); runCurrent()
             assertEquals(1, repository.completions); assertEquals(setOf(first.id), model.state.value.completedIds)
+            assertEquals(listOf(ChineseChessSoundCue.DEFEAT, ChineseChessSoundCue.VICTORY,
+                ChineseChessSoundCue.VICTORY), cues)
         } finally { store.clear(); runCurrent() }
     }
 
@@ -190,6 +231,7 @@ class GoEndgameViewModelTest {
         val preceding = GoEndgameLibrary.mainline.takeWhile { it.id != puzzle.id }.map { it.id }.toSet()
         val repository = Repository(GoEndgameProgress(preceding, puzzle.id)).apply { failAttempt = true }
         val model = GoEndgameViewModel(repository, dispatcher, factory)
+        val cues = listen(model)
         val owner = ViewModelStore().apply { put("qa", model) }
         try {
             runCurrent()
@@ -202,6 +244,7 @@ class GoEndgameViewModelTest {
             model.retry()
             runCurrent()
             assertEquals(unsaved, model.state.value.exercise)
+            assertTrue(cues.isEmpty())
             assertFalse(model.state.value.needsSave)
             assertEquals(listOf(puzzle.answer), repository.progress.blackMoves)
             assertEquals(preceding, repository.progress.completedIds)

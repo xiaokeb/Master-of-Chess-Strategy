@@ -73,12 +73,42 @@ class GoLessonPracticeNavigationTest {
         capture("original-lesson-returned")
     }
 
+    private fun audio() = ParcelFileDescriptor.AutoCloseInputStream(
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("dumpsys audio"),
+    ).bufferedReader().use { it.readText() }
+    private val pattern = Regex("new player piid:(\\d+)[^\\r\\n]*package:com\\.masterofchessstrategy[^\\r\\n]*")
+    private fun players() = pattern.findAll(audio()).map { it.groupValues[1] }.toSet()
+
+    @Test fun mainlinePlaysOnceAndSavesSilentlyAfterGlobalMute() {
+        fun open() {
+            compose.onNodeWithTag(HOME_GO_TAG).performScrollTo().performClick()
+            compose.onNodeWithTag(GO_ENDGAMES_ENTRY_TAG).performScrollTo().performClick()
+            awaitTitle(GoEndgameLibrary.mainline.first().title)
+        }
+        val before = players()
+        open()
+        compose.waitUntil(5_000) { (players() - before).size == 1 }
+        val player = (players() - before).single()
+        compose.onNodeWithTag("go_intersection_4_4").performClick()
+        compose.waitUntil(5_000) { "player piid:$player event:started" in audio() }
+        compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
+        compose.waitUntil(5_000) { "releasing player piid:$player" in audio() }
+        compose.onNodeWithTag(GO_MODES_BACK_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(HOME_SETTINGS_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(SETTINGS_SOUND_TAG).performScrollTo().assertIsOn().performClick()
+        compose.waitUntil(5_000) { runBlocking { database.appSettingsDao().find()?.soundEnabled } == false }
+        compose.onNodeWithText("返回").performScrollTo().performClick()
+        val muted = players()
+        open()
+        compose.onNodeWithTag("go_intersection_0_1").performClick()
+        awaitTag("go_endgame_completed")
+        assertEquals(setOf(GoEndgameLibrary.mainline.first().id),
+            runBlocking { RoomGoEndgameProgressRepository(database).load().completedIds })
+        assertTrue((players() - muted).isEmpty())
+        capture("muted-first-clear")
+    }
+
     @Test fun localGamePlaysSavedMovesAndHonorsGlobalMuteAfterReentry() {
-        fun audio() = ParcelFileDescriptor.AutoCloseInputStream(
-            InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("dumpsys audio"),
-        ).bufferedReader().use { it.readText() }
-        val pattern = Regex("new player piid:(\\d+)[^\\r\\n]*package:com\\.masterofchessstrategy[^\\r\\n]*")
-        fun players() = pattern.findAll(audio()).map { it.groupValues[1] }.toSet()
         fun open(): String {
             val before = players()
             compose.onNodeWithTag(HOME_GO_TAG).performScrollTo().performClick()
@@ -397,12 +427,16 @@ class GoLessonPracticeNavigationTest {
         compose.onNodeWithText(lesson).performScrollTo().performClick()
         awaitLesson(lesson)
         val prior = runBlocking { lessons.load() }
+        val before = players()
         compose.onNodeWithTag("go_lesson_practice").performScrollTo().performClick()
         awaitTitle(puzzle.title)
+        compose.waitUntil(5_000) { (players() - before).size == 1 }
+        val player = (players() - before).single()
         capture("ko-capture-ready")
         compose.onNodeWithTag("go_intersection_1_2").performClick()
         awaitTag("go_endgame_completed")
         compose.waitUntil(15_000) { runBlocking { puzzle.id in endgames.load().completedIds } }
+        compose.waitUntil(5_000) { "player piid:$player event:started" in audio() }
         capture("ko-capture-completed")
         compose.onNodeWithTag("go_endgame_back").performScrollTo().performClick()
         awaitLesson(lesson)

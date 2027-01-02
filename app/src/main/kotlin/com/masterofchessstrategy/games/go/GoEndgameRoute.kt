@@ -17,6 +17,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
+import com.masterofchessstrategy.ui.ChineseChessSoundEffect
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.createSavedStateHandle
@@ -51,6 +55,7 @@ fun GoEndgameRoute(onBack: () -> Unit, modifier: Modifier = Modifier,
     initialPuzzleId: String? = null,
     sourceLessonTitle: String? = null,
     initialRequestState: SavedStateHandle? = null,
+    soundEnabled: Boolean,
 ) {
     val context = LocalContext.current.applicationContext
     val storage = remember(context, repository) { repository ?: GoEndgameFileRepository(context) }
@@ -63,6 +68,10 @@ fun GoEndgameRoute(onBack: () -> Unit, modifier: Modifier = Modifier,
     val model: GoEndgameViewModel = viewModel(key = viewModelKey, factory = factory)
     onWriterReady(model)
     val state by model.state.collectAsState()
+    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    if (soundEnabled && lifecycle.isAtLeast(Lifecycle.State.STARTED)) {
+        ChineseChessSoundEffect(model.sounds, enabled = true)
+    }
     GoEndgameScreen(state, model::answer, { model.select(it) }, model::reset, model::retry, onBack, modifier,
         onDaily = model::openDaily, onRandom = model::openRandom,
         onThemedSelect = { model.select(it, GoEndgameChallengeMode.THEME) },

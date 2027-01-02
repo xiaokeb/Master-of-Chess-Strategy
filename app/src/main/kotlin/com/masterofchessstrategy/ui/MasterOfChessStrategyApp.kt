@@ -596,7 +596,8 @@ internal fun MasterOfChessStrategyApp(database: MocsDatabase, goStorageOverride:
                     onPractice = { navController.navigate(AppDestination.goLessonPractice(it)) })
             }
             composable(AppDestination.GO_ENDGAMES) {
-                GoEndgameNavigationRoute(goStorage, gameWriters, navController::popBackStack)
+                GoEndgameNavigationRoute(goStorage, gameWriters, navController::popBackStack,
+                    soundEnabled = settingsViewModel.uiState.settings.soundEnabled)
             }
             composable(AppDestination.GO_OPENING_STUDY) {
                 GoOpeningStudyNavigationRoute(goStorage, gameWriters,
@@ -611,7 +612,7 @@ internal fun MasterOfChessStrategyApp(database: MocsDatabase, goStorageOverride:
                 GoLessonPracticeNavigationRoute(goStorage, gameWriters,
                     entry.arguments?.getString(AppDestination.GO_LESSON_ARGUMENT),
                     entry.arguments?.getString(AppDestination.GO_PRACTICE_ARGUMENT), entry.savedStateHandle,
-                    navController::popBackStack)
+                    navController::popBackStack, soundEnabled = settingsViewModel.uiState.settings.soundEnabled)
             }
             composable(AppDestination.LANZHOU_FANGQI_GAME) { entry ->
                 LanzhouFangqiRoute(database, entry, gameWriters, fangqiStorage, navController::popBackStack,

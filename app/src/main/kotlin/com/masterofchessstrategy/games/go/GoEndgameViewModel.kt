@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.masterofchessstrategy.engine.*
+import com.masterofchessstrategy.game.ChineseChessSoundCue
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import java.util.concurrent.atomic.AtomicBoolean
@@ -21,6 +23,9 @@ class GoEndgameViewModel(
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(GoEndgameUiState())
     val state: StateFlow<GoEndgameUiState> = mutableState.asStateFlow()
+    private val mutableSounds = MutableSharedFlow<ChineseChessSoundCue>(
+        extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    internal val sounds = mutableSounds.asSharedFlow()
     private val disposed = AtomicBoolean(false)
     private var session: GoEndgameSession? = null
     private var committedProgress: GoEndgameProgress? = null
@@ -155,6 +160,19 @@ class GoEndgameViewModel(
                     mutableState.value = previous.copy(loading = true, exercise = result, needsSave = true)
                     persistCompletion()
                 } else if (!disposed.get()) mutableState.value = previous.copy(loading = false, exercise = result)
+                // 只为本次作答发声。重放存档、重试写入和重置题面均不触发。
+                if (!disposed.get() && mutableState.value.canOperate) {
+                    val initial = checkNotNull(previous.exercise)
+                    val cue = when {
+                        result.completed -> ChineseChessSoundCue.VICTORY
+                        current.acceptedBlackMoves == before -> ChineseChessSoundCue.DEFEAT
+                        // 白方自动应手可能补入一子，不能仅比较棋子总数。
+                        initial.stones.indices.any { initial.stones[it] != GoStone.EMPTY.code &&
+                            result.stones[it] != initial.stones[it] } -> ChineseChessSoundCue.CAPTURE
+                        else -> ChineseChessSoundCue.MOVE
+                    }
+                    mutableSounds.tryEmit(cue)
+                }
             } catch (error: Exception) { report(error, "围棋残局操作失败，题面已保留。") }
         }
     }

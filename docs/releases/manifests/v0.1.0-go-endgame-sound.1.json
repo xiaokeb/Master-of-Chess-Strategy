@@ -1,0 +1,155 @@
+{
+  "test": {
+    "restored_font": "1.0",
+    "model": "Pixel_7_Pro_Go33",
+    "runs": [
+      {
+        "count": 8,
+        "selector": "com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#koLessonOpensTheCapturePracticeAndReturnsAfterTheFirstClear,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#twoMoveCaptureCompletesOnlyAfterBothTargetsAndPersistsProgress,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#mainlinePlaysOnceAndSavesSilentlyAfterGlobalMute,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#localGamePlaysSavedMovesAndHonorsGlobalMuteAfterReentry,com.masterofchessstrategy.games.go.GoEndgameScreenInstrumentedTest",
+        "font": "1.0"
+      },
+      {
+        "count": 2,
+        "selector": "com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#koLessonOpensTheCapturePracticeAndReturnsAfterTheFirstClear,com.masterofchessstrategy.ui.GoLessonPracticeNavigationTest#twoMoveCaptureCompletesOnlyAfterBothTargetsAndPersistsProgress",
+        "font": "1.5"
+      }
+    ],
+    "instrumented_tests": 10.0,
+    "unit_tests": 56,
+    "lint_warnings": 25,
+    "lint_errors": 0,
+    "apks": {
+      "app-debug.apk": "d6e15da5a34f764a7631a274f4b175c6ebe0fa7630200bb6b8d5741c03421101",
+      "app-debug-androidTest.apk": "1fcad4583c45ee7a30a56e5101231351e2ed8df9b7e3ba80363d04b3941b2672"
+    }
+  },
+  "base": "5a819b2eb9a9efba5433edc92ff5ea500f207a3b",
+  "distribution": "source-only",
+  "evidence": [
+    {
+      "sha256": "8eaae2f500b3bd20bb6e09d745d63a54428cf57cf1b920af870b28bc2db8d10a",
+      "path": "build.log"
+    },
+    {
+      "sha256": "4493a6a37b44dc2be06f58eb2398e58d9b9ba9a7756147d23fa2c890d0b66f34",
+      "path": "test-receipt.json"
+    },
+    {
+      "sha256": "826b2358ac9d0bedf6a26f0488e6e22926f19f7834361aeb9fa3182a5944ace2",
+      "path": "lint.txt"
+    },
+    {
+      "sha256": "93e601a440f77d5ad126dbefe24b4afeef6fff470877227dffad3cad42bba0b3",
+      "path": "pixel/font-1.0/entry.log"
+    },
+    {
+      "sha256": "28ca9daf686e015c52cae940f332347cad53ec623ee790aae98c74da75658834",
+      "path": "pixel/font-1.0/ko-capture-completed.png"
+    },
+    {
+      "sha256": "3bad11facb6925b4ac2aad3d7cd7a2891979529cc200ca9f27d8a07d492df575",
+      "path": "pixel/font-1.0/ko-capture-ready.png"
+    },
+    {
+      "sha256": "2a8307d0c963990cf0100e2893d720ec73045909f11a69e68da435bd6cf97326",
+      "path": "pixel/font-1.0/local-go-muted.png"
+    },
+    {
+      "sha256": "23e10840d6c35452501c9dc927ecb1e67203cd49319e5303b53d644fd94fcaaf",
+      "path": "pixel/font-1.0/muted-first-clear.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.0/stderr.log"
+    },
+    {
+      "sha256": "1f275576e4fe1a56e241ad927310659ad98cd1e46fb5edc88ebda81cf681e9f0",
+      "path": "pixel/font-1.0/tactical-completed.png"
+    },
+    {
+      "sha256": "6c57aa67c6dd357116664f84eae547134abaaea1b4dbb88200de3406f3c8c095",
+      "path": "pixel/font-1.0/tactical-first-capture.png"
+    },
+    {
+      "sha256": "66d9ee5e1b00e3000f179d14f6e8f32c4bf7d6e24b06d3d4ccb20c39515a33c7",
+      "path": "pixel/font-1.0/tactical-reopened.png"
+    },
+    {
+      "sha256": "146b2c3d98f3a623ebba9960c2302abb01fc02d7e5aaab8eb7d318abee5b631d",
+      "path": "pixel/font-1.5/entry.log"
+    },
+    {
+      "sha256": "762c38e3775d6109f9117593d73a736569d03b2bc8e59b2eeed39e8bb3b86bed",
+      "path": "pixel/font-1.5/ko-capture-completed.png"
+    },
+    {
+      "sha256": "4bfeabf29751cfdaab575dc069a54b89bcdb09c1d3123413c842ea8e2c8b7f1e",
+      "path": "pixel/font-1.5/ko-capture-ready.png"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "pixel/font-1.5/stderr.log"
+    },
+    {
+      "sha256": "2cd975c201e859d7206754d866467fe09ad13c564564d6a7ddf39662e55b5fad",
+      "path": "pixel/font-1.5/tactical-completed.png"
+    },
+    {
+      "sha256": "7b3bf603bfb5760d24ed83f08e1423c2c16c2d819a31ef04342277bda77e1dd9",
+      "path": "pixel/font-1.5/tactical-first-capture.png"
+    },
+    {
+      "sha256": "908bc8dd0aa95505184ff9dd56eafde98befe7378c673a693329ca171faae4ea",
+      "path": "pixel/font-1.5/tactical-reopened.png"
+    },
+    {
+      "sha256": "cb6e3045598b216f81868763e6ea267971266482aefa1218e643b61f250d0808",
+      "path": "TEST-com.masterofchessstrategy.game.ChineseChessSoundPlaybackTest.xml"
+    },
+    {
+      "sha256": "b8e959e27aac23565f196cfe8a5f74622dde57f5ceecda33b5ac25e8dd86bd30",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameChallengesTest.xml"
+    },
+    {
+      "sha256": "85868ff141cad7c90c1a182b297f62730e852b002c377859e17e3c28be0b0f02",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameLibraryTest.xml"
+    },
+    {
+      "sha256": "596a2559d224997f51a9fb1260ebefe03138d64547c4b10d004596e51c08c23f",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameProgressTest.xml"
+    },
+    {
+      "sha256": "d92446bff695500c618aaba21c553739f2eed42e02365710d76430007afb2e21",
+      "path": "TEST-com.masterofchessstrategy.games.go.GoEndgameViewModelTest.xml"
+    }
+  ],
+  "feature_branch": "codex/go-endgame-sound",
+  "tag": "v0.1.0-go-endgame-sound.1",
+  "overlays": [
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoEndgameRoute.kt",
+      "sha256": "5a3479c7c046cef1a7dc788ae48176f1b63c778e846f9dccd8f3098c302563ad"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/games/go/GoEndgameViewModel.kt",
+      "sha256": "9a3b8e8e0991289fc7796d1380964d9f316317426f8f66b353671a46ac41e634"
+    },
+    {
+      "path": "app/src/test/kotlin/com/masterofchessstrategy/games/go/GoEndgameViewModelTest.kt",
+      "sha256": "88e835968d15fe5776403d71a88f86cb5dd830a8d62df4d878251ca028aa71e3"
+    },
+    {
+      "path": "app/src/androidTest/kotlin/com/masterofchessstrategy/ui/GoLessonPracticeNavigationTest.kt",
+      "sha256": "8b00c388d566d4e1d8dc97331d4b1a14a1e334e8f4465f8d493ba894ef50af7d"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/MasterOfChessStrategyApp.kt",
+      "sha256": "d1eb302f367a1e4d189c7913ca4c698999a44e85f3afde4730edd954fe22caa7"
+    },
+    {
+      "path": "app/src/main/kotlin/com/masterofchessstrategy/ui/GoLocalNavigationRoutes.kt",
+      "sha256": "f76a39cfc5b49fe66b6833e4047b853a6f2b691956f87f0f82e1c34fdf9fa32c"
+    }
+  ],
+  "evidence_root": ".build/go-cue-december1"
+}

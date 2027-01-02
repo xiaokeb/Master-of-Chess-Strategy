@@ -37,6 +37,7 @@ internal fun GoLearningNavigationRoute(storage: GoLocalStorage, writers: LocalDa
 
 @Composable
 internal fun GoEndgameNavigationRoute(storage: GoLocalStorage, writers: LocalDataWriterRegistry, onBack: () -> Unit,
+    soundEnabled: Boolean,
     practice: GoLessonPracticeLink? = null,
     requestState: SavedStateHandle? = null,
 ) {
@@ -45,17 +46,19 @@ internal fun GoEndgameNavigationRoute(storage: GoLocalStorage, writers: LocalDat
     val repository = remember(storage, epoch) { storage.endgameRepository() }
     GoEndgameRoute(onBack, repository = repository, viewModelKey = "go-endgame-$epoch-${practice?.puzzleId ?: "mainline"}",
         onWriterReady = writers::register, initialPuzzleId = practice?.puzzleId,
-        sourceLessonTitle = practice?.let { GoLearningLibrary.lesson(it.lessonId)?.title }, initialRequestState = requestState)
+        sourceLessonTitle = practice?.let { GoLearningLibrary.lesson(it.lessonId)?.title }, initialRequestState = requestState,
+        soundEnabled = soundEnabled)
 }
 
 /** Invalid restored/deep-link arguments never create a VM, load storage or open the native engine. */
 @Composable
 internal fun GoLessonPracticeNavigationRoute(storage: GoLocalStorage, writers: LocalDataWriterRegistry,
     lessonId: String?, puzzleId: String?, requestState: SavedStateHandle, onBack: () -> Unit,
+    soundEnabled: Boolean,
 ) {
     val practice = GoLessonPracticeLink.resolve(lessonId, puzzleId)
     if (practice == null) GoInvalidLessonPracticeScreen(onBack)
     // Epoch-specific VM keys retire stale readers, but the epoch resets after process death.
     // The consumption flag therefore belongs to this stable navigation entry, not its VM key.
-    else GoEndgameNavigationRoute(storage, writers, onBack, practice, requestState)
+    else GoEndgameNavigationRoute(storage, writers, onBack, soundEnabled, practice, requestState)
 }
