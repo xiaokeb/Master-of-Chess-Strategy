@@ -2,6 +2,10 @@ package com.masterofchessstrategy.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.FilterChip
+import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatTier
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -168,12 +172,31 @@ private fun TigerGoatModePicker(
             if (formal) {
                 Button(onClick = onFormal, enabled = !busy && current.qualified,
                     modifier = Modifier.testTag("tiger_goat_resume_formal")) { Text("继续正式人机") }
+            }
+            var tier by rememberSaveable(epoch) { mutableStateOf(current.savedFormal?.tier ?: TigerGoatTier.EASY) }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (item in TigerGoatTier.entries) {
+                    FilterChip(selected = item == tier, onClick = { tier = item }, enabled = !busy,
+                        label = { Text(item.label) }, modifier = Modifier.testTag("tiger_goat_tier_${item.name}"))
+                }
+            }
+            val chosen = tier
+            val prerequisite = chosen.previous
+            if (prerequisite != null && !current.unlocked(chosen)) {
+                Text("需${prerequisite.label}正式胜场 ${current.wins[prerequisite] ?: 0}/${chosen.winsRequired}，逐档解锁")
             } else {
-                for (side in 1..2) {
-                    Button(onClick = { start(TigerGoatFormalConfig(humanSide = side)) },
-                        enabled = !busy && current.qualified, modifier = Modifier.testTag("tiger_goat_start_formal_$side")) {
-                        Text(if (side == 1) "正式人机 · 执虎" else "正式人机 · 执羊")
-                    }
+                Text(when (val limit = chosen.allowance) {
+                    null -> "简单 · 提示与悔棋不限次"
+                    0 -> "大师 · 无提示，不可悔棋"
+                    else -> "${chosen.label} · 每局提示与悔棋各 $limit 次"
+                })
+            }
+            for (side in 1..2) {
+                val target = TigerGoatFormalConfig(side, chosen.difficulty)
+                if (formal && (current.savedFormal == null || current.savedFormal == target)) continue
+                Button(onClick = { start(target) }, enabled = !busy && current.unlocked(chosen),
+                    modifier = Modifier.testTag("tiger_goat_start_formal_$side")) {
+                    Text(if (side == 1) "正式人机 · 执虎" else "正式人机 · 执羊")
                 }
             }
             Button(onClick = { if (automatic) onAuto() else start(null, TigerGoatAutoOpening.STANDARD) },

@@ -7,8 +7,7 @@ import com.masterofchessstrategy.game.ChineseChessSoundCue
 import com.masterofchessstrategy.engine.games.tiger_goat.NativeTigerGoatSession
 import com.masterofchessstrategy.games.tiger_goat.NativeTigerGoatRulesSession
 import com.masterofchessstrategy.games.tiger_goat.TigerGoatAiSearchCoordinator
-import com.masterofchessstrategy.games.tiger_goat.TigerGoatTutorialProgress
-import com.masterofchessstrategy.games.tiger_goat.TigerGoatTutorialStep
+import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatModeChange
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatStorageEpochGate
 import com.masterofchessstrategy.games.tiger_goat.data.roomTigerGoatFormalStore
 import com.masterofchessstrategy.settings.LocalDataWriterRetirement
@@ -24,8 +23,8 @@ import kotlinx.coroutines.launch
 internal class TigerGoatFormalViewModel(database: MocsDatabase) : ViewModel(), LocalDataWriterRetirement {
     private val gate = TigerGoatStorageEpochGate.forDatabase(database)
     private val epoch = gate.epoch.value
-    private val progress = TigerGoatTutorialProgress(database)
-    private var qualified = false
+    private val modes = TigerGoatModeChange(database)
+    private var selection: TigerGoatModeChange.Selection? = null
     private val soundEvents = MutableSharedFlow<ChineseChessSoundCue>(extraBufferCapacity = 4)
     val sounds = soundEvents.asSharedFlow()
     private val owner = TigerGoatFormalGameOwner(
@@ -33,7 +32,7 @@ internal class TigerGoatFormalViewModel(database: MocsDatabase) : ViewModel(), L
         NativeTigerGoatRulesSession(NativeTigerGoatSession()),
         CoordinatedTigerGoatFormalSearch(TigerGoatAiSearchCoordinator()),
         TigerGoatFormalConfig(humanSide = 1),
-        isQualified = { qualified },
+        isQualified = { selection?.unlocked(it.tier) == true },
         onSound = { soundEvents.tryEmit(it) },
     )
     val uiState = owner.uiState
@@ -56,12 +55,12 @@ internal class TigerGoatFormalViewModel(database: MocsDatabase) : ViewModel(), L
     fun startNextGame() = operate { restart(terminalOnly = true) }
     fun retrySave() = operate { retrySave() }
     fun retryLoad() = operate {
-        qualified = try {
-            progress.load() == TigerGoatTutorialStep.entries.size
+        selection = try {
+            modes.selection()
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            false
+            null
         }
         load()
     }

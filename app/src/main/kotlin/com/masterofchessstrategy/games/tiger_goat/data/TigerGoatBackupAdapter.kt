@@ -16,6 +16,7 @@ import com.masterofchessstrategy.data.validateTigerGoatActiveArchive
 import com.masterofchessstrategy.engine.GameType
 import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatFormalCheckpoint
 import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatFormalConfig
+import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatTier
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatBackupWire.decodeHex
 import com.masterofchessstrategy.games.tiger_goat.data.TigerGoatBackupWire.toHex
 
@@ -53,9 +54,10 @@ internal class TigerGoatBackupAdapter(
         val row = decodeRow(record)
         if (row.modeCode == StoredGameMode.AI_AUTO_PLAY.code) {
             TigerGoatAutoCheckpoint.from(row).validateHistory()
+        } else if (row.modeCode == StoredGameMode.HUMAN_VS_AI.code) {
+            tigerGoatFormalOutcome(TigerGoatFormalActiveRow.archive(TigerGoatFormalActiveRow.from(row)))
         } else {
-            val archive = if (row.modeCode == StoredGameMode.HUMAN_VS_AI.code)
-                TigerGoatFormalActiveRow.archive(TigerGoatFormalActiveRow.from(row)) else TigerGoatActiveArchive.fromEntity(row)
+            val archive = TigerGoatActiveArchive.fromEntity(row)
             require(nativeAdmission(archive)) { "Native rejected the tiger-goat history" }
         }
         return PreparedTigerGoatBackup(row)
@@ -86,6 +88,7 @@ internal class TigerGoatBackupAdapter(
         val format = fields.getOrNull(1)?.toIntOrNull()
         val expectedSize = when (format) {
             FORMAL_FORMAT -> 9
+            RANKED_FORMAT -> 12
             AUTO_FORMAT -> 10
             AUTO_OPENING_FORMAT -> 11
             AUTO_SERIES_FORMAT -> 13
@@ -94,7 +97,7 @@ internal class TigerGoatBackupAdapter(
         require(fields.size == expectedSize)
         val localFields = fields.take(7).toMutableList().also { it[1] = TigerGoatActiveArchive.FORMAT_VERSION.toString() }
         val archive = decodeRecord(GameBackupRecord(record.kind, localFields))
-        if (format != FORMAL_FORMAT) {
+        if (format != FORMAL_FORMAT && format != RANKED_FORMAT) {
             require(fields[8] == "0" || fields[8] == "1")
             val opening = if (format == AUTO_OPENING_FORMAT || format == AUTO_SERIES_FORMAT) {
                 TigerGoatAutoOpening.fromCode(fields[10].toInt())
@@ -106,9 +109,13 @@ internal class TigerGoatBackupAdapter(
             return TigerGoatAutoCheckpoint(archive, fields[7].toLong(), fields[8] == "1", fields[9].toInt(),
                 opening, roundLimit, completed).toEntity()
         }
-        val config = TigerGoatFormalConfig(fields[8].toInt())
+        val tier = if (format == RANKED_FORMAT) TigerGoatTier.forCode(fields[9].toInt()).also {
+            require(it != TigerGoatTier.EASY)
+        } else TigerGoatTier.EASY
+        val config = TigerGoatFormalConfig(fields[8].toInt(), tier.difficulty)
         return TigerGoatFormalActiveRow.to(TigerGoatFormalCheckpoint(archive.sessionId, fields[7].toLong(), config,
-            archive.actionCount, archive.updatedAtEpochMillis, archive.engineState))
+            archive.actionCount, archive.updatedAtEpochMillis, archive.engineState,
+            undoUsed = fields.getOrNull(10)?.toInt() ?: 0, hintUsed = fields.getOrNull(11)?.toInt() ?: 0))
     }
 
     private fun encodeRow(row: ActiveGameEntity): GameBackupRecord {
@@ -138,6 +145,12 @@ internal class TigerGoatBackupAdapter(
         fields[1] = FORMAL_FORMAT.toString()
         fields += checkpoint.revision.toString()
         fields += checkpoint.config.humanSide.toString()
+        if (checkpoint.config.tier != TigerGoatTier.EASY) {
+            fields[1] = RANKED_FORMAT.toString()
+            fields += checkpoint.config.difficulty.code.toString()
+            fields += checkpoint.undoUsed.toString()
+            fields += checkpoint.hintUsed.toString()
+        }
         return GameBackupRecord(KIND, fields).also { require(it.encodedSizeBytes <= MAX_CANONICAL_RECORD_BYTES) }
     }
 
@@ -177,6 +190,7 @@ internal class TigerGoatBackupAdapter(
         const val AUTO_FORMAT = 3
         const val AUTO_OPENING_FORMAT = 4
         const val AUTO_SERIES_FORMAT = 5
+        const val RANKED_FORMAT = 6
         const val MAX_ID_BYTES = 256 // Existing wire limit; Archive also requires <= 64 UTF-16 units.
         // Includes the optional opening code, series limit and completed count.
         const val MAX_CANONICAL_RECORD_BYTES = 17 + 13 + 3 + MAX_ID_BYTES * 2 + 5 + 19 + 19 + 1 + 4 + 1 + 2 + 2 +

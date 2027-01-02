@@ -1,6 +1,9 @@
 package com.masterofchessstrategy.games.tiger_goat.data
 
 import com.masterofchessstrategy.data.toGameRecord
+import com.masterofchessstrategy.data.TigerGoatActiveArchive
+import com.masterofchessstrategy.engine.games.tiger_goat.TigerGoatOutcome
+import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatTier
 import com.masterofchessstrategy.engine.GameResult
 import com.masterofchessstrategy.engine.GameType
 import com.masterofchessstrategy.engine.games.tiger_goat.NativeTigerGoatSession
@@ -69,6 +72,54 @@ class TigerGoatStorageProductionInstrumentedTest {
         val restored = (newLocal.load() as TigerGoatLoadResult.Loaded).saved
         assertEquals(0, restored.actionCount)
         assertNotEquals(firstLocal.id, restored.id)
+    }
+
+    @Test fun onlyValidatedWinsUnlockSuccessiveTiersAndBackupKeepsBothCounters() = withOwnedLanzhouDatabase { f ->
+        val change = TigerGoatModeChange(f.db)
+        val records = f.db.gameRecordDao()
+        val history = NativeTigerGoatSession().use { native ->
+            assertEquals(0, native.apply(TigerGoatAction(TigerGoatActionKind.RESIGN)))
+            native.serialize()
+        }
+        fun winner(id: String, tier: TigerGoatTier) = checkNotNull(completedTigerGoatRecord(
+            TigerGoatActiveArchive(id, history, 1, 100), 1, TigerGoatOutcome.GOAT_WINS, difficulty = tier.difficulty,
+        ))
+        assertFalse(change.selection().unlocked(TigerGoatTier.EASY))
+        for (index in 0..3) TigerGoatTutorialProgress(f.db).complete(index)
+        records.insert(winner("loss", TigerGoatTier.EASY).copy(playerIndex = 0))
+        records.insert(winner("wrong-outcome", TigerGoatTier.EASY).copy(playerIndex = 0, resultCode = 1))
+        assertEquals(0, change.selection().wins[TigerGoatTier.EASY])
+        records.deleteAll()
+        for (tier in TigerGoatTier.entries.drop(1)) {
+            val previous = checkNotNull(tier.previous)
+            repeat(tier.winsRequired - 1) { records.insert(winner("win-$tier-$it", previous)) }
+            val config = TigerGoatFormalConfig(1, tier.difficulty)
+            assertFalse(change.selection().unlocked(tier))
+            assertTrue(runCatching { change.prepare(config) }.isFailure)
+            records.insert(winner("last-$tier", previous))
+            assertTrue(change.selection().unlocked(tier))
+        }
+        val medium = TigerGoatFormalConfig(1, TigerGoatTier.MEDIUM.difficulty)
+        change.start(change.prepare(medium))
+        val store = roomTigerGoatFormalStore(f.db)
+        val start = (store.load() as TigerGoatFormalLoadResult.Loaded).checkpoint
+        store.save(TigerGoatFormalCheckpoint(start.sessionId, start.revision + 1, medium,
+            0, start.updatedAt, start.copyBytes(), undoUsed = 1, hintUsed = 2))
+        val row = checkNotNull(f.db.activeGameDao().find(GameType.TIGER_AND_GOAT.code))
+        assertTrue(runCatching { TigerGoatFormalActiveRow.from(row.copy(hintUseCount = 4)) }.isFailure)
+        assertTrue(runCatching { TigerGoatFormalActiveRow.from(row.copy(difficultyCode = TigerGoatTier.EASY.difficulty.code)) }.isFailure)
+        val next = TigerGoatModeChange(f.db)
+        val proposal = next.prepare(TigerGoatFormalConfig(2, TigerGoatTier.MASTER.difficulty))
+        val backup = f.repository().export(start.updatedAt + 1)
+        records.deleteAll()
+        assertTrue(runCatching { next.start(proposal) }.isFailure)
+        f.repository().restore(backup)
+        f.reopen()
+        assertTrue(TigerGoatModeChange(f.db).selection().unlocked(TigerGoatTier.MASTER))
+        val restored = (roomTigerGoatFormalStore(f.db).load() as TigerGoatFormalLoadResult.Loaded).checkpoint
+        assertEquals(medium, restored.config)
+        assertEquals(1, restored.undoUsed)
+        assertEquals(2, restored.hintUsed)
     }
 
     @Test fun backupRestoreInvalidatesAnOtherwiseIdenticalModeProposal() = withOwnedLanzhouDatabase { f ->

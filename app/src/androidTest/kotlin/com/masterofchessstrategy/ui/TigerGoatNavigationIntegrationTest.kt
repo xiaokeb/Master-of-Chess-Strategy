@@ -579,6 +579,55 @@ class TigerGoatNavigationIntegrationTest {
         saveImage("formal-recovery-restarted")
     }
 
+    @Test fun mediumUnlockHintUndoAndResumeUseTheSameAllowances() {
+        val token = InstrumentationRegistry.getArguments().getString("tgTierRun")?.let { java.util.UUID.fromString(it) }
+            ?: java.util.UUID.randomUUID()
+        fun capture(name: String) {
+            saveImage(name)
+            val target = File(context.getExternalFilesDir(null), "tg-tier-qa/$token")
+            check(target.isDirectory || target.mkdirs())
+            File(context.cacheDir, "tiger-goat-navigation-visual/$name.png").copyTo(File(target, "$name.png"))
+        }
+        runBlocking {
+            for (step in 0..3) TigerGoatTutorialProgress(database).complete(step)
+            NativeTigerGoatSession().use { native ->
+                assertEquals(0, native.apply(TigerGoatAction(TigerGoatActionKind.RESIGN)))
+                repeat(10) {
+                    val archive = TigerGoatActiveArchive("easy-win-$it", native.serialize(), 1, 100)
+                    database.gameRecordDao().insert(checkNotNull(completedTigerGoatRecord(archive, 1, TigerGoatOutcome.GOAT_WINS)))
+                }
+            }
+        }
+        compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+        val start = compose.onNodeWithTag("tiger_goat_start_formal_1")
+        compose.onNodeWithTag("tiger_goat_tier_HARD").performScrollTo().performClick()
+        start.performScrollTo().assertIsNotEnabled()
+        capture("locked")
+        compose.onNodeWithTag("tiger_goat_tier_MEDIUM").performScrollTo().performClick()
+        start.performScrollTo().assertIsEnabled()
+        capture("unlocked")
+        start.performClick()
+        awaitFormalBoard()
+        compose.onNodeWithTag("tiger_goat_hint").performScrollTo().performClick()
+        compose.waitUntil(20_000) {
+            compose.onAllNodes(hasContentDescription("建议落点", substring = true)).fetchSemanticsNodes().size == 1
+        }
+        compose.onNodeWithText("提示（剩余 2 次）").performScrollTo().assertIsDisplayed()
+        capture("hint")
+        tapPoint(6)
+        awaitCheckpoint(2)
+        compose.onNodeWithTag("tiger_goat_undo").performScrollTo().performClick()
+        awaitCheckpoint(0)
+        compose.onNodeWithText("返回").performClick()
+        compose.onNodeWithTag(TIGER_GOAT_LOCAL_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag("tiger_goat_resume_formal").performScrollTo().performClick()
+        awaitFormalBoard()
+        compose.onNodeWithText("提示（剩余 2 次）").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("悔棋（剩余 2 次）").performScrollTo().assertIsDisplayed()
+        capture("resumed")
+    }
+
     @Test fun formalHintHighlightsALegalOpeningRemovalWithoutChangingTheCheckpoint() {
         runBlocking { for (step in 0..3) TigerGoatTutorialProgress(database).complete(step) }
         compose.onNodeWithTag(HOME_LANZHOU_TRADITIONAL_TAG).performScrollTo().performClick()

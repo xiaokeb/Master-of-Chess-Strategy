@@ -91,6 +91,8 @@ fun TigerGoatGameScreen(
     hintedPoints: Set<Int> = emptySet(),
     resignNotice: String? = null,
     onNextGame: (() -> Unit)? = null,
+    hintRemaining: Int? = null,
+    undoRemaining: Int? = null,
 ) {
     require(state.pieces.size == spec.points.size)
     var confirmResign by remember { mutableStateOf(false) }
@@ -128,7 +130,9 @@ fun TigerGoatGameScreen(
                     state.feedback?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     if (onHint != null) {
                         TextButton(onClick = onHint, enabled = hintEnabled && !state.busy,
-                            modifier = Modifier.testTag("tiger_goat_hint")) { Text("提示") }
+                            modifier = Modifier.testTag("tiger_goat_hint")) {
+                            Text(hintRemaining?.let { "提示（剩余 $it 次）" } ?: "提示")
+                        }
                         hintStatus?.let { Text(it, modifier = Modifier.testTag("tiger_goat_hint_status")) }
                     }
                     if (state.phase == TigerGoatPhase.CAPTURE_CHAIN) {
@@ -141,8 +145,9 @@ fun TigerGoatGameScreen(
                             modifier = Modifier.testTag("tiger_goat_pass"),
                         ) { Text("羊方停着") }
                     }
-                    TextButton(onClick = onUndo, enabled = state.canUndo && !state.busy) {
-                        Text("悔棋")
+                    TextButton(onClick = onUndo, enabled = state.canUndo && !state.busy,
+                        modifier = Modifier.testTag("tiger_goat_undo")) {
+                        Text(undoRemaining?.let { "悔棋（剩余 $it 次）" } ?: "悔棋")
                     }
                     if (nextGame == null) {
                         TextButton(onClick = { confirmRestart = true }, enabled = !state.busy) {

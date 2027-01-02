@@ -37,6 +37,8 @@ internal data class TigerGoatFormalPageState(
     val hint: TigerGoatAction? = null,
     val hintUnavailable: Boolean = false,
     val canRestartRecovery: Boolean = false,
+    val undoRemaining: Int? = null,
+    val hintRemaining: Int? = null,
 )
 
 /**
@@ -67,6 +69,8 @@ internal class TigerGoatFormalGameOwner(
     private var hintInProgress = false
     private var hint: TigerGoatAction? = null
     private var hintUnavailable = false
+    private var undoUsed = 0
+    private var hintUsed = 0
     private var loaded = false
     private var retiring = false
     private var closed = false
@@ -105,6 +109,8 @@ internal class TigerGoatFormalGameOwner(
                         config = saved.config
                         sessionId = saved.sessionId
                         revision = saved.revision
+                        undoUsed = saved.undoUsed
+                        hintUsed = saved.hintUsed
                         loaded = true
                         pendingSave = null
                         controller = TigerGoatGameController(rules)
@@ -140,7 +146,7 @@ internal class TigerGoatFormalGameOwner(
     /** Rewind to the start of the human turn, including both sides' complete jump chains. */
     suspend fun undo() = operations.withLock {
         control()
-        if (!ready(allowAiFailure = true) || rules.snapshot().winner != TigerGoatWinner.NONE) return@withLock
+        if (!ready(allowAiFailure = true) || !canUndoTurn() || rules.snapshot().winner != TigerGoatWinner.NONE) return@withLock
         clearHint()
         search.cancel()
         if (rules.undo()) {
@@ -150,6 +156,7 @@ internal class TigerGoatFormalGameOwner(
                 if (!rules.undo()) break
             }
             controller = TigerGoatGameController(rules)
+            if (config.tier.allowance != null) undoUsed++
             checkpointAndSave()
         } else armSearch()
     }
@@ -166,6 +173,8 @@ internal class TigerGoatFormalGameOwner(
         controller = TigerGoatGameController(rules)
         sessionId = newId()
         revision = 0
+        undoUsed = 0
+        hintUsed = 0
         loaded = true
         checkpointAndSave()
     }
@@ -198,7 +207,8 @@ internal class TigerGoatFormalGameOwner(
 
     suspend fun requestHint() = operations.withLock {
         control()
-        if (!ready() || rules.snapshot().winner != TigerGoatWinner.NONE || isAiTurn() || hintInProgress || hint != null)
+        if (!ready() || config.tier.remaining(hintUsed) == 0 ||
+            rules.snapshot().winner != TigerGoatWinner.NONE || isAiTurn() || hintInProgress || hint != null)
             return@withLock
         clearHint()
         hintInProgress = true
@@ -211,7 +221,7 @@ internal class TigerGoatFormalGameOwner(
         }
     }
 
-    private fun advanceHint() {
+    private suspend fun advanceHint() {
         try {
             if (search.failed) return hintFailed()
             val suggested = search.consume(checkpoint())
@@ -222,9 +232,15 @@ internal class TigerGoatFormalGameOwner(
             if (suggested.kind == TigerGoatActionKind.RESIGN || suggested !in rules.legalActions()) return hintFailed()
             hintInProgress = false
             hint = suggested
-            publish()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (_: Exception) {
-            hintFailed()
+            return hintFailed()
+        }
+        // 限次提示先保存用量再展示。失败时保留同一快照，重试不会再扣一次。
+        if (config.tier.allowance == null) publish() else {
+            hintUsed++
+            checkpointAndSave()
         }
     }
 
@@ -315,7 +331,12 @@ internal class TigerGoatFormalGameOwner(
 
     private fun checkpoint() = TigerGoatFormalCheckpoint(
         sessionId, revision, config, rules.actionCount, now(), rules.serialize(),
+        undoUsed = undoUsed, hintUsed = hintUsed,
     )
+
+    // 执羊时，虎方开局移羊是 AI 动作，不能单独撤回并扣费。
+    private fun canUndoTurn() = config.tier.remaining(undoUsed) != 0 &&
+        rules.actionCount > (if (config.humanSide == 2) 1 else 0)
 
     private fun armSearch() {
         if (!acceptsWork()) return
@@ -380,13 +401,15 @@ internal class TigerGoatFormalGameOwner(
         mutableState.value = TigerGoatFormalPageState(
             rules.spec, display.copy(
                 busy = busy || error != null || thinking,
-                canUndo = display.canUndo && display.winner == TigerGoatWinner.NONE,
+                canUndo = display.canUndo && display.winner == TigerGoatWinner.NONE && canUndoTurn(),
             ),
             config, busy, thinking, error, canRetrySave, canRetryAi, recoveryBlocked,
-            canRequestHint = loaded && !busy && pendingSave == null && error == null &&
+            canRequestHint = loaded && !busy && pendingSave == null && error == null && config.tier.remaining(hintUsed) != 0 &&
                 !thinking && !hintInProgress && hint == null && rules.snapshot().winner == TigerGoatWinner.NONE,
             hintInProgress = hintInProgress,
-            hint = hint,
+            hint = hint.takeIf { pendingSave == null },
+            undoRemaining = config.tier.remaining(undoUsed),
+            hintRemaining = config.tier.remaining(hintUsed),
             hintUnavailable = hintUnavailable,
             canRestartRecovery = canRestartRecovery,
         )

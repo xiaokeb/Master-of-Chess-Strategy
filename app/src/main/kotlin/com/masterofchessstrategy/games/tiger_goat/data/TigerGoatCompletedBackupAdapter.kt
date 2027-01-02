@@ -45,10 +45,10 @@ internal class TigerGoatCompletedBackupAdapter : GameBackupAdapter, GameBackupSn
     }
 
     private fun encode(row: GameRecordEntity): GameBackupRecord {
-        require(row.difficultyCode == Difficulty.EASY.code && !row.isEndgame)
+        require(Difficulty.entries.any { it.code == row.difficultyCode } && !row.isEndgame)
         val version = when (row.modeCode) {
-            StoredGameMode.HUMAN_VS_AI.code -> "1"
-            StoredGameMode.AI_AUTO_PLAY.code -> "2"
+            StoredGameMode.HUMAN_VS_AI.code -> if (row.difficultyCode == Difficulty.EASY.code) "1" else "3"
+            StoredGameMode.AI_AUTO_PLAY.code -> "2".also { require(row.difficultyCode == Difficulty.EASY.code) }
             else -> error("Unknown tiger-goat record mode")
         }
         return GameBackupRecord(KIND, listOf(
@@ -56,15 +56,16 @@ internal class TigerGoatCompletedBackupAdapter : GameBackupAdapter, GameBackupSn
             row.engineFormatVersion.toString(), row.moveCount.toString(), row.completedAtEpochMillis.toString(),
             row.playerIndex.toString(), row.resultCode.toString(), if (row.isFavorite) "1" else "0",
             row.engineState.toHex(),
-        ))
+        ) + if (version == "3") listOf(row.difficultyCode.toString()) else emptyList())
     }
 
     private fun decode(record: GameBackupRecord): GameRecordEntity {
         val fields = record.fields
-        require(record.kind == KIND && fields.size == 10 && record.encodedSizeBytes <= MAX_RECORD_BYTES)
+        val ranked = fields.getOrNull(1) == "3"
+        require(record.kind == KIND && fields.size == (if (ranked) 11 else 10) && record.encodedSizeBytes <= MAX_RECORD_BYTES)
         require(fields[0] == GameType.TIGER_AND_GOAT.code.toString() && fields[8] in listOf("0", "1"))
         val mode = when (fields[1]) {
-            "1" -> StoredGameMode.HUMAN_VS_AI
+            "1", "3" -> StoredGameMode.HUMAN_VS_AI
             "2" -> StoredGameMode.AI_AUTO_PLAY
             else -> throw IllegalArgumentException("Unknown tiger-goat record version")
         }
@@ -78,7 +79,7 @@ internal class TigerGoatCompletedBackupAdapter : GameBackupAdapter, GameBackupSn
             recordId = archive.sessionId,
             gameTypeCode = GameType.TIGER_AND_GOAT.code,
             modeCode = mode.code,
-            difficultyCode = Difficulty.EASY.code,
+            difficultyCode = if (ranked) fields[10].toInt() else Difficulty.EASY.code,
             resultCode = fields[7].toInt().also { require(it in 1..2) },
             engineFormatVersion = archive.engineFormatVersion,
             engineState = archive.engineState,

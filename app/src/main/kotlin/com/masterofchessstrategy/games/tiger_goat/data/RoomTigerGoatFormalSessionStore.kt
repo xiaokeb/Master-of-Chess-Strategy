@@ -10,6 +10,7 @@ import com.masterofchessstrategy.engine.GameType
 import com.masterofchessstrategy.games.tiger_goat.ai.GatedTigerGoatFormalSessionStore
 import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatFormalCheckpoint
 import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatFormalConfig
+import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatTier
 import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatFormalLoadResult
 import com.masterofchessstrategy.games.tiger_goat.ai.TigerGoatFormalSessionStore
 import kotlinx.coroutines.Dispatchers
@@ -17,32 +18,37 @@ import kotlinx.coroutines.withContext
 
 /** The active row contains raw MOCT plus versioned formal metadata. */
 internal object TigerGoatFormalActiveRow {
-    private const val VARIANT = "tiger-goat-ai-v1:"
+    private fun variant(code: Int?) = if (code == Difficulty.EASY.code) "tiger-goat-ai-v1:" else "tiger-goat-ai-v2:$code:"
 
     fun hasKnownFormat(row: ActiveGameEntity): Boolean =
-        row.modeCode == StoredGameMode.HUMAN_VS_AI.code && row.difficultyCode == Difficulty.EASY.code &&
-            row.sessionVariantId.startsWith(VARIANT) && row.envelopeVersion == 5 &&
+        row.modeCode == StoredGameMode.HUMAN_VS_AI.code && Difficulty.entries.any { it.code == row.difficultyCode } &&
+            row.sessionVariantId.startsWith(variant(row.difficultyCode)) && row.envelopeVersion == 5 &&
             row.engineFormatVersion in 1..2 && row.playerIndex in 0..1 &&
             (row.engineState.getOrNull(4)?.toInt() ?: -1) in 1..2 &&
             row.engineState.getOrNull(5) == 1.toByte()
 
     fun from(row: ActiveGameEntity): TigerGoatFormalCheckpoint {
         require(hasKnownFormat(row))
-        val revision = row.sessionVariantId.removePrefix(VARIANT).toLong()
-        require(row.sessionVariantId == "$VARIANT$revision")
-        val config = TigerGoatFormalConfig(row.playerIndex + 1)
+        val prefix = variant(row.difficultyCode)
+        val revision = row.sessionVariantId.removePrefix(prefix).toLong()
+        require(row.sessionVariantId == "$prefix$revision")
+        val config = config(row)
         val archive = TigerGoatActiveArchive.fromEntity(row.copy(modeCode = StoredGameMode.LOCAL_TWO_PLAYER.code,
-            difficultyCode = null, sessionVariantId = "", playerIndex = 0))
+            difficultyCode = null, sessionVariantId = "", playerIndex = 0, undoUseCount = 0, hintUseCount = 0))
         return TigerGoatFormalCheckpoint(archive.sessionId, revision, config, archive.actionCount,
-            archive.updatedAtEpochMillis, archive.engineState)
+            archive.updatedAtEpochMillis, archive.engineState, undoUsed = row.undoUseCount, hintUsed = row.hintUseCount)
     }
+
+    fun config(row: ActiveGameEntity) =
+        TigerGoatFormalConfig(row.playerIndex + 1, TigerGoatTier.forCode(row.difficultyCode).difficulty)
 
     fun archive(checkpoint: TigerGoatFormalCheckpoint) = TigerGoatActiveArchive(checkpoint.sessionId,
         checkpoint.copyBytes(), checkpoint.actionCount, checkpoint.updatedAt)
 
     fun to(checkpoint: TigerGoatFormalCheckpoint) = archive(checkpoint).toEntity().copy(
         modeCode = StoredGameMode.HUMAN_VS_AI.code, difficultyCode = checkpoint.config.difficulty.code,
-        sessionVariantId = "$VARIANT${checkpoint.revision}", playerIndex = checkpoint.config.humanSide - 1,
+        sessionVariantId = "${variant(checkpoint.config.difficulty.code)}${checkpoint.revision}", playerIndex = checkpoint.config.humanSide - 1,
+        undoUseCount = checkpoint.undoUsed, hintUseCount = checkpoint.hintUsed,
     )
 }
 
@@ -63,7 +69,7 @@ private class RoomTigerGoatFormalSessionStore(private val database: MocsDatabase
         if (!TigerGoatFormalActiveRow.hasKnownFormat(row)) return TigerGoatFormalLoadResult.Incompatible
         val checkpoint = try { TigerGoatFormalActiveRow.from(row) }
         catch (_: IllegalArgumentException) {
-            return TigerGoatFormalLoadResult.Damaged(TigerGoatFormalConfig(row.playerIndex + 1))
+            return TigerGoatFormalLoadResult.Damaged(TigerGoatFormalActiveRow.config(row))
         }
         return try {
             withContext(Dispatchers.Default) {
@@ -80,7 +86,7 @@ private class RoomTigerGoatFormalSessionStore(private val database: MocsDatabase
         val row = TigerGoatFormalActiveRow.to(checkpoint)
         val archive = TigerGoatFormalActiveRow.archive(checkpoint)
         val outcome = withContext(Dispatchers.Default) { tigerGoatFormalOutcome(archive) }
-        val record = completedTigerGoatRecord(archive, row.playerIndex, outcome)
+        val record = completedTigerGoatRecord(archive, row.playerIndex, outcome, difficulty = checkpoint.config.difficulty)
         database.withTransaction {
             val current = dao.find(GameType.TIGER_AND_GOAT.code)
             check(current == observed || current == row) { "虎羊棋存档已更新，请重新打开" }

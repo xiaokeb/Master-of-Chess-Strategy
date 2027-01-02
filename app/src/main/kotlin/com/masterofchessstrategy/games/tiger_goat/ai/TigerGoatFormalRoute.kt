@@ -76,7 +76,8 @@ internal fun TigerGoatFormalRoute(model: TigerGoatFormalViewModel, onBack: () ->
         }
         TigerGoatGameScreen(spec, game.copy(feedback = if (page.thinking) "AI 正在行棋…" else game.feedback),
             model::tap, model::endChain, model::undo, model::restart, model::resign, ::leave, model::passGoat,
-            modifier = Modifier.testTag("tiger_goat_formal_board"), title = "正式人机 · 简单 · $side",
+            modifier = Modifier.testTag("tiger_goat_formal_board"), title = "正式人机 · ${page.config?.tier?.label.orEmpty()} · $side",
+            hintRemaining = page.hintRemaining, undoRemaining = page.undoRemaining,
             onHint = model::requestHint, hintEnabled = page.canRequestHint, hintStatus = status,
             hintedPoints = hint?.let { setOf(it.from, it.to).filter { point -> point >= 0 }.toSet() }.orEmpty(),
             resignNotice = "确认后本局判对方获胜，终局不可悔棋。",

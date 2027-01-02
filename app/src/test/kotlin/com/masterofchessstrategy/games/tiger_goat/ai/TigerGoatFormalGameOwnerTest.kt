@@ -215,6 +215,52 @@ class TigerGoatFormalGameOwnerTest {
         assertArrayEquals(byteArrayOf(3), checkpoint.copyOwned().copyBytes())
     }
 
+    @Test fun limitedAssistanceCommitsOnceAcrossRetriesWholeChainsAndReload() = runBlocking {
+        for (tier in TigerGoatTier.entries.drop(1)) {
+            val fixture = Fixture(tier = tier)
+            val owner = fixture.owner
+            owner.load()
+            fixture.deliverAndAdvance()
+            val limit = checkNotNull(tier.allowance)
+            owner.undo()
+            assertEquals(1, fixture.rules.stage)
+            repeat(limit) { spent ->
+                fixture.store.failNextSave = true
+                owner.requestHint()
+                fixture.deliverAndAdvance()
+                assertNull(owner.uiState.value.hint)
+                assertTrue(owner.uiState.value.canRetrySave)
+                owner.retrySave()
+                assertNotNull(owner.uiState.value.hint)
+                assertEquals(limit - spent - 1, owner.uiState.value.hintRemaining)
+                assertEquals(limit - spent, owner.uiState.value.undoRemaining)
+                owner.onPointTap(3)
+                repeat(3) { fixture.deliverAndAdvance() }
+                assertEquals(5, fixture.rules.stage)
+                fixture.store.failNextSave = true
+                owner.undo()
+                assertTrue(owner.uiState.value.canRetrySave)
+                owner.retrySave()
+                assertEquals(1, fixture.rules.stage)
+                assertEquals(spent + 1, fixture.store.saved.last().undoUsed)
+                assertEquals(spent + 1, fixture.store.saved.last().hintUsed)
+            }
+            owner.retire()
+            val resumed = Fixture(tier = tier)
+            resumed.store.loaded = TigerGoatFormalLoadResult.Loaded(fixture.store.saved.last())
+            resumed.owner.load()
+            resumed.owner.requestHint()
+            assertFalse(resumed.owner.uiState.value.hintInProgress)
+            resumed.owner.onPointTap(3)
+            resumed.owner.undo()
+            assertEquals(2, resumed.rules.stage)
+            resumed.owner.restart()
+            assertEquals(limit, resumed.owner.uiState.value.hintRemaining)
+            assertEquals(limit, resumed.owner.uiState.value.undoRemaining)
+            resumed.owner.retire()
+        }
+    }
+
     @Test fun hintSuggestsALegalHumanMoveWithoutApplyingOrSavingIt() = runBlocking {
         val fixture = Fixture()
         fixture.owner.load()
@@ -347,7 +393,7 @@ class TigerGoatFormalGameOwnerTest {
         owner.retire()
     }
 
-    private class Fixture(qualified: Boolean = true, allowResign: Boolean = false) {
+    private class Fixture(qualified: Boolean = true, allowResign: Boolean = false, tier: TigerGoatTier = TigerGoatTier.EASY) {
         val events = mutableListOf<String>()
         val sounds = mutableListOf<ChineseChessSoundCue>()
         val rules = ScriptedRules(events, allowResign)
@@ -355,7 +401,7 @@ class TigerGoatFormalGameOwnerTest {
         val search = SearchSpy(events)
         private var nextId = 0
         val owner = TigerGoatFormalGameOwner(
-            store, rules, search, TigerGoatFormalConfig(2), { qualified },
+            store, rules, search, TigerGoatFormalConfig(2, tier.difficulty), { qualified },
             now = { 100 }, newId = { "test-${nextId++}" }, onSound = { sounds.add(it) },
         )
         suspend fun deliverAndAdvance() {
